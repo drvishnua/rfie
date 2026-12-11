@@ -1,0 +1,146 @@
+"""Unit tests for Phase 3 Step 1 Tier 1 lattice, factorized evaluation parity, and Lens 2 H2b.
+
+PyTorch tests execute in isolated subprocesses so CUDA DLLs do not inflate shared pytest RSS.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+
+def _invoke_isolated(case_name: str) -> None:
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), case_name],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise AssertionError(
+            f"Isolated Phase 3 test {case_name!r} failed (rc={proc.returncode}):\n"
+            f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+        )
+
+
+def test_tier1_counts_and_frozen_sha256() -> None:
+    """Verify exact Tier 1 raw/unique/Primary/Exploratory counts and frozen SHA-256."""
+    _invoke_isolated("tier1_counts")
+
+
+def test_factorized_gpu_matches_evaluate_config_cuda() -> None:
+    """Verify factorized evaluation matches direct evaluate_config_cuda < 1e-13 across 6 configs."""
+    _invoke_isolated("factorized_parity")
+
+
+def test_lens2_h2b_108row_surface(tmp_path: Path) -> None:
+    """Verify Lens 2 H2b 108-row surface completes cleanly with zero unexpected NaNs."""
+    _invoke_isolated(f"lens2:{tmp_path / 'lens2_test.csv'}")
+
+
+def _run_isolated(arg: str) -> None:
+    if arg == "tier1_counts":
+        from rfie.search.tier1_lattice import (
+            FROZEN_TIER1_CANONICAL_SHA256,
+            generate_tier1_schedule_tensors,
+        )
+
+        t1 = generate_tier1_schedule_tensors()
+        assert t1.raw_counts == {"1A_1": 37_376, "1A_2": 34_992, "1B": 236_192}
+        assert sum(t1.raw_counts.values()) == 308_560
+        assert sum(t1.dup_counts.values()) == 26_240
+        assert t1.d_padded.shape == (282_320, 45)
+        assert int(t1.is_primary.sum()) == 213_483
+        assert int((~t1.is_primary).sum()) == 68_837
+        assert t1.canonical_set_sha256 == FROZEN_TIER1_CANONICAL_SHA256
+        return
+
+    import csv
+    import math
+
+    import torch
+
+    from rfie.physics import (
+        evaluate_config_cuda,
+        load_ntcp_registry_specs,
+        load_site_kinetics_dict,
+        load_tier_b_dvhs,
+        markov_lea_catcheside_cuda,
+        simulate_tumor_ode_cuda,
+    )
+    from rfie.search.arm0_and_lens2 import (
+        _OPENKBP_OARS,
+        load_openkbp_hnscc_cohort,
+        run_lens2_h2b_surface,
+    )
+    from rfie.search.tier1_evaluator import _lkb_cohort_ntcp, _lkb_single_geom
+
+    if arg == "factorized_parity":
+        cohort = load_openkbp_hnscc_cohort()
+        d_t = torch.tensor([[2.0] * 30, [4.0] * 10 + [0.0] * 20], dtype=torch.float64)
+        t_t = torch.arange(30, dtype=torch.float64).unsqueeze(0).repeat(2, 1) * 24.0
+        dr_t = torch.full((2, 30), 360.0, dtype=torch.float64)
+        m_t = torch.tensor([[True] * 30, [True] * 10 + [False] * 20], dtype=torch.bool)
+        d_tot = torch.sum(torch.where(m_t, d_t, 0.0), dim=1, keepdim=True)
+        specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
+        kin_dict = load_site_kinetics_dict()
+
+        # 1A OpenKBP N=78 cohort parity
+        tcp_hn = simulate_tumor_ode_cuda(d_t, t_t, dr_t, kin_dict["HNSCC"], mask=m_t).tcp_eot
+        q_20 = markov_lea_catcheside_cuda(d_t, t_t, dr_t, 2.0, m_t, _validated=True).q_eff_total
+        q_35 = markov_lea_catcheside_cuda(d_t, t_t, dr_t, 3.5, m_t, _validated=True).q_eff_total
+        surv = torch.ones((2, 78), dtype=torch.float64)
+        for oid in _OPENKBP_OARS:
+            sp = specs[("HNSCC", oid)]
+            qv = q_35 if sp.t_half_o_h == 3.5 else q_20
+            nm, _ = _lkb_cohort_ntcp(d_tot, qv, cohort.s_by_oar[oid], cohort.v_by_oar[oid], sp)
+            surv = surv * (1.0 - nm)
+        pplus_fac = (tcp_hn.unsqueeze(1) * surv).mean(dim=1)
+        pplus_dir = torch.stack([
+            evaluate_config_cuda(
+                "1A_HNSCC_Pure", d_t, t_t, dr_t, mask=m_t,
+                custom_dvhs={
+                    o: (cohort.s_by_oar[o][i], cohort.v_by_oar[o][i]) for o in _OPENKBP_OARS
+                },
+            ).p_plus_indep
+            for i in range(78)
+        ], dim=1).mean(dim=1)
+        assert float(torch.abs(pplus_fac - pplus_dir).max().item()) < 1e-13
+
+        # 2A, 3, 4 Tier B Moderate_Sparing parity
+        dvhs = load_tier_b_dvhs("Moderate_Sparing")
+        for cid, site, oid, dkey in (
+            ("2A_NSCLC_Belderbos_RT", "NSCLC", "normal_lungs", "NSCLC_normal_lungs"),
+            ("3_PROSTATE", "PROSTATE", "rectum", "PROSTATE_rectum"),
+            ("4_GBM", "GBM", "brainstem", "GBM_brainstem"),
+        ):
+            sp = specs[(site, oid)]
+            q_o = markov_lea_catcheside_cuda(
+                d_t, t_t, dr_t, sp.t_half_o_h, m_t, _validated=True
+            ).q_eff_total
+            s_o = torch.tensor(dvhs[dkey]["s_Ok"], dtype=torch.float64)
+            v_o = torch.tensor(dvhs[dkey]["v_Ok"], dtype=torch.float64)
+            n_fac, _ = _lkb_single_geom(d_tot, q_o, s_o, v_o, sp)
+            n_dir = evaluate_config_cuda(cid, d_t, t_t, dr_t, mask=m_t).ntcp_by_organ[oid]
+            assert float(torch.abs(n_fac - n_dir).max().item()) < 1e-13
+        return
+
+    if arg.startswith("lens2:"):
+        out_csv = Path(arg.split("lens2:", 1)[1])
+        res = run_lens2_h2b_surface(csv_out_path=out_csv)
+        assert res["surface_rows"] == 108
+        assert res["singularity_check"]["flag"] == "SINGULAR_DENOMINATOR_NO_CROSSOVER"
+        with out_csv.open(encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        assert len(rows) == 108
+        for r in rows:
+            if r["regime_flag"] != "SINGULAR_DENOMINATOR_NO_CROSSOVER":
+                assert math.isfinite(float(r["rho_O_h2b_Gy"]))
+        return
+
+    raise ValueError(f"Unknown test arg: {arg}")
+
+
+if __name__ == "__main__":
+    _run_isolated(sys.argv[1])

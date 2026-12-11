@@ -13,7 +13,32 @@ from __future__ import annotations
 import hashlib
 import itertools
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
+
+import numpy as np
+
+FROZEN_TIER1_CANONICAL_SHA256 = (
+    "272c3b719433e19ce6925e6f4591644f3c6b413778af419c921eba2cc3a538af"
+)
+
+
+@dataclass(frozen=True)
+class Tier1ScheduleSet:
+    """Exhaustive 282,320-schedule Tier 1 tensor bundle padded to [N, 45]."""
+
+    d_padded: np.ndarray
+    t_padded: np.ndarray
+    dr_padded: np.ndarray
+    mask: np.ndarray
+    n_active: np.ndarray
+    ott_days: np.ndarray
+    max_dose_gy: np.ndarray
+    is_primary: np.ndarray
+    canonical_set_sha256: str
+    raw_counts: dict[str, int]
+    unique_counts: dict[str, int]
+    dup_counts: dict[str, int]
 
 
 def canonical_schedule_id(
@@ -152,3 +177,95 @@ def enumerate_tier1_benchmark_set(
         "canonical_set_sha256": manifest_sha256,
         "sample_schedule_records": sample_records,
     }
+
+
+def generate_tier1_schedule_tensors(
+    dose_rate: float = 360.0,
+    max_ott_days: float = 56.0,
+) -> Tier1ScheduleSet:
+    """Generate sorted 282,320 unique Tier 1 schedules as [N, 45] arrays and verify SHA-256."""
+    seen: set[tuple[tuple[float, ...], tuple[float, ...]]] = set()
+    raw_counts: dict[str, int] = {"1A_1": 0, "1A_2": 0, "1B": 0}
+    unique_counts: dict[str, int] = {"1A_1": 0, "1A_2": 0, "1B": 0}
+    dup_counts: dict[str, int] = {"1A_1": 0, "1A_2": 0, "1B": 0}
+
+    def _reg(family: str, d_c: tuple[float, ...], t_c: tuple[float, ...]) -> None:
+        raw_counts[family] += 1
+        n_act = len(d_c)
+        if not (3 <= n_act <= 45):
+            return
+        for idx in range(n_act - 1):
+            if t_c[idx] + d_c[idx] / dose_rate > t_c[idx + 1] + 1e-12:
+                return
+        if (t_c[-1] + d_c[-1] / dose_rate - t_c[0]) / 24.0 > max_ott_days + 1e-12:
+            return
+        key = (d_c, t_c)
+        if key in seen:
+            dup_counts[family] += 1
+            return
+        seen.add(key)
+        unique_counts[family] += 1
+
+    levels_1a1 = (2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0)
+    for n in (3, 4, 5):
+        t_tup = tuple(i * 24.0 for i in range(n))
+        for d_tup in itertools.product(levels_1a1, repeat=n):
+            _reg("1A_1", d_tup, t_tup)
+
+    levels_1a2 = (3.0, 5.0, 7.0, 9.0, 11.0, 13.0)
+    for g1, g2, g3 in itertools.product((24.0, 48.0, 72.0), repeat=3):
+        t_tup4: tuple[float, ...] = (0.0, g1, g1 + g2, g1 + g2 + g3)
+        for d_tup in itertools.product(levels_1a2, repeat=4):
+            _reg("1A_2", d_tup, t_tup4)
+
+    levels_1b = (0.0, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0)
+    for tmpl in itertools.product(levels_1b, repeat=5):
+        if all(v == 0.0 for v in tmpl):
+            continue
+        for weeks in (4, 5, 6, 7):
+            d_act: list[float] = []
+            t_act: list[float] = []
+            for w_idx in range(weeks):
+                base_h = w_idx * 168.0
+                for day_idx, dv in enumerate(tmpl):
+                    if dv > 0.0:
+                        d_act.append(dv)
+                        t_act.append(base_h + day_idx * 24.0)
+            t0_shift = t_act[0]
+            _reg("1B", tuple(d_act), tuple(t - t0_shift for t in t_act))
+
+    ordered = sorted(seen)
+    h_all = hashlib.sha256()
+    n_tot = len(ordered)
+    d_arr = np.zeros((n_tot, 45), dtype=np.float64)
+    t_arr = np.zeros((n_tot, 45), dtype=np.float64)
+    dr_arr = np.full((n_tot, 45), dose_rate, dtype=np.float64)
+    m_arr = np.zeros((n_tot, 45), dtype=bool)
+    n_act_arr = np.zeros((n_tot,), dtype=np.int32)
+    ott_arr = np.zeros((n_tot,), dtype=np.float64)
+    max_d_arr = np.zeros((n_tot,), dtype=np.float64)
+    prim_arr = np.zeros((n_tot,), dtype=bool)
+
+    for row_i, (d_c, t_c) in enumerate(ordered):
+        h_all.update((str(d_c) + "|" + str(t_c) + "\n").encode("utf-8"))
+        k = len(d_c)
+        d_arr[row_i, :k] = d_c
+        t_arr[row_i, :k] = t_c
+        m_arr[row_i, :k] = True
+        n_act_arr[row_i] = k
+        ott_arr[row_i] = (t_c[-1] + d_c[-1] / dose_rate - t_c[0]) / 24.0
+        md = max(d_c)
+        max_d_arr[row_i] = md
+        prim_arr[row_i] = md <= 8.0
+
+    sha_val = h_all.hexdigest()
+    if sha_val != FROZEN_TIER1_CANONICAL_SHA256:
+        raise RuntimeError(
+            f"Tier 1 SHA-256 mismatch: {sha_val} != {FROZEN_TIER1_CANONICAL_SHA256}"
+        )
+    return Tier1ScheduleSet(
+        d_padded=d_arr, t_padded=t_arr, dr_padded=dr_arr, mask=m_arr,
+        n_active=n_act_arr, ott_days=ott_arr, max_dose_gy=max_d_arr,
+        is_primary=prim_arr, canonical_set_sha256=sha_val,
+        raw_counts=raw_counts, unique_counts=unique_counts, dup_counts=dup_counts,
+    )

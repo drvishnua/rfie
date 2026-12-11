@@ -1,0 +1,151 @@
+"""Phase 3 Step 1 Runner: Arm 0 Baselines, Lens 2 H2b Surface, and Tier 1 Exhaustive Lattice."""
+
+from __future__ import annotations
+
+import json
+import platform
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from typing import Any
+
+import torch
+
+from rfie.config import AUDIT_DIR, REPO_ROOT
+from rfie.search.arm0_and_lens2 import (
+    load_openkbp_hnscc_cohort,
+    run_arm0_baselines,
+    run_lens2_h2b_surface,
+)
+from rfie.search.tier1_evaluator import evaluate_tier1_to_vault
+from rfie.search.tier1_lattice import (
+    FROZEN_TIER1_CANONICAL_SHA256,
+    generate_tier1_schedule_tensors,
+)
+
+
+def _git_sha() -> str:
+    try:
+        out = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        return out
+    except Exception:
+        return "UNKNOWN"
+
+
+def main() -> int:
+    """Execute Phase 3 Step 1 end-to-end and emit audit + run manifest JSONs."""
+    t_all = time.perf_counter()
+    dev = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+
+    t0 = time.perf_counter()
+    t1_set = generate_tier1_schedule_tensors()
+    dt_gen = time.perf_counter() - t0
+    assert t1_set.canonical_set_sha256 == FROZEN_TIER1_CANONICAL_SHA256
+    assert int(t1_set.d_padded.shape[0]) == 282_320
+    assert int(t1_set.is_primary.sum()) == 213_483
+    assert int((~t1_set.is_primary).sum()) == 68_837
+
+    cohort = load_openkbp_hnscc_cohort(device=dev)
+
+    t1 = time.perf_counter()
+    arm0_res = run_arm0_baselines(cohort, device=dev)
+    dt_arm0 = time.perf_counter() - t1
+
+    t2 = time.perf_counter()
+    lens2_res = run_lens2_h2b_surface()
+    dt_lens2 = time.perf_counter() - t2
+
+    eval_res = evaluate_tier1_to_vault(t1_set, cohort, device=dev)
+    total_sec = time.perf_counter() - t_all
+
+    # Champion vs S_std comparison per config.
+    champ_vs_std: dict[str, Any] = {}
+    for cid, cinfo in eval_res["configs"].items():
+        champ = cinfo["top_p_plus_champion"]
+        if cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
+            std_p = arm0_res["configs"][cid]["s_std_p_plus_mean"]
+            std_t = arm0_res["configs"][cid]["s_std_tcp_mean"]
+        else:
+            mod_s = arm0_res["configs"][cid]["strata"]["Moderate_Sparing"]
+            std_p, std_t = mod_s["s_std_p_plus"], mod_s["s_std_tcp"]
+        champ_vs_std[cid] = {
+            "s_std_tcp_eot": std_t,
+            "s_std_p_plus_indep": std_p,
+            "tier1_champion_tcp_eot": champ["tcp_eot"] if champ else None,
+            "tier1_champion_p_plus_indep": champ["p_plus_indep"] if champ else None,
+            "delta_p_plus_indep": (
+                round(champ["p_plus_indep"] - std_p, 6) if champ else None
+            ),
+        }
+
+    audit_payload: dict[str, Any] = {
+        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "git_sha": _git_sha(),
+        "device": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "CPU",
+        "tier1_lattice": {
+            "raw_counts_by_family": t1_set.raw_counts,
+            "raw_total": sum(t1_set.raw_counts.values()),
+            "unique_counts_by_family": t1_set.unique_counts,
+            "duplicates_removed_by_family": t1_set.dup_counts,
+            "unique_combined_total": int(t1_set.d_padded.shape[0]),
+            "unique_primary_le_8Gy": int(t1_set.is_primary.sum()),
+            "unique_exploratory_gt_8Gy": int((~t1_set.is_primary).sum()),
+            "canonical_set_sha256": t1_set.canonical_set_sha256,
+        },
+        "arm0_baselines": arm0_res,
+        "lens2_h2b": lens2_res,
+        "tier1_evaluation": {
+            "elapsed_sec": eval_res["elapsed_sec"],
+            "peak_vram_gb": eval_res["peak_vram_gb"],
+            "peak_rss_mb": eval_res["peak_rss_mb"],
+            "vault_summary": eval_res["vault_summary"],
+            "configs": eval_res["configs"],
+            "champion_vs_s_std": champ_vs_std,
+        },
+        "step1_pass": (
+            eval_res["vault_summary"]["total_rows"] == 282_320 * 6
+            and eval_res["peak_vram_gb"] < 4.5
+            and lens2_res["surface_rows"] == 108
+        ),
+    }
+    AUDIT_DIR.mkdir(parents=True, exist_ok=True)
+    audit_path = AUDIT_DIR / "phase3_step1_tier1_audit.json"
+    audit_path.write_text(json.dumps(audit_payload, indent=2) + "\n", encoding="utf-8")
+
+    manifest_payload: dict[str, Any] = {
+        "generated_utc": audit_payload["generated_utc"],
+        "git_sha": audit_payload["git_sha"],
+        "python_version": sys.version.split()[0],
+        "platform": platform.platform(),
+        "torch_version": torch.__version__,
+        "cuda_device": audit_payload["device"],
+        "seed": "deterministic_enumeration",
+        "timings_sec": {
+            "tier1_generation": round(dt_gen, 3),
+            "arm0_baselines": round(dt_arm0, 3),
+            "lens2_h2b_surface": round(dt_lens2, 3),
+            "tier1_gpu_eval_and_vault": eval_res["elapsed_sec"],
+            "total_wall_sec": round(total_sec, 3),
+        },
+        "peak_vram_gb": eval_res["peak_vram_gb"],
+        "peak_rss_mb": eval_res["peak_rss_mb"],
+        "vault_dir": eval_res["vault_dir"],
+        "vault_total_rows": eval_res["vault_summary"]["total_rows"],
+        "audit_path": str(audit_path),
+    }
+    p3_dir = REPO_ROOT / "results" / "phase3"
+    p3_dir.mkdir(parents=True, exist_ok=True)
+    (p3_dir / "run_manifest_tier1.json").write_text(
+        json.dumps(manifest_payload, indent=2) + "\n", encoding="utf-8"
+    )
+    rows_n = eval_res["vault_summary"]["total_rows"]
+    print(
+        f"Phase 3 Step 1 complete in {total_sec:.2f}s | rows={rows_n} "
+        f"| VRAM={eval_res['peak_vram_gb']:.4f} GB | RSS={eval_res['peak_rss_mb']:.1f} MB"
+    )
+    return 0 if audit_payload["step1_pass"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
