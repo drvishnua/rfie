@@ -1,0 +1,81 @@
+{
+  "generated_utc": "2026-12-11T19:27:21.209115+00:00",
+  "overall_status": "COMPLETE",
+  "sources": {
+    "pide": {
+      "status": "INGESTED",
+      "files": [
+        "PIDE database.csv"
+      ],
+      "raw_rows": 1219,
+      "non_photon_excluded": 0,
+      "invalid_rows_rejected": 0,
+      "non_photon_columns_discarded": true,
+      "ion_rows_discarded": 1219,
+      "unspecified_photon_reference_rows": 159,
+      "unspecified_photon_reference_unique_experiments": 16,
+      "accepted_rows": 1219
+    },
+    "storedb_hrs_irr": {
+      "status": "INGESTED",
+      "files": [
+        "database_v2.xlsx",
+        "study_and_dataset_description_v2.pdf"
+      ],
+      "raw_rows": 1121,
+      "non_photon_excluded": 98,
+      "invalid_rows_rejected": 1,
+      "datasets_total": 101,
+      "datasets_photon": 91,
+      "datasets_non_photon_excluded": 10,
+      "accepted_rows": 1022
+    },
+    "clarifi": {
+      "status": "INGESTED",
+      "files": [
+        "CLARIFi.csv"
+      ],
+      "raw_rows": 285,
+      "non_photon_excluded": 0,
+      "invalid_rows_rejected": 0,
+      "accepted_rows": 285
+    },
+    "matsui_2019": {
+      "status": "INGESTED",
+      "files": [
+        "matsui_2019_s1.xlsx"
+      ],
+      "raw_rows": 1595,
+      "non_photon_excluded": 44,
+      "invalid_rows_rejected": 0,
+      "accepted_rows": 1551
+    }
+  },
+  "domains": {
+    "human_clinical": {
+      "total_validated_rows": 0,
+      "exact_content_duplicates_removed": 0,
+      "unique_records": 0,
+      "unique_experiment_identity_keys": 0,
+      "parquet_path": null,
+      "parquet_sha256": null
+    },
+    "in_vitro": {
+      "total_validated_rows": 4077,
+      "exact_content_duplicates_removed": 928,
+      "unique_records": 3149,
+      "unique_experiment_identity_keys": 1164,
+      "parquet_path": "C:/Users/VISHNU A/Documents/VCR/RadOnc/Post MD/rfie/data/processed/radiobio/in_vitro_registry.parquet",
+      "parquet_sha256": "3964abcac554a6ddb5c2cfa191cad8c3501219e65c48dadf8deb94cbb55e7aca"
+    },
+    "in_vivo": {
+      "total_validated_rows": 0,
+      "exact_content_duplicates_removed": 0,
+      "unique_records": 0,
+      "unique_experiment_identity_keys": 0,
+      "parquet_path": null,
+      "parquet_sha256": null
+    }
+  },
+  "manual_download_entries": []
+}

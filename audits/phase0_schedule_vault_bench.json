@@ -1,0 +1,70 @@
+{
+  "generated_utc": "2026-12-11T19:27:29.477913+00:00",
+  "total_rows": 250000,
+  "feasible_rows": 200000,
+  "rejected_rows": 50000,
+  "unique_schedule_ids": 250000,
+  "flush_every": 50000,
+  "elapsed_sec": 4.295,
+  "throughput_rows_per_sec": 58212.7,
+  "rss_before_mb": 178.72,
+  "peak_rss_mb": 232.67,
+  "rss_after_mb": 232.52,
+  "rss_delta_mb": 53.95,
+  "peak_rss_limit_mb": 400.0,
+  "peak_rss_within_limit": true,
+  "schema_columns": [
+    {
+      "name": "schedule_id",
+      "type": "VARCHAR"
+    },
+    {
+      "name": "site_config",
+      "type": "VARCHAR"
+    },
+    {
+      "name": "lens",
+      "type": "VARCHAR"
+    },
+    {
+      "name": "domain",
+      "type": "VARCHAR"
+    },
+    {
+      "name": "n_active",
+      "type": "INTEGER"
+    },
+    {
+      "name": "ott_days",
+      "type": "DOUBLE"
+    },
+    {
+      "name": "max_dose_gy",
+      "type": "DOUBLE"
+    },
+    {
+      "name": "is_feasible",
+      "type": "BOOLEAN"
+    },
+    {
+      "name": "rejection_reason",
+      "type": "VARCHAR"
+    },
+    {
+      "name": "tcp_eot",
+      "type": "DOUBLE"
+    },
+    {
+      "name": "p_plus_indep",
+      "type": "DOUBLE"
+    },
+    {
+      "name": "max_oar_ntcp",
+      "type": "DOUBLE"
+    },
+    {
+      "name": "payload_json",
+      "type": "VARCHAR"
+    }
+  ]
+}

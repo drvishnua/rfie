@@ -1,0 +1,314 @@
+================================================================================
+RADIOBIOLOGICAL FRACTIONATION INTELLIGENCE ENGINE (RFIE)
+OSF PREREGISTRATION PROTOCOL — VERSION 3.4.9a (FINAL OSF-LOCK CANDIDATE)
+================================================================================
+Selected OSF Template: OSF Preregistration
+Format: Clean ASCII/Unicode plain text mapped 1-to-1 to OSF Tabs 1 to 7.
+Self-Contained Reproducible Preregistration Package (RFIE_Protocol_v3_4_9a_Complete_Package.zip):
+  - RFIE_OSF_Protocol_v3_4_9a.txt
+  - RFIE_OSF_Supplementary_Visual_Protocol_v3_4_9a.pdf
+  - requirements.txt (AST-verified runtime deps: stdlib + numpy==1.26.3, scipy==1.12.0 only; cross-version Python >=3.13 tolerances documented)
+  - verify_rfie_v3_4_9a.py (runs directly from fresh ZIP extraction, live progress, --gate CLI)
+  - rfie_v3_4_9a_verification_results.json (all 7 CPU float64 gates passed)
+  - level1_ntcp_implied_quantiles_16rows.csv (self-contained analytical & empirical 2.5th/50th/97.5th percentiles for all 16 rows, covering BOTH NTCP coefficients AND OAR repair half-times T_half_q025/q50/q975_emp_h)
+  - tier1_benchmark_manifest.json (282,320 unique canonical schedules; sha256=272c3b719433e19c...)
+  - h2b_sensitivity_surface_108rows.csv (all 108 H2b evaluations archived)
+  - copula_joint_20x20_audit.json (all 18 prespecified 20x20 outer copula matrices)
+  - w95_5_verified_curves.json (Gate 5 Primary Biophysical N0=3.5e7 Tier B curve driving PDF Fig 2B)
+  - rfie/ package (benchmarks/fu2026_structural_prototype.py, search/tier1_lattice.py,
+    stats/copula.py [Complete 16-Row Two-Level Sensitivity Framework], simulation/stratified_vp.py
+    [Site-IUT Holm w/ Unrounded log10-p, Asymptotic MaxSafe Tango, Hoeffding Caps, OpenKBP Proxy])
+  - manifests/ (tumor_kinetics_priors.csv [34 rows], site_tumor_provenance.csv,
+    clinical_ntcp_registry.csv [16 rows: 6 PUBLISHED_95CI + 1 PUBLISHED_SD_1D_68PCT_INTERVAL + 9 PROVISIONAL_CV],
+    openkbp_release_manifest.json, tier_b_synthetic_dvhs.json, fu2026_benchmark_freeze.json)
+
+================================================================================
+TAB 1: METADATA
+================================================================================
+
+[TITLE]
+Radiobiological Fractionation Intelligence Engine (RFIE Protocol v3.4.9a): An In Silico Multi-Objective, Constant-BED, and Dynamic Iso-TCP Evaluation of Arbitrary Non-Uniform Temporal Radiotherapy Fractionation
+
+[DESCRIPTION]
+Conventional external-beam radiotherapy typically delivers uniform daily fractions (e.g., 2.0 Gy/fraction, Monday-Friday), yet differential tumour-versus-normal-tissue sublethal damage repair kinetics, hypoxia-driven reoxygenation, and accelerated repopulation break temporal symmetry. The Radiobiological Fractionation Intelligence Engine (RFIE, Protocol v3.4.9a) is an in silico computational radiobiology study testing whether arbitrary non-uniform temporal fractionation schedules—varying per-fraction dose, fraction count, inter-fraction intervals, treatment breaks, and dose rates—improve model-derived therapeutic trade-offs over standard uniform fractionation across four clinical cancer sites organized into SIX strictly non-pooled configurations: (1A) HNSCC Pure OpenKBP, (1B) HNSCC Hybrid Dysphagia, (2A) NSCLC Belderbos 2005 RT-alone/sequential LKB branch (total cohort N=156 [74 RT-alone, 45 sequential CRT, 37 concurrent CRT]; LKB fitted to the non-concurrent subgroup n=119 before any full-text exclusions), (2B) NSCLC Huang 2012 externally transported physical mean-dose + ConChemo logistic branch (strictly parallel and non-pooled with 2A so acute esophageal toxicity is NEVER double-counted in Pareto objectives, P+_indep, W_95/5, or H4; explicitly a physical mean-dose risk model rather than a fractionation-sensitive temporal toxicity model), (3) Localized Prostate, and (4) Glioblastoma. The full production RFIE platform is planned across Phases 0-5 on a single-owner PyTorch CUDA physics kernel (this preregistration package supplies the frozen mathematical specification, six structured manifests, an executable Tier 1 restricted finite template benchmark enumerator, a complete 16-row prespecified two-level NTCP sensitivity framework with archived implied 2.5th/97.5th percentiles, a site-level IUT/Holm H4 operating-characteristic engine preserving unrounded log10 p-values for every decision, and a 7-gate CPU float64 verification suite). Schedules will be evaluated across three principal experimental lenses beyond baselines: (1) unconstrained-BED multi-objective Pareto search (NSGA-III and MAP-Elites with zero-loss DuckDB/Parquet ScheduleVault logging), (2) constant tumour-BED mechanistic attribution (complete-repair H2a and finite-duration incomplete-repair H2b), and (3) dynamic iso-TCP evaluation. Faithful reproduction of Fu et al. (2026; anqif/opt_frac@2798c60, GPL-3.0) is NOT claimed prior to registration; it is a mandatory future Phase 0 Gate 9 acceptance criterion executed locally via an isolated external GPL-3.0 subprocess boundary preserving MIT licensing for core rfie/. For OAR NTCP uncertainty, a prespecified two-level sensitivity framework (NOT a fitted joint posterior) with complete numeric MLE-centered, CI-/SD-/CV-width-informed sensitivity approximations frozen for all 16 registry rows (6 published 95% CI + 1 published 1D 68% SD [Rancati 2010] + 9 provisional CV assumptions) strictly separates population-level uncertainty (Level 1, shared across all patients in a replicate) from provisional patient-level susceptibility (Level 2: LKB multiplicative TD50 shift sigma_pat and logistic random intercept sigma_logit — with zero unsupported logistic random slopes). A separate adaptive Model Predictive Control (MPC) experiment evaluates simulated OAR constraint violations across 4 primary safety sites (Site 1A HNSCC Pure OpenKBP [unstratified i.i.d. uniform w/ replacement], Site 2A NSCLC Belderbos [Tier B 667/668/665 strata], Site 3 Prostate [Tier B; M_s empty -> serial terms omitted], Site 4 GBM [Tier B]; V = 2,000 paired virtual patients/site; Sites 1B Hybrid and 2B NSCLC Huang run as parallel exploratory H4 cohorts) by computing one unrounded site-level Intersection-Union Test (IUT) log10 p-value per site and applying Holm-Bonferroni across the 4 primary sites at alpha = 0.025. Primary confirmatory H4 decisions are locked exclusively to published MLE population NTCP parameters plus Level 2 patient susceptibility; R = 50 outer-epistemic replicates serve strictly as a secondary sensitivity analysis that cannot alter the primary decision. Overall H4 safety error control is explicitly qualified throughout as: Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998 asymptotic score tests); finite-sample Hoeffding-conservative for C2/C4 (Binomial-tail bounds). Model-derived P+_indep efficacy is evaluated across the 3 confirmatory non-GBM sites (1A, 2A, 3; GBM H4 is safety-only confirmatory with exploratory efficacy). All schedules are strictly hypothesis-generating computational candidates.
+
+[CONTRIBUTORS]
+Dr. Vishnu Alagarsamy (Administrator, Bibliographic Contributor checked; ORCID: 0009-0006-1420-9042). Verify final contributor list in OSF UI before clicking Register.
+
+[AFFILIATED INSTITUTIONS]
+Leave blank (independent researcher). Pre-submission action: update self-asserted Madras Medical College employment end date (November 2026) on ORCID 0009-0006-1420-9042 so ORCID and OSF affiliation records match.
+
+[LICENSE]
+CC-By Attribution 4.0 International (governs registered OSF protocol materials; the planned core GitHub RFIE repository https://github.com/drvishnua carries MIT License, with GPL-3.0 external benchmark anqif/opt_frac@2798c60 isolated strictly as an external subprocess harness).
+
+[SUBJECTS]
+- Medicine and Health Sciences > Oncology
+- Medicine and Health Sciences > Radiology
+- Physical Sciences and Mathematics > Applied Mathematics
+- Physical Sciences and Mathematics > Physics > Biological and Chemical Physics
+
+[TAGS]
+radiation oncology, radiobiology, non-uniform fractionation, temporal optimization, linear-quadratic model, Lea-Catcheside incomplete repair, multi-objective optimization, model predictive control, in silico simulation, therapeutic window
+
+================================================================================
+TAB 2: OVERVIEW
+================================================================================
+
+[RESEARCH QUESTIONS OR HYPOTHESES]
+RESEARCH QUESTIONS:
+RQ1: Within each of the six strictly non-pooled clinical configurations (Site 1A HNSCC Pure OpenKBP, Site 1B HNSCC Hybrid Dysphagia, Site 2A NSCLC Belderbos 2005 RT-alone/sequential LKB, Site 2B NSCLC Huang 2012 externally transported physical mean-dose CRT logistic, Site 3 Localized Prostate, Site 4 GBM), do predetermined non-uniform temporal schedules in the primary clinical dose domain (d_i <= 8.0 Gy) improve model-conditional posterior Pareto and P+_indep trade-offs over standard uniform fractionation without breaching prespecified computational OAR NTCP feasibility thresholds?
+RQ2: Under strict constant tumour-BED and dynamic iso-TCP controls, how much of any non-uniform advantage arises from (a) complete-repair dose-dispersion and spatial-sparing crossover mechanics versus (b) finite-duration incomplete-repair kinetics and time-dependent tumour dynamics?
+RQ3: Under synthetic weekly noisy surrogate observations of tumour volume and hypoxia, does closed-loop Bayesian adaptive MPC (a) achieve primary MLE-based site-level IUT safety clearance (Asymptotic FWER <= 2.5% for C1/C3; finite-sample Hoeffding-conservative for C2/C4 via Holm across the 4 primary safety sites 1A, 2A, 3, 4), and (b) improve model-derived realized P+_indep across the 3 confirmatory non-GBM efficacy sites (1A, 2A, 3)?
+
+FROZEN NSCLC CO-PRIMARY PARALLEL BRANCH RULE, HUANG MEAN-DOSE SCOPE & EMPTY SET-A HANDLING:
+Belderbos (2005, PMID:15890421; total cohort N=156 [74 RT-alone, 45 sequential CRT, 37 concurrent CRT]; LKB fitted to the non-concurrent subgroup n=119 before any full-text exclusions, exact analytic N confirmed from full text at Phase 1) and Huang et al. (2012, PMC3783997, combined n=374 [237 WashU + 137 RTOG 93-11]) are alternative models of the SAME acute esophageal toxicity endpoint, NOT independent organs. RFIE freezes the **Two Parallel Non-Pooled Branches** design across all analyses:
+  - **Branch 2A (NSCLC-Belderbos 2005 RT-Alone/Sequential LKB; 6 objectives):** Uses Belderbos ONLY as the single esophageal objective (`tau_esoph = 0.30`); `P+_indep` multiplies `(1 - NTCP_Belderbos)` ONCE; `W_95/5` uses Belderbos ONLY (Gate 5 verified: `0.5706`); serves as **Primary Confirmatory H4 Site 2** inside the 4-site Holm-on-IUT safety family (`{1A, 2A, 3, 4}`) and 3-site efficacy family (`{1A, 2A, 3}`) because Belderbos incorporates per-bin BED -> EQD2 -> gEUD and yields well-posed standard-schedule (60 Gy/30 fx) Tier B predictions (`2.82% / 8.18% / 19.35% < 30%`). CROSS-COHORT EXTRAPOLATION CAVEAT: Because Belderbos (2005) was fitted to non-concurrent patients while the KROG 09-03 reference context is concurrent CRT, Branch 2A's primary H4 outcome is strictly a model-conditional safety result under Belderbos's non-concurrent LKB model — NOT evidence of validated concurrent-CRT esophageal toxicity prediction.
+  - **Branch 2B (NSCLC-Huang 2012 Externally Transported Physical Mean-Dose Risk Model; 6 objectives):**
+    * **Scientific Scope (Mean-Dose Model ONLY):** Uses Huang ONLY (`logit(NTCP) = -3.13 + 0.0688*MED + 1.50*ConChemo`, `ConChemo = 1`). Derived predominantly in conventional 1.8-2.5 Gy/fx 3DCRT (with 5 patients on non-standard fractionation); fraction size was significant in univariate analysis but omitted from the final multivariable model. Consequently, Branch 2B is strictly a **parallel, externally transported physical mean-dose risk model** — it CANNOT represent independent fraction-size, inter-fraction interval, or temporal dose-delivery radiobiological toxicity, and its outcomes MUST NOT be interpreted as fractionation-specific toxicity validation.
+    * **No Double-Counting & W_95/5 Non-Attainability:** Strictly parallel and NEVER pooled with Branch 2A; `P+_indep` multiplies `(1 - NTCP_Huang)` ONCE. Because Huang's zero-dose predicted risk with `ConChemo=1` is already `16.38% > 5%`, Gate 5 establishes a **W_95/5 non-attainability result (`UNATTAINABLE_BASELINE_GT_5PCT`)** — NO numerical W_95/5 value exists for Branch 2B.
+    * **Analyst-Selected Computational Cap (`tau_esoph,CRT = 0.55`) & Per-Stratum Baseline-Infeasibility / Empty Set-A Rules:** `tau_esoph,CRT = 0.55` is an **analyst-selected computational feasibility cap** (NOT an observed clinical tolerance threshold), calibrated to Huang-predicted probabilities on RFIE's three synthetic Tier B esophageal DVH archetypes under 60 Gy/30 fx (High-Sparing MED 14.96 Gy -> `35.42%`; Moderate-Sparing MED 23.98 Gy -> `50.50%`; Low-Sparing MED 33.01 Gy -> `65.50%` — model-predicted outputs on synthetic DVHs, NOT observed clinical event rates). Because Low-Sparing baseline (`65.50%`) exceeds `tau = 0.55`:
+      (1) Tier B sparing strata (High, Moderate, Low) are evaluated **separately** in Branch 2B Pareto/H1b/H1a — an infeasible Low-Sparing archetype NEVER invalidates or vetoes High- or Moderate-Sparing results.
+      (2) On any stratum where `NTCP_Huang(S_std) > 0.55` (Low-Sparing), primary feasibility still enforces `NTCP_Huang(S) <= min(0.55, NTCP_Huang(S_std) + 1e-6) = 0.55` alongside the Set-A efficacy floor `E_SetA[TCP_EoT] >= E_SetA[TCP_EoT(S_std)] - 0.02`.
+      (3) **Empty Set-A Candidate Set Rule (General & Branch 2B Low-Sparing):** If zero schedules in Set A satisfy all feasibility and efficacy-floor constraints for any configuration/stratum, Set A deterministically records the sentinel **`NO_FEASIBLE_CANDIDATE_FOUND`** (never relaxing `tau_O` post hoc and never substituting an infeasible schedule); H1b and H1a for that stratum are scored **NOT CONFIRMED (`P_SetB = 0.0`, `status = EMPTY_SETA_CANDIDATE_SET`)**, while a secondary descriptive non-worsening-only sensitivity (`NTCP <= NTCP(S_std) + 1e-6` without the `0.55` cap) is logged separately without altering the primary confirmatory outcome.
+      (4) In **Parallel Exploratory H4 Branch 2B** (outside the 4-site confirmatory Holm-on-IUT family), Low-Sparing baseline cap breaches are reported transparently per stratum (`High / Moderate / Low`); if baseline static breaches prevent C2 clearance, the exploratory cohort is logged as `EXPLORATORY_BRANCH_2B_BASELINE_CAP_BREACH` without affecting Primary Confirmatory H4 Site 2A (Belderbos).
+
+MODEL-CONDITIONAL BIOPHYSICAL PRIOR & NON-CROSSED OPERATING-POINT SENSITIVITY DESIGN:
+Published clinical endpoints do NOT measure isolated radiation-only clonogen eradication at t_end. RFIE uses 1 primary biophysical prior + 6 non-crossed operating-point sensitivity scenarios (NOT a confounded 3 x 3 grid):
+1. Primary Biophysical Prior Model (Sets A & B): Samples site-specific V_0 ~ TruncatedLogNormal and log10(rho_clon) ~ Uniform(5.0, 7.0) (exact prior median rho_clon = 1.0e6 cells/cm^3) jointly per draw (`manifests/tumor_kinetics_priors.csv`), setting N_0 = clip(rho_clon * V_0, 1e6, 1e9) (nominal anchors: HNSCC 2.5e7, NSCLC 4.5e7, Prostate 3.5e7, GBM 3.0e7). Selects one primary Set-A champion S*_champ per configuration/stratum (Sites 1A, 1B, 2A, 2B, 3; Site 4 GBM strictly exploratory).
+2. Operating-Point Sensitivity Arm A — Baseline-TCP Anchoring (3 scenarios, p_base in {0.50, 0.70, 0.85}) & Explicit Clipping Policy:
+   On each draw theta, compute unclipped N_0_unclipped*(p_base; theta) = -ln(p_base) / S_surv(S_std; theta), clipped N_0_clipped = clip(N_0_unclipped*, 1e5, 1e10), boolean was_clipped, and achieved_baseline_TCP = exp(-N_0_clipped * S_surv(S_std; theta)). Record all four values per draw and exact clipping fraction f_clip across Set B:
+   - If f_clip <= 0.05: exact-anchoring primary Arm A summary excludes clipped draws (supplementing draws to retain >= 1,000 unclipped ESS) AND reports all-draws clipped-retained sensitivity alongside.
+   - If f_clip > 0.05: flag explicitly as PRIOR_RANGE_CLIPPING_GT_5PCT and report BOTH clipped-retained (with realized achieved_baseline_TCP distribution) and unclipped-conditional summaries without claiming exact anchoring across the full posterior.
+3. Operating-Point Sensitivity Arm B — Fixed-N_0 Sweep (3 scenarios; also GBM primary exploratory arm): Hold N_0 fixed at {1e6, 1e7, 1e8} across all draws.
+Champion Audit Rule: Across all 6 sensitivity scenarios, report BOTH (a) fixed-champion robustness of primary biophysical S*_champ AND (b) scenario-specific re-selected Set-A champions.
+
+CONFIRMATORY IN-SILICO HYPOTHESES (EVALUATED SEPARATELY PER CONFIGURATION):
+
+H1b (Primary Confirmatory Model-Conditional Single-Champion Validation — Sites 1A, 1B, 2A, 2B, 3; GBM Exploratory):
+Independently per configuration (and per Tier B sparing stratum for Branch 2B), using Set A (>= 1,000 ESS) exclusively, lock a single champion S*_champ in d_i <= 8.0 Gy maximizing Set-A expected P+_indep subject to computational thresholds tau_O and efficacy floor E_SetA[TCP_EoT] >= E_SetA[TCP_EoT(S_std)] - 0.02 (tie-breakers: highest 5th-percentile P+_indep, shortest OTT, lexicographically smallest schedule_id; if empty, record `NO_FEASIBLE_CANDIDATE_FOUND` and score NOT CONFIRMED).
+On independent Set B (>= 1,000 ESS from same fitted radiobiology posterior; NOT external clinical validation), joint draw-level event E_H1b(theta^(b)) holds iff ALL THREE hold on draw b:
+  (i)   P+_indep(S*_champ; theta^(b)) - P+_indep(S_std; theta^(b)) > +0.005 (+0.5 pp),
+  (ii)  NTCP_O(S*_champ; theta^(b)) <= min(tau_O, NTCP_O(S_std; theta^(b)) + 1e-6) for every modeled OAR O, AND
+  (iii) OTT(S*_champ) <= OTT(S_std).
+Confirmed iff P_SetB(E_H1b | data) > 0.95 with derived-event MCSE(E_H1b) <= 0.010, audited across the 6 operating-point sensitivity scenarios.
+
+H1a (Secondary Multi-Candidate Portfolio-Level Joint Bayesian Union — Per Configuration):
+Independently per configuration, lock up to K_cand = 5 Set-A feasible schedules (d_i <= 8.0 Gy): (1) H1b champion, (2) max E[TCP_EoT], (3) min limiting-OAR E[NTCP], (4) max 5th-percentile P+_indep, (5) min OTT maintaining E[TCP_EoT] >= E[TCP_EoT(S_std)] (deduplicated to K_eff <= 5; if K_eff == 0, record `EMPTY_SETA_CANDIDATE_SET` and score NOT CONFIRMED).
+Strict Pareto dominance D_j(theta^(b)) on Set B requires: (i) Delta_TCP_EoT > +0.005, (ii) NTCP_O(S_j) <= min(tau_O, NTCP_O(S_std) + 1e-6) for all OARs (with < -0.005 on >= 1 OAR or non-worsening within 1e-6 on all), AND (iii) Delta_OTT <= 0.
+Portfolio union criterion: P_SetB(Union_{j=1..K_eff} D_j | data) > 0.95 (MCSE <= 0.010). Explicitly a portfolio-level existential claim; every individual P_SetB(D_j | data) reported separately; post-Set-B winner selection prohibited.
+
+H2a (Complete-Repair Constant-BED Constrained Crossover Theorem):
+For fixed n >= 2, fixed B*_T = D + Q/rho_T > 0, and complete repair, Cauchy-Schwarz plus strict monotonicity of g(Q) = n*Q - (B*_T - Q/rho_T)^2 proves every non-uniform schedule has D < D_u and Q > Q_u. Substituting into BED_{O,k} = s_{O,k}*B*_T + s_{O,k}*Q*(s_{O,k}/rho_O - 1/rho_T) proves uniform fractionation uniquely minimizes OAR bin BED when rho_O < s_{O,k}*rho_T; increasing dispersion Q strictly reduces OAR bin BED when rho_O > s_{O,k}*rho_T; zero effect at rho_O = s_{O,k}*rho_T.
+
+H2b (Finite-Duration Incomplete-Repair Schedule-Specific Indifference Boundary):
+Under the exact O(n) dose-driven Markovian repair kernel with finite beam-on duration tau_i(lambda) = lambda*w_i/D_dot_i, Q_{T,eff}(lambda*w, t, D_dot) is nonlinear in lambda; projection onto fixed B*_T uses bracketed Brent root-finding (residual <= 1e-10 Gy) under explicit START-TO-START spacing t_i = (i - 1)*delta_t_start (max_i tau_i < delta_t_start). Using STRICT difference convention Delta_Q = Q(S_1_candidate) - Q(S_2_comparator) everywhere:
+  Delta_BED_O = BED_O(S_1) - BED_O(S_2) = -(s/rho_T)*Delta_Q_{T,eff} + (s^2/rho_O)*Delta_Q_tilde_{O,eff}.
+- If |Delta_Q_{T,eff}| > 1e-10 Gy^2: rho_{O,H2b}(S_1, S_2) = s * rho_T * (Delta_Q_tilde_{O,eff} / Delta_Q_{T,eff}) (flag UNIFORM_SIGN_ALL_POSITIVE_RHO_O if <= 0).
+- If |Delta_Q_{T,eff}| <= 1e-10 Gy^2: division prohibited; log NaN with flag SINGULAR_DENOMINATOR_NO_CROSSOVER; negative Delta_Q_tilde_{O,eff} < 0 proves BED_O(S_1) < BED_O(S_2) (S_1 spares OAR for all rho_O > 0; Gate 3 verified on distinct schedules: L2=4.3922 Gy, Delta_Q_T=0.0, Delta_Q_tilde_O=-13.6446 Gy^2).
+Evaluated across the frozen 3 x 3 matrix (front_loaded, back_loaded, alternating_hi_lo x {4, 6, 24} h) under provisional mechanistic test anchors plus ALL 108 rows archived in `h2b_sensitivity_surface_108rows.csv`.
+
+H3 (Dynamic Iso-TCP Rank Divergence & Future Phase 0 Gate 9 Fu et al. 2026 Acceptance Criterion):
+Under the hybrid impulse-ODE 3-compartment model, schedules matched to S_std at dynamic TCP_EoT (+/- 0.5%) diverge from static-BED rankings (Set-B median Spearman rho < 0.70 or > 20% top-decile static schedules leaving the dynamic Pareto front). Faithful reproduction of Fu et al. (2026; doi:10.1016/j.phro.2026.101003; anqif/opt_frac@2798c60, GPL-3.0; 8 non-zero days [1,8,9,10,11,12,15,16]) is NOT claimed at pre-registration; it is locked as a mandatory future Phase 0 Gate 9 acceptance criterion (< 1.0% relative TCP discrepancy via isolated external GPL-3.0 subprocess).
+
+H4 (Adaptive MPC — Single Site-Level IUT P-Value + Holm Across 4 Primary Safety Sites & 3 Non-GBM Confirmatory Efficacy Sites):
+- Explicit Claim-Scope & Primary vs. R = 50 Decision Rule (Zero Ambiguity):
+  1. FOUR SEPARATE SITE-SPECIFIC SAFETY CLEARANCE CLAIMS ARE PERMITTED across the 4 primary safety sites: **Site 1A HNSCC Pure OpenKBP**, **Site 2A NSCLC Belderbos 2005**, **Site 3 Prostate**, and **Site 4 GBM** (V = 2,000 paired virtual patients/site; all-four-sites global conjunction also reported; Site 1B HNSCC Hybrid Dysphagia and Site 2B NSCLC Huang 2012 execute as parallel exploratory H4 cohorts outside the 4-site confirmatory family).
+  2. LOCKED PRIMARY vs. R = 50 DECISION RULE: All confirmatory H4 safety (Holm-on-IUT) and 3-site efficacy (Holm-Wilcoxon) decisions are determined **EXCLUSIVELY** by the primary V = 2,000-patient cohort evaluated at the published MLE population NTCP parameters plus Level 2 patient-level susceptibility (sigma_pat = 0.08, sigma_logit = 0.40). The **R = 50 outer-epistemic population-parameter replicates** are strictly a **prespecified secondary sensitivity analysis** that **CANNOT alter, override, or rescue the primary MLE-based confirmatory decision** (all 50 replicates reported without selection).
+- Exact Site-Level IUT P-Value Construction (Unrounded log10-p Preserved for ALL Decisions; Empty-Set Omission for Prostate):
+  At each primary site s in {1A, 2A, 3, 4}, let M_s be its catastrophic CNS serial-OAR set (M_1A = {Cord, Brainstem}, M_2A = {Cord}, M_3 = empty set [Prostate], M_4 = {Brainstem, Optic Pathway}). Compute the unrounded float64 log10 site-level IUT p-value via `logcdf` (rounded ONLY for human display, NEVER for threshold comparisons):
+    * For M_s non-empty (1A, 2A, 4):
+        p_s^IUT = max( p_{C1,s}, p_{C2,s}, max_{m in M_s} p_{C3,m}, max_{m in M_s} p_{C4,m}, I_{veto,s} )
+    * For M_s empty (Site 3 Prostate — serial components explicitly omitted):
+        p_s^IUT = max( p_{C1,s}, p_{C2,s}, I_{veto,s} )
+  Constituent tests & exact validity guarantees:
+  (C1) Composite Relative Non-Inferiority (H_{0,C1,s}: Delta_s >= +0.02): One-sided fixed-stratum MaxSafe Tango **asymptotic score test** (G=3 Tier B: 667/668/665) or **unstratified Tango (1998) asymptotic score test** (G=1 OpenKBP). Asymptotic super-uniformity over the entire stratified null follows from Lindeberg-Feller CLT + Jensen's inequality (sigma_pooled^2 = sigma_strat^2 + sum_g w_g*(Delta_g - bar_Delta)^2 >= sigma_strat^2 => hat_sigma_MaxSafe^2 -> sigma_MaxSafe^2 >= sigma_strat^2).
+  (C2) Composite Absolute Computational Cap (H_{0,C2,s}: bar_p_{MPC,s} >= 0.12): **Hoeffding-conservative Binomial-tail p-value** p_{C2,s} = BinomCDF(K_{MPC,s}; V, 0.12) — finite-sample worst-case valid by Hoeffding (1956) Theorem 4 since k_crit = 200 <= V*0.12 - 1 = 239 (60x60 simplex grid corroboration: max = 0.2731% <= 0.625%).
+  (C3) Catastrophic Serial-OAR Relative Non-Inferiority (H_{0,C3,m}: Delta_{serial,m} >= +0.010, for m in M_s): Fixed-stratum MaxSafe Tango (Tier B) or unstratified Tango (1998) **asymptotic score test** (OpenKBP).
+  (C4) Catastrophic Serial-OAR Absolute Computational Cap (H_{0,C4,m}: bar_p_{MPC,serial,m} >= 0.015, for m in M_s): **Hoeffding-conservative Binomial-tail p-value** p_{C4,m} = BinomCDF(K_{MPC,serial,m}; V, 0.015) — finite-sample worst-case valid by Hoeffding (1956) Theorem 4 since k_crit = 16 <= V*0.015 - 1 = 29 (60x60 grid corroboration: max = 0.3673% <= 0.625%).
+  (Veto) Deterministic point-estimate veto I_{veto,s} = 1.0 (log10_p = 0.0) if hat_p_{MPC,s} > 0.10 OR (for any m in M_s) hat_Delta_{serial,m} > +0.005 OR hat_p_{MPC,serial,m} > 0.010; else 0.0.
+  Cross-Site Multiplicity & Explicit Scope of Error Guarantee: Apply Holm-Bonferroni step-down to the 4 unrounded site-level IUT p-values {p_1A^IUT, p_2A^IUT, p_3^IUT, p_4^IUT} at one-sided alpha = 0.025 (steps 0.00625, 0.008333, 0.0125, 0.025). Throughout every summary, diagram, and conclusion, the H4 safety error-control guarantee is explicitly qualified as: **Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998 asymptotic score tests); finite-sample Hoeffding-conservative for C2/C4**, corroborated at V = 2,000 via adversarial finite-sample stress checks (Gate 6 M=20,000 mixed-null FWER = 1.730% with vetoes / 1.985% pure p-values <= 2.5%). Narrowed conclusion: clearing H4-Safety establishes strictly that adaptive MPC did not materially increase simulated OAR constraint violations relative to static schedules while meeting computational violation caps under the modeled DGP—NOT clinical patient safety.
+- H4-Efficacy Family (3 Confirmatory Non-GBM Sites ONLY: Site 1A HNSCC Pure OpenKBP, Site 2A NSCLC Belderbos, Site 3 Prostate; two-sided alpha_FWER,efficacy = 0.05; Holm step 1 = 0.05/3 = 0.01667): Three two-sided paired Wilcoxon signed-rank tests on model-derived realized P+_indep,v(MPC) - P+_indep,v(Static) (NOT an observed clinical outcome).
+- GBM H4 Scope: SAFETY-ONLY CONFIRMATORY (included in 4-site Holm-on-IUT safety family); GBM P+_indep is strictly exploratory outside the 3-site confirmatory H4-Efficacy family.
+- Combined H4 Gatekeeper Rule (3 non-GBM sites: 1A, 2A, 3): Site-level combined success requires BOTH primary MLE-based Holm-on-IUT Safety clearance AND Efficacy clearance; safety failure strictly vetoes efficacy.
+
+[FOREKNOWLEDGE OF DATA OR EVIDENCE]
+Radio Option: "Authors' limited observation could not influence decisions"
+
+[EXPLANATION OF FOREKNOWLEDGE AND MANAGING UNINTENDED INFLUENCES]
+During protocol development and independent pre-registration auditing (including with AI assistance), the investigators reviewed published summary descriptions, clinical trial endpoints (Stupp 2005, GORTEC 2004-01, KROG 09-03, PROFIT), published NTCP parameterizations (including Huang et al. 2012 PMC3783997, Belderbos 2005 PMID:15890421, Dijkema 2010, Christianen 2012, Michalski 2010, Seppenwoolde 2003, Rancati 2010 PMC2833104, Martel 1998, Burman 1991), OpenKBP challenge partition counts (200 training cases), AND selected public source and test files from the upstream `anqif/opt_frac@2798c60` repository solely to verify published mathematical equations, parameter definitions, and the 8-fraction Figure 1(c) schedule structure. Faithful TCP replication of Fu et al. (2026) has NOT been executed or claimed prior to registration. Furthermore, raw experimental radiobiology archives (PIDE, STOREDB HRS/IRR, CLARIFi, Matsui 2019), raw OpenKBP 3D dose/contour files, and external clinical outcome cohorts have NOT been downloaded, inspected, or analyzed prior to registration; all prospective simulations, Bayesian posterior fits, schedule optimizations, Set B evaluations, and adaptive MPC runs will occur exclusively after OSF registration is locked.
+
+================================================================================
+TAB 3: RESEARCH DESIGN
+================================================================================
+
+[STUDY TYPE]
+Simulation study
+
+[INTENTION FOR CAUSAL INTERPRETATION]
+Indirect inference on causal relationship(s)
+
+[BLINDING OF EXPERIMENTAL TREATMENTS]
+No blinding is involved.
+
+[ADDITIONAL BLINDING DURING RESEARCH OR ANALYSIS]
+1. Set A vs. Set B Posterior Separation (independent draws from same fitted radiobiology posterior; NOT external clinical validation): Set-A candidate schedule_ids are cryptographically locked before Set B evaluation.
+2. Dual-Model MPC Encapsulation: Hidden Ground-Truth Virtual Patient parameters theta_v_true are strictly inaccessible to the MPC Controller.
+3. Calibration Holdout Isolation: Held-out folds in Protocol A (chronological expanding-window walk-forward) and Protocol C (grouped 5-fold CV) are masked until training convergence completes.
+
+[STUDY DESIGN]
+1. IMPLEMENTATION SCOPE DISCLOSURE:
+This preregistration package freezes the mathematical specification, six structured manifests, an executable Tier 1 restricted finite template benchmark enumerator (`rfie/search/tier1_lattice.py`), a complete 16-row prespecified two-level NTCP sensitivity framework (`rfie/stats/copula.py` + `level1_ntcp_implied_quantiles_16rows.csv`), a site-level IUT/Holm H4 OC module (`rfie/simulation/stratified_vp.py`), and a 7-gate standalone CPU float64 verification suite (`verify_rfie_v3_4_9a.py`). The 7/7 pass establishes numerical verification of the supplied tests and transformation logic — NOT clinical calibration, clinical validity of Belderbos/Huang for arbitrary schedules, or validation of the future production CUDA/MPC platform (planned Phases 0-5).
+
+2. SIX STRICTLY NON-POOLED CLINICAL CONFIGURATIONS (FIXED OBJECTIVE & CONSTRAINT DIMENSIONALITY; ZERO DOUBLE-COUNTING):
+- Site 1A — HNSCC Tier A1 Pure OpenKBP (6 NSGA-III obj: TCP_EoT + 4 OARs [Cord, Brainstem, Contralateral Parotid, Larynx] + OTT; Primary H4 Safety & Efficacy arm; UNSTRATIFIED i.i.d. uniform-with-replacement sampling from eligible OpenKBP cases).
+- Site 1B — HNSCC Tier A1+B Hybrid Dysphagia (7 NSGA-III obj: TCP_EoT + 5 OARs [Cord, Brainstem, Contralateral Parotid, Larynx, Christianen SPCM+SGL] + OTT; separate non-pooled front; exploratory H4 cohort).
+- Site 2A — NSCLC Belderbos 2005 RT-Alone/Sequential LKB Branch (6 NSGA-III obj: TCP_EoT + 4 OARs [Normal Lungs, Acute Esophagus Belderbos 2005 LKB tau=0.30, Cord, Pericardium] + OTT; Belderbos total cohort N=156 [74 RT-alone, 45 seq CRT, 37 conc CRT], LKB fitted to non-concurrent subgroup n=119 before any full-text exclusions; KROG 09-03 60 Gy/30 fx GTV & 44 Gy/22 fx PTV context; Tier B fixed 667/668/665 strata; Co-Primary Pareto/H1/W95/5 AND Primary Confirmatory H4 Site 2 Safety & Efficacy).
+- Site 2B — NSCLC Huang 2012 Physical Mean-Dose CRT Logistic Branch (6 NSGA-III obj: TCP_EoT + 4 OARs [Normal Lungs, Acute Esophagus Huang 2012 PMC3783997 n=374 physical mean-dose + ConChemo=1 logistic, analyst-selected cap tau=0.55, Cord, Pericardium] + OTT; Tier B fixed 667/668/665 strata; strictly parallel and NON-POOLED with Site 2A — NEVER multiplies Belderbos and Huang together in P+_indep; physical mean-dose risk model ONLY, NOT fractionation-sensitive; W_95/5 non-attainability result `UNATTAINABLE_BASELINE_GT_5PCT` at `16.38%`; per-stratum evaluation with empty Set-A sentinel `NO_FEASIBLE_CANDIDATE_FOUND` for Low-Sparing baseline `65.50% > 55%`; Co-Primary Parallel Pareto/H1 AND Parallel Exploratory H4 Cohort).
+- Site 3 — Localized Prostate (5 NSGA-III obj: TCP_EoT + 3 OARs [Rectum, Bladder contracture, Worst Femoral Head] + OTT; Primary H4 Safety & Efficacy arm; Tier B fixed 667/668/665 strata; NO ADT strictly matched to PROFIT; M_s empty -> serial terms omitted in p_s^IUT).
+- Site 4 — Glioblastoma (5 NSGA-III obj: TCP_EoT + 3 OARs [Brainstem, Optic Pathway, Normal Brain] + OTT; Primary H4 SAFETY-ONLY arm; Tier B fixed 667/668/665 strata; absolute TCP_EoT & P+_indep strictly exploratory/parametric).
+
+3. THREE PRINCIPAL EXPERIMENTAL LENSES BEYOND BASELINES:
+Arm 0 (Uniform 2.0 Gy/fx Mon-Fri Baselines); Lens 1 (Primary Unconstrained-BED Pareto; primary domain d_i <= 8.0 Gy, exploratory 8.0 < d_i <= 18.0 Gy + LQL OAR sensitivity); Lens 2 (Constant Tumour-BED: H2a complete repair & H2b finite-duration Brent root <= 1e-10 Gy); Lens 3 (Dynamic Iso-TCP +/- 0.5%).
+
+4. FU ET AL. (2026) BENCHMARK & GPL-3.0 LICENSE ISOLATION:
+Pre-registration includes ONLY an independent clean-room 6-state conservation structural prototype (`rfie/benchmarks/fu2026_structural_prototype.py`) — NOT claiming faithful Fu TCP replication. Planned core RFIE (`rfie/`) carries MIT License with zero GPL-3.0 code copied or linked; faithful Fu et al. (2026) reproduction against `anqif/opt_frac@2798c60` executes locally at Phase 0 Gate 9 strictly via an isolated external GPL-3.0 CLI subprocess.
+
+5. TIER 1 RESTRICTED FINITE TEMPLATE BENCHMARK SET (EXECUTABLE & HASH-VERIFIED IN GATE 2):
+Restricted finite template benchmark set (`rfie/search/tier1_lattice.py`, fixed D_dot=360 Gy/h, OTT<=56 d, n in [3,45]): 308,560 raw templates across Families 1A-1, 1A-2, and 1B -> 26,240 time-translation duplicates removed -> **282,320 unique canonical schedules** = **213,483 Primary (d_i <= 8.0 Gy)** + **68,837 Exploratory (8.0 < d_i <= 18.0 Gy)** (exact SHA-256 `272c3b719433e19ce6925e6f4591644f3c6b413778af419c921eba2cc3a538af` in `tier1_benchmark_manifest.json`). Tier 2 (NSGA-III + 800-cell MAP-Elites + CVXPY/HiGHS) and Tier 3 (DuckDB/Parquet ScheduleVault) execute in Phase 3.
+
+6. COMPLETE 16-ROW PRESPECIFIED TWO-LEVEL NTCP SENSITIVITY FRAMEWORK (`rfie/stats/copula.py` + `manifests/clinical_ntcp_registry.csv` + `level1_ntcp_implied_quantiles_16rows.csv`):
+Explicitly labeled a **prespecified two-level sensitivity framework (NOT a fitted joint posterior distribution)** using **MLE-centered, CI-/SD-/CV-width-informed truncated sensitivity approximations** (noting explicitly that for asymmetric published CIs such as Belderbos TD50 [41,60] Gy -> implied [37.50, 56.50] Gy and Belderbos n=0.69: published source 95% CI [0.18, 6.30] informs ONLY the estimated log-SD sigma_ln_n=0.906993 [NOT hard truncation limits], with actual hard support [0.05, 10.0] -> TruncatedLogNormal implied 2.5th-97.5th percentiles [0.11987, 3.98968], the MLE-centered approximation does not exactly reproduce asymmetric published endpoints; analytical AND empirical implied 2.5th/97.5th percentiles are archived for EVERY parameter across all 16 rows):
+- (a) Level 1 Outer Population Parameters (Shared across all V patients in outer replicate r; exact **6 + 1 + 9 = 16** source breakdown verified in Gate 6):
+  * **6 rows (`PUBLISHED_95CI`)**: Dijkema 2010 Parotid (n=1.0 `FIXED_AT_MLE`), Christianen 2012 Swallowing (fixed intercept), Seppenwoolde 2003 Lungs, Belderbos 2005 Esophagus (TD50/m TruncatedNormal, n TruncatedLogNormal), Huang 2012 Esophagus (fixed intercept), Michalski 2010 Rectum. Data-dictionary note: `PUBLISHED_95CI` applies to each row's active modeled parameters (`TD50`, `m` for contralateral parotid where `n=1.0 FIXED_AT_MLE`; `beta1`, `beta2` for logistic models where `p2` is `UNUSED_LOGISTIC`).
+  * **1 row (`PUBLISHED_SD_1D_68PCT_INTERVAL`)**: Rancati 2010 Larynx (QUANTEC PMC2833104 Table 1 reports 1D 68% intervals, NOT 95% CIs: `TD50=46.3+/-1.8`, `m=0.16+/-0.05`, `n=0.45+/-0.28`; original published SDs `1.8`, `0.05`, `0.28` preserved directly with explicit support truncation `[5,200]`, `[0.02,2.0]`, `[0.05,1.0]`).
+  * **9 rows (`PROVISIONAL_CV_ASSUMPTION`)**: Frozen `TruncatedNormal` with CV = 10% TD50 / 20% m,n (7 Burman rows) or CV = 15% TD50 / 25% m,n (`pericardium` Martel 1998, `optic_pathway` Mayo 2010), with exact numeric SDs, units, truncation limits, and implied 2.5th/97.5th quantiles archived in CSV.
+- (b) OAR Repair Half-Times T_1/2,O: Separately specified lognormal prior assumptions (`T_half_O_med_h`, `T_half_O_sigma_ln`, implied q025/q975 frozen numerically; NOT from NTCP CIs).
+- (c) Cross-Parameter Correlations: Prespecified 4K x 4K copula sensitivity scenarios (all 18 assembled 20x20 matrices strictly PD, min_eig = 0.283772; empirical N=20,000 max corr err = 0.02031; NOT empirically estimated from patient data).
+- (d) Level 2 Inner Patient-Level Susceptibility (`PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION`, independent of population CIs/SDs/CVs): Correlated normal scores (rho_pat in {0, 0.25, 0.50}, min_eig >= 0.50; empirical 5x5 max corr err = 0.0083): LKB multiplicative TD50 shift exp(sigma_pat*Z_{pat,o,v}) (sigma_pat=0.08 primary, swept {0, 0.08, 0.15}); Logistic **random intercept ONLY** -sigma_logit*Z_{pat,o,v} (sigma_logit=0.40 primary, swept {0, 0.40, 0.80}; ZERO unsupported logistic random slopes).
+
+[RANDOMIZATION]
+Deterministic fixed PRNG seeds: NSGA-III/MAP-Elites (42, 101, 202, 303, 404); Set A (202601); Set B (202602); H4 per-site blinded pilot (2026030, strictly discarded); H4 confirmatory virtual patients (2026031, Common Random Numbers); verification suite (2026).
+
+================================================================================
+TAB 4: SAMPLING
+================================================================================
+
+[DATA COLLECTION PROCEDURES]
+Six complete, zero-placeholder structured pre-registration manifests in `manifests/`:
+1. `manifests/tumor_kinetics_priors.csv`: 34-row freeze of all ODE constants & priors with explicit `bound_semantics` (`HARD_TRUNCATION`, `FIXED_CONSTANT`, `EXACT_SIMPLEX`), explicit `TruncatedLogNormal` for site alpha_S and rho_T, exact prior median `rho_clon = 1.0e6 cells/cm^3`, and `PROVISIONAL_MECHANISTIC_ASSUMPTION` vs `LITERATURE_INFORMED` tags.
+2. `manifests/site_tumor_provenance.csv`: Fully closed 4-site clinical context manifest (HNSCC GORTEC 2004-01 Tao 2020 LRP HR 1.13 [0.64-1.98] med FU 60.5 mo; NSCLC KROG 09-03 60 Gy/30 fx GTV & 44 Gy/22 fx PTV, 2-yr LTC 58.3% / 5-yr LTC 50.7%; Prostate PROFIT NO ADT 5-yr BCFFS 85%; GBM Stupp 2005 2-yr OS 26.5%/10.4% & med PFS 6.9/5.0 mo).
+3. `manifests/clinical_ntcp_registry.csv`: Complete 16-row, 60-column structured numeric registry freezing exact Level 1 MLE-centered sensitivity approximations, SDs, truncation limits, units, AND analytical implied 2.5th/97.5th quantiles for ALL 16 rows (**6 `PUBLISHED_95CI` + 1 `PUBLISHED_SD_1D_68PCT_INTERVAL` [Rancati 2010, exact SDs 1.8/0.05/0.28] + 9 `PROVISIONAL_CV_ASSUMPTION`**), corrected Belderbos cohort breakdown (total N=156; non-concurrent LKB subgroup n=119 before any full-text exclusions), and explicit Huang physical mean-dose risk model scope (`tau=0.55` analyst-selected cap based on synthetic Tier B predictions).
+4. `manifests/openkbp_release_manifest.json`: OpenKBP synthetic-plan benchmark (200 training cases with dose, N_min >= 100 eligible; pre-access boundary respected; actual dataset ingestion & contour audit occur post-registration at Phase 1 Gate 10).
+5. `manifests/tier_b_synthetic_dvhs.json`: Exact frozen 20-bin synthetic parametric archetypes (36 vectors, NOT patient data) for Tier B sites ONLY.
+6. `manifests/fu2026_benchmark_freeze.json`: Pinned `anqif/opt_frac@2798c60` (GPL-3.0), verified upstream parameters, GPL-3.0 subprocess isolation, and Phase 0 Gate 9 acceptance rule.
+
+Evidence-domain isolation (in_vitro, in_vivo, human_clinical never pooled) and two-tier deduplication remain enforced.
+
+[SAMPLE SIZE]
+- Configurations: 6 strictly non-pooled configurations across 4 cancer sites (Site 1A HNSCC Pure [6 obj], Site 1B HNSCC Hybrid [7 obj], Site 2A NSCLC Belderbos RT [6 obj], Site 2B NSCLC Huang 2012 physical mean-dose CRT [6 obj], Site 3 Prostate [5 obj], Site 4 GBM [5 obj]).
+- Tier 1 Restricted Finite Template Benchmark Set: 308,560 raw -> 26,240 duplicates removed -> **282,320 unique canonical schedules** (**213,483 Primary <= 8.0 Gy** + **68,837 Exploratory > 8.0 Gy**).
+- Tier 2 NSGA-III: P=512 x up to 400 gen x 5 seeds = up to 1,024,000 evals/lens/configuration; MAP-Elites 800 cells, 200,000 evals.
+- Posterior draws (from fitted Phase 4 radiobiology posterior): Set A (>= 1,000 ESS) and Set B (>= 1,000 ESS, expandable to 2,000 if derived-event MCSE > 0.010).
+- H4 Adaptive MPC: V = 2,000 paired virtual patients/site across 4 primary safety sites (Site 1A HNSCC Pure OpenKBP: unstratified i.i.d. uniform-with-replacement; Tier B Site 2A NSCLC Belderbos, Site 3 Prostate, Site 4 GBM: fixed 667/668/665 strata; 8,000 primary MLE pairs + R = 50 secondary outer-epistemic sensitivity cohorts; 3 non-GBM sites [1A, 2A, 3] in confirmatory H4-Efficacy; GBM safety-only confirmatory; Site 1B Hybrid and Site 2B NSCLC Huang run as parallel exploratory H4 cohorts).
+
+[SAMPLE SIZE RATIONALE]
+All operating characteristics corroborated directly in Gate 6 (`rfie/simulation/stratified_vp.py`):
+1. Site-Level IUT + Holm Across 4 Primary Safety Sites (Adversarial Mixed-Null Corroboration, M = 20,000): Under 4 DIFFERENT simultaneous constituent nulls across the 4 primary sites (1A C1 null, 2A C3 serial null, 3 C2 absolute-cap null, 4 C4 serial-cap null), empirical FWER = 1.730% (with vetoes) and 1.985% (pure IUT p-values) <= 2.5% (explicitly qualified: Asymptotic FWER <= 2.5% for C1/C3; finite-sample Hoeffding-conservative for C2/C4).
+2. Hoeffding-Conservative Binomial-Tail Absolute Caps (Hoeffding 1956 Theorem 4 + 60x60 Grid Numerical Corroboration):
+   - C2 Composite (p_0 = 0.12, k_crit = 200 <= 239): Hoeffding worst-case upper bound = 0.2731% <= 0.625% (60x60 grid corroboration = 0.2731%); favorable power at mean 8% = 99.94% (hom) / 99.95% (strat).
+   - C4 Serial (p_0 = 0.015, k_crit = 16 <= 29): Hoeffding worst-case upper bound = 0.3673% <= 0.625% (60x60 grid corroboration = 0.3673%); favorable power at mean 0.5% = 97.33% (hom) / 97.35% (strat).
+3. Tier B Fixed-Stratum MaxSafe Tango Asymptotic Score Stress Checks (M = 15,000/scenario, alpha_1 = 0.00625):
+   - C1 Composite (d_0 = +0.02): All 5 boundary-null profiles <= 0.56% vs 0.625%; heterogeneous power at Delta=0 is ~96.4% (4% disc) and ~85.1% (6% disc).
+   - C3 Serial (d_0 = +0.010): All 5 boundary-null profiles (including ultra-sparse p_01=0 [0.160%-0.167%]) <= 0.473% vs 0.625%; heterogeneous power at Delta=0 is 95.75% (0.8% disc) and 86.70% (1.2% disc).
+4. Synthetic OpenKBP Sampling-Design Proxy OC (Illustrative 150-Case Pool Sampled Uniformly w/ Replacement; NOT Raw OpenKBP Data; M = 5,000, V = 2,000): Unstratified Tango (1998) asymptotic score test yields C1 composite power 96.76% (boundary null 0.620%) and C3 serial power 96.20% (boundary null 0.400%). Actual OpenKBP dataset ingestion & audit remain post-registration Phase 1 Gate 10.
+5. H4 Efficacy Conditional Effect-Size Sensitivity (M = 2,500, V = 2,000, 3-site Holm alpha_1 = 0.01667, assumed delta = +0.02, sigma_delta = 0.08): 100.0% across Normal, Student-t(5), and Skew-Normal(4) (conditional effect-size sensitivity check, NOT full MPC DGP simulation).
+6. Per-Site Blinded-Pilot Escalation (V_pilot = 300, seed 2026030, strictly discarded; cap V_max = 5,000; Delta_NI unchanged): sites failing >= 80% power at V_max = 5,000 flagged UNDERPOWERED_AT_VMAX_5000_EXPLORATORY.
+
+[STARTING AND STOPPING RULES]
+1. PRE-REGISTRATION CPU FLOAT64 GATES (ALL 7 CPU GATES PASSED UNDER PINNED ENVIRONMENT `numpy==1.26.3`, `scipy==1.12.0`, seed=2026; bit-identical JSON/CSV under pinned versions, and tolerance-bounded across newer Python 3.13 / NumPy 2.x / SciPy 1.14+ releases: Level 1 empirical-vs-analytical tail relative gap < 5.0% [observed max 2.714%], copula max corr err < 0.025, Holm-IUT mixed-null FWER <= 2.5%):
+   Gate 1 (O(n) repair kernel + scaling ID, 0 warnings, diff=0.0); Gate 2 (H2a 10,000/10,000 + Tier 1 enumerator hashing 282,320 unique schedules); Gate 3 (H2b 3x3 Brent roots <= 1.14e-13 Gy + Q(S1)-Q(S2) singularity Delta_Q_tilde_O = -13.6446 Gy^2 + 108-row CSV); Gate 4 (All-4-site Hybrid ODE from `tumor_kinetics_priors.csv`, conservation <= 2.2e-16, RK4 <= 1.8e-12); Gate 5 (Dual-N0 W_95/5 across Primary Biophysical N0 [Prostate 0.8594, NSCLC Branch 2A Belderbos 0.5706, NSCLC Branch 2B Huang CRT W_95/5 non-attainability UNATTAINABLE_BASELINE_GT_5PCT at 16.38%, GBM 0.9205] & Arm B N0=1e7 + IndRep detector); Gate 6 (Site-level IUT Holm 4-site mixed-null FWER=1.730%<=2.5%, Hoeffding-conservative C2/C4 corroboration, C1/C3 MaxSafe Tango stress incl. ultra-sparse p_01=0, synthetic OpenKBP sampling-design proxy OC, ALL 16 NTCP registry rows [exact 6+1+9 counts, Rancati SD=0.28 preserved, analytical & empirical 2.5th/97.5th quantiles archived in `level1_ntcp_implied_quantiles_16rows.csv`] + ALL 6 non-pooled site configs verified, Two-Level Hierarchical 2,000-VP Smoke Test w/ unrounded float64 log10_p=-11.755202 [Prostate M_s empty; random dose proxy, NOT MPC validation], Two-Level Sensitivity Copula empirical err=0.02031/0.0083); Gate 7 (Clean-room 6-state prototype 3.00e-16).
+2. LOCAL PHASE 0/2 PRE-OPTIMIZATION GATES (WINDOWS 11 RTX 4060):
+   Gate 8 (CPU float64 vs CUDA GPU parity < 1e-5); Gate 9 (Isolated external GPL-3.0 subprocess reproduction of `anqif/opt_frac@2798c60` Figure 1(c) < 1.0% relative TCP discrepancy); Gate 10 (OpenKBP download & complete-contour audit).
+3. OPTIMIZATION & CONFIRMATORY STOPPING RULES:
+   Tier 1 completes 100% of 282,320 unique benchmark schedules; Tier 2 NSGA-III runs min 100 / max 400 gen (early stop if normalized hypervolume gain < 1e-4 over 50 gen across all 5 seeds); Set B and H4 confirmatory runs are single-shot with zero optional stopping.
+
+================================================================================
+TAB 5: VARIABLES
+================================================================================
+
+[MANIPULATED VARIABLES]
+All internal clocks hours, doses Gy, dose rates Gy/h, alpha Gy^-1, beta Gy^-2, rho Gy, repair rates h^-1.
+1. Dose d_i: Discrete 0.25 Gy grid — Primary {0.50..8.00} Gy (+0.0 Gy rest); Exploratory {8.25..18.00} Gy.
+2. Active fractions n in [3, 45]; OTT in [1.0, 56.0] days.
+3. Timing (never interchanged): Start-to-start delta_t_start,i = t_{i+1} - t_i (H2b); End-to-start gap delta_t_gap,i = t_{i+1} - (t_i + tau_i) (>= 4.0 h general; outpatient Mon-Fri 08:00-18:00, beam-off <= 18:30, unique calendar day, gap >= 23.0 h).
+4. Target dose rate D_dot_i in {60, 180, 360, 720, 1440} Gy/h (baseline 360 Gy/h; OAR bin rate s_{O,k}*D_dot_i).
+5. Lens (Unconstrained Pareto, Constant-BED, Dynamic Iso-TCP), Survival kernel (exact LQ; LQL/USC/IndRep with G_eff flag), DVH tier (OpenKBP Tier A1 / Tier B frozen 20-bin), Control policy (Static vs MPC).
+
+[MEASURED VARIABLES]
+1. Model-Conditional End-of-Treatment TCP_EoT = exp(-(N_S(t_end+) + N_R(t_end+) + N_H(t_end+))).
+2. Exact LKB nonlinear order: per-bin BED_{O,k} -> EQD2_{O,k} -> gEUD_O -> Phi.
+3. Complete 16-Row Site-Organ Endpoint-Specific OAR Registry & Thresholds tau_O (`manifests/clinical_ntcp_registry.csv`, all 16 rows numerically complete with archived implied 2.5th/97.5th quantiles):
+   - Site 1A HNSCC Pure OpenKBP (6 obj) & Site 1B HNSCC Hybrid Dysphagia (7 obj, separate non-pooled): Spinal Cord (CAT_SERIAL_1, tau=0.01, D0.03cc<=50 Gy); Brainstem (CAT_SERIAL_2, tau=0.01, D0.03cc<=54 Gy); Contralateral Parotid single-gland (Dijkema 2010 TD50=39.9 [37.3-42.8], m=0.40 [0.34-0.51], n=1.0 fixed, tau=0.25); Larynx (Rancati 2010, PUBLISHED_SD_1D_68PCT_INTERVAL: TD50=46.3+/-1.8, m=0.16+/-0.05, n=0.45+/-0.28 [exact source SD=0.28 preserved, support [0.05,1.0]], tau=0.25); Site 1B ONLY Swallowing SPCM+SGL (Christianen 2012 logistic, tau=0.35, raw Gy & EQD2; extrapolative outside ~2 Gy/fx).
+   - Site 2A NSCLC Belderbos 2005 RT-Alone/Sequential LKB Branch (6 obj; KROG 09-03 60 Gy/30 fx GTV & 44 Gy/22 fx PTV; Primary H4 Site 2): Normal Lungs (Seppenwoolde 2003, tau=0.20); Acute Esophagus Belderbos 2005 LKB (total N=156 [74 RT-alone, 45 seq CRT, 37 conc CRT]; LKB fitted to non-concurrent subgroup n=119 before any full-text exclusions; TD50=47 [41-60], m=0.36 [0.25-0.55], n=0.69 [source 95% CI 0.18-6.30 -> width estimator sigma_ln_n=0.906993; actual hard support 0.05-10.0; implied q025-q975 0.11987-3.98968] TruncatedLogNormal, tau=0.30); Spinal Cord (CAT_SERIAL_3, tau=0.01); Pericardium (Martel 1998, tau=0.05; Gagliardi 1996 cardiac mortality audited strictly separately).
+   - Site 2B NSCLC Huang 2012 Physical Mean-Dose CRT Logistic Branch (6 obj; strictly parallel, NEVER pooled with 2A): Normal Lungs (Seppenwoolde 2003, tau=0.20); Acute Esophagus Huang et al. 2012 PMC3783997 combined n=374 (237 WashU + 137 RTOG 93-11; physical mean-dose + ConChemo=1 logistic model ONLY — NOT fractionation-sensitive; analyst-selected cap tau=0.55 based on synthetic Tier B predictions 35.42%/50.50%/65.50%; per-stratum Low-Sparing baseline-infeasibility & empty Set-A rules frozen); Spinal Cord (CAT_SERIAL_3, tau=0.01); Pericardium (Martel 1998, tau=0.05).
+   - Site 3 Prostate (5 obj; M_s empty): Rectum G>=2 late bleeding >=2 yr (Michalski 2010, tau=0.15); Bladder contracture >=2 yr (Burman, tau=0.15); Worst Femoral Head necrosis (Burman, tau=0.05 + V_50Gy,EQD2 < 5% at rho=3).
+   - Site 4 GBM (5 obj): Brainstem (CAT_SERIAL_4, tau=0.01); Optic Pathway RION (CAT_SERIAL_5, tau=0.01 + hard D_max_EQD2 <= 55 Gy); Normal Brain necrosis (Burman/Lawrence, tau=0.05).
+4. H4 Outcomes: Composite simulated constraint violation B_v in {0,1}; disaggregated B_{v,serial,m} (5 CNS serial endpoints); unrounded float64 site-level IUT log10_p_iut; model-derived P+_indep,v.
+
+[INDICES]
+1. Independence-based index P+_indep = TCP_EoT * prod_O(1 - NTCP_O) computed separately within each of the 6 non-pooled configurations (NSCLC Branch 2A multiplies Belderbos once; Branch 2B multiplies Huang once — ZERO double-counting); Frechet lower bound P+_lower; secondary utility U_weighted. Raw TCP/NTCP ratios banned.
+2. Exact W_95/5 Solver (verified under BOTH Primary Biophysical N0 and Arm B Fixed N0=1e7 in Gate 5): Fixed D_dot_i & fixed end-to-start gaps; limiting envelope NTCP_max(lambda) = max_O NTCP_O(lambda); explicit zero-dose baseline risk check first (if NTCP_max(0) > 0.05, emit W_95/5 non-attainability result `UNATTAINABLE_BASELINE_GT_5PCT` — Branch 2B Huang 2012 CRT = 16.38% > 5%, no numerical W_95/5 exists); W_95/5 = lambda(NTCP_max=0.05)/lambda(TCP_EoT=0.95).
+3. MAP-Elites 800 cells: Dose Gini [0,1] (10 bins), Front-Loading [0,1] (10 bins), Max End-to-Start Gap [4,196] h (7 bins) + Bin 8 overflow.
+
+================================================================================
+TAB 6: ANALYSIS PLAN
+================================================================================
+
+[STATISTICAL MODELS]
+1. EXACT O(n) DOSE-DRIVEN MARKOVIAN LEA-CATCHESIDE REPAIR KERNEL:
+   dM/dt = D_dot(t) - mu*M(t) (M(0)=0), dQ_eff/dt = 2*D_dot(t)*M(t), mu = ln(2)/T_1/2 (h^-1). Masked expm1 Taylor for |x|<1e-4 (0 warnings; Gate 1 diff=0.0).
+2. FOUR EXECUTABLE SURVIVAL MODELS & COMPARTMENT SCALING:
+   Exact O(n) LQ; Guerrero-Li LQL, Park USC (C^0/C^1), conditional Joiner IndRep (all with explicit approximate G_eff,i flags).
+3. COMPLETE HYBRID IMPULSE-ODE 3-COMPARTMENT TUMOUR MODEL & HARD-TRUNCATED PRIORS (`manifests/tumor_kinetics_priors.csv`):
+   State y(t) = (N_S, N_R, N_H, N_D) + M_T(t), clocks hours. N_0 = clip(rho_clon * V_0, 1e6, 1e9) [rho_clon ~ 10^Uniform(5,7), median 1.0e6]; Dirichlet(6.5,1.5,2.0); K_cap = 10*N_0 (provisional); inter-fx ODE strictly across end-to-start gap [t_{i-1}^end, t_i] (beam-on frozen; event-split RK4 at t=T_k, dt_sub<=0.25 h); discrete kill jump at beam-off t_i^end; V_true(t) with eta_D=1.0. All bounds in `tumor_kinetics_priors.csv` are HARD TRUNCATION LIMITS.
+4. COMPLETE 16-ROW PRESPECIFIED TWO-LEVEL NTCP SENSITIVITY FRAMEWORK (`rfie/stats/copula.py`; NOT a fitted joint posterior):
+   All 16 registry rows carry frozen numeric MLE-centered, CI-/SD-/CV-width-informed Level 1 sensitivity approximations (**6 `PUBLISHED_95CI` + 1 `PUBLISHED_SD_1D_68PCT_INTERVAL` [Rancati 2010, exact source SDs 1.8/0.05/0.28] + 9 `PROVISIONAL_CV_ASSUMPTION`**; analytical & empirical implied 2.5th/97.5th quantiles archived in `level1_ntcp_implied_quantiles_16rows.csv`) + separate lognormal T_1/2 assumptions + prespecified 4K x 4K copula scenarios (shared across cohort r), strictly separated from Level 2 provisional inner patient susceptibility (LKB TD50 multiplier sigma_pat; Logistic random intercept ONLY sigma_logit, zero unsupported random slopes; rho_pat in {0, 0.25, 0.50}).
+5. PLANNED CALIBRATION (PHASE 4), NSGA-III (PHASE 3) & ADAPTIVE MPC (PHASE 4):
+   Protocol A (Expanding-Window Chronological Walk-Forward) + Protocol C (Grouped 5-Fold CV) + Grouped Bayesian Stacking (Yao 2018); NSGA-III (P=512, Das-Dennis, SBX/PM, 100-400 gen, 5 seeds); H4 MPC synthetic channels (10% MCAR missing) + independent factorized Student-t(df=4) particle filter (P=2,000, scale SD/sqrt(2), Liu-West a=0.98) + non-additive cumulative OAR recalculation from t=0 to t_end.
+
+[TRANSFORMATIONS]
+Internal clocks hours, doses Gy, dose rates Gy/h; log-space survival; unrounded float64 log10-space p-values (`logcdf`) preserved for all statistical decisions (rounded only for display); Dirichlet simplex; Student-t scale sigma_t = SD/sqrt(2); per-bin BED->EQD2 strictly before gEUD; Christianen & Huang 2012 reported under both raw physical Gy (primary) and uncalibrated EQD2 sensitivity.
+
+[INFERENCE CRITERIA]
+1. H1b (Sites 1A, 1B, 2A, 2B [per stratum], 3; GBM Exploratory): P_SetB(E_H1b | data) > 0.95 with MCSE <= 0.010, audited across 6 non-crossed operating-point scenarios + Arm A clipping rule + empty Set-A sentinel (`NO_FEASIBLE_CANDIDATE_FOUND` -> NOT CONFIRMED).
+2. H1a (Per Configuration): P_SetB(Union_{j=1..K_eff} D_j | data) > 0.95 (MCSE <= 0.010; individual P_SetB(D_j) reported; zero post-Set-B winner selection; K_eff == 0 -> `EMPTY_SETA_CANDIDATE_SET`, NOT CONFIRMED).
+3. H2a & H2b: H2a zero violations > 1e-10; H2b full 3x3 matrix + 108-row CSV + consistent Q(S1)-Q(S2) distinct-schedule singularity verified.
+4. H3: Dynamic rank divergence (Set-B rho < 0.70 or > 20% top-decile leaving dynamic front); faithful Fu 2026 replication deferred strictly to Phase 0 Gate 9 isolated GPL-3.0 subprocess (< 1.0% relative TCP discrepancy).
+5. H4 (Primary MLE-Based Site-Level IUT + Holm Across 4 Primary Safety Sites & 3 Non-GBM Confirmatory Efficacy Sites; V = 2,000/site):
+   - Primary vs. R = 50 Rule: Primary confirmatory H4 decisions are locked exclusively to published MLE population NTCP parameters + Level 2 patient susceptibility. R = 50 outer-epistemic replicates are strictly a secondary sensitivity analysis and CANNOT alter the primary decision.
+   - Primary Safety Family (4 sites: 1A HNSCC Pure OpenKBP, 2A NSCLC Belderbos, 3 Prostate [M_s empty], 4 GBM; site-specific clearance permitted; global conjunction also reported; Sites 1B Hybrid & 2B NSCLC Huang run as parallel exploratory H4 cohorts):
+     Compute unrounded float64 log10(p_s^IUT) — taking max over (p_C1, p_C2, max_{m in M_s} p_C3,m, max_{m in M_s} p_C4,m, I_veto) when M_s is non-empty, and max(p_C1, p_C2, I_veto) when M_s is empty (Prostate, serial terms omitted) — where p_C1,s and p_C3,m are MaxSafe Tango / unstratified Tango (1998) asymptotic score p-values, p_C2,s and p_C4,m are Hoeffding-conservative Binomial-tail p-values, and I_veto,s = 1.0 if any deterministic veto fails. Apply Holm-Bonferroni to the 4 unrounded site-level IUT p-values at alpha = 0.025 (steps 0.00625, 0.008333, 0.0125, 0.025). Explicit error-control qualification: **Asymptotic FWER <= 2.5% for C1/C3; finite-sample Hoeffding-conservative for C2/C4**, corroborated at V = 2,000 via finite-sample stress checks.
+   - Efficacy Family (3 non-GBM confirmatory sites ONLY: 1A, 2A, 3; two-sided alpha_FWER = 0.05, Holm step 1 = 0.01667): 3 paired Wilcoxon tests on model-derived P+_indep,v (GBM efficacy strictly exploratory).
+   - Combined H4 Gatekeeper (3 non-GBM sites): Site success requires BOTH primary MLE Holm-on-IUT Safety clearance AND Efficacy clearance; safety failure vetoes efficacy. GBM is safety-only confirmatory.
+
+[DATA INCLUSION AND EXCLUSION]
+Photon-baseline in-vitro curves with valid DOI/units/checksum; OpenKBP training cases (out of 200) passing complete-contour audit; frozen Tier B archetypes. Summary SF2 superseded by full curves via experiment_identity_key; exact duplicates removed via record_content_hash. ScheduleVault retains 100% of evaluated feasible and rejected schedules.
+
+[MISSING DATA]
+Zero silent imputation or fabrication. Unfetchable archives halt and emit MANUAL_DOWNLOAD_MANIFEST.md. Variance decomposed as sigma_obs^2 = sigma_meas^2 + tau_assay^2. H4 10% MCAR weekly missing observations skip particle-filter update without patient attrition. NaN/Inf triggers hard failure.
+
+[OTHER PLANNED ANALYSIS]
+High-dose (8-18 Gy) OAR LQL sensitivity; 6 non-crossed operating-point scenarios (Arm A with clipping rule; Arm B fixed N_0); R = 50 secondary outer-epistemic sensitivity replicates (all 16 registry rows mapped numerically; cannot alter primary H4 decision) and Level 2 susceptibility sweeps (sigma_pat in {0, 0.08, 0.15}, sigma_logit in {0, 0.40, 0.80}, rho_pat in {0, 0.25, 0.50}); independent-per-organ Tier B geometry sensitivity; Global Sobol/Morris audits; Site 1B Hybrid & Site 2B NSCLC Huang parallel exploratory H4 cohorts (incl. descriptive non-worsening-only sensitivity for Low-Sparing Branch 2B); GBM exploratory H4 efficacy; Gagliardi cardiac mortality & Burman late esophageal stricture audits; U_weighted +/- 50% sweeps; negative-result reporting.
+
+================================================================================
+TAB 7: OTHER
+================================================================================
+
+[CONTEXT AND ADDITIONAL INFORMATION]
+1. Ethics & Governance: Uses exclusively publicly accessible literature, OpenKBP synthetic benchmark (CC-BY-4.0), and synthetic virtual patients; applicable institutional ethics determinations and dataset terms complied with prior to download.
+2. Non-Clinical Disclaimer: All identified schedules and MPC policies are strictly hypothesis-generating computational candidates, NOT clinically validated prescriptions.
+3. Open Science & Licensing Isolation: OSF CC-BY 4.0 governs registered protocol documentation; planned core GitHub RFIE repository (`rfie/`) carries MIT License with external GPL-3.0 `anqif/opt_frac@2798c60` isolated strictly as a separate subprocess harness; Zenodo DOI minted at Phase 6.
+4. Protocol v3.4.9a Targeted Final Provenance & Uncertainty Revisions: (1) Corrected Belderbos et al. (2005, PMID:15890421) sample provenance to distinguish total cohort N=156 (74 RT-alone, 45 sequential CRT, 37 concurrent CRT) from the non-concurrent LKB fitting subgroup (n=119 before any full-text exclusions; exact analytic N verified from full text at Phase 1); (2) Reclassified Huang Branch 2B's `tau_esoph,CRT = 0.55` strictly as an analyst-selected computational feasibility cap based on Huang-predicted probabilities on synthetic Tier B archetypes (35.42% / 50.50% / 65.50% — model predictions, NOT observed clinical event rates) and framed Huang's `16.38%` zero-dose risk explicitly as a W_95/5 non-attainability result (`UNATTAINABLE_BASELINE_GT_5PCT`); (3) Defined explicit per-stratum evaluation and empty Set-A rules (`NO_FEASIBLE_CANDIDATE_FOUND` -> NOT CONFIRMED without vetoing High/Moderate strata, plus descriptive non-worsening sensitivity) for Low-Sparing Branch 2B baseline infeasibility; (4) Classified Branch 2B consistently as an externally transported physical mean-dose risk model (NOT a fractionation-sensitive temporal toxicity model); (5) Corrected Rancati 2010 `HNSCC__larynx` from `PUBLISHED_95CI` to `PUBLISHED_SD_1D_68PCT_INTERVAL`, preserving its exact original source SDs (`TD50=1.8`, `m=0.05`, `n=0.28`) with documented `[0.05, 1.0]` support truncation, and updated the exact Level 1 source breakdown everywhere to **6 + 1 + 9 = 16**; and (6) Labeled all Level 1 distributions explicitly as MLE-centered, CI-/SD-/CV-width-informed truncated sensitivity approximations and archived exact analytical & empirical 2.5th/50th/97.5th percentiles for EVERY parameter across all 16 rows in `manifests/clinical_ntcp_registry.csv`, `rfie_v3_4_9a_verification_results.json`, and `level1_ntcp_implied_quantiles_16rows.csv`.
+5. Protocol v3.4.9a Final Maintenance Revisions: (a) Explicitly separated Belderbos (2005) volume-parameter n=0.69 metadata across `manifests/clinical_ntcp_registry.csv` (new `outer_p2_source_vs_support_note` column), `rfie/stats/copula.py`, protocol, and PDF so the published source 95% CI [0.18, 6.30] (used strictly to estimate sigma_ln_n = 0.906993) is never confused with the actual hard truncation support [0.05, 10.0] (implied 2.5th-97.5th percentiles [0.11987, 3.98968]); (b) Added empirical OAR repair half-time quantiles (`T_half_q025_emp_h`, `T_half_q50_emp_h`, `T_half_q975_emp_h`) to `level1_ntcp_implied_quantiles_16rows.csv` for all 16 rows (asserted in Gate 6) so the CSV is completely self-contained; and (c) Reinforced prominently that Branch 2A Belderbos primary H4 clearance is a model-conditional safety result under cross-cohort extrapolation (non-concurrent LKB applied to KROG CRT context), NOT validated concurrent-CRT toxicity prediction.
+6. Protocol v3.4.9a Final OSF-Lock Polish: (a) Qualified exact bit-identity strictly to the pinned reference environment (`numpy==1.26.3`, `scipy==1.12.0`, seed=2026) and locked explicit stochastic acceptance tolerances across library versions, including an automated Gate 6 `< 5.0%` relative empirical-vs-analytical tail assertion across all active parameters (`p0`, `p1`, `p2`, `T_half`) of all 16 registry rows (observed global max 2.714%); (b) Verified via AST inspection that `verify_rfie_v3_4_9a.py` and `rfie/` depend strictly on Python stdlib + `numpy` + `scipy` (zero `pandas`/`matplotlib`/`reportlab` runtime imports) and documented optional external tools in `requirements.txt`; (c) Added explicit data-dictionary notes explaining that `PUBLISHED_95CI` governs the active modeled parameters on rows where `p2` is `FIXED_AT_MLE` (parotid) or `UNUSED_LOGISTIC` (swallowing, Huang); and (d) Updated all supplementary PDF table headers to high-contrast bold white text.
+7. Lead Investigator: Dr. Vishnu Alagarsamy, MD (Radiation Oncology) — ORCID: 0009-0006-1420-9042 | GitHub: https://github.com/drvishnua.

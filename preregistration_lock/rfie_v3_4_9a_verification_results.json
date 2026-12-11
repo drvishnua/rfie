@@ -1,0 +1,1276 @@
+{
+  "protocol_version": "RFIE_v3.4.9a",
+  "gates": {
+    "gate1_repair_kernel": {
+      "zero_dose_warnings": 0,
+      "Q_markov": 159.88795839369695,
+      "abs_diff": 0.0,
+      "proportional_dvh_scaling_identity_max_err": 2.842170943040401e-14,
+      "elapsed_sec": 0.007,
+      "pass": true
+    },
+    "gate2_h2a_and_tier1_enumerator": {
+      "h2a_10000_random_pass": true,
+      "tier1_manifest_file": "tier1_benchmark_manifest.json",
+      "tier1_raw_generated": 308560,
+      "tier1_time_translation_duplicates_removed": 26240,
+      "tier1_unique_primary_le_8Gy": 213483,
+      "tier1_unique_exploratory_gt_8Gy": 68837,
+      "tier1_unique_combined_total": 282320,
+      "tier1_canonical_set_sha256": "272c3b719433e19ce6925e6f4591644f3c6b413778af419c921eba2cc3a538af",
+      "elapsed_sec": 11.283,
+      "pass": true
+    },
+    "gate3_h2b_complete": {
+      "difference_convention": "Delta_Q = Q(S1_candidate) - Q(S2_comparator)",
+      "matrix_3x3_provisional_anchors": {
+        "front_loaded": {
+          "dt_4h": {
+            "lambda_star": 1.90898871,
+            "bed_err": 7.105427357601002e-15,
+            "Delta_Q_T_eff_Gy2": 9.101129,
+            "Delta_Q_tilde_O_eff_Gy2": 13.306953,
+            "rho_O_h2b": 8.7727,
+            "shift_pct": 46.21,
+            "flag": "VALID_CROSSOVER"
+          },
+          "dt_6h": {
+            "lambda_star": 1.91231432,
+            "bed_err": 2.842170943040401e-14,
+            "Delta_Q_T_eff_Gy2": 8.768568,
+            "Delta_Q_tilde_O_eff_Gy2": 12.187103,
+            "rho_O_h2b": 8.3392,
+            "shift_pct": 38.99,
+            "flag": "VALID_CROSSOVER"
+          },
+          "dt_24h": {
+            "lambda_star": 1.91343594,
+            "bed_err": 3.552713678800501e-14,
+            "Delta_Q_T_eff_Gy2": 8.656406,
+            "Delta_Q_tilde_O_eff_Gy2": 8.777285,
+            "rho_O_h2b": 6.0838,
+            "shift_pct": 1.4,
+            "flag": "VALID_CROSSOVER"
+          }
+        },
+        "back_loaded": {
+          "dt_4h": {
+            "lambda_star": 1.90901565,
+            "bed_err": 3.552713678800501e-14,
+            "Delta_Q_T_eff_Gy2": 9.098435,
+            "Delta_Q_tilde_O_eff_Gy2": 13.290683,
+            "rho_O_h2b": 8.7646,
+            "shift_pct": 46.08,
+            "flag": "VALID_CROSSOVER"
+          },
+          "dt_6h": {
+            "lambda_star": 1.91232075,
+            "bed_err": 3.552713678800501e-15,
+            "Delta_Q_T_eff_Gy2": 8.767925,
+            "Delta_Q_tilde_O_eff_Gy2": 12.178282,
+            "rho_O_h2b": 8.3337,
+            "shift_pct": 38.9,
+            "flag": "VALID_CROSSOVER"
+          },
+          "dt_24h": {
+            "lambda_star": 1.91343594,
+            "bed_err": 1.7763568394002505e-14,
+            "Delta_Q_T_eff_Gy2": 8.656406,
+            "Delta_Q_tilde_O_eff_Gy2": 8.777132,
+            "rho_O_h2b": 6.0837,
+            "shift_pct": 1.39,
+            "flag": "VALID_CROSSOVER"
+          }
+        },
+        "alternating_hi_lo": {
+          "dt_4h": {
+            "lambda_star": 1.91803569,
+            "bed_err": 4.263256414560601e-14,
+            "Delta_Q_T_eff_Gy2": 8.196431,
+            "Delta_Q_tilde_O_eff_Gy2": -2.011104,
+            "rho_O_h2b": -1.4722,
+            "shift_pct": -124.54,
+            "flag": "UNIFORM_SIGN_ALL_POSITIVE_RHO_O"
+          },
+          "dt_6h": {
+            "lambda_star": 1.90929143,
+            "bed_err": 2.1316282072803006e-14,
+            "Delta_Q_T_eff_Gy2": 9.070857,
+            "Delta_Q_tilde_O_eff_Gy2": 1.244205,
+            "rho_O_h2b": 0.823,
+            "shift_pct": -86.28,
+            "flag": "VALID_CROSSOVER"
+          },
+          "dt_24h": {
+            "lambda_star": 1.90622701,
+            "bed_err": 1.1368683772161603e-13,
+            "Delta_Q_T_eff_Gy2": 9.377299,
+            "Delta_Q_tilde_O_eff_Gy2": 9.147752,
+            "rho_O_h2b": 5.8531,
+            "shift_pct": -2.45,
+            "flag": "VALID_CROSSOVER"
+          }
+        }
+      },
+      "non_tautological_singularity_test": {
+        "S1_alternating_Gy": [
+          3.0689,
+          0.7672,
+          3.0689,
+          0.7672,
+          3.0689,
+          0.7672,
+          3.0689,
+          0.7672,
+          3.0689,
+          0.7672
+        ],
+        "S2_twoblock_Gy": [
+          2.9592,
+          2.9592,
+          2.9592,
+          2.9592,
+          2.9592,
+          0.8769,
+          0.8769,
+          0.8769,
+          0.8769,
+          0.8769
+        ],
+        "L2_distance_Gy": 4.3922,
+        "Delta_Q_T_eff_Gy2": 0.0,
+        "Delta_Q_tilde_O_eff_Gy2": -13.6446,
+        "flag": "SINGULAR_DENOMINATOR_NO_CROSSOVER",
+        "dominance_result": "Delta_Q_tilde_O < 0 => BED_O(S1) < BED_O(S2); S1 strictly spares OAR for all rho_O > 0"
+      },
+      "full_108row_surface_csv": "h2b_sensitivity_surface_108rows.csv",
+      "full_9cell_2d_surface_total_points": 108,
+      "full_9cell_2d_surface_shift_ranges_pct": {
+        "front_loaded": {
+          "dt_4h_shift_range_pct": [
+            -24.27,
+            61.9
+          ],
+          "dt_6h_shift_range_pct": [
+            -14.33,
+            65.24
+          ],
+          "dt_24h_shift_range_pct": [
+            -0.69,
+            9.83
+          ]
+        },
+        "back_loaded": {
+          "dt_4h_shift_range_pct": [
+            -24.19,
+            61.67
+          ],
+          "dt_6h_shift_range_pct": [
+            -14.29,
+            65.08
+          ],
+          "dt_24h_shift_range_pct": [
+            -0.69,
+            9.82
+          ]
+        },
+        "alternating_hi_lo": {
+          "dt_4h_shift_range_pct": [
+            -197.97,
+            114.1
+          ],
+          "dt_6h_shift_range_pct": [
+            -148.46,
+            46.87
+          ],
+          "dt_24h_shift_range_pct": [
+            -19.28,
+            1.46
+          ]
+        }
+      },
+      "elapsed_sec": 1.098,
+      "pass": true
+    },
+    "gate4_hybrid_impulse_ode_all4sites": {
+      "parameters_loaded_from_manifest": "manifests/tumor_kinetics_priors.csv",
+      "clonogen_density_median_per_cc": 1000000.0,
+      "beam_on_proliferation_frozen_matches_protocol": true,
+      "scope_note": "Verifies numerical conservation, volume continuity, and RK4 step-halving invariants across all 4 sites (NOT biological validity).",
+      "sites": {
+        "HNSCC": {
+          "n_fx": 35,
+          "nominal_V0_cc": 25.0,
+          "primary_biophysical_N0": 25000000.0,
+          "N_surv_dt025": 0.6880755178059915,
+          "TCP_EoT_dt025": 0.502542,
+          "max_cell_conservation_rel_err": 1.9404659488206965e-16,
+          "max_volume_jump_etaD1": 3.552713678800501e-15,
+          "rk4_step_halving_rel_diff": 1.8148863399216971e-12,
+          "zero_dose_invariance_abs_err": 0.0
+        },
+        "NSCLC": {
+          "n_fx": 30,
+          "nominal_V0_cc": 45.0,
+          "primary_biophysical_N0": 45000000.0,
+          "N_surv_dt025": 84.9745944562372,
+          "TCP_EoT_dt025": 0.0,
+          "max_cell_conservation_rel_err": 2.0122967405561497e-16,
+          "max_volume_jump_etaD1": 3.552713678800501e-15,
+          "rk4_step_halving_rel_diff": 1.446930294670925e-12,
+          "zero_dose_invariance_abs_err": 2.3052595624545187e-50
+        },
+        "PROSTATE": {
+          "n_fx": 39,
+          "nominal_V0_cc": 35.0,
+          "primary_biophysical_N0": 35000000.0,
+          "N_surv_dt025": 7.728735950730334,
+          "TCP_EoT_dt025": 0.00044,
+          "max_cell_conservation_rel_err": 2.1836509451946593e-16,
+          "max_volume_jump_etaD1": 3.552713678800501e-15,
+          "rk4_step_halving_rel_diff": 1.178609015824178e-12,
+          "zero_dose_invariance_abs_err": 1.8756697583999227e-17
+        },
+        "GBM": {
+          "n_fx": 30,
+          "nominal_V0_cc": 30.0,
+          "primary_biophysical_N0": 30000000.0,
+          "N_surv_dt025": 525.1460783231256,
+          "TCP_EoT_dt025": 0.0,
+          "max_cell_conservation_rel_err": 1.8422366622179146e-16,
+          "max_volume_jump_etaD1": 3.552713678800501e-15,
+          "rk4_step_halving_rel_diff": 1.1146870396489365e-12,
+          "zero_dose_invariance_abs_err": 4.859369168462601e-241
+        }
+      },
+      "elapsed_sec": 1.04,
+      "pass": true
+    },
+    "gate5_multi_config_w95_5_dual_N0": {
+      "saved_plot_curve_file": "w95_5_verified_curves.json",
+      "primary_biophysical_nominal_N0_results": [
+        {
+          "config": "PROSTATE_TierB_Moderate",
+          "N0_scenario": "Primary_Biophys_N0=3.5e+07",
+          "N0_value": 35000000.0,
+          "monotonic_tcp": true,
+          "monotonic_ntcp_envelope": true,
+          "zero_dose_baseline_NTCP": 0.0,
+          "lambda_TCP95": 1.23665,
+          "lambda_NTCP05": 1.06279,
+          "limiting_OAR_at_NTCP05": "rectum",
+          "W_95_5_ratio": 0.8594,
+          "W_95_5_diff": -0.1739,
+          "status": "TCP:resolved|NTCP:resolved",
+          "elapsed_sec": 4.33
+        },
+        {
+          "config": "NSCLC_Belderbos2005_RT_TierB_Mod",
+          "N0_scenario": "Primary_Biophys_N0=4.5e+07",
+          "N0_value": 45000000.0,
+          "monotonic_tcp": true,
+          "monotonic_ntcp_envelope": true,
+          "zero_dose_baseline_NTCP": 0.00344,
+          "lambda_TCP95": 1.45802,
+          "lambda_NTCP05": 0.83191,
+          "limiting_OAR_at_NTCP05": "esophagus_belderbos2005_rt",
+          "W_95_5_ratio": 0.5706,
+          "W_95_5_diff": -0.6261,
+          "status": "TCP:resolved|NTCP:resolved",
+          "elapsed_sec": 3.47
+        },
+        {
+          "config": "NSCLC_Huang2012_CRT_TierB_Mod",
+          "N0_scenario": "Primary_Biophys_N0=4.5e+07",
+          "N0_value": 45000000.0,
+          "monotonic_tcp": true,
+          "monotonic_ntcp_envelope": true,
+          "zero_dose_baseline_NTCP": 0.16383,
+          "lambda_TCP95": 1.45802,
+          "lambda_NTCP05": null,
+          "limiting_OAR_at_NTCP05": "esophagus_huang2012_crt",
+          "W_95_5_ratio": null,
+          "W_95_5_diff": null,
+          "status": "TCP:resolved|NTCP:UNATTAINABLE_BASELINE_GT_5PCT (NTCP at zero dose = 16.38% > 5%)",
+          "elapsed_sec": 2.92
+        },
+        {
+          "config": "GBM_Exploratory_TierB_Moderate",
+          "N0_scenario": "Primary_Biophys_N0=3.0e+07",
+          "N0_value": 30000000.0,
+          "monotonic_tcp": true,
+          "monotonic_ntcp_envelope": true,
+          "zero_dose_baseline_NTCP": 0.0,
+          "lambda_TCP95": 1.63099,
+          "lambda_NTCP05": 1.50132,
+          "limiting_OAR_at_NTCP05": "brainstem",
+          "W_95_5_ratio": 0.9205,
+          "W_95_5_diff": -0.1297,
+          "status": "TCP:resolved|NTCP:resolved",
+          "elapsed_sec": 3.47
+        }
+      ],
+      "arm_b_fixed_N0_1e7_sensitivity_results": [
+        {
+          "config": "PROSTATE_TierB_Moderate",
+          "N0_scenario": "ArmB_Fixed_N0=1.0e+07",
+          "N0_value": 10000000.0,
+          "monotonic_tcp": true,
+          "monotonic_ntcp_envelope": true,
+          "zero_dose_baseline_NTCP": 0.0,
+          "lambda_TCP95": 1.18034,
+          "lambda_NTCP05": 1.06279,
+          "limiting_OAR_at_NTCP05": "rectum",
+          "W_95_5_ratio": 0.9004,
+          "W_95_5_diff": -0.1176,
+          "status": "TCP:resolved|NTCP:resolved",
+          "elapsed_sec": 4.49
+        },
+        {
+          "config": "NSCLC_Belderbos2005_RT_TierB_Mod",
+          "N0_scenario": "ArmB_Fixed_N0=1.0e+07",
+          "N0_value": 10000000.0,
+          "monotonic_tcp": true,
+          "monotonic_ntcp_envelope": true,
+          "zero_dose_baseline_NTCP": 0.00344,
+          "lambda_TCP95": 1.36826,
+          "lambda_NTCP05": 0.83191,
+          "limiting_OAR_at_NTCP05": "esophagus_belderbos2005_rt",
+          "W_95_5_ratio": 0.608,
+          "W_95_5_diff": -0.5364,
+          "status": "TCP:resolved|NTCP:resolved",
+          "elapsed_sec": 3.5
+        },
+        {
+          "config": "NSCLC_Huang2012_CRT_TierB_Mod",
+          "N0_scenario": "ArmB_Fixed_N0=1.0e+07",
+          "N0_value": 10000000.0,
+          "monotonic_tcp": true,
+          "monotonic_ntcp_envelope": true,
+          "zero_dose_baseline_NTCP": 0.16383,
+          "lambda_TCP95": 1.36826,
+          "lambda_NTCP05": null,
+          "limiting_OAR_at_NTCP05": "esophagus_huang2012_crt",
+          "W_95_5_ratio": null,
+          "W_95_5_diff": null,
+          "status": "TCP:resolved|NTCP:UNATTAINABLE_BASELINE_GT_5PCT (NTCP at zero dose = 16.38% > 5%)",
+          "elapsed_sec": 2.91
+        },
+        {
+          "config": "GBM_Exploratory_TierB_Moderate",
+          "N0_scenario": "ArmB_Fixed_N0=1.0e+07",
+          "N0_value": 10000000.0,
+          "monotonic_tcp": true,
+          "monotonic_ntcp_envelope": true,
+          "zero_dose_baseline_NTCP": 0.0,
+          "lambda_TCP95": 1.5603,
+          "lambda_NTCP05": 1.50132,
+          "limiting_OAR_at_NTCP05": "brainstem",
+          "W_95_5_ratio": 0.9622,
+          "W_95_5_diff": -0.059,
+          "status": "TCP:resolved|NTCP:resolved",
+          "elapsed_sec": 3.26
+        }
+      ],
+      "non_monotonic_indrep_detector": {
+        "flag": "non_monotonic_window",
+        "num_crossings_detected": 3,
+        "earliest_crossing": 0.1725,
+        "latest_crossing": 0.6927
+      },
+      "elapsed_sec": 28.35,
+      "pass": true
+    },
+    "gate6_site_iut_holm_openkbp_and_two_level_copula": {
+      "h4_complete_oc_suite": {
+        "site_level_iut_holm_procedure": {
+          "formula_nonempty_Ms": "p_s^IUT = max(p_{C1,s}, p_{C2,s}, max_{m in M_s} p_{C3,m}, max_{m in M_s} p_{C4,m}, I_{veto,s})",
+          "formula_empty_Ms_prostate": "p_s^IUT = max(p_{C1,s}, p_{C2,s}, I_{veto,s})  [serial terms omitted]",
+          "fwer_guarantee_scope": "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998 asymptotic score tests); finite-sample Hoeffding-conservative for C2/C4, corroborated at V=2,000 across prespecified stress profiles.",
+          "primary_vs_R50_decision_rule": "Primary H4 decisions use published MLE population NTCP parameters + Level 2 patient susceptibility ONLY; R=50 outer-epistemic draws are strictly a secondary sensitivity analysis and CANNOT alter the primary decision.",
+          "holm_alpha_FWER_pct": 2.5,
+          "site_specific_safety_claims_permitted": true,
+          "adversarial_4site_mixed_null_M": 20000,
+          "adversarial_4site_mixed_null_FWER_with_veto_pct": 1.73,
+          "adversarial_4site_mixed_null_FWER_pure_pvals_pct": 1.985
+        },
+        "hoeffding_conservative_absolute_caps_corroboration": {
+          "C2_composite_p0_12pct": {
+            "pvalue_classification": "Hoeffding-conservative Binomial-tail p-value (exact Binomial CDF used as worst-case bound over heterogeneous Poisson-binomial profiles)",
+            "hoeffding_theorem4_condition_k_le_np0_minus_1": "200 <= 239 (SATISFIED)",
+            "k_crit_at_alpha00625_and_veto": 200,
+            "hoeffding_upper_bound_binom_cdf_pct": 0.2731,
+            "numerical_corroboration_60x60_grid_max_pb_cdf_pct": 0.2731,
+            "grid_corroboration_max_point": [
+              0.12,
+              0.12,
+              0.12
+            ],
+            "power_favorable_homogeneous_pct": 99.94,
+            "power_favorable_stratified_pct": 99.95
+          },
+          "C4_serial_p0_1.5pct": {
+            "pvalue_classification": "Hoeffding-conservative Binomial-tail p-value (exact Binomial CDF used as worst-case bound over heterogeneous Poisson-binomial profiles)",
+            "hoeffding_theorem4_condition_k_le_np0_minus_1": "16 <= 29 (SATISFIED)",
+            "k_crit_at_alpha00625_and_veto": 16,
+            "hoeffding_upper_bound_binom_cdf_pct": 0.3673,
+            "numerical_corroboration_60x60_grid_max_pb_cdf_pct": 0.3673,
+            "grid_corroboration_max_point": [
+              0.015,
+              0.015,
+              0.015
+            ],
+            "power_favorable_homogeneous_pct": 97.33,
+            "power_favorable_stratified_pct": 97.35
+          }
+        },
+        "tier_b_maxsafe_tango_asymptotic_stress_C1_and_C3": {
+          "C1_composite_d0_2pct": {
+            "null_homogeneous_disc4pct": {
+              "rejection_rate_pct": 0.56,
+              "is_boundary_null": true
+            },
+            "null_mild_hetero_1_3_8pct": {
+              "rejection_rate_pct": 0.46,
+              "is_boundary_null": true
+            },
+            "null_extreme_low_only_0_0_18pct": {
+              "rejection_rate_pct": 0.407,
+              "is_boundary_null": true
+            },
+            "null_opposing_signs_m2_p2_p6pct": {
+              "rejection_rate_pct": 0.527,
+              "is_boundary_null": true
+            },
+            "null_extreme_opposing_m4_0_p10pct": {
+              "rejection_rate_pct": 0.533,
+              "is_boundary_null": true
+            },
+            "power_Delta0_disc4pct_hetero": {
+              "rejection_rate_pct": 96.387,
+              "is_boundary_null": false
+            },
+            "power_Delta0_disc6pct_hetero": {
+              "rejection_rate_pct": 85.053,
+              "is_boundary_null": false
+            }
+          },
+          "C3_serial_d0_1pct": {
+            "null_homogeneous_sparse_disc1.5pct": {
+              "rejection_rate_pct": 0.473,
+              "is_boundary_null": true
+            },
+            "null_ultra_sparse_p01_zero_hom": {
+              "rejection_rate_pct": 0.16,
+              "is_boundary_null": true
+            },
+            "null_low_concentrated_0_0.5_4pct": {
+              "rejection_rate_pct": 0.353,
+              "is_boundary_null": true
+            },
+            "null_extreme_low_only_0_0_3pct_p01_0": {
+              "rejection_rate_pct": 0.167,
+              "is_boundary_null": true
+            },
+            "null_opposing_m0.5_0_p3.5pct": {
+              "rejection_rate_pct": 0.4,
+              "is_boundary_null": true
+            },
+            "power_Delta0_disc0.8pct_hetero": {
+              "rejection_rate_pct": 95.753,
+              "is_boundary_null": false
+            },
+            "power_Delta0_disc1.2pct_hetero": {
+              "rejection_rate_pct": 86.7,
+              "is_boundary_null": false
+            }
+          }
+        },
+        "hnscc_openkbp_synthetic_sampling_design_proxy_oc": {
+          "classification": "SYNTHETIC_OPENKBP_SAMPLING_DESIGN_PROXY_NOT_RAW_OPENKBP_DATA",
+          "sampling_design": "Unstratified i.i.d. uniform sampling with replacement (unstratified Tango 1998 asymptotic score test; NO 667/668/665 strata)",
+          "illustrative_pool_size": 150,
+          "M_two_stage_reps": 5000,
+          "C1_composite_power_Delta0_mean_disc4pct": 96.76,
+          "C1_composite_boundary_null_Delta_plus2pct": 0.62,
+          "C3_serial_power_Delta0_mean_disc0.8pct": 96.2,
+          "C3_serial_boundary_null_Delta_plus1pct": 0.4
+        }
+      },
+      "hierarchical_coupled_vp_smoke_test": {
+        "classification": "COUPLED_2000_VP_HIERARCHICAL_SMOKE_TEST_RANDOM_DOSE_PROXY_NOT_MPC_VALIDATION",
+        "site_demo": "PROSTATE_TierB_TwoLevel_Hierarchical_SmokeTest (M_s empty: serial components omitted)",
+        "V_total": 2000,
+        "level1_outer_smoke_reps": 10,
+        "planned_phase4_outer_sensitivity_reps": 50,
+        "level2_inner_patient_susceptibility": {
+          "sigma_pat_LKB": 0.08,
+          "rho_pat": 0.5,
+          "tag": "PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION"
+        },
+        "mle_stratum_realized_rates": {
+          "High_Sparing": {
+            "N": 667,
+            "static_breach_rate": 0.0,
+            "proxy_perturbation_breach_rate": 0.0,
+            "discordant_rate": 0.0
+          },
+          "Moderate_Sparing": {
+            "N": 668,
+            "static_breach_rate": 0.015,
+            "proxy_perturbation_breach_rate": 0.0165,
+            "discordant_rate": 0.0045
+          },
+          "Low_Sparing": {
+            "N": 665,
+            "static_breach_rate": 0.1338,
+            "proxy_perturbation_breach_rate": 0.1038,
+            "discordant_rate": 0.0481
+          }
+        },
+        "mle_site_level_IUT": {
+          "p_iut_float": 1.757107655261181e-12,
+          "log10_p_iut": -11.755201629140121,
+          "log10_p_iut_display": -11.7552,
+          "p_iut_display": "1.75711e-12",
+          "serial_components_included": false
+        },
+        "outer_smoke_static_breach_rate_range": [
+          0.0065,
+          0.2435
+        ],
+        "outer_smoke_iut_log10p_range_display": [
+          -11.4857,
+          0.0
+        ],
+        "unrounded_log10p_used_for_all_decisions": true,
+        "outer_smoke_clear_at_alpha00625_count": "8/10"
+      },
+      "wilcoxon_conditional_effect_size_sensitivity_3sites_pct": {
+        "Normal(delta=+0.02, sd=0.08)": 100.0,
+        "Student_t5_symmetric(delta=+0.02, sd=0.08)": 100.0,
+        "SkewNormal_shape4(delta=+0.02, sd=0.08)": 100.0
+      },
+      "wilcoxon_scope_note": "Conditional effect-size sensitivity under generic paired distributions (NOT full closed-loop MPC DGP simulation).",
+      "two_level_copula_audit": {
+        "archived_file": "copula_joint_20x20_audit.json",
+        "level1_outer_epistemic_18_combos_min_eig": 0.283772,
+        "level1_outer_empirical_N": 20000,
+        "level1_outer_20x20_max_abs_corr_err": 0.02031,
+        "level1_outer_spearman_TD50pop_vs_Huang_beta1pop": -0.488,
+        "level2_inner_patient_5x5_min_eig_rho050": 0.5,
+        "level2_inner_5x5_max_abs_corr_err": 0.0083,
+        "level2_inner_spearman_TD50mult_vs_Huang_random_intercept": -0.4877,
+        "level2_no_unsupported_logistic_random_slopes": true,
+        "level1_source_counts_exact": {
+          "PROVISIONAL_CV_ASSUMPTION": 9,
+          "PUBLISHED_95CI": 6,
+          "PUBLISHED_SD_1D_68PCT_INTERVAL": 1
+        },
+        "level1_implied_quantiles_csv": "level1_ntcp_implied_quantiles_16rows.csv",
+        "level1_empirical_vs_analytical_tail_rel_gap_tolerance_pct": 5.0,
+        "level1_empirical_vs_analytical_max_tail_rel_gap_pct": 2.714,
+        "all_16_registry_rows_verified": true,
+        "all_6_nonpooled_site_configs_verified": [
+          "Site_1A_HNSCC_Pure_6obj",
+          "Site_1B_HNSCC_Hybrid_7obj",
+          "Site_2A_NSCLC_Belderbos_6obj",
+          "Site_2B_NSCLC_Huang2012_6obj",
+          "Site_3_Prostate_5obj",
+          "Site_4_GBM_5obj"
+        ],
+        "nsclc_branch_2A_2B_zero_double_counting_verified": true,
+        "registry_16_row_mapping_summary": [
+          {
+            "row": "HNSCC__spinal_cord",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              53.46624,
+              79.53376
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              53.525,
+              66.552,
+              79.522
+            ],
+            "m_analytical_q025_q975": [
+              0.1064,
+              0.2436
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.1064,
+              0.175,
+              0.2443
+            ],
+            "n_analytical_q025_q975": [
+              0.03041,
+              0.0696
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.0305,
+              0.05,
+              0.0697
+            ],
+            "T_half_analytical_q025_q975_h": [
+              1.7626,
+              6.9501
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              1.778,
+              3.514,
+              6.982
+            ]
+          },
+          {
+            "row": "HNSCC__brainstem",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              52.26023,
+              77.73977
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              52.218,
+              64.999,
+              77.808
+            ],
+            "m_analytical_q025_q975": [
+              0.08513,
+              0.19488
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0846,
+              0.1398,
+              0.1947
+            ],
+            "n_analytical_q025_q975": [
+              0.09728,
+              0.22272
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.0979,
+              0.16,
+              0.2226
+            ],
+            "T_half_analytical_q025_q975_h": [
+              1.7626,
+              6.9501
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              1.774,
+              3.51,
+              7.041
+            ]
+          },
+          {
+            "row": "HNSCC__parotid_contralateral",
+            "family": "LKB",
+            "source": "PUBLISHED_95CI",
+            "p2_mode": "FIXED_AT_MLE",
+            "TD50_analytical_q025_q975": [
+              37.15,
+              42.65
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              37.153,
+              39.906,
+              42.651
+            ],
+            "m_analytical_q025_q975": [
+              0.315,
+              0.485
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.3134,
+              0.399,
+              0.4852
+            ],
+            "n_analytical_q025_q975": [
+              1.0,
+              1.0
+            ],
+            "n_empirical_q025_q50_q975": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "T_half_analytical_q025_q975_h": [
+              0.8279,
+              4.8314
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              0.835,
+              1.995,
+              4.842
+            ]
+          },
+          {
+            "row": "HNSCC__larynx",
+            "family": "LKB",
+            "source": "PUBLISHED_SD_1D_68PCT_INTERVAL",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              42.77206,
+              49.82794
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              42.753,
+              46.296,
+              49.837
+            ],
+            "m_analytical_q025_q975": [
+              0.06405,
+              0.25805
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0647,
+              0.1602,
+              0.2573
+            ],
+            "n_analytical_q025_q975": [
+              0.08961,
+              0.91829
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.0872,
+              0.4673,
+              0.9173
+            ],
+            "T_half_analytical_q025_q975_h": [
+              0.8279,
+              4.8314
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              0.83,
+              1.999,
+              4.863
+            ]
+          },
+          {
+            "row": "HNSCC__swallowing_spcm_sgl",
+            "family": "Logistic_Regression",
+            "source": "PUBLISHED_95CI",
+            "p2_mode": "UNUSED_LOGISTIC",
+            "intercept_fixed": -6.09,
+            "beta1_analytical_q025_q975": [
+              0.038,
+              0.076
+            ],
+            "beta1_empirical_q025_q50_q975": [
+              0.03784,
+              0.05694,
+              0.07563
+            ],
+            "beta2_analytical_q025_q975": [
+              0.01326,
+              0.06101
+            ],
+            "beta2_empirical_q025_q50_q975": [
+              0.013,
+              0.0369,
+              0.0608
+            ],
+            "T_half_analytical_q025_q975_h": [
+              0.8279,
+              4.8314
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              0.832,
+              1.992,
+              4.822
+            ]
+          },
+          {
+            "row": "NSCLC__normal_lungs",
+            "family": "LKB",
+            "source": "PUBLISHED_95CI",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              28.2,
+              33.4
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              28.256,
+              30.795,
+              33.39
+            ],
+            "m_analytical_q025_q975": [
+              0.32,
+              0.42
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.3193,
+              0.3698,
+              0.4192
+            ],
+            "n_analytical_q025_q975": [
+              0.81,
+              1.17
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.8097,
+              0.9908,
+              1.1683
+            ],
+            "T_half_analytical_q025_q975_h": [
+              0.8279,
+              4.8314
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              0.838,
+              1.993,
+              4.818
+            ]
+          },
+          {
+            "row": "NSCLC__esophagus_acute_rt_alone_belderbos2005",
+            "family": "LKB",
+            "source": "PUBLISHED_95CI",
+            "p2_mode": "TRUNCATED_LOGNORMAL",
+            "TD50_analytical_q025_q975": [
+              37.5,
+              56.5
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              37.669,
+              47.062,
+              56.497
+            ],
+            "m_analytical_q025_q975": [
+              0.21001,
+              0.51
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.2083,
+              0.3597,
+              0.5079
+            ],
+            "n_analytical_q025_q975": [
+              0.11987,
+              3.98968
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.1193,
+              0.6908,
+              4.0372
+            ],
+            "T_half_analytical_q025_q975_h": [
+              0.6849,
+              3.2853
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              0.686,
+              1.492,
+              3.295
+            ]
+          },
+          {
+            "row": "NSCLC__esophagus_acute_crt_huang2012",
+            "family": "Logistic_Regression",
+            "source": "PUBLISHED_95CI",
+            "p2_mode": "UNUSED_LOGISTIC",
+            "intercept_fixed": -3.13,
+            "beta1_analytical_q025_q975": [
+              0.0578,
+              0.0798
+            ],
+            "beta1_empirical_q025_q50_q975": [
+              0.05775,
+              0.06883,
+              0.07987
+            ],
+            "beta2_analytical_q025_q975": [
+              1.19,
+              1.81
+            ],
+            "beta2_empirical_q025_q50_q975": [
+              1.1927,
+              1.498,
+              1.8131
+            ],
+            "T_half_analytical_q025_q975_h": [
+              0.6849,
+              3.2853
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              0.673,
+              1.491,
+              3.27
+            ]
+          },
+          {
+            "row": "NSCLC__spinal_cord",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              53.46624,
+              79.53376
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              53.424,
+              66.451,
+              79.608
+            ],
+            "m_analytical_q025_q975": [
+              0.1064,
+              0.2436
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.1057,
+              0.1752,
+              0.2443
+            ],
+            "n_analytical_q025_q975": [
+              0.03041,
+              0.0696
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.0301,
+              0.0501,
+              0.0697
+            ],
+            "T_half_analytical_q025_q975_h": [
+              1.7626,
+              6.9501
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              1.771,
+              3.5,
+              6.89
+            ]
+          },
+          {
+            "row": "NSCLC__pericardium",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              35.72387,
+              65.47613
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              35.911,
+              50.615,
+              65.601
+            ],
+            "m_analytical_q025_q975": [
+              0.06649,
+              0.1937
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0662,
+              0.1298,
+              0.1939
+            ],
+            "n_analytical_q025_q975": [
+              0.32652,
+              0.9536
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.3248,
+              0.6393,
+              0.9545
+            ],
+            "T_half_analytical_q025_q975_h": [
+              1.0349,
+              6.0392
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              1.032,
+              2.501,
+              6.048
+            ]
+          },
+          {
+            "row": "PROSTATE__rectum",
+            "family": "LKB",
+            "source": "PUBLISHED_95CI",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              73.7,
+              80.1
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              73.683,
+              76.899,
+              80.092
+            ],
+            "m_analytical_q025_q975": [
+              0.095,
+              0.165
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0947,
+              0.1299,
+              0.1648
+            ],
+            "n_analytical_q025_q975": [
+              0.04036,
+              0.14001
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.04,
+              0.0903,
+              0.1399
+            ],
+            "T_half_analytical_q025_q975_h": [
+              0.8279,
+              4.8314
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              0.828,
+              2.003,
+              4.857
+            ]
+          },
+          {
+            "row": "PROSTATE__urinary_bladder",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              64.32029,
+              95.67971
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              64.424,
+              80.069,
+              95.818
+            ],
+            "m_analytical_q025_q975": [
+              0.06689,
+              0.15312
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0671,
+              0.1099,
+              0.1528
+            ],
+            "n_analytical_q025_q975": [
+              0.304,
+              0.696
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.3011,
+              0.5008,
+              0.6944
+            ],
+            "T_half_analytical_q025_q975_h": [
+              0.8279,
+              4.8314
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              0.845,
+              2.008,
+              4.838
+            ]
+          },
+          {
+            "row": "PROSTATE__femoral_head_worst",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              52.26023,
+              77.73977
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              52.265,
+              64.941,
+              77.863
+            ],
+            "m_analytical_q025_q975": [
+              0.07297,
+              0.16704
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0728,
+              0.1202,
+              0.167
+            ],
+            "n_analytical_q025_q975": [
+              0.152,
+              0.348
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.1502,
+              0.2499,
+              0.3487
+            ],
+            "T_half_analytical_q025_q975_h": [
+              1.0349,
+              6.0392
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              1.037,
+              2.491,
+              5.988
+            ]
+          },
+          {
+            "row": "GBM__brainstem",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              52.26023,
+              77.73977
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              52.339,
+              64.972,
+              77.665
+            ],
+            "m_analytical_q025_q975": [
+              0.08513,
+              0.19488
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0857,
+              0.1403,
+              0.1947
+            ],
+            "n_analytical_q025_q975": [
+              0.09728,
+              0.22272
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.0967,
+              0.1601,
+              0.2221
+            ],
+            "T_half_analytical_q025_q975_h": [
+              1.7626,
+              6.9501
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              1.773,
+              3.509,
+              6.99
+            ]
+          },
+          {
+            "row": "GBM__optic_pathway",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              45.89035,
+              84.10965
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              45.774,
+              65.029,
+              83.993
+            ],
+            "m_analytical_q025_q975": [
+              0.07158,
+              0.2086
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0712,
+              0.1399,
+              0.208
+            ],
+            "n_analytical_q025_q975": [
+              0.12757,
+              0.3725
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.1284,
+              0.2509,
+              0.3738
+            ],
+            "T_half_analytical_q025_q975_h": [
+              1.7626,
+              6.9501
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              1.761,
+              3.498,
+              6.884
+            ]
+          },
+          {
+            "row": "GBM__normal_brain",
+            "family": "LKB",
+            "source": "PROVISIONAL_CV_ASSUMPTION",
+            "p2_mode": "TRUNCATED_NORMAL",
+            "TD50_analytical_q025_q975": [
+              48.24022,
+              71.75978
+            ],
+            "TD50_empirical_q025_q50_q975": [
+              48.174,
+              59.997,
+              71.642
+            ],
+            "m_analytical_q025_q975": [
+              0.0912,
+              0.2088
+            ],
+            "m_empirical_q025_q50_q975": [
+              0.0914,
+              0.1499,
+              0.2095
+            ],
+            "n_analytical_q025_q975": [
+              0.152,
+              0.348
+            ],
+            "n_empirical_q025_q50_q975": [
+              0.1512,
+              0.25,
+              0.3491
+            ],
+            "T_half_analytical_q025_q975_h": [
+              1.7626,
+              6.9501
+            ],
+            "T_half_empirical_q025_q50_q975_h": [
+              1.745,
+              3.515,
+              6.974
+            ]
+          }
+        ]
+      },
+      "elapsed_sec": 14.138,
+      "pass": true
+    },
+    "gate7_six_state_structural_prototype": {
+      "canonical_module_path": "rfie/benchmarks/fu2026_structural_prototype.py",
+      "prototype_status": "STRUCTURAL_CONSERVATION_PROTOTYPE_ONLY_NOT_FAITHFUL_FU_REPLICATION",
+      "BED3_Gy": 210.0,
+      "non_zero_days_1indexed": [
+        1,
+        8,
+        9,
+        10,
+        11,
+        12,
+        15,
+        16
+      ],
+      "approx_scaled_nonzero_doses_Gy": [
+        5.626,
+        5.217,
+        5.217,
+        5.217,
+        5.217,
+        5.217,
+        5.217,
+        16.571
+      ],
+      "max_recomp_conservation_rel_err": 3.0002472655607983e-16,
+      "future_acceptance_gate": "Faithful Fu et al. (2026) TCP & dose-vector replication is NOT claimed here; executes locally at Phase 0 Gate 9 via isolated external GPL-3.0 subprocess against anqif/opt_frac@2798c60.",
+      "elapsed_sec": 0.003,
+      "pass": true
+    }
+  },
+  "total_elapsed_sec": 55.92
+}

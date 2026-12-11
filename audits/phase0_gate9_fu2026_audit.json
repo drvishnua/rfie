@@ -1,0 +1,102 @@
+{
+  "generated_utc": "2026-12-11T17:12:40.542246+00:00",
+  "gate": "Phase_0_Gate_9_Fu2026_External_Subprocess",
+  "gate9_pass": true,
+  "license_isolation": {
+    "core_repo_license": "MIT",
+    "external_harness_license": "GPL-3.0",
+    "external_repo_path": "../rfie_external_gpl_harness/opt_frac",
+    "subprocess_boundary": "JSON_over_stdout",
+    "zero_gpl_imports_in_rfie": true
+  },
+  "upstream_commit_sha": "2798c601b7ab8bc45c4401ea674055fe5bce12ff",
+  "pinned_commit_prefix_verified": "2798c60",
+  "nonzero_days_1indexed": [
+    1,
+    8,
+    9,
+    10,
+    11,
+    12,
+    15,
+    16
+  ],
+  "BED3_Gy": 210.00000000000108,
+  "exact_dose_vector_Gy": [
+    12.535495743244262,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.363341703104432,
+    4.346088886878875,
+    4.345609799104474,
+    4.345646452249095,
+    4.345646452251183,
+    0.0,
+    0.0,
+    4.345608084317988,
+    14.176857955358395
+  ],
+  "exact_nonzero_doses_Gy": [
+    12.535495743244262,
+    4.363341703104432,
+    4.346088886878875,
+    4.345609799104474,
+    4.345646452249095,
+    4.345646452251183,
+    4.345608084317988,
+    14.176857955358395
+  ],
+  "upstream_opt_frac_results": {
+    "surviving_cells_nonuniform": 1.5836337215775397e-06,
+    "surviving_cells_uniform": 0.0026170370737522547,
+    "eqd2_nonuniform_Gy": 123.4326724847556,
+    "eqd2_uniform_Gy": 95.8622915051569,
+    "tcp_nonuniform": 0.9348397632036017,
+    "tcp_uniform": 0.884623560341001,
+    "relative_tcp_gain_pct": 5.676561773150562
+  },
+  "cleanroom_reference_results": {
+    "surviving_cells_nonuniform": 1.583633721577558e-06,
+    "surviving_cells_uniform": 0.002617037073752275,
+    "eqd2_nonuniform_Gy": 123.43267248475559,
+    "eqd2_uniform_Gy": 95.8622915051569,
+    "tcp_nonuniform": 0.9348397632036017,
+    "tcp_uniform": 0.884623560341001,
+    "relative_tcp_gain_pct": 5.676561773150562
+  },
+  "discrepancy_audit": {
+    "tolerance_pct": 1.0,
+    "surviving_cells_nonuniform_rel_err_pct": 0.0,
+    "surviving_cells_uniform_rel_err_pct": 0.0,
+    "tcp_nonuniform_rel_err_pct": 0.0,
+    "tcp_uniform_rel_err_pct": 0.0,
+    "relative_tcp_gain_rel_err_pct": 0.0,
+    "max_survival_and_tcp_rel_err_pct": 0.0
+  },
+  "upstream_parameters": {
+    "rhot_cells_per_mm3": 1000000.0,
+    "vt_tumorlet_mm3": 64.0,
+    "nt_initial_cells": 64000000.0,
+    "v_t_sim_mm3": 30000.0,
+    "clf": 0.92,
+    "gf": 0.25,
+    "f_pro_P": 0.5,
+    "T_C_minutes": 2880,
+    "T_loss_minutes": 2880,
+    "k_m": 0.3,
+    "ab_ratio_N": 3.0,
+    "alpha_P": 0.305,
+    "tumor_ab_ratio": 2.8,
+    "OER_I": 1.7,
+    "OER_H": 1.37,
+    "M_bed_Gy": 210.0,
+    "d_max_day_Gy": 18.0,
+    "delta_t_opt_min": 60,
+    "delta_t_sim_min": 15,
+    "solver": "scipy_SLSQP_on_upstream_calc_cell_dynamics_three_norec"
+  }
+}

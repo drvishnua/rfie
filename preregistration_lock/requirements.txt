@@ -1,0 +1,16 @@
+# RFIE Protocol v3.4.9a — Pre-Registration Verification Suite Dependencies
+# AST-verified runtime dependencies of verify_rfie_v3_4_9a.py and rfie/: Python stdlib + numpy + scipy ONLY.
+# (Zero pandas, matplotlib, or reportlab imports are required to run the 7-gate verification suite.)
+#
+# Verified pinned reference environment (bit-identical JSON/CSV on re-run with seed=2026):
+#   Python 3.10.16 (supported pin range: Python >=3.10,<3.13)
+numpy==1.26.3
+scipy==1.12.0
+#
+# Cross-version note (Python >=3.13): install numpy>=2.0,<3.0 and scipy>=1.14,<2.0.
+# All 7 CPU gates pass within documented stochastic tolerances (empirical-vs-analytical Level 1
+# tail gap < 5.0%, copula corr err < 0.025, Holm-IUT mixed-null FWER <= 2.5%), though small
+# Monte Carlo shifts (e.g., FWER ~1.72%-1.73%) are expected across major NumPy/SciPy releases.
+#
+# Optional external tools (NOT required by verify_rfie_v3_4_9a.py):
+#   pandas (if inspecting CSVs externally), matplotlib + reportlab (if rebuilding the supplementary PDF).

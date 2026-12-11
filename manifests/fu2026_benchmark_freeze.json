@@ -1,0 +1,53 @@
+{
+  "manifest_version": "rfie_v3.4.9a_preregistration_lock",
+  "replication_status": "PENDING_PHASE0_LOCAL_GATE9_SUBPROCESS_CHECKOUT (pre-registration includes clean-room structural conservation prototype ONLY; faithful TCP replication is NOT yet claimed)",
+  "source_citation": "Fu A, Gouw ZAR, Jeong J, Deasy JO. Optimal radiotherapy dose scheduling with variable fraction sizes and breaks via sequential mixed-integer convex programming. Phys Imaging Radiat Oncol 2026;39:101003.",
+  "source_doi": "10.1016/j.phro.2026.101003",
+  "pmcid": "PMC13235518",
+  "pmid": "42255163",
+  "official_code_repository": "https://github.com/anqif/opt_frac",
+  "pinned_repository_commit_sha": "2798c60",
+  "upstream_repository_license": "GPL-3.0",
+  "license_isolation_policy": "Core RFIE package (rfie/) is developed cleanly from scratch under MIT License. Zero GPL-3.0 code from anqif/opt_frac is copied, ported, or linked into rfie/. At Phase 0 Gate 9, anqif/opt_frac@2798c60 is cloned into an isolated external directory and executed strictly as an independent external subprocess / GPL-3.0 validation harness exchanging JSON outputs over CLI.",
+  "canonical_prototype_path_in_package": "rfie/benchmarks/fu2026_structural_prototype.py",
+  "site_specificity_caveat": "Published parameters are calibrated specifically to HNSCC; non-HNSCC sites require independent recalibration and validation.",
+  "figure_1c_schedule_structure_verified": {
+    "total_non_zero_fractions": 8,
+    "calendar_days_non_zero": [
+      1,
+      8,
+      9,
+      10,
+      11,
+      12,
+      15,
+      16
+    ],
+    "approximate_published_figure1c_pattern_Gy": "Primer ~5.5 Gy (day 1), 1-week break (days 2-7), 6 intermediate fractions ~5.1 Gy (days 8-12 & day 15), final large fraction ~16.2 Gy (day 16). Exact floating-point dose array frozen directly from anqif/opt_frac@2798c60 at Phase 0 Gate 9."
+  },
+  "upstream_opt_frac_2798c60_parameters_verified": {
+    "rhot_cells_per_mm3": 1000000.0,
+    "vt_tumorlet_mm3": 64.0,
+    "initial_total_cells_nt": 64000000.0,
+    "initial_PIH_proportions": {
+      "P": 0.5,
+      "I": 0.27,
+      "H": 0.23
+    },
+    "alpha_P_Gy_inv": 0.305,
+    "tumor_alpha_beta_Gy": 2.8,
+    "oer_I": 1.7,
+    "oer_H": 1.37,
+    "cell_loss_factor_clf": 0.92,
+    "growth_fraction_gf": 0.25,
+    "f_pro_P": 0.5,
+    "T_C_hours": 48.0,
+    "T_loss_hours": 48.0,
+    "k_m_mitotic_survival": 0.3,
+    "ab_ratio_N_Gy": 3.0,
+    "max_daily_dose_Gy": 18.0,
+    "figure1_normal_tissue_BED3_budget_Gy": 210.0,
+    "reported_relative_TCP_gain_pct": 12.0,
+    "phase0_gate9_acceptance_criterion": "Reproduce exact anqif/opt_frac@2798c60 Figure 1(c) dose vector, surviving-cell fraction, and published TCP relative gain within < 1.0% relative discrepancy before claiming faithful replication."
+  }
+}

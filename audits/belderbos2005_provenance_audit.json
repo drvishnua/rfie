@@ -1,0 +1,96 @@
+{
+  "generated_utc": "2026-12-11T19:27:22.498150+00:00",
+  "status": "VERIFIED_FULL_TEXT_ZERO_EXCLUSIONS_N119",
+  "manifest_frozen_row": {
+    "organ_id": "esophagus_acute_rt_alone_belderbos2005",
+    "site_id": "NSCLC",
+    "mode_scope": "Branch_2A_Belderbos_RT_PrimaryH4_AND_CoPrimaryPareto",
+    "model_family": "LKB",
+    "TD50_Gy": 47.0,
+    "TD50_ci_95": [
+      41.0,
+      60.0
+    ],
+    "m_val": 0.36,
+    "m_ci_95": [
+      0.25,
+      0.55
+    ],
+    "n_val": 0.69,
+    "n_ci_95": [
+      0.18,
+      6.3
+    ],
+    "source_citation": "Belderbos et al. 2005 (Radiother Oncol 75:157-164; PMID:15890421)",
+    "source_locator": "Belderbos 2005 Abstract & Table 2",
+    "source_doi": "10.1016/j.radonc.2005.03.021",
+    "param_uncertainty_rule": "PUBLISHED_95CI_BELDERBOS_2005 (PMID:15890421; total cohort N=156: 74 RT-alone, 45 sequential CRT, 37 concurrent CRT; LKB fitted to non-concurrent subgroup n=119 before any full-text LKB-fit exclusions, exact analytic N confirmed from full text at Phase 1 provenance audit). Cross-cohort extrapolation relative to KROG 09-03 concurrent CRT -> Branch 2A primary H4 safety is strictly model-conditional, NOT validated concurrent-CRT toxicity prediction. MLE-centered CI-width-informed sensitivity approximations: TD50/m TruncatedNormal; for volume parameter n=0.69, published source 95% CI [0.18, 6.30] informs ONLY the estimated log-scale width sigma_ln_n=0.906993 (it is NOT the truncation support), with actual hard truncation support [0.05, 10.0] yielding TruncatedLogNormal implied 2.5th-97.5th percentiles [0.11987, 3.98968].",
+    "expected_total_cohort_N": 156,
+    "expected_nonconcurrent_subgroup_n": 119,
+    "expected_subgroup_breakdown": {
+      "rt_alone": 74,
+      "sequential_crt": 45,
+      "concurrent_crt_excluded_from_lkb": 37
+    }
+  },
+  "pubmed_metadata": {
+    "pubmed_accessible": true,
+    "pmid": "15890421",
+    "title": "",
+    "abstract_text": "To correlate acute esophageal toxicity with dosimetric and clinical parameters for non-small cell lung cancer (NSCLC) patients treated with radiotherapy (RT) alone or with chemo-radiotherapy (CRT).\nWe analyzed the data of 156 patients with medically inoperable or locally advanced NSCLC. Seventy-four patients were irradiated with high dose RT only, 45 patients with sequential CRT (Gemicitabine/Cisplatin) and 37 patients with concurrent CRT (Cisplatin daily 6 mg/m(2)). The radiation dose delivered ranged from 49.5 to 94.5 Gy (2.25-2.75 Gy per fraction) with an overall treatment time of 5-6 weeks. For all patients the maximal acute esophageal toxicity (RTOG/EORTC criteria) was scored and related to dose-volume parameters, as well as to clinical and treatment-related parameters. All parameters were tested univariable and multivariable in a binary logistic regression model. The toxicity data of a homogeneous subgroup was fitted to the Lyman-Kutcher-Burman model.\nGrade 2 acute esophageal toxicity or higher occurred in 27% (n=42) of the patient population of which nine patients developed grade 3 toxicity and one patient grade 4. All 10 patients with grade>or=3 esophageal toxicity received concurrent CRT. At multivariable analysis, the most significant clinical parameter to predict acute esophageal toxicity was the concurrent use of CRT. The most significant dosimetric parameter was the esophagus volume that received at least 35 Gy. The data of the patients who did not receive concurrent CRT were well described by the Lyman-Kutcher-Burman normal tissue complication probability model. The optimal fit of the data of non-concurrent treated patients to this model was obtained using the following values for the parameters: TD(50)=47 Gy (41-60 Gy), n=0.69 (0.18-6.3) and m=0.36 (0.25-0.55) where the numbers between brackets denote the 95% confidence interval. Acute esophageal toxicity was not significantly increased for patients treated with sequential CRT.\nBoth concurrent CRT and the volume that receives at least 35 Gy were predictors of acute esophageal toxicity.",
+    "abstract_contains_156": true,
+    "abstract_contains_74_45_37": false,
+    "abstract_contains_119": false,
+    "full_text_in_pubmed": false
+  },
+  "local_full_text": {
+    "found": true,
+    "path": "C:/Users/VISHNU A/Documents/VCR/RadOnc/Post MD/rfie/data/raw/literature/belderbos_2005.pdf",
+    "char_count": 40316,
+    "tokens_found": {
+      "156": true,
+      "119_explicit_or_7x17_bins": true,
+      "74": true,
+      "45": true,
+      "37": true,
+      "fig2_17_patient_bins": true,
+      "lkb_mle_and_95ci_match": true
+    },
+    "verified_nonconcurrent_n119_zero_exclusions": true,
+    "evidence_snippets": [
+      "Patients and methods: We analyzed the data of 156 patients with medically inoperable or locally advanced NSCLC.",
+      "Seventy-four patients were irradiated with high dose RT only, 45 patients with sequential CRT (Gemicitabine/Cis- platin) and 37 patients with concurrent CRT (Cisplatin daily 6 mg/m2).",
+      "The toxicity data of a homogeneous subgroup was \ufb01tted to the Lyman\u2013Kutcher\u2013Burman model.",
+      "All 10 patients with grade>=3 esophageal toxicity received concurrent CRT.",
+      "At multivariable analysis, the most signi\ufb01cant clinical parameter to predict acute esophageal toxicity was the concurrent use of CRT.",
+      "The data of the patients who did not receive concurrent CRT were well described by the Lyman\u2013Kutcher\u2013Burman normal tissue complication probability model.",
+      "The optimal \ufb01t of the data of non-concurrent treated patients to this model was obtained using the following values for the parameters: TD50=47 Gy (41\u201360 Gy), n=0.69 (0.18\u20136.3) and m=0.36 (0.25\u20130.55) where the numbers between brackets denote the 95% con\ufb01dence interval.",
+      "Acute esophageal toxicity was not signi\ufb01cantly increased for patients treated with sequential CRT.",
+      "Conclusion: Both concurrent CRT and the volume that receives at least 35 Gy were predictors of acute esophageal toxicity.",
+      "Keywords: Lung cancer; Conformal radiotherapy; Acute esophageal toxicity; Equivalent uniform dose; Dose\u2013volume histogram For patients with inoperable non-small cell lung cancer (NSCLC) with favorable prognostic features, the use of concurrent chemo-radiotherapy (CRT) treatment is superior to sequential CRT [5].",
+      "However the concurrent use of CRT is associated with increased esophageal toxicity [3,4,23,26].",
+      "More detailed knowledge of treatment-related risk factors for developing acute esophagitis is of great importance since esophagitis is becoming more and more a dose-limiting factor in the concurrent treatment of patients with NSCLC [8], especially when the tumor or mediastinal adenopathy is located near the esophagus.",
+      "Other risk factors than concurrent CRT, like length of the esophagus irradiated and dose\u2013volume parameters, for developing acute esophagitis have been evaluated in several studies [2,20,23,26].",
+      "The purpose of this study was to investigate the relation of acute esophageal toxicity with the 3D dose distribution in the esophagus and with clinical and treatment related factors such as the use of sequential or concurrent chemotherapy.",
+      "Radiotherapy and Oncology 75 (2005) 157\u2013164 www.elsevier.com/locate/radonline Patients and methods Between December 1998 and March 2003, 156 patients with good prognostic features were selected from a group of medically inoperable or locally advanced NSCLC patients.",
+      "Patients with stage III disease were treated within an EORTC study 08972-22973 randomizing patients for concur- rent or sequential chemo-radiotherapy.",
+      "Due to these restrictions patients with lower lobe tumors were often excluded so that upper lobe tumors are more frequently seen in this group of patients.",
+      "Within the study population, three treatment groups were distinguished: patients treated with radiotherapy only (n=74); patients receiving sequential CRT (n=45) and patients with concurrent CRT (n=37) (Table 2).",
+      "EORTC protocol Sixty-eight patients (44%) were treated within or identical to a randomized phase III study (EORTC 08972- 22973) comparing concurrent CRT or sequential CRT.",
+      "The concurrent chemo- therapy used consisted of daily low dose intravenous 6 mg/m2 Cisplatin 1\u20132 h before each fraction.",
+      "For patients receiving sequential CRT, two courses of Gemcitabine (1250 mg/m2 on days 1 and 8) and Cisplatin (75 mg/m2 on day 2) were given.",
+      "Twenty-two patients refused the randomization and were treated with the standard treatment (concurrent CRT) with the exception of one patient who refused any chemotherapy and received radiotherapy alone (Table 2).",
+      "Fifteen out of these eighty-eight patients received sequential chemotherapy prior to the irradiation (Table 2).",
+      "For the esophagus Table 2 Treatment characteristics Dose escalation study (N=88) EORTC 08972- 22973 protocol (N=68) Treatment group RT alone 73 1 Sequential CRT 15 30 Concurrent CRT 0 37 Dose (Gy) 49.5\u201394.5 66 Fraction size (Gy) 2.25 2.75 Overall RT treat- ment time (weeks) 65 Table 1 Patient characteristics Characteristic No.",
+      "of patients (N=156) % Gender Male 109 70 Female 47 30 Stage I3422 II 18 12 IIIA 42 27 IIIB 62 40 Tumor site Upper lobe 118 76 Middle/lower lobe 24 15 Mediastinum 3 2 Main bronchus 11 7 Histology/cytology Squamous 46 29 Adenocarcinoma 56 36 Large cell/not speci\ufb01ed 40 26 Unknown 14 9 Radiotherapy and acute esophageal toxicity in lung cancer158 an effective volume2 (Veff) constraint was used with a maximum of 30% at a reference dose of 80 Gy with n=0.06 [7].",
+      "For all 156 patients a conformal treatment plan was designed with multiple 8 MV photon beams, each shaped with the multi-leaf collimator.",
+      "The following potential clinical and treatment related risk factors were tested in this study: treatment group (concurrent CRT, sequential CRT, radiotherapy only), gender, age, upper versus middle and lower lobe tumors, tumor stage, N 0/1 versus N 2/3, volume of the esophagus and the length of the esophagus.",
+      "/ Radiotherapy and Oncology 75 (2005) 157\u2013164 159 In addition, we \ufb01tted the acute esophagitis data to the Normal Tissue Complication Probability (NTCP) model that was proposed by Lyman [15].",
+      "The \ufb01t described above was applied for the patient group receiving sequential CRT or radiotherapy only.",
+      "A higher incidence of 29% was seen for patients treated with sequential CRT."
+    ]
+  },
+  "investigator_signoff_required": true,
+  "manifest_mutated": false,
+  "manual_download_entry": null
+}

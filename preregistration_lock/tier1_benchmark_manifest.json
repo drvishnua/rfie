@@ -1,0 +1,135 @@
+{
+  "benchmark_classification": "Restricted finite template benchmark set (exhaustively enumerated within defined template families)",
+  "fixed_dose_rate_Gy_per_h": 360.0,
+  "max_ott_days": 56.0,
+  "raw_generated_by_family": {
+    "1A_1": 37376,
+    "1A_2": 34992,
+    "1B": 236192
+  },
+  "raw_total": 308560,
+  "infeasible_rejected": {
+    "n_out_of_bounds": 0,
+    "overlap": 0,
+    "ott_gt_56d": 0
+  },
+  "time_translation_duplicates_removed_by_family": {
+    "1A_1": 0,
+    "1A_2": 0,
+    "1B": 26240
+  },
+  "duplicates_removed_total": 26240,
+  "unique_canonical_by_family": {
+    "1A_1": 37376,
+    "1A_2": 34992,
+    "1B": 209952
+  },
+  "unique_primary_le_8Gy": 213483,
+  "unique_exploratory_gt_8Gy": 68837,
+  "unique_combined_total": 282320,
+  "canonical_set_sha256": "272c3b719433e19ce6925e6f4591644f3c6b413778af419c921eba2cc3a538af",
+  "sample_schedule_records": [
+    {
+      "family": "1A_1",
+      "domain": "primary_le_8Gy",
+      "n_active": 3,
+      "ott_days": 2.0002,
+      "schedule_id_sha256": "02dd13d0cbb34f9185e3a459939e80f0b6a80ab336514bd776cbb18add173532",
+      "doses_Gy": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "t_starts_h": [
+        0.0,
+        24.0,
+        48.0
+      ]
+    },
+    {
+      "family": "1A_1",
+      "domain": "primary_le_8Gy",
+      "n_active": 3,
+      "ott_days": 2.0005,
+      "schedule_id_sha256": "57a9f583697807c22ff79ca19a4d3a1b4f4395fec65e3c45258ebf7bda5f458a",
+      "doses_Gy": [
+        2.0,
+        2.0,
+        4.0
+      ],
+      "t_starts_h": [
+        0.0,
+        24.0,
+        48.0
+      ]
+    },
+    {
+      "family": "1A_1",
+      "domain": "primary_le_8Gy",
+      "n_active": 3,
+      "ott_days": 2.0007,
+      "schedule_id_sha256": "0d4944fd4ba972547befe71430148ad490f005a32384cc587adbff277bb61bef",
+      "doses_Gy": [
+        2.0,
+        2.0,
+        6.0
+      ],
+      "t_starts_h": [
+        0.0,
+        24.0,
+        48.0
+      ]
+    },
+    {
+      "family": "1A_1",
+      "domain": "primary_le_8Gy",
+      "n_active": 3,
+      "ott_days": 2.0009,
+      "schedule_id_sha256": "3a36ca80191bd987587737b32df6fbf976ff63ebb12bf4c6b590ed2fe627a5b3",
+      "doses_Gy": [
+        2.0,
+        2.0,
+        8.0
+      ],
+      "t_starts_h": [
+        0.0,
+        24.0,
+        48.0
+      ]
+    },
+    {
+      "family": "1A_1",
+      "domain": "exploratory_gt_8Gy",
+      "n_active": 3,
+      "ott_days": 2.0012,
+      "schedule_id_sha256": "4c8a6a641dc58fb4e16ffa85edae5524ea1a8426548fca47e52564c1552f9c55",
+      "doses_Gy": [
+        2.0,
+        2.0,
+        10.0
+      ],
+      "t_starts_h": [
+        0.0,
+        24.0,
+        48.0
+      ]
+    },
+    {
+      "family": "1A_1",
+      "domain": "exploratory_gt_8Gy",
+      "n_active": 3,
+      "ott_days": 2.0014,
+      "schedule_id_sha256": "c6b8815a8e03b2ed9759d81f4a4a2189b1e886960b3c82c3f3213e7d45e902cf",
+      "doses_Gy": [
+        2.0,
+        2.0,
+        12.0
+      ],
+      "t_starts_h": [
+        0.0,
+        24.0,
+        48.0
+      ]
+    }
+  ]
+}

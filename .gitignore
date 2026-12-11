@@ -1,0 +1,47 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# Raw and processed clinical/imaging datasets (never commit raw/processed data)
+data/raw/
+data/processed/
+*.dcm
+*.nii
+*.nii.gz
+*.mha
+*.nrrd
+*.npz
+*.npy
+
+# DuckDB / Parquet ScheduleVault outputs & temporary files
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp
+vault/
+outputs/
+tmp/
+
+# External GPL-3.0 benchmark harness directories (strictly isolated from MIT src/rfie)
+external_gpl/
+opt_frac/
+gpl_harness/
+anqif_opt_frac/
+
+# IDE / OS noise
+.DS_Store
+Thumbs.db

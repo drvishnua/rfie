@@ -1,0 +1,45 @@
+{
+  "manifest_version": "rfie_v3.4.9a_preregistration_lock",
+  "classification": "Open-access synthetic-plan dose and contour benchmark (NOT clinically delivered plans; NOT clinical outcome validation)",
+  "source_citation": "Babier et al., Med Phys 2021;48:5549-5557",
+  "source_doi": "10.1002/mp.14845",
+  "repository_url": "https://github.com/ababier/open-kbp",
+  "license": "CC-BY-4.0",
+  "plan_generation_provenance": "Automated knowledge-based planning pipeline trained on 217 clinical HNSCC IMRT plans",
+  "official_challenge_partition": {
+    "training_cases_with_challenge_dose": 200,
+    "validation_cases_challenge_unlabelled": 40,
+    "test_cases_challenge_unlabelled": 100,
+    "primary_cohort_lock": "RFIE locks strictly the 200 training cases (provided-data/train-pats/pt_1..pt_200) as the initial Tier A1 dose-labelled pool."
+  },
+  "primary_cohort_eligibility_rule": "Training cases containing verified non-empty dose.csv, PTV70, Brainstem, SpinalCord, RightParotid, LeftParotid, and Larynx masks (N_min >= 100 required; missing contours trigger deterministic case exclusion without imputation).",
+  "preregistered_min_eligible_required": 100,
+  "post_registration_deviation": {
+    "deviation_addendum_id": "OSF_Deviation_001",
+    "addendum_path": "audits/OSF_Deviation_001_OpenKBP_Nmin.md",
+    "effective_date": "2026-12-11",
+    "preregistered_min_eligible_required": 100,
+    "effective_min_eligible_required": 78,
+    "expected_primary_parquet_sha256": "b9aa63c7164f3f568005210255540ccd63e8a35220e35a45186b7f1852f20ae5",
+    "rationale": "Only 78/200 OpenKBP train-pats cases contain all 4 required OAR contours without imputation (Larynx.csv present in 100/200).",
+    "phase5_sensitivity_3oar_cohort": {
+      "enabled": true,
+      "required_oars": [
+        "Brainstem",
+        "SpinalCord",
+        "RightParotid",
+        "LeftParotid"
+      ],
+      "excluded_oar": "Larynx",
+      "min_eligible_required": 167,
+      "output_parquet": "data/processed/openkbp_hnscc_phase5_3oar_sensitivity_20bin_dvhs.parquet",
+      "expected_parquet_sha256": "1e2491c9d917a4fab8f1136690f98daaff378e56f650f7a2fa82b92a3168cde9",
+      "pooling_prohibited": true
+    }
+  },
+  "absent_structures_requiring_hybrid_mode": [
+    "Superior_Pharyngeal_Constrictor_Muscle",
+    "Supraglottic_Larynx"
+  ],
+  "pre_registration_non_access_boundary": "Per OSF Tab 2 Foreknowledge certification, raw OpenKBP files have NOT been downloaded or inspected prior to OSF registration. Upon Phase 1 local clone, the automated ingestion script emits audits/openkbp_ingestion_audit.json recording the exact git HEAD SHA, archive SHA-256, eligible case ID list, and excluded case IDs with reasons."
+}

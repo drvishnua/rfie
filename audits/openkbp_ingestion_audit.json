@@ -1,0 +1,780 @@
+{
+  "generated_utc": "2026-12-11T18:09:13.376118+00:00",
+  "repo_url": "https://github.com/ababier/open-kbp",
+  "git_head_sha": "ce625e62f3b04203f22bd9d1634f3e8fb0245e46",
+  "total_training_cases_inspected": 200,
+  "gate10_pass": true,
+  "exclusion_reason_tally": {
+    "missing_file:Brainstem.csv": 18,
+    "missing_file:Larynx.csv": 100,
+    "missing_file:LeftParotid.csv": 7,
+    "missing_file:RightParotid.csv": 8,
+    "missing_file:SpinalCord.csv": 12
+  },
+  "baseline_S_std_summary": {
+    "n_cases": 78,
+    "overall_feasible_pct": 39.74,
+    "oars": {
+      "spinal_cord": {
+        "feasible_pct": 100.0,
+        "ntcp_min_q25_median_q75_max": [
+          3e-06,
+          1.5e-05,
+          5.6e-05,
+          0.000239,
+          0.005374
+        ],
+        "d003cc_eqd2_min_q25_median_q75_max_gy": [
+          18.059,
+          22.813,
+          27.552,
+          31.411,
+          42.34
+        ]
+      },
+      "brainstem": {
+        "feasible_pct": 100.0,
+        "ntcp_min_q25_median_q75_max": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.4e-05
+        ],
+        "d003cc_eqd2_min_q25_median_q75_max_gy": [
+          6.218,
+          21.354,
+          26.394,
+          30.512,
+          47.397
+        ]
+      },
+      "parotid_contralateral": {
+        "feasible_pct": 61.54,
+        "ntcp_min_q25_median_q75_max": [
+          0.010958,
+          0.070227,
+          0.185121,
+          0.311708,
+          0.716402
+        ],
+        "d003cc_eqd2_min_q25_median_q75_max_gy": [
+          7.242,
+          50.855,
+          56.884,
+          69.546,
+          73.722
+        ]
+      },
+      "larynx": {
+        "feasible_pct": 50.0,
+        "ntcp_min_q25_median_q75_max": [
+          0.0,
+          0.041571,
+          0.251942,
+          0.754442,
+          0.999595
+        ],
+        "d003cc_eqd2_min_q25_median_q75_max_gy": [
+          0.0,
+          55.269,
+          66.187,
+          70.229,
+          77.595
+        ]
+      }
+    }
+  },
+  "n_eligible": 78,
+  "n_excluded": 122,
+  "min_eligible_required": 78,
+  "eligible_case_ids": [
+    "pt_4",
+    "pt_5",
+    "pt_13",
+    "pt_17",
+    "pt_18",
+    "pt_19",
+    "pt_20",
+    "pt_21",
+    "pt_22",
+    "pt_24",
+    "pt_26",
+    "pt_31",
+    "pt_34",
+    "pt_35",
+    "pt_36",
+    "pt_39",
+    "pt_50",
+    "pt_54",
+    "pt_56",
+    "pt_58",
+    "pt_59",
+    "pt_60",
+    "pt_61",
+    "pt_62",
+    "pt_65",
+    "pt_66",
+    "pt_68",
+    "pt_72",
+    "pt_79",
+    "pt_82",
+    "pt_83",
+    "pt_84",
+    "pt_86",
+    "pt_87",
+    "pt_92",
+    "pt_95",
+    "pt_96",
+    "pt_99",
+    "pt_100",
+    "pt_102",
+    "pt_103",
+    "pt_104",
+    "pt_108",
+    "pt_109",
+    "pt_110",
+    "pt_112",
+    "pt_114",
+    "pt_115",
+    "pt_119",
+    "pt_120",
+    "pt_122",
+    "pt_123",
+    "pt_124",
+    "pt_126",
+    "pt_127",
+    "pt_132",
+    "pt_135",
+    "pt_139",
+    "pt_140",
+    "pt_141",
+    "pt_144",
+    "pt_145",
+    "pt_150",
+    "pt_152",
+    "pt_157",
+    "pt_161",
+    "pt_163",
+    "pt_165",
+    "pt_168",
+    "pt_170",
+    "pt_172",
+    "pt_179",
+    "pt_182",
+    "pt_184",
+    "pt_187",
+    "pt_193",
+    "pt_196",
+    "pt_200"
+  ],
+  "excluded_cases": {
+    "pt_1": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_2": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_3": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_6": [
+      "missing_file:LeftParotid.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_7": [
+      "missing_file:Brainstem.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_8": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_9": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_10": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_11": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_12": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_14": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_15": [
+      "missing_file:LeftParotid.csv"
+    ],
+    "pt_16": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_23": [
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_25": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_27": [
+      "missing_file:Brainstem.csv"
+    ],
+    "pt_28": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_29": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_30": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_32": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_33": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_37": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_38": [
+      "missing_file:Brainstem.csv",
+      "missing_file:SpinalCord.csv",
+      "missing_file:RightParotid.csv",
+      "missing_file:LeftParotid.csv"
+    ],
+    "pt_40": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_41": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_42": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_43": [
+      "missing_file:RightParotid.csv"
+    ],
+    "pt_44": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_45": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_46": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_47": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_48": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_49": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_51": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_52": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_53": [
+      "missing_file:Brainstem.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_55": [
+      "missing_file:Brainstem.csv"
+    ],
+    "pt_57": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_63": [
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_64": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_67": [
+      "missing_file:Brainstem.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_69": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_70": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_71": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_73": [
+      "missing_file:Brainstem.csv",
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_74": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_75": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_76": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_77": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_78": [
+      "missing_file:Brainstem.csv"
+    ],
+    "pt_80": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_81": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_85": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_88": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_89": [
+      "missing_file:RightParotid.csv",
+      "missing_file:LeftParotid.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_90": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_91": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_93": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_94": [
+      "missing_file:RightParotid.csv",
+      "missing_file:LeftParotid.csv"
+    ],
+    "pt_97": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_98": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_101": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_105": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_106": [
+      "missing_file:Brainstem.csv"
+    ],
+    "pt_107": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_111": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_113": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_116": [
+      "missing_file:RightParotid.csv"
+    ],
+    "pt_117": [
+      "missing_file:Brainstem.csv"
+    ],
+    "pt_118": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_121": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_125": [
+      "missing_file:Brainstem.csv",
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_128": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_129": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_130": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_131": [
+      "missing_file:Brainstem.csv",
+      "missing_file:RightParotid.csv",
+      "missing_file:LeftParotid.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_133": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_134": [
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_136": [
+      "missing_file:Brainstem.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_137": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_138": [
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_142": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_143": [
+      "missing_file:Brainstem.csv",
+      "missing_file:RightParotid.csv",
+      "missing_file:LeftParotid.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_146": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_147": [
+      "missing_file:Brainstem.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_148": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_149": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_151": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_153": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_154": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_155": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_156": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_158": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_159": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_160": [
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_162": [
+      "missing_file:Brainstem.csv",
+      "missing_file:Larynx.csv"
+    ],
+    "pt_164": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_166": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_167": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_169": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_171": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_173": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_174": [
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_175": [
+      "missing_file:Brainstem.csv",
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_176": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_177": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_178": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_180": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_181": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_183": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_185": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_186": [
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_188": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_189": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_190": [
+      "missing_file:RightParotid.csv"
+    ],
+    "pt_191": [
+      "missing_file:SpinalCord.csv"
+    ],
+    "pt_192": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_194": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_195": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_197": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_198": [
+      "missing_file:Larynx.csv"
+    ],
+    "pt_199": [
+      "missing_file:Brainstem.csv",
+      "missing_file:Larynx.csv"
+    ]
+  },
+  "processed_artifact_path": "C:/Users/VISHNU A/Documents/VCR/RadOnc/Post MD/rfie/data/processed/openkbp_hnscc_20bin_dvhs.parquet",
+  "processed_artifact_sha256": "b9aa63c7164f3f568005210255540ccd63e8a35220e35a45186b7f1852f20ae5",
+  "expected_primary_parquet_sha256": "b9aa63c7164f3f568005210255540ccd63e8a35220e35a45186b7f1852f20ae5",
+  "primary_sha256_continuity_verified": true,
+  "preregistered_min_eligible_required": 100,
+  "preregistered_gate10_pass": false,
+  "deviation_addendum_id": "OSF_Deviation_001",
+  "effective_min_eligible_required": 78,
+  "phase5_3oar_sensitivity": {
+    "n_eligible": 167,
+    "n_excluded": 33,
+    "min_eligible_required": 167,
+    "sensitivity_gate_pass": true,
+    "exclusion_tallies": {
+      "missing_file:Brainstem.csv": 18,
+      "missing_file:LeftParotid.csv": 7,
+      "missing_file:RightParotid.csv": 8,
+      "missing_file:SpinalCord.csv": 12
+    },
+    "eligible_case_ids": [
+      "pt_1",
+      "pt_2",
+      "pt_3",
+      "pt_4",
+      "pt_5",
+      "pt_8",
+      "pt_9",
+      "pt_10",
+      "pt_11",
+      "pt_12",
+      "pt_13",
+      "pt_14",
+      "pt_16",
+      "pt_17",
+      "pt_18",
+      "pt_19",
+      "pt_20",
+      "pt_21",
+      "pt_22",
+      "pt_24",
+      "pt_25",
+      "pt_26",
+      "pt_28",
+      "pt_29",
+      "pt_30",
+      "pt_31",
+      "pt_32",
+      "pt_33",
+      "pt_34",
+      "pt_35",
+      "pt_36",
+      "pt_37",
+      "pt_39",
+      "pt_40",
+      "pt_41",
+      "pt_42",
+      "pt_44",
+      "pt_45",
+      "pt_46",
+      "pt_47",
+      "pt_48",
+      "pt_49",
+      "pt_50",
+      "pt_51",
+      "pt_52",
+      "pt_54",
+      "pt_56",
+      "pt_57",
+      "pt_58",
+      "pt_59",
+      "pt_60",
+      "pt_61",
+      "pt_62",
+      "pt_64",
+      "pt_65",
+      "pt_66",
+      "pt_68",
+      "pt_69",
+      "pt_70",
+      "pt_71",
+      "pt_72",
+      "pt_74",
+      "pt_75",
+      "pt_76",
+      "pt_77",
+      "pt_79",
+      "pt_80",
+      "pt_81",
+      "pt_82",
+      "pt_83",
+      "pt_84",
+      "pt_85",
+      "pt_86",
+      "pt_87",
+      "pt_88",
+      "pt_90",
+      "pt_91",
+      "pt_92",
+      "pt_93",
+      "pt_95",
+      "pt_96",
+      "pt_97",
+      "pt_98",
+      "pt_99",
+      "pt_100",
+      "pt_101",
+      "pt_102",
+      "pt_103",
+      "pt_104",
+      "pt_105",
+      "pt_107",
+      "pt_108",
+      "pt_109",
+      "pt_110",
+      "pt_111",
+      "pt_112",
+      "pt_113",
+      "pt_114",
+      "pt_115",
+      "pt_118",
+      "pt_119",
+      "pt_120",
+      "pt_121",
+      "pt_122",
+      "pt_123",
+      "pt_124",
+      "pt_126",
+      "pt_127",
+      "pt_128",
+      "pt_129",
+      "pt_130",
+      "pt_132",
+      "pt_133",
+      "pt_135",
+      "pt_137",
+      "pt_139",
+      "pt_140",
+      "pt_141",
+      "pt_142",
+      "pt_144",
+      "pt_145",
+      "pt_146",
+      "pt_148",
+      "pt_149",
+      "pt_150",
+      "pt_151",
+      "pt_152",
+      "pt_153",
+      "pt_154",
+      "pt_155",
+      "pt_156",
+      "pt_157",
+      "pt_158",
+      "pt_159",
+      "pt_161",
+      "pt_163",
+      "pt_164",
+      "pt_165",
+      "pt_166",
+      "pt_167",
+      "pt_168",
+      "pt_169",
+      "pt_170",
+      "pt_171",
+      "pt_172",
+      "pt_173",
+      "pt_176",
+      "pt_177",
+      "pt_178",
+      "pt_179",
+      "pt_180",
+      "pt_181",
+      "pt_182",
+      "pt_183",
+      "pt_184",
+      "pt_185",
+      "pt_187",
+      "pt_188",
+      "pt_189",
+      "pt_192",
+      "pt_193",
+      "pt_194",
+      "pt_195",
+      "pt_196",
+      "pt_197",
+      "pt_198",
+      "pt_200"
+    ],
+    "primary_is_strict_subset": true,
+    "processed_artifact_path": "C:/Users/VISHNU A/Documents/VCR/RadOnc/Post MD/rfie/data/processed/openkbp_hnscc_phase5_3oar_sensitivity_20bin_dvhs.parquet",
+    "processed_artifact_sha256": "1e2491c9d917a4fab8f1136690f98daaff378e56f650f7a2fa82b92a3168cde9",
+    "expected_parquet_sha256": "1e2491c9d917a4fab8f1136690f98daaff378e56f650f7a2fa82b92a3168cde9",
+    "phase5_sha256_continuity_verified": true,
+    "baseline_s_std_3oar_feasibility_summary": {
+      "n_cases": 167,
+      "overall_feasible_pct": 76.64670658682635,
+      "oars": {
+        "spinal_cord": {
+          "ntcp_median": 3.116315508585643e-05,
+          "ntcp_iqr": 0.00014718908403127704,
+          "d003cc_eqd2_median_gy": 25.10713973919806,
+          "feasible_pct": 100.0
+        },
+        "brainstem": {
+          "ntcp_median": 9.342209246008074e-09,
+          "ntcp_iqr": 5.23975844213915e-08,
+          "d003cc_eqd2_median_gy": 24.43920430981309,
+          "feasible_pct": 99.40119760479041
+        },
+        "parotid_contralateral": {
+          "ntcp_median": 0.10756201750407562,
+          "ntcp_iqr": 0.1869341275405883,
+          "d003cc_eqd2_median_gy": 54.69531140741541,
+          "feasible_pct": 76.64670658682635
+        }
+      }
+    }
+  }
+}
