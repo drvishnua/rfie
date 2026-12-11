@@ -8,12 +8,15 @@ import sys
 import time
 import warnings
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
 from torch import Tensor
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _gate8_step2 import run_step2_gate8_checks
 from rfie.config import AUDIT_DIR, MANIFEST_DIR, PREREG_LOCK_DIR
 from rfie.physics import (
     check_w95_5_attainability_cuda,
@@ -39,12 +42,10 @@ def _load_prereg_mod() -> Any:
         "verify_rfie_v3_4_9a", PREREG_LOCK_DIR / "verify_rfie_v3_4_9a.py"
     )
     assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
+    mod: Any = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     mod.MANIFEST_DIR = MANIFEST_DIR
     return mod
-
-
 def _generate_diverse_batch(
     batch_size: int = 10_000, max_fx: int = 45, seed: int = 2026
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -57,6 +58,7 @@ def _generate_diverse_batch(
     seg = batch_size // 5
     for idx in range(batch_size):
         reg = min(4, idx // seg)
+        gaps: Any
         if reg == 0:
             n_fx = int(rng.integers(5, 36))
             doses, rates = rng.uniform(1.5, 7.8, n_fx), rng.uniform(240.0, 600.0, n_fx)
@@ -152,32 +154,26 @@ def main() -> int:
         tk_dict = load_site_kinetics_dict()
         ntcp_specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
         tb_dvhs = load_tier_b_moderate_dvhs()
-
         d_c, t_c = torch.tensor(d_np), torch.tensor(t_np)
         dr_c, m_c = torch.tensor(dr_np), torch.tensor(m_np)
         d64, t64, dr64, m64 = d_c.to(dev), t_c.to(dev), dr_c.to(dev), m_c.to(dev)
         d32, t32, dr32 = d64.to(torch.float32), t64.to(torch.float32), dr64.to(torch.float32)
-
         _ = markov_lea_catcheside_cuda(d32[:32], t32[:32], dr32[:32], 2.0, m64[:32])
         torch.cuda.synchronize(dev)
-
         rc64, rep_cpu_sec = _timed_call(None, markov_lea_catcheside_cuda, d_c, t_c, dr_c, 2.0, m_c)
         rg64, rep_gpu64_sec = _timed_call(dev, markov_lea_catcheside_cuda, d64, t64, dr64, 2.0, m64)
         rg32, rep_gpu32_sec = _timed_call(dev, markov_lea_catcheside_cuda, d32, t32, dr32, 2.0, m64)
         rep_sec = rep_cpu_sec + rep_gpu64_sec + rep_gpu32_sec
-
         s_test = torch.linspace(0.05, 1.0, 20, dtype=torch.float64, device=dev)
         scale_err = float(torch.abs(
             scale_q_eff_bins(s_test, rg64.q_eff_total)
             - (s_test.unsqueeze(0) ** 2) * rg64.q_eff_total.unsqueeze(-1)
         ).max().item())
-
         ref_idx = np.linspace(0, 9999, 250, dtype=int)
         q_sc = torch.tensor([
             prereg.q_eff_markov(d_np[i, m_np[i]], t_np[i, m_np[i]], dr_np[i, m_np[i]], 2.0)
             for i in ref_idx
         ])
-
         surv_metrics: dict[str, Any] = {}
         surv_calls: list[tuple[str, Any, tuple[Any, ...], dict[str, Any]]] = [
             ("LQ", eval_survival_lq_cuda, (0.35, 0.035, 1.0), {}),
@@ -280,6 +276,9 @@ def main() -> int:
         )
         zh_map = {"esophagus_acute_crt_huang2012": z_h}
         h_att, h_msg, h_zero = check_w95_5_attainability_cuda(zh_map)
+        step2_payload, step2_ok = run_step2_gate8_checks(
+            dev, d_c, t_c, dr_c, m_c, d64, t64, dr64, d32, t32, dr32, m64
+        )
         torch.cuda.synchronize(dev)
         peak_vram_gb = float(torch.cuda.max_memory_allocated(dev) / (1024**3))
         total_sec = time.perf_counter() - t_all
@@ -306,7 +305,7 @@ def main() -> int:
     gate8_pass = (
         len(caught) == 0 and peak_vram_gb < 4.5 and scale_err < 1e-11
         and re64["max_abs_diff"] < 1e-11 and re32["max_rel_diff"] < 1e-5
-        and rep_prereg["max_rel_diff"] < 1e-11 and surv_ok and ode_ok and ntcp_ok
+        and rep_prereg["max_rel_diff"] < 1e-11 and surv_ok and ode_ok and ntcp_ok and step2_ok
         and (not h_att and "UNATTAINABLE_BASELINE_GT_5PCT" in h_msg)
     )
     report = {
@@ -336,6 +335,7 @@ def main() -> int:
         "huang_2012_w95_5_check": {
             "attainable": h_att, "status": h_msg, "zero_dose_ntcp": round(h_zero, 6),
         },
+        "step2_verification": step2_payload,
         "gate8_pass": gate8_pass,
     }
     out_path = AUDIT_DIR / "phase2_gate8_gpu_parity.json"

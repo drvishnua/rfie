@@ -12,6 +12,13 @@ from rfie.physics.ntcp_cuda import (
     load_tier_b_moderate_dvhs,
     validate_non_pooled_organ_ids,
 )
+from rfie.physics.objectives_cuda import (
+    CONFIG_SITE_MAP,
+    ConfigEvalResult,
+    OperatingPointRecord,
+    evaluate_config_cuda,
+    solve_dual_n0_operating_points,
+)
 from rfie.physics.repair_cuda import (
     RepairKernelResult,
     g_safe_torch,
@@ -28,18 +35,35 @@ from rfie.physics.survival_cuda import (
     eval_survival_usc_cuda,
 )
 from rfie.physics.tumor_ode_cuda import (
+    BatchedSiteKinetics,
     SiteKineticsParams,
     TumorOdeResult,
     load_site_kinetics_dict,
     simulate_tumor_ode_cuda,
 )
+from rfie.physics.windows_cuda import (
+    H2bProjectionResult,
+    H2bSingularityCheck,
+    W95_5Result,
+    make_mon_fri_schedule_tensors,
+    solve_h2b_projection_cuda,
+    solve_w95_5_window_cuda,
+    verify_h2b_distinct_singularity_cuda,
+)
 
 __all__ = [
+    "CONFIG_SITE_MAP",
+    "BatchedSiteKinetics",
+    "ConfigEvalResult",
+    "H2bProjectionResult",
+    "H2bSingularityCheck",
     "OarModelSpec",
+    "OperatingPointRecord",
     "RepairKernelResult",
     "SiteKineticsParams",
     "SurvivalResult",
     "TumorOdeResult",
+    "W95_5Result",
     "check_w95_5_attainability_cuda",
     "eval_christianen_logistic_cuda",
     "eval_huang_logistic_cuda",
@@ -49,15 +73,21 @@ __all__ = [
     "eval_survival_lq_cuda",
     "eval_survival_lql_cuda",
     "eval_survival_usc_cuda",
+    "evaluate_config_cuda",
     "g_safe_torch",
     "load_ntcp_registry_specs",
     "load_site_kinetics_dict",
     "load_tier_b_dvhs",
     "load_tier_b_moderate_dvhs",
+    "make_mon_fri_schedule_tensors",
     "markov_lea_catcheside_cuda",
     "phi_safe_torch",
     "scale_q_eff_bins",
     "simulate_tumor_ode_cuda",
+    "solve_dual_n0_operating_points",
+    "solve_h2b_projection_cuda",
+    "solve_w95_5_window_cuda",
     "validate_non_pooled_organ_ids",
     "validate_schedule_tensors",
+    "verify_h2b_distinct_singularity_cuda",
 ]

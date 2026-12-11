@@ -89,7 +89,7 @@ def _run_isolated_case(case_name: str) -> None:
             "verify_rfie_v3_4_9a", PREREG_LOCK_DIR / "verify_rfie_v3_4_9a.py"
         )
         assert spec is not None and spec.loader is not None
-        mod = importlib.util.module_from_spec(spec)
+        mod: Any = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         mod.MANIFEST_DIR = MANIFEST_DIR
         return mod

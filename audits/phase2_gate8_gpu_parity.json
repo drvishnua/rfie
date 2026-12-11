@@ -1,22 +1,22 @@
 {
-  "generated_utc": "2026-12-11T20:55:04.113703+00:00",
+  "generated_utc": "2026-12-11T21:29:16.991699+00:00",
   "python_version": "3.14.3",
   "torch_version": "2.14.1+cu126",
   "cuda_version": "12.6",
   "gpu_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
   "batch_size": 10000,
   "max_fractions": 45,
-  "peak_vram_gb": 0.08185,
+  "peak_vram_gb": 0.385008,
   "vram_limit_gb": 4.5,
   "warnings_count": 0,
-  "total_elapsed_sec": 340.414,
+  "total_elapsed_sec": 209.054,
   "repair_kernel": {
-    "elapsed_sec": 0.183,
-    "cpu_f64_sec": 0.0867,
-    "cuda_f64_sec": 0.0506,
-    "cuda_f32_sec": 0.0457,
-    "cuda_f64_throughput_schedules_per_sec": 197651.9,
-    "cuda_f32_throughput_schedules_per_sec": 218801.6,
+    "elapsed_sec": 0.3536,
+    "cpu_f64_sec": 0.2064,
+    "cuda_f64_sec": 0.0733,
+    "cuda_f32_sec": 0.0739,
+    "cuda_f64_throughput_schedules_per_sec": 136350.9,
+    "cuda_f32_throughput_schedules_per_sec": 135368.0,
     "cuda_f64_vs_cpu_f64": {
       "max_abs_diff": 4.547473508864641e-13,
       "max_rel_diff": 4.1539558531251165e-16
@@ -89,12 +89,12 @@
     }
   },
   "tumor_ode_all_4_sites": {
-    "elapsed_sec": 175.1,
-    "cpu_f64_sec": 60.315,
-    "cuda_f64_sec": 57.483,
-    "cuda_f32_sec": 57.302,
-    "cuda_f64_throughput_schedules_per_sec": 695.9,
-    "cuda_f32_throughput_schedules_per_sec": 698.1,
+    "elapsed_sec": 69.558,
+    "cpu_f64_sec": 42.057,
+    "cuda_f64_sec": 15.21,
+    "cuda_f32_sec": 12.292,
+    "cuda_f64_throughput_schedules_per_sec": 2629.9,
+    "cuda_f32_throughput_schedules_per_sec": 3254.2,
     "sites": {
       "HNSCC": {
         "cuda_f64_vs_cpu_f64": {
@@ -102,8 +102,8 @@
           "max_rel_diff": 6.661338147750939e-16
         },
         "cuda_f32_vs_cpu_f64": {
-          "max_abs_diff": 5.499993347424237e-07,
-          "max_rel_diff": 5.499993347424237e-07
+          "max_abs_diff": 5.288554252858013e-07,
+          "max_rel_diff": 5.288554252858013e-07
         },
         "cuda_f64_batched_vs_prereg_sub60": {
           "max_abs_diff": 2.699737577938066e-08,
@@ -113,7 +113,7 @@
           "max_abs_diff": 0.0,
           "max_rel_diff": 0.0
         },
-        "max_mass_conservation_err_f64": 3.3225342852909454e-16,
+        "max_mass_conservation_err_f64": 3.306091149894201e-16,
         "max_vol_jump_f64": 7.105427357601002e-15
       },
       "NSCLC": {
@@ -122,8 +122,8 @@
           "max_rel_diff": 7.771561172376096e-16
         },
         "cuda_f32_vs_cpu_f64": {
-          "max_abs_diff": 1.384873335674719e-06,
-          "max_rel_diff": 1.384873335674719e-06
+          "max_abs_diff": 1.0577209684781153e-06,
+          "max_rel_diff": 1.0577209684781153e-06
         },
         "cuda_f64_batched_vs_prereg_sub60": {
           "max_abs_diff": 2.9716197613716133e-08,
@@ -142,8 +142,8 @@
           "max_rel_diff": 7.216449660063518e-16
         },
         "cuda_f32_vs_cpu_f64": {
-          "max_abs_diff": 6.978146546154917e-07,
-          "max_rel_diff": 6.978146546154917e-07
+          "max_abs_diff": 7.269867087211779e-07,
+          "max_rel_diff": 7.269867087211779e-07
         },
         "cuda_f64_batched_vs_prereg_sub60": {
           "max_abs_diff": 2.4538186593758837e-08,
@@ -153,7 +153,7 @@
           "max_abs_diff": 0.0,
           "max_rel_diff": 0.0
         },
-        "max_mass_conservation_err_f64": 2.830402281633782e-16,
+        "max_mass_conservation_err_f64": 4.2899599440176354e-16,
         "max_vol_jump_f64": 1.4210854715202004e-14
       },
       "GBM": {
@@ -162,8 +162,8 @@
           "max_rel_diff": 4.718447854656915e-16
         },
         "cuda_f32_vs_cpu_f64": {
-          "max_abs_diff": 4.3474986233249524e-07,
-          "max_rel_diff": 4.3474986233249524e-07
+          "max_abs_diff": 5.149066909237998e-07,
+          "max_rel_diff": 5.149066909237998e-07
         },
         "cuda_f64_batched_vs_prereg_sub60": {
           "max_abs_diff": 2.9797553868782245e-08,
@@ -185,8 +185,8 @@
         "max_rel_diff": 9.992007221626409e-16
       },
       "p_plus_cuda_f32_vs_cpu_f64": {
-        "max_abs_diff": 5.379715870001966e-07,
-        "max_rel_diff": 5.379715870001966e-07
+        "max_abs_diff": 5.257350219056711e-07,
+        "max_rel_diff": 5.257350219056711e-07
       },
       "max_oar_abs_f32": 5.185105386162903e-07
     },
@@ -196,8 +196,8 @@
         "max_rel_diff": 6.661338147750939e-16
       },
       "p_plus_cuda_f32_vs_cpu_f64": {
-        "max_abs_diff": 5.068704488353504e-07,
-        "max_rel_diff": 5.068704488353504e-07
+        "max_abs_diff": 4.6972275885570625e-07,
+        "max_rel_diff": 4.6972275885570625e-07
       },
       "max_oar_abs_f32": 5.185105386162903e-07
     },
@@ -207,8 +207,8 @@
         "max_rel_diff": 5.551115123125783e-16
       },
       "p_plus_cuda_f32_vs_cpu_f64": {
-        "max_abs_diff": 7.784113127962122e-07,
-        "max_rel_diff": 7.784113127962122e-07
+        "max_abs_diff": 6.490256275748507e-07,
+        "max_rel_diff": 6.490256275748507e-07
       },
       "max_oar_abs_f32": 6.839219868215451e-07
     },
@@ -218,8 +218,8 @@
         "max_rel_diff": 3.608224830031759e-16
       },
       "p_plus_cuda_f32_vs_cpu_f64": {
-        "max_abs_diff": 3.2877705527512013e-07,
-        "max_rel_diff": 3.2877705527512013e-07
+        "max_abs_diff": 2.5578359510308735e-07,
+        "max_rel_diff": 2.5578359510308735e-07
       },
       "max_oar_abs_f32": 6.839219868215451e-07
     },
@@ -229,8 +229,8 @@
         "max_rel_diff": 1.609823385706477e-15
       },
       "p_plus_cuda_f32_vs_cpu_f64": {
-        "max_abs_diff": 6.887971492064437e-07,
-        "max_rel_diff": 6.887971492064437e-07
+        "max_abs_diff": 7.481953392396434e-07,
+        "max_rel_diff": 7.481953392396434e-07
       },
       "max_oar_abs_f32": 6.934603856700861e-07
     },
@@ -240,8 +240,8 @@
         "max_rel_diff": 1.1102230246251565e-15
       },
       "p_plus_cuda_f32_vs_cpu_f64": {
-        "max_abs_diff": 4.80584135070794e-07,
-        "max_rel_diff": 4.80584135070794e-07
+        "max_abs_diff": 5.063416834705237e-07,
+        "max_rel_diff": 5.063416834705237e-07
       },
       "max_oar_abs_f32": 6.565016188453399e-07
     }
@@ -250,6 +250,81 @@
     "attainable": false,
     "status": "UNATTAINABLE_BASELINE_GT_5PCT (zero-dose NTCP_max=16.38% > 5%)",
     "zero_dose_ntcp": 0.16383
+  },
+  "step2_verification": {
+    "ode_50k_hnscc_cuda_f64_sec": 5.254,
+    "ode_50k_hnscc_cuda_f32_sec": 3.924,
+    "ode_50k_cuda_f64_throughput_sched_per_sec": 9516.6,
+    "ode_50k_cuda_f32_throughput_sched_per_sec": 12741.9,
+    "objectives_6_configs_parity": {
+      "1A_HNSCC_Pure": {
+        "p_plus_max_abs_diff": 6.661338147750939e-16,
+        "tcp_max_abs_diff": 1.1102230246251565e-16
+      },
+      "1B_HNSCC_Hybrid": {
+        "p_plus_max_abs_diff": 3.885780586188048e-16,
+        "tcp_max_abs_diff": 1.1102230246251565e-16
+      },
+      "2A_NSCLC_Belderbos_RT": {
+        "p_plus_max_abs_diff": 4.440892098500626e-16,
+        "tcp_max_abs_diff": 2.220446049250313e-16
+      },
+      "2B_NSCLC_Huang_CRT": {
+        "p_plus_max_abs_diff": 1.942890293094024e-16,
+        "tcp_max_abs_diff": 2.220446049250313e-16
+      },
+      "3_PROSTATE": {
+        "p_plus_max_abs_diff": 9.992007221626409e-16,
+        "tcp_max_abs_diff": 2.220446049250313e-16
+      },
+      "4_GBM": {
+        "p_plus_max_abs_diff": 5.551115123125783e-16,
+        "tcp_max_abs_diff": 2.220446049250313e-16
+      }
+    },
+    "huang_low_sparing_cohort_status": "NO_FEASIBLE_CANDIDATE_FOUND",
+    "w95_5_tier_b_moderate": {
+      "3_PROSTATE": {
+        "attainable": true,
+        "status": "RESOLVED",
+        "zero_dose_ntcp": 0.0,
+        "w95_5_ratio": 0.8594
+      },
+      "2A_NSCLC_Belderbos_RT": {
+        "attainable": true,
+        "status": "RESOLVED",
+        "zero_dose_ntcp": 0.003439,
+        "w95_5_ratio": 0.5706
+      },
+      "4_GBM": {
+        "attainable": true,
+        "status": "RESOLVED",
+        "zero_dose_ntcp": 0.0,
+        "w95_5_ratio": 0.9205
+      },
+      "2B_NSCLC_Huang_CRT": {
+        "attainable": false,
+        "status": "UNATTAINABLE_BASELINE_GT_5PCT (zero-dose NTCP_max=16.38% > 5%)",
+        "zero_dose_ntcp": 0.16383,
+        "w95_5_ratio": null
+      }
+    },
+    "h2b_front_loaded_dt4h": {
+      "lambda_star": 1.908989,
+      "bed_residual_gy": 0.0,
+      "flag": "VALID_CROSSOVER"
+    },
+    "h2b_singularity_check": {
+      "l2_distance_gy": 4.3922,
+      "delta_q_t_eff_gy2": -1.4210854715202004e-14,
+      "delta_q_tilde_o_eff_gy2": -13.6446,
+      "flag": "SINGULAR_DENOMINATOR_NO_CROSSOVER"
+    },
+    "batched_kinetics_parity_b256": {
+      "cuda_f64_vs_cpu_f64_max_abs": 2.220446049250313e-16,
+      "cuda_f32_vs_cpu_f64_max_abs": 4.95484892060194e-07
+    },
+    "step2_pass": true
   },
   "gate8_pass": true
 }
