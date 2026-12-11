@@ -1,0 +1,255 @@
+{
+  "generated_utc": "2026-12-11T20:55:04.113703+00:00",
+  "python_version": "3.14.3",
+  "torch_version": "2.14.1+cu126",
+  "cuda_version": "12.6",
+  "gpu_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "batch_size": 10000,
+  "max_fractions": 45,
+  "peak_vram_gb": 0.08185,
+  "vram_limit_gb": 4.5,
+  "warnings_count": 0,
+  "total_elapsed_sec": 340.414,
+  "repair_kernel": {
+    "elapsed_sec": 0.183,
+    "cpu_f64_sec": 0.0867,
+    "cuda_f64_sec": 0.0506,
+    "cuda_f32_sec": 0.0457,
+    "cuda_f64_throughput_schedules_per_sec": 197651.9,
+    "cuda_f32_throughput_schedules_per_sec": 218801.6,
+    "cuda_f64_vs_cpu_f64": {
+      "max_abs_diff": 4.547473508864641e-13,
+      "max_rel_diff": 4.1539558531251165e-16
+    },
+    "cuda_f32_vs_cpu_f64": {
+      "max_abs_diff": 0.00019185996461601462,
+      "max_rel_diff": 6.048948822793049e-07
+    },
+    "cuda_f64_vs_prereg_scalar250": {
+      "max_abs_diff": 2.0691004465334117e-11,
+      "max_rel_diff": 3.7480473869043825e-14
+    },
+    "proportional_scaling_max_err": 0.0
+  },
+  "survival_kernels": {
+    "LQ": {
+      "uses_geff_approximation": false,
+      "cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 2.842170943040401e-14,
+        "max_rel_diff": 4.1851767710920493e-16
+      },
+      "cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 1.5375753477542276e-05,
+        "max_rel_diff": 1.5760823712192778e-07
+      }
+    },
+    "LQL": {
+      "uses_geff_approximation": true,
+      "cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 2.842170943040401e-14,
+        "max_rel_diff": 4.231796453827881e-16
+      },
+      "cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 1.0561790915630809e-05,
+        "max_rel_diff": 1.8835367371269071e-07
+      }
+    },
+    "USC_C0": {
+      "uses_geff_approximation": true,
+      "cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 2.842170943040401e-14,
+        "max_rel_diff": 4.172072742782143e-16
+      },
+      "cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 1.1152941979730713e-05,
+        "max_rel_diff": 1.6325992652306197e-07
+      }
+    },
+    "USC_C1": {
+      "uses_geff_approximation": true,
+      "cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 2.842170943040401e-14,
+        "max_rel_diff": 4.198323481268597e-16
+      },
+      "cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 1.300932021308654e-05,
+        "max_rel_diff": 1.707003773256964e-07
+      }
+    },
+    "IndRep": {
+      "uses_geff_approximation": true,
+      "cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 2.842170943040401e-14,
+        "max_rel_diff": 4.288473014424551e-16
+      },
+      "cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 1.350712622638639e-05,
+        "max_rel_diff": 1.9579697318120861e-07
+      }
+    }
+  },
+  "tumor_ode_all_4_sites": {
+    "elapsed_sec": 175.1,
+    "cpu_f64_sec": 60.315,
+    "cuda_f64_sec": 57.483,
+    "cuda_f32_sec": 57.302,
+    "cuda_f64_throughput_schedules_per_sec": 695.9,
+    "cuda_f32_throughput_schedules_per_sec": 698.1,
+    "sites": {
+      "HNSCC": {
+        "cuda_f64_vs_cpu_f64": {
+          "max_abs_diff": 6.661338147750939e-16,
+          "max_rel_diff": 6.661338147750939e-16
+        },
+        "cuda_f32_vs_cpu_f64": {
+          "max_abs_diff": 5.499993347424237e-07,
+          "max_rel_diff": 5.499993347424237e-07
+        },
+        "cuda_f64_batched_vs_prereg_sub60": {
+          "max_abs_diff": 2.699737577938066e-08,
+          "max_rel_diff": 2.699737577938066e-08
+        },
+        "cuda_f64_single_vs_prereg_sub20": {
+          "max_abs_diff": 0.0,
+          "max_rel_diff": 0.0
+        },
+        "max_mass_conservation_err_f64": 3.3225342852909454e-16,
+        "max_vol_jump_f64": 7.105427357601002e-15
+      },
+      "NSCLC": {
+        "cuda_f64_vs_cpu_f64": {
+          "max_abs_diff": 7.771561172376096e-16,
+          "max_rel_diff": 7.771561172376096e-16
+        },
+        "cuda_f32_vs_cpu_f64": {
+          "max_abs_diff": 1.384873335674719e-06,
+          "max_rel_diff": 1.384873335674719e-06
+        },
+        "cuda_f64_batched_vs_prereg_sub60": {
+          "max_abs_diff": 2.9716197613716133e-08,
+          "max_rel_diff": 2.9716197613716133e-08
+        },
+        "cuda_f64_single_vs_prereg_sub20": {
+          "max_abs_diff": 0.0,
+          "max_rel_diff": 0.0
+        },
+        "max_mass_conservation_err_f64": 4.2825847859277914e-16,
+        "max_vol_jump_f64": 1.4210854715202004e-14
+      },
+      "PROSTATE": {
+        "cuda_f64_vs_cpu_f64": {
+          "max_abs_diff": 7.216449660063518e-16,
+          "max_rel_diff": 7.216449660063518e-16
+        },
+        "cuda_f32_vs_cpu_f64": {
+          "max_abs_diff": 6.978146546154917e-07,
+          "max_rel_diff": 6.978146546154917e-07
+        },
+        "cuda_f64_batched_vs_prereg_sub60": {
+          "max_abs_diff": 2.4538186593758837e-08,
+          "max_rel_diff": 2.4538186593758837e-08
+        },
+        "cuda_f64_single_vs_prereg_sub20": {
+          "max_abs_diff": 0.0,
+          "max_rel_diff": 0.0
+        },
+        "max_mass_conservation_err_f64": 2.830402281633782e-16,
+        "max_vol_jump_f64": 1.4210854715202004e-14
+      },
+      "GBM": {
+        "cuda_f64_vs_cpu_f64": {
+          "max_abs_diff": 4.718447854656915e-16,
+          "max_rel_diff": 4.718447854656915e-16
+        },
+        "cuda_f32_vs_cpu_f64": {
+          "max_abs_diff": 4.3474986233249524e-07,
+          "max_rel_diff": 4.3474986233249524e-07
+        },
+        "cuda_f64_batched_vs_prereg_sub60": {
+          "max_abs_diff": 2.9797553868782245e-08,
+          "max_rel_diff": 2.9797553868782245e-08
+        },
+        "cuda_f64_single_vs_prereg_sub20": {
+          "max_abs_diff": 0.0,
+          "max_rel_diff": 0.0
+        },
+        "max_mass_conservation_err_f64": 3.0252094741142986e-16,
+        "max_vol_jump_f64": 7.105427357601002e-15
+      }
+    }
+  },
+  "ntcp_6_non_pooled_configs": {
+    "1A_HNSCC_Pure": {
+      "p_plus_cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 9.992007221626409e-16,
+        "max_rel_diff": 9.992007221626409e-16
+      },
+      "p_plus_cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 5.379715870001966e-07,
+        "max_rel_diff": 5.379715870001966e-07
+      },
+      "max_oar_abs_f32": 5.185105386162903e-07
+    },
+    "1B_HNSCC_Hybrid": {
+      "p_plus_cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 6.661338147750939e-16,
+        "max_rel_diff": 6.661338147750939e-16
+      },
+      "p_plus_cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 5.068704488353504e-07,
+        "max_rel_diff": 5.068704488353504e-07
+      },
+      "max_oar_abs_f32": 5.185105386162903e-07
+    },
+    "2A_NSCLC_Belderbos_RT": {
+      "p_plus_cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 5.551115123125783e-16,
+        "max_rel_diff": 5.551115123125783e-16
+      },
+      "p_plus_cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 7.784113127962122e-07,
+        "max_rel_diff": 7.784113127962122e-07
+      },
+      "max_oar_abs_f32": 6.839219868215451e-07
+    },
+    "2B_NSCLC_Huang_CRT": {
+      "p_plus_cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 3.608224830031759e-16,
+        "max_rel_diff": 3.608224830031759e-16
+      },
+      "p_plus_cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 3.2877705527512013e-07,
+        "max_rel_diff": 3.2877705527512013e-07
+      },
+      "max_oar_abs_f32": 6.839219868215451e-07
+    },
+    "3_PROSTATE": {
+      "p_plus_cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 1.609823385706477e-15,
+        "max_rel_diff": 1.609823385706477e-15
+      },
+      "p_plus_cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 6.887971492064437e-07,
+        "max_rel_diff": 6.887971492064437e-07
+      },
+      "max_oar_abs_f32": 6.934603856700861e-07
+    },
+    "4_GBM": {
+      "p_plus_cuda_f64_vs_cpu_f64": {
+        "max_abs_diff": 1.1102230246251565e-15,
+        "max_rel_diff": 1.1102230246251565e-15
+      },
+      "p_plus_cuda_f32_vs_cpu_f64": {
+        "max_abs_diff": 4.80584135070794e-07,
+        "max_rel_diff": 4.80584135070794e-07
+      },
+      "max_oar_abs_f32": 6.565016188453399e-07
+    }
+  },
+  "huang_2012_w95_5_check": {
+    "attainable": false,
+    "status": "UNATTAINABLE_BASELINE_GT_5PCT (zero-dose NTCP_max=16.38% > 5%)",
+    "zero_dose_ntcp": 0.16383
+  },
+  "gate8_pass": true
+}

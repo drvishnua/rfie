@@ -133,6 +133,9 @@ def test_schedule_vault_250k_streaming_benchmark(tmp_path: Path) -> None:
         "peak_rss_within_limit": peak_rss_mb < VAULT_PEAK_RSS_LIMIT_MB,
         "schema_columns": [{"name": name, "type": dtype} for name, dtype in schema],
     }
-    AUDIT_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = AUDIT_DIR / "phase0_schedule_vault_bench.json"
+    if os.environ.get("RFIE_WRITE_BENCH_AUDIT") == "1":
+        AUDIT_DIR.mkdir(parents=True, exist_ok=True)
+        out_path = AUDIT_DIR / "phase0_schedule_vault_bench.json"
+    else:
+        out_path = tmp_path / "phase0_schedule_vault_bench.json"
     out_path.write_text(json.dumps(bench_payload, indent=2) + "\n", encoding="utf-8")
