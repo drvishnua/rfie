@@ -63,8 +63,15 @@ def run_step2_gate8_checks(
         "1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",
         "2B_NSCLC_Huang_CRT", "3_PROSTATE", "4_GBM",
     ):
-        rc = evaluate_config_cuda(cid, d_c[:256], t_c[:256], dr_c[:256], mask=m_c[:256])
-        rg = evaluate_config_cuda(cid, d64[:256], t64[:256], dr64[:256], mask=m64[:256])
+        smoke = cid.startswith("1")
+        rc = evaluate_config_cuda(
+            cid, d_c[:256], t_c[:256], dr_c[:256],
+            mask=m_c[:256], allow_synthetic_hnscc_smoke=smoke,
+        )
+        rg = evaluate_config_cuda(
+            cid, d64[:256], t64[:256], dr64[:256],
+            mask=m64[:256], allow_synthetic_hnscc_smoke=smoke,
+        )
         p_diff = float(torch.abs(rg.p_plus_indep.cpu() - rc.p_plus_indep).max().item())
         t_diff = float(torch.abs(rg.tcp_eot.cpu() - rc.tcp_eot).max().item())
         obj_parity[cid] = {"p_plus_max_abs_diff": p_diff, "tcp_max_abs_diff": t_diff}

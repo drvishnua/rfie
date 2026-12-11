@@ -61,6 +61,7 @@ exclude = ["preregistration_lock"]
 
 [[tool.mypy.overrides]]
 module = [
+    "psutil.*",
     "pyarrow.*",
     "scipy.*",
 ]

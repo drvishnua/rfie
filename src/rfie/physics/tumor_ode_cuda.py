@@ -6,6 +6,7 @@ import csv
 import math
 from collections import OrderedDict
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import torch
@@ -100,11 +101,8 @@ class _Rk4GraphEntry:
 _RK4_GRAPH_CACHE: OrderedDict[tuple[int, torch.dtype, int, bool], _Rk4GraphEntry] = OrderedDict()
 
 
-def load_site_kinetics_dict(
-    priors_csv_path: Path | None = None,
-) -> dict[str, SiteKineticsParams]:
-    """Load nominal site-specific and shared tumour kinetic anchors read-only."""
-    path = priors_csv_path or (MANIFEST_DIR / "tumor_kinetics_priors.csv")
+@lru_cache(maxsize=4)
+def _load_site_kinetics_cached(path: Path) -> dict[str, SiteKineticsParams]:
     raw: dict[str, float] = {}
     simplex: tuple[float, float, float] = (0.65, 0.15, 0.20)
     with path.open(encoding="utf-8", newline="") as f:
@@ -134,6 +132,14 @@ def load_site_kinetics_dict(
             t_clear_h=raw["doomed_clearance_half_time"], phi_stroma=raw["stromal_volume_fraction"],
         )
     return out
+
+
+def load_site_kinetics_dict(
+    priors_csv_path: Path | None = None,
+) -> dict[str, SiteKineticsParams]:
+    """Load nominal site-specific and shared tumour kinetic anchors read-only."""
+    path = (priors_csv_path or (MANIFEST_DIR / "tumor_kinetics_priors.csv")).resolve()
+    return dict(_load_site_kinetics_cached(path))
 
 
 def _bcast(val: float | Tensor, b_sz: int, dtype: torch.dtype, dev: torch.device) -> Tensor:
@@ -214,8 +220,6 @@ def _get_or_capture_graph(
     while len(_RK4_GRAPH_CACHE) > _GRAPH_CACHE_MAX:
         _RK4_GRAPH_CACHE.popitem(last=False)
     return entry
-
-
 def _advance_rk4_segment(
     dur: Tensor, steps: int, repop_on: bool,
     ns: Tensor, nr: Tensor, nh: Tensor, nd: Tensor, p: Tensor,
@@ -335,15 +339,11 @@ def simulate_tumor_ode_cuda(
             mt = torch.where(active_i, mt * torch.exp(-x) + di * phi_x, mt)
             tot_after = ns + nr + nh + nd
             vol_after = v_stroma + kappa_vol * (ns + nr + nh + eta_d * nd)
-            denom = torch.clamp(tot_before, min=1.0)
-            cons = torch.where(active_i, torch.abs(tot_after - tot_before) / denom, 0.0)
+            cons = torch.where(active_i, torch.abs(tot_after - tot_before) / torch.clamp(tot_before, min=1.0), 0.0)  # noqa: E501
             vjump = torch.where(active_i, torch.abs(vol_after - vol_before), 0.0)
-            max_cons_t = torch.maximum(max_cons_t, cons.max())
-            max_vjump_t = torch.maximum(max_vjump_t, vjump.max())
-
+            max_cons_t, max_vjump_t = torch.maximum(max_cons_t, cons.max()), torch.maximum(max_vjump_t, vjump.max())  # noqa: E501
         n_surv = ns + nr + nh
         return TumorOdeResult(
             n_s=ns, n_r=nr, n_h=nh, n_d=nd, n_surv=n_surv, tcp_eot=torch.exp(-n_surv), m_t=mt,
-            max_mass_conservation_err=float(max_cons_t.item()),
-            max_vol_jump=float(max_vjump_t.item()),
+            max_mass_conservation_err=float(max_cons_t.item()), max_vol_jump=float(max_vjump_t.item()),  # noqa: E501
         )

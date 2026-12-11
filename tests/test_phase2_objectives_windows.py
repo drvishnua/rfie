@@ -44,6 +44,16 @@ def test_arm_ab_operating_points_and_batched_kinetics() -> None:
     _invoke_isolated("arm_ab_and_batched")
 
 
+def test_1b_w95_5_uses_christianen_not_huang() -> None:
+    """Verify 1B_HNSCC_Hybrid W_95/5 dispatches Christianen dysphagia, not Huang."""
+    _invoke_isolated("w95_5_1b_christianen")
+
+
+def test_1a_requires_custom_dvhs_by_default() -> None:
+    """Verify 1A/1B HNSCC raise ValueError without custom_dvhs unless smoke flag is set."""
+    _invoke_isolated("hnscc_requires_custom_dvhs")
+
+
 def _run_isolated(case_name: str) -> None:
     import importlib.util
     import math
@@ -87,7 +97,9 @@ def _run_isolated(case_name: str) -> None:
             "1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",
             "2B_NSCLC_Huang_CRT", "3_PROSTATE", "4_GBM",
         ):
-            res = evaluate_config_cuda(cid, d2, t2, dr2)
+            res = evaluate_config_cuda(
+                cid, d2, t2, dr2, allow_synthetic_hnscc_smoke=cid.startswith("1")
+            )
             assert res.config_id == cid
             assert "esophagus_acute_rt_alone_belderbos2005" not in res.ntcp_by_organ or (
                 "esophagus_acute_crt_huang2012" not in res.ntcp_by_organ
@@ -194,6 +206,43 @@ def _run_isolated(case_name: str) -> None:
         assert all(not bool(o.was_clipped.any()) for o in ops if o.arm == "Arm_B")
         n0_arr = arm_a[0].n0_values.numpy()
         np.testing.assert_allclose(n0_arr.clip(1e5, 1e10), n0_arr)
+        return
+
+    if case_name == "w95_5_1b_christianen":
+        import pytest
+
+        from rfie.physics import eval_christianen_logistic_cuda, load_tier_b_dvhs
+
+        d35, g35, dr35 = make_mon_fri_schedule_tensors(35)
+        w1b = solve_w95_5_window_cuda(
+            "1B_HNSCC_Hybrid", d35, g35, dr35, allow_synthetic_hnscc_smoke=True
+        )
+        assert w1b.attainable and w1b.w95_5_ratio is not None
+        dvhs = load_tier_b_dvhs("Moderate_Sparing")
+        s1 = torch.tensor(dvhs["HNSCC_HYBRID_swallowing_spcm"]["s_Ok"], dtype=torch.float64)
+        v1 = torch.tensor(dvhs["HNSCC_HYBRID_swallowing_spcm"]["v_Ok"], dtype=torch.float64)
+        s2 = torch.tensor(dvhs["HNSCC_HYBRID_swallowing_sgl"]["s_Ok"], dtype=torch.float64)
+        v2 = torch.tensor(dvhs["HNSCC_HYBRID_swallowing_sgl"]["v_Ok"], dtype=torch.float64)
+        z_zero = torch.zeros((1, 1), dtype=torch.float64)
+        ch0 = float(eval_christianen_logistic_cuda(z_zero, s1, v1, s2, v2)[0])
+        assert ch0 < 0.01  # Christianen zero-dose ~0.00226 (whereas Huang is 0.16383)
+        assert w1b.zero_dose_ntcp < 0.01
+        with pytest.raises(ValueError, match="custom_dvhs"):
+            solve_w95_5_window_cuda("1B_HNSCC_Hybrid", d35, g35, dr35)
+        return
+
+    if case_name == "hnscc_requires_custom_dvhs":
+        import pytest
+
+        d35, g35, dr35 = make_mon_fri_schedule_tensors(35)
+        t35 = torch.zeros_like(d35)
+        t35[1:] = torch.cumsum(d35[:-1] / dr35[:-1] + g35, dim=0)
+        for cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
+            with pytest.raises(ValueError, match="custom_dvhs"):
+                evaluate_config_cuda(cid, d35, t35, dr35)
+            partial = {"spinal_cord": (torch.full((20,), 0.3), torch.full((20,), 0.05))}
+            with pytest.raises(ValueError, match="custom_dvhs"):
+                evaluate_config_cuda(cid, d35, t35, dr35, custom_dvhs=partial)
         return
 
     raise ValueError(f"Unknown case_name: {case_name}")

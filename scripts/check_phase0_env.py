@@ -40,7 +40,7 @@ def collect_environment_manifest() -> dict[str, Any]:
     }
 
     try:
-        import torch  # type: ignore[import-not-found]
+        import torch
 
         torch_info["installed"] = True
         torch_info["version"] = str(torch.__version__)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -12,7 +13,6 @@ from rfie.physics.ntcp_cuda import (
     OarModelSpec,
     eval_christianen_logistic_cuda,
     eval_huang_logistic_cuda,
-    eval_lkb_ntcp_cuda,
     eval_p_plus_indep_cuda,
     load_ntcp_registry_specs,
     load_tier_b_dvhs,
@@ -71,17 +71,38 @@ class OperatingPointRecord:
     achieved_baseline_tcp: Tensor
 
 
-def _compute_eqd2_bins(
-    d: Tensor, t: Tensor, dr: Tensor, m: Tensor,
-    s_bins: Tensor, rho_o: float, t_half_o: float,
+_REQUIRED_HNSCC_OPENKBP_OARS: tuple[str, ...] = (
+    "spinal_cord",
+    "brainstem",
+    "parotid_contralateral",
+    "larynx",
+)
+
+
+def _lkb_from_qeff(
+    d_tot: Tensor, q_eff: Tensor, s_o: Tensor, v_o: Tensor, sp: OarModelSpec,
+) -> tuple[Tensor, Tensor]:
+    assert sp.td50_gy and sp.m_val and sp.n_val
+    s = s_o.unsqueeze(0) if s_o.ndim == 1 else s_o
+    v = v_o.unsqueeze(0) if v_o.ndim == 1 else v_o
+    bed = s * d_tot + scale_q_eff_bins(s, q_eff) / sp.rho_o_gy
+    eqd2 = bed / (1.0 + 2.0 / sp.rho_o_gy)
+    x_pos = torch.clamp(eqd2, min=0.0)
+    x_max = x_pos.amax(dim=-1, keepdim=True)
+    ratio = torch.where(x_max > 0.0, x_pos / torch.clamp(x_max, min=1e-30), 0.0)
+    geud = x_max.squeeze(-1) * torch.pow(
+        torch.sum(v * torch.pow(ratio, 1.0 / sp.n_val), dim=-1), sp.n_val
+    )
+    z = (geud - sp.td50_gy) / (sp.m_val * sp.td50_gy)
+    ntcp = 0.5 * (1.0 + torch.erf(z / math.sqrt(2.0)))
+    return ntcp, eqd2
+
+
+def _compute_eqd2_point(
+    d_tot: Tensor, q_eff: Tensor, s_pt: Tensor, rho_o: float,
 ) -> Tensor:
-    rep = markov_lea_catcheside_cuda(d, t, dr, t_half_o, m, _validated=True)
-    d_tot = torch.sum(torch.where(m, d, 0.0), dim=1, keepdim=True)
-    s = s_bins.to(dtype=d.dtype, device=d.device)
-    if s.ndim == 1:
-        s = s.unsqueeze(0)
-    bed = s * d_tot + scale_q_eff_bins(s, rep.q_eff_total) / rho_o
-    return bed / (1.0 + 2.0 / rho_o)
+    bed = s_pt * d_tot + scale_q_eff_bins(s_pt, q_eff) / rho_o
+    return (bed / (1.0 + 2.0 / rho_o)).squeeze(-1)
 
 
 def _compute_ott_days(d: Tensor, t: Tensor, dr: Tensor, m: Tensor) -> Tensor:
@@ -162,12 +183,24 @@ def evaluate_config_cuda(
     d003cc_s: dict[str, Tensor | float] | None = None,
     dt_sub: float = 0.25,
     n0_override: float | Tensor | None = None,
+    allow_synthetic_hnscc_smoke: bool = False,
+    build_reason_strings: bool = True,
 ) -> ConfigEvalResult:
     """Evaluate one of the 6 strictly non-pooled clinical configurations across [B, n]."""
     with torch.inference_mode():
         d, t, dr, m, _ = validate_schedule_tensors(d_gy, t_start_h, dose_rate_gy_h, mask)
         b_sz, dt, dev = d.shape[0], d.dtype, d.device
         site = CONFIG_SITE_MAP[config_id]
+        if config_id in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid") and not allow_synthetic_hnscc_smoke:
+            missing = [
+                o for o in _REQUIRED_HNSCC_OPENKBP_OARS
+                if not custom_dvhs or o not in custom_dvhs
+            ]
+            if missing:
+                raise ValueError(
+                    f"{config_id} requires real OpenKBP custom_dvhs for {missing}; "
+                    "pass allow_synthetic_hnscc_smoke=True only for synthetic smoke tests"
+                )
         kin = kinetics if kinetics is not None else load_site_kinetics_dict()[site]
         specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
         dvhs = load_tier_b_dvhs(stratum)
@@ -176,6 +209,8 @@ def evaluate_config_cuda(
             d, t, dr, kin, mask=m, dt_sub=dt_sub, n0_override=n0_override
         )
         ott_days = _compute_ott_days(d, t, dr, m)
+        d_tot = torch.sum(torch.where(m, d, 0.0), dim=1, keepdim=True)
+        q_cache: dict[float, Tensor] = {}
 
         org_rows = _config_organ_specs(config_id, specs, dvhs)
         validate_non_pooled_organ_ids([o[0] for o in org_rows])
@@ -183,38 +218,44 @@ def evaluate_config_cuda(
         ntcp_map: dict[str, Tensor] = {}
         sec_metrics: dict[str, Tensor] = {}
         feas = torch.ones((b_sz,), dtype=torch.bool, device=dev)
-        reasons: list[list[str]] = [[] for _ in range(b_sz)]
+        reasons: list[list[str]] = [[] for _ in range(b_sz)] if build_reason_strings else []
         dysph_eqd2: Tensor | None = None
 
         def _flag_fail(cond_fail: Tensor, msg: str) -> None:
             nonlocal feas
             feas = feas & (~cond_fail)
-            for idx in torch.nonzero(cond_fail, as_tuple=False).flatten().cpu().tolist():
-                reasons[int(idx)].append(msg)
+            if build_reason_strings:
+                for idx in torch.nonzero(cond_fail, as_tuple=False).flatten().cpu().tolist():
+                    reasons[int(idx)].append(msg)
 
         for oid, sp, s_def, v_def in org_rows:
             s_o, v_o = custom_dvhs[oid] if (custom_dvhs and oid in custom_dvhs) else (s_def, v_def)
             s_o, v_o = s_o.to(dtype=dt, device=dev), v_o.to(dtype=dt, device=dev)
             if sp.model_family == "LKB":
-                assert sp.td50_gy and sp.m_val and sp.n_val
-                ntcp_o, _ = eval_lkb_ntcp_cuda(
-                    d, t, dr, s_o, v_o, sp.td50_gy, sp.m_val, sp.n_val,
-                    sp.rho_o_gy, sp.t_half_o_h, m,
-                )
-                eqd2_o = _compute_eqd2_bins(d, t, dr, m, s_o, sp.rho_o_gy, sp.t_half_o_h)
+                if sp.t_half_o_h not in q_cache:
+                    q_cache[sp.t_half_o_h] = markov_lea_catcheside_cuda(
+                        d, t, dr, sp.t_half_o_h, m, _validated=True
+                    ).q_eff_total
+                q_eff = q_cache[sp.t_half_o_h]
+                ntcp_o, eqd2_o = _lkb_from_qeff(d_tot, q_eff, s_o, v_o, sp)
             elif oid == "swallowing_spcm_sgl":
-                sgl = dvhs["HNSCC_HYBRID_swallowing_sgl"]
-                s2, v2 = torch.tensor(sgl["s_Ok"], dtype=dt, device=dev), torch.tensor(
-                    sgl["v_Ok"], dtype=dt, device=dev
-                )
+                if custom_dvhs and "swallowing_sgl" in custom_dvhs:
+                    s2_raw, v2_raw = custom_dvhs["swallowing_sgl"]
+                    s2, v2 = s2_raw.to(dtype=dt, device=dev), v2_raw.to(dtype=dt, device=dev)
+                else:
+                    sgl = dvhs["HNSCC_HYBRID_swallowing_sgl"]
+                    s2 = torch.tensor(sgl["s_Ok"], dtype=dt, device=dev)
+                    v2 = torch.tensor(sgl["v_Ok"], dtype=dt, device=dev)
                 ntcp_o = eval_christianen_logistic_cuda(d, s_o, v_o, s2, v2, m)
                 dysph_eqd2 = eval_christianen_logistic_cuda(
                     d, s_o, v_o, s2, v2, m, eqd2_mode=True,
                     t_start_h=t, dose_rate_gy_h=dr, t_half_o_h=sp.t_half_o_h,
                 )
+                q_eff = torch.empty(0)
                 eqd2_o = None
             else:
                 ntcp_o = eval_huang_logistic_cuda(d, s_o, v_o, m)
+                q_eff = torch.empty(0)
                 eqd2_o = None
 
             ntcp_map[oid] = ntcp_o
@@ -223,19 +264,14 @@ def evaluate_config_cuda(
             if oid in ("spinal_cord", "brainstem", "optic_pathway") and eqd2_o is not None:
                 if d003cc_s and oid in d003cc_s:
                     s_pt = torch.as_tensor(d003cc_s[oid], dtype=dt, device=dev).reshape(-1, 1)
-                    dmax_eqd2 = _compute_eqd2_bins(
-                        d, t, dr, m, s_pt, sp.rho_o_gy, sp.t_half_o_h
-                    ).squeeze(-1)
+                    dmax_eqd2 = _compute_eqd2_point(d_tot, q_eff, s_pt, sp.rho_o_gy)
                 else:
                     dmax_eqd2 = eqd2_o.amax(dim=-1)
                 sec_metrics[f"{oid}_dmax_eqd2_gy"] = dmax_eqd2
-                cap_gy = 50.0 if oid == "spinal_cord" else (54.0 if oid == "brainstem" else 55.0)
-                fail_tag = (
-                    "GBM_OPTIC_DMAX_GT_55GY"
-                    if oid == "optic_pathway"
-                    else f"CNS_DMAX_EQD2_EXCEEDED:{oid}"
-                )
-                _flag_fail(dmax_eqd2 > cap_gy, fail_tag)
+                # Only optic_pathway D_max_EQD2 <= 55 Gy is a manifest-locked mandatory hard cap;
+                # spinal_cord (50 Gy) & brainstem (54 Gy) are logged in secondary_metrics only.
+                if config_id == "4_GBM" and oid == "optic_pathway":
+                    _flag_fail(dmax_eqd2 > 55.0, "GBM_OPTIC_DMAX_GT_55GY")
             elif config_id == "3_PROSTATE" and oid == "femoral_head_worst" and eqd2_o is not None:
                 v_norm = v_o.unsqueeze(0) if v_o.ndim == 1 else v_o
                 v50 = torch.sum(torch.where(eqd2_o >= 50.0, v_norm, 0.0), dim=-1)
@@ -247,9 +283,13 @@ def evaluate_config_cuda(
         cohort_status = "OK"
         if config_id == "2B_NSCLC_Huang_CRT" and not any_feas:
             cohort_status = "NO_FEASIBLE_CANDIDATE_FOUND"
-            rej_strings = ["NO_FEASIBLE_CANDIDATE_FOUND" for _ in range(b_sz)]
+            rej_strings = (
+                ["NO_FEASIBLE_CANDIDATE_FOUND" for _ in range(b_sz)] if build_reason_strings else []
+            )
         else:
-            rej_strings = [";".join(r) if r else "" for r in reasons]
+            rej_strings = (
+                [";".join(r) if r else "" for r in reasons] if build_reason_strings else []
+            )
 
         return ConfigEvalResult(
             config_id=config_id, site_id=site, tcp_eot=ode_res.tcp_eot,

@@ -11,12 +11,17 @@ from torch import Tensor
 
 from rfie.physics.ntcp_cuda import (
     OarModelSpec,
+    eval_christianen_logistic_cuda,
     eval_huang_logistic_cuda,
     eval_lkb_ntcp_cuda,
     load_ntcp_registry_specs,
     load_tier_b_dvhs,
 )
-from rfie.physics.objectives_cuda import CONFIG_SITE_MAP, _config_organ_specs
+from rfie.physics.objectives_cuda import (
+    _REQUIRED_HNSCC_OPENKBP_OARS,
+    CONFIG_SITE_MAP,
+    _config_organ_specs,
+)
 from rfie.physics.repair_cuda import markov_lea_catcheside_cuda
 from rfie.physics.tumor_ode_cuda import (
     BatchedSiteKinetics,
@@ -109,13 +114,16 @@ def _eval_batch_tcp_ntcp(
     *,
     dt_sub: float,
     n0_override: float | Tensor | None,
+    dvhs: dict[str, dict[str, list[float]]],
+    custom_dvhs: dict[str, tuple[Tensor, Tensor]] | None = None,
 ) -> tuple[Tensor, dict[str, Tensor], Tensor]:
     dt, dev = d_mat.dtype, d_mat.device
     ode_res = simulate_tumor_ode_cuda(
         d_mat, t_mat, dr_mat, kin, dt_sub=dt_sub, n0_override=n0_override
     )
     ntcp_map: dict[str, Tensor] = {}
-    for oid, sp, s_o, v_o in org_rows:
+    for oid, sp, s_def, v_def in org_rows:
+        s_o, v_o = custom_dvhs[oid] if (custom_dvhs and oid in custom_dvhs) else (s_def, v_def)
         s_t, v_t = s_o.to(dtype=dt, device=dev), v_o.to(dtype=dt, device=dev)
         if sp.model_family == "LKB":
             assert sp.td50_gy and sp.m_val and sp.n_val
@@ -123,8 +131,19 @@ def _eval_batch_tcp_ntcp(
                 d_mat, t_mat, dr_mat, s_t, v_t,
                 sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy, sp.t_half_o_h,
             )
-        else:
+        elif oid == "swallowing_spcm_sgl":
+            if custom_dvhs and "swallowing_sgl" in custom_dvhs:
+                s2_r, v2_r = custom_dvhs["swallowing_sgl"]
+                s2, v2 = s2_r.to(dtype=dt, device=dev), v2_r.to(dtype=dt, device=dev)
+            else:
+                sgl = dvhs["HNSCC_HYBRID_swallowing_sgl"]
+                s2 = torch.tensor(sgl["s_Ok"], dtype=dt, device=dev)
+                v2 = torch.tensor(sgl["v_Ok"], dtype=dt, device=dev)
+            ntcp_o = eval_christianen_logistic_cuda(d_mat, s_t, v_t, s2, v2)
+        elif oid == "esophagus_acute_crt_huang2012":
             ntcp_o = eval_huang_logistic_cuda(d_mat, s_t, v_t)
+        else:
+            raise ValueError(f"Unsupported OAR model {oid!r} ({sp.model_family!r}) in W_95/5")
         ntcp_map[oid] = ntcp_o
     ntcp_stack = torch.stack(list(ntcp_map.values()), dim=1)
     ntcp_max = ntcp_stack.amax(dim=1)
@@ -139,12 +158,24 @@ def solve_w95_5_window_cuda(
     *,
     stratum: str = "Moderate_Sparing",
     kinetics: SiteKineticsParams | BatchedSiteKinetics | None = None,
+    custom_dvhs: dict[str, tuple[Tensor, Tensor]] | None = None,
     n0_override: float | Tensor | None = None,
     dt_sub: float = 0.25,
+    allow_synthetic_hnscc_smoke: bool = False,
 ) -> W95_5Result:
     """Solve W_95/5 = lambda(NTCP_max=0.05) / lambda(TCP_EoT=0.95) holding gaps/D_dot fixed."""
     if config_id not in CONFIG_SITE_MAP:
         raise ValueError(f"Unknown config_id {config_id!r}")
+    if config_id in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid") and not allow_synthetic_hnscc_smoke:
+        missing = [
+            o for o in _REQUIRED_HNSCC_OPENKBP_OARS
+            if not custom_dvhs or o not in custom_dvhs
+        ]
+        if missing:
+            raise ValueError(
+                f"{config_id} requires real OpenKBP custom_dvhs for {missing}; "
+                "pass allow_synthetic_hnscc_smoke=True only for synthetic smoke tests"
+            )
     site = CONFIG_SITE_MAP[config_id]
     dt, dev = d_ref_gy.dtype, d_ref_gy.device
     kin = kinetics if kinetics is not None else load_site_kinetics_dict()[site]
@@ -156,7 +187,8 @@ def solve_w95_5_window_cuda(
     z_lam = torch.zeros((1,), dtype=dt, device=dev)
     d0, t0, dr0 = _build_scaled_schedules(z_lam, d_ref_gy, gaps_h, dr_gy_h)
     _, z_map, z_max_t = _eval_batch_tcp_ntcp(
-        config_id, d0, t0, dr0, kin, org_rows, dt_sub=dt_sub, n0_override=n0_override
+        config_id, d0, t0, dr0, kin, org_rows, dt_sub=dt_sub,
+        n0_override=n0_override, dvhs=dvhs, custom_dvhs=custom_dvhs,
     )
     ntcp_zero = float(z_max_t[0].item())
     lim_zero = max(z_map, key=lambda k: float(z_map[k][0].item()))
@@ -175,7 +207,8 @@ def solve_w95_5_window_cuda(
     grid_lams = torch.linspace(0.2, 2.5, 64, dtype=dt, device=dev)
     dg, tg, drg = _build_scaled_schedules(grid_lams, d_ref_gy, gaps_h, dr_gy_h)
     g_tcp, _, g_ntcp = _eval_batch_tcp_ntcp(
-        config_id, dg, tg, drg, kin, org_rows, dt_sub=dt_sub, n0_override=n0_override
+        config_id, dg, tg, drg, kin, org_rows, dt_sub=dt_sub,
+        n0_override=n0_override, dvhs=dvhs, custom_dvhs=custom_dvhs,
     )
     grid_vals = (g_tcp, g_ntcp)
 
@@ -184,7 +217,8 @@ def solve_w95_5_window_cuda(
             torch.tensor([lam], dtype=dt, device=dev), d_ref_gy, gaps_h, dr_gy_h
         )
         tc, nm, nmx = _eval_batch_tcp_ntcp(
-            config_id, dm, tm, drm, kin, org_rows, dt_sub=dt_sub, n0_override=n0_override
+            config_id, dm, tm, drm, kin, org_rows, dt_sub=dt_sub,
+            n0_override=n0_override, dvhs=dvhs, custom_dvhs=custom_dvhs,
         )
         lim = max(nm, key=lambda k: float(nm[k][0].item()))
         return (float(tc[0].item()), float(nmx[0].item())), lim

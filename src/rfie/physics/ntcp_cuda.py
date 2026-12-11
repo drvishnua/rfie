@@ -7,6 +7,7 @@ import json
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -55,9 +56,8 @@ def _opt_f(val: str) -> float | None:
     return float(val) if val.strip() else None
 
 
-def load_ntcp_registry_specs(registry_csv_path: Path | None = None) -> list[OarModelSpec]:
-    """Load all 16 clinical NTCP rows cleanly from manifests/clinical_ntcp_registry.csv."""
-    path = registry_csv_path or (MANIFEST_DIR / "clinical_ntcp_registry.csv")
+@lru_cache(maxsize=8)
+def _load_ntcp_registry_cached(path: Path) -> tuple[OarModelSpec, ...]:
     specs: list[OarModelSpec] = []
     with path.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
@@ -78,7 +78,13 @@ def load_ntcp_registry_specs(registry_csv_path: Path | None = None) -> list[OarM
                     tau=float(row["hard_feasibility_threshold_tau"]),
                 )
             )
-    return specs
+    return tuple(specs)
+
+
+def load_ntcp_registry_specs(registry_csv_path: Path | None = None) -> list[OarModelSpec]:
+    """Load all 16 clinical NTCP rows cleanly from manifests/clinical_ntcp_registry.csv."""
+    path = registry_csv_path or (MANIFEST_DIR / "clinical_ntcp_registry.csv")
+    return list(_load_ntcp_registry_cached(path.resolve()))
 
 
 _VALID_TIER_B_STRATA: frozenset[str] = frozenset(
@@ -284,6 +290,12 @@ def check_w95_5_attainability_cuda(
     return True, "ATTAINABLE", max_zero
 
 
+@lru_cache(maxsize=4)
+def _load_tier_b_raw(path: Path) -> dict[str, Any]:
+    raw: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))["archetypes"]
+    return raw
+
+
 def load_tier_b_dvhs(
     stratum: str = "Moderate_Sparing",
     tier_b_json_path: Path | None = None,
@@ -292,8 +304,8 @@ def load_tier_b_dvhs(
     if stratum not in _VALID_TIER_B_STRATA:
         valid = sorted(_VALID_TIER_B_STRATA)
         raise ValueError(f"Unsupported Tier B stratum {stratum!r}; expected one of {valid}")
-    path = tier_b_json_path or (MANIFEST_DIR / "tier_b_synthetic_dvhs.json")
-    raw = json.loads(path.read_text(encoding="utf-8"))["archetypes"]
+    path = (tier_b_json_path or (MANIFEST_DIR / "tier_b_synthetic_dvhs.json")).resolve()
+    raw = _load_tier_b_raw(path)
     return {
         key: {
             "s_Ok": list(val[stratum]["s_Ok"]),
