@@ -111,7 +111,46 @@ def main() -> int:
     }
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
     audit_path = AUDIT_DIR / "phase3_step1_tier1_audit.json"
+    rem_path = AUDIT_DIR / "phase3_step1b_remediation_audit.json"
+    before_step1: dict[str, Any] = {}
+    if rem_path.exists():
+        before_step1 = json.loads(rem_path.read_text(encoding="utf-8")).get("before_step1", {})
+    elif audit_path.exists():
+        prev_cfg = json.loads(audit_path.read_text(encoding="utf-8")).get(
+            "tier1_evaluation", {}
+        ).get("configs", {})
+        before_step1 = {
+            cid: {
+                "feasible_total": v.get("feasible_total"),
+                "pareto_front_primary_count": v.get("pareto_front_primary_count"),
+                "pareto_front_exploratory_count": v.get("pareto_front_exploratory_count"),
+                "top_p_plus_champion": v.get("top_p_plus_champion"),
+            }
+            for cid, v in prev_cfg.items()
+        }
     audit_path.write_text(json.dumps(audit_payload, indent=2) + "\n", encoding="utf-8")
+
+    rem_payload: dict[str, Any] = {
+        "generated_utc": audit_payload["generated_utc"],
+        "git_sha": audit_payload["git_sha"],
+        "pareto_seeds_path": eval_res["pareto_seeds_path"],
+        "pareto_seeds_count": eval_res["pareto_seeds_count"],
+        "before_step1": before_step1,
+        "after_step1b": {
+            cid: {
+                "n_pareto_objectives": v.get("n_pareto_objectives"),
+                "feasible_total": v.get("feasible_total"),
+                "feasible_count_pt139": v.get("feasible_count_pt139"),
+                "feasible_count_all78": v.get("feasible_count_all78"),
+                "feasible_count_cohort_mean": v.get("feasible_count_cohort_mean"),
+                "pareto_front_primary_count": v.get("pareto_front_primary_count"),
+                "pareto_front_exploratory_count": v.get("pareto_front_exploratory_count"),
+                "top_p_plus_champion": v.get("top_p_plus_champion"),
+            }
+            for cid, v in eval_res["configs"].items()
+        },
+    }
+    rem_path.write_text(json.dumps(rem_payload, indent=2) + "\n", encoding="utf-8")
 
     manifest_payload: dict[str, Any] = {
         "generated_utc": audit_payload["generated_utc"],
@@ -132,6 +171,8 @@ def main() -> int:
         "peak_rss_mb": eval_res["peak_rss_mb"],
         "vault_dir": eval_res["vault_dir"],
         "vault_total_rows": eval_res["vault_summary"]["total_rows"],
+        "pareto_seeds_path": eval_res["pareto_seeds_path"],
+        "pareto_seeds_count": eval_res["pareto_seeds_count"],
         "audit_path": str(audit_path),
     }
     p3_dir = REPO_ROOT / "results" / "phase3"

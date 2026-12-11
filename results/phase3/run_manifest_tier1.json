@@ -1,21 +1,23 @@
 {
-  "generated_utc": "2026-12-11T21:57:48.045540+00:00",
-  "git_sha": "01306a8b244516ec78039318e124d8bf33f891d1",
+  "generated_utc": "2026-12-11T22:53:48.450274+00:00",
+  "git_sha": "6e0e61f184242a6dbd6d59323b2afcf9c3f16bc4",
   "python_version": "3.14.3",
   "platform": "Windows-11-10.0.26300-SP0",
   "torch_version": "2.14.1+cu126",
   "cuda_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
   "seed": "deterministic_enumeration",
   "timings_sec": {
-    "tier1_generation": 4.027,
-    "arm0_baselines": 233.74,
-    "lens2_h2b_surface": 2.828,
-    "tier1_gpu_eval_and_vault": 315.707,
-    "total_wall_sec": 578.227
+    "tier1_generation": 3.773,
+    "arm0_baselines": 232.809,
+    "lens2_h2b_surface": 2.869,
+    "tier1_gpu_eval_and_vault": 332.835,
+    "total_wall_sec": 592.439
   },
-  "peak_vram_gb": 0.870257,
-  "peak_rss_mb": 1936.73,
+  "peak_vram_gb": 0.873108,
+  "peak_rss_mb": 2315.17,
   "vault_dir": "C:\\Users\\VISHNU A\\Documents\\VCR\\RadOnc\\Post MD\\rfie\\data\\vault\\phase3_tier1",
   "vault_total_rows": 1693920,
+  "pareto_seeds_path": "C:\\Users\\VISHNU A\\Documents\\VCR\\RadOnc\\Post MD\\rfie\\results\\phase3\\tier1_pareto_seeds.parquet",
+  "pareto_seeds_count": 46286,
   "audit_path": "C:\\Users\\VISHNU A\\Documents\\VCR\\RadOnc\\Post MD\\rfie\\audits\\phase3_step1_tier1_audit.json"
 }

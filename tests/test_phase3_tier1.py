@@ -39,6 +39,11 @@ def test_lens2_h2b_108row_surface(tmp_path: Path) -> None:
     _invoke_isolated(f"lens2:{tmp_path / 'lens2_test.csv'}")
 
 
+def test_step1b_log10_nsurv_tiebreak_and_hnscc_pt139_feasibility(tmp_path: Path) -> None:
+    """Verify log10(N_surv) breaks TCP=0 ties on GBM and S_std is pt_139-feasible on 1A/1B."""
+    _invoke_isolated(f"step1b:{tmp_path}")
+
+
 def _run_isolated(arg: str) -> None:
     if arg == "tier1_counts":
         from rfie.search.tier1_lattice import (
@@ -137,6 +142,80 @@ def _run_isolated(arg: str) -> None:
         for r in rows:
             if r["regime_flag"] != "SINGULAR_DENOMINATOR_NO_CROSSOVER":
                 assert math.isfinite(float(r["rho_O_h2b_Gy"]))
+        return
+
+    if arg.startswith("step1b:"):
+        import json
+
+        import duckdb
+        import numpy as np
+
+        from rfie.physics import make_mon_fri_schedule_tensors
+        from rfie.search.tier1_evaluator import evaluate_tier1_to_vault
+        from rfie.search.tier1_lattice import Tier1ScheduleSet
+
+        tmp_dir = Path(arg.split("step1b:", 1)[1])
+        cohort = load_openkbp_hnscc_cohort()
+        def _make_mini(fx_list: tuple[int, ...]) -> Tier1ScheduleSet:
+            dl, tl, drl, ml, ol, mdl, nal = [], [], [], [], [], [], []
+            for n_fx in fx_list:
+                d, gaps, dr = make_mon_fri_schedule_tensors(n_fx, 2.0, 360.0)
+                t = torch.cat([torch.zeros(1, dtype=d.dtype), torch.cumsum(gaps, dim=0)])
+                m = torch.ones_like(d, dtype=torch.bool)
+                pad = 45 - n_fx
+                dl.append(np.pad(d.numpy(), (0, pad)))
+                tl.append(np.pad(t.numpy(), (0, pad)))
+                drl.append(np.pad(dr.numpy(), (0, pad)))
+                ml.append(np.pad(m.numpy(), (0, pad)))
+                ol.append(float(t[-1].item()) / 24.0)
+                mdl.append(2.0)
+                nal.append(n_fx)
+            return Tier1ScheduleSet(
+                d_padded=np.stack(dl),
+                t_padded=np.stack(tl),
+                dr_padded=np.stack(drl),
+                mask=np.stack(ml),
+                n_active=np.array(nal, dtype=np.int32),
+                ott_days=np.array(ol, dtype=np.float64),
+                max_dose_gy=np.array(mdl, dtype=np.float64),
+                is_primary=np.ones(len(fx_list), dtype=bool),
+                raw_counts={"test": len(fx_list)},
+                unique_counts={"test": len(fx_list)},
+                dup_counts={"test": 0},
+                canonical_set_sha256="test",
+            )
+
+        res_tie = evaluate_tier1_to_vault(
+            _make_mini((15, 20)),
+            cohort,
+            vault_dir=tmp_dir / "vault_tie",
+            seeds_out_path=tmp_dir / "seeds_tie.parquet",
+        )
+        gbm_champ = res_tie["configs"]["4_GBM"]["top_p_plus_champion"]
+        assert gbm_champ is not None
+        assert gbm_champ["tcp_eot"] == 0.0
+        assert gbm_champ["n_active"] == 20  # 40 Gy/20 fx strictly outranks 30 Gy/15 fx
+
+        res_std = evaluate_tier1_to_vault(
+            _make_mini((35,)),
+            cohort,
+            vault_dir=tmp_dir / "vault_std",
+            seeds_out_path=tmp_dir / "seeds_std.parquet",
+        )
+        assert res_std["configs"]["1A_HNSCC_Pure"]["n_pareto_objectives"] == 6
+        assert res_std["configs"]["1B_HNSCC_Hybrid"]["n_pareto_objectives"] == 7
+
+        con = duckdb.connect()
+        pq_glob = str((tmp_dir / "vault_std" / "**" / "*.parquet").as_posix())
+        row = con.execute(
+            f"SELECT is_feasible, payload_json FROM read_parquet('{pq_glob}') "
+            "WHERE site_config = '1A_HNSCC_Pure' AND n_active = 35"
+        ).fetchone()
+        con.close()
+        assert row is not None
+        payload = json.loads(row[1])
+        assert row[0] is False  # pt_139 larynx exceeds 0.25 at 70 Gy / 35 fx (W_95/5 = 0.5127)
+        assert abs(payload["feasible_frac_78"] - (31.0 / 78.0)) < 1e-6
         return
 
     raise ValueError(f"Unknown test arg: {arg}")
