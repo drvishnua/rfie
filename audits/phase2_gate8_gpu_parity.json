@@ -1,22 +1,22 @@
 {
-  "generated_utc": "2026-12-11T21:29:16.991699+00:00",
+  "generated_utc": "2026-12-11T23:43:21.495709+00:00",
   "python_version": "3.14.3",
   "torch_version": "2.14.1+cu126",
   "cuda_version": "12.6",
   "gpu_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
   "batch_size": 10000,
   "max_fractions": 45,
-  "peak_vram_gb": 0.385008,
+  "peak_vram_gb": 0.384635,
   "vram_limit_gb": 4.5,
   "warnings_count": 0,
-  "total_elapsed_sec": 209.054,
+  "total_elapsed_sec": 212.957,
   "repair_kernel": {
-    "elapsed_sec": 0.3536,
-    "cpu_f64_sec": 0.2064,
-    "cuda_f64_sec": 0.0733,
-    "cuda_f32_sec": 0.0739,
-    "cuda_f64_throughput_schedules_per_sec": 136350.9,
-    "cuda_f32_throughput_schedules_per_sec": 135368.0,
+    "elapsed_sec": 0.3338,
+    "cpu_f64_sec": 0.2111,
+    "cuda_f64_sec": 0.0625,
+    "cuda_f32_sec": 0.0601,
+    "cuda_f64_throughput_schedules_per_sec": 160047.9,
+    "cuda_f32_throughput_schedules_per_sec": 166300.5,
     "cuda_f64_vs_cpu_f64": {
       "max_abs_diff": 4.547473508864641e-13,
       "max_rel_diff": 4.1539558531251165e-16
@@ -89,12 +89,12 @@
     }
   },
   "tumor_ode_all_4_sites": {
-    "elapsed_sec": 69.558,
-    "cpu_f64_sec": 42.057,
-    "cuda_f64_sec": 15.21,
-    "cuda_f32_sec": 12.292,
-    "cuda_f64_throughput_schedules_per_sec": 2629.9,
-    "cuda_f32_throughput_schedules_per_sec": 3254.2,
+    "elapsed_sec": 77.623,
+    "cpu_f64_sec": 52.105,
+    "cuda_f64_sec": 14.346,
+    "cuda_f32_sec": 11.172,
+    "cuda_f64_throughput_schedules_per_sec": 2788.2,
+    "cuda_f32_throughput_schedules_per_sec": 3580.3,
     "sites": {
       "HNSCC": {
         "cuda_f64_vs_cpu_f64": {
@@ -252,10 +252,10 @@
     "zero_dose_ntcp": 0.16383
   },
   "step2_verification": {
-    "ode_50k_hnscc_cuda_f64_sec": 5.254,
-    "ode_50k_hnscc_cuda_f32_sec": 3.924,
-    "ode_50k_cuda_f64_throughput_sched_per_sec": 9516.6,
-    "ode_50k_cuda_f32_throughput_sched_per_sec": 12741.9,
+    "ode_50k_hnscc_cuda_f64_sec": 5.129,
+    "ode_50k_hnscc_cuda_f32_sec": 3.975,
+    "ode_50k_cuda_f64_throughput_sched_per_sec": 9747.8,
+    "ode_50k_cuda_f32_throughput_sched_per_sec": 12578.1,
     "objectives_6_configs_parity": {
       "1A_HNSCC_Pure": {
         "p_plus_max_abs_diff": 6.661338147750939e-16,
@@ -274,11 +274,11 @@
         "tcp_max_abs_diff": 2.220446049250313e-16
       },
       "3_PROSTATE": {
-        "p_plus_max_abs_diff": 9.992007221626409e-16,
+        "p_plus_max_abs_diff": 5.551115123125783e-16,
         "tcp_max_abs_diff": 2.220446049250313e-16
       },
       "4_GBM": {
-        "p_plus_max_abs_diff": 5.551115123125783e-16,
+        "p_plus_max_abs_diff": 6.106226635438361e-16,
         "tcp_max_abs_diff": 2.220446049250313e-16
       }
     },

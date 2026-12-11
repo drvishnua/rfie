@@ -1,0 +1,224 @@
+{
+  "generated_utc": "2026-12-11T23:39:36.621777+00:00",
+  "source_artifacts": {
+    "arm0_selector": "src/rfie/search/arm0_and_lens2.py",
+    "openkbp_cohort_parquet": "data/processed/openkbp_hnscc_20bin_dvhs.parquet",
+    "tier1_vault_dir": "data/vault/phase3_tier1",
+    "tier1_pareto_seeds_parquet": "results/phase3/tier1_pareto_seeds.parquet"
+  },
+  "pt_139_selection_audit": {
+    "deterministic_rule": "sorted(range(len(case_ids)), key=lambda i: parotid_means[i])[len(case_ids) // 2]",
+    "parotid_rank_0_indexed": 39,
+    "cohort_size": 78,
+    "selected_case_id": "pt_139",
+    "s_std_is_feasible_on_pt139": false,
+    "s_std_rejection_reason_on_pt139": "OAR_NTCP_CAP_EXCEEDED:larynx",
+    "s_std_ntcp_1a": {
+      "spinal_cord": 0.000311,
+      "brainstem": 2e-06,
+      "parotid_contralateral": 0.209832,
+      "larynx": 0.90976
+    },
+    "s_std_ntcp_1b": {
+      "spinal_cord": 0.000311,
+      "brainstem": 2e-06,
+      "parotid_contralateral": 0.209832,
+      "larynx": 0.90976,
+      "swallowing_spcm_sgl": 0.100843
+    },
+    "finding": "pt_139 was selected solely as median contralateral parotid mean-dose case (parotid NTCP=0.209832 <= 0.25), but its S_std larynx NTCP is 0.909761 > 0.25 (above Q75=0.754442 across N=78), placing pt_139 in the worst quartile of larynx sparing and outside the N=31 S_std-feasible subset."
+  },
+  "baseline_feasible_median_case": {
+    "selection_rule": "N=31 S_std-feasible OpenKBP cases sorted by max_oar_ntcp ascending, index 31//2 = 15",
+    "n_s_std_feasible": 31,
+    "case_id": "pt_36",
+    "s_std_ntcp_1a": {
+      "spinal_cord": 5e-06,
+      "brainstem": 0.0,
+      "parotid_contralateral": 0.09427,
+      "larynx": 0.063857
+    },
+    "s_std_ntcp_1b": {
+      "spinal_cord": 5e-06,
+      "brainstem": 0.0,
+      "parotid_contralateral": 0.09427,
+      "larynx": 0.063857,
+      "swallowing_spcm_sgl": 0.100843
+    },
+    "w95_5_1a_hnscc_pure": {
+      "attainable": true,
+      "status": "RESOLVED",
+      "w95_5_ratio": 0.6841,
+      "limiting_oar": "parotid_contralateral"
+    },
+    "w95_5_1b_hnscc_hybrid": {
+      "attainable": true,
+      "status": "RESOLVED",
+      "w95_5_ratio": 0.6841,
+      "limiting_oar": "parotid_contralateral"
+    }
+  },
+  "apples_to_apples_strata": {
+    "all_78_unfiltered_vs_cohort_mean_feasible": {
+      "1A_HNSCC_Pure": {
+        "s_std_all78": {
+          "tcp_eot": 0.502077,
+          "p_plus_indep_mean": 0.26096,
+          "feasible_frac_78": 0.397436,
+          "is_feasible_cohort_mean": false,
+          "cohort_mean_larynx_ntcp": 0.379227
+        },
+        "tier1_cohort_mean_feasible_champion": {
+          "schedule_id": "30be8f4081fa022afcbe975792eb8be8f8b2fe41e5ed32242df72f8c210bef32",
+          "domain": "primary_le_8Gy",
+          "n_active": 20,
+          "ott_days": 25.0003,
+          "max_dose_gy": 3.0,
+          "is_feasible_pt139": false,
+          "tcp_eot": 0.288317,
+          "log10_n_surv": 0.094714,
+          "p_plus_indep": 0.189314,
+          "max_oar_ntcp": 0.245856,
+          "feasible_frac_78": 0.589744
+        }
+      },
+      "1B_HNSCC_Hybrid": {
+        "s_std_all78": {
+          "tcp_eot": 0.502077,
+          "p_plus_indep_mean": 0.234644,
+          "feasible_frac_78": 0.397436,
+          "is_feasible_cohort_mean": false,
+          "cohort_mean_larynx_ntcp": 0.379227
+        },
+        "tier1_cohort_mean_feasible_champion": {
+          "schedule_id": "30be8f4081fa022afcbe975792eb8be8f8b2fe41e5ed32242df72f8c210bef32",
+          "domain": "primary_le_8Gy",
+          "n_active": 20,
+          "ott_days": 25.0003,
+          "max_dose_gy": 3.0,
+          "is_feasible_pt139": false,
+          "tcp_eot": 0.288317,
+          "log10_n_surv": 0.094714,
+          "p_plus_indep": 0.180994,
+          "max_oar_ntcp": 0.245856,
+          "feasible_frac_78": 0.589744
+        }
+      }
+    },
+    "pt_139_feasible": {
+      "1A_HNSCC_Pure": {
+        "s_std_on_pt139": {
+          "status": "INFEASIBLE",
+          "larynx_ntcp": 0.90976
+        },
+        "tier1_pt139_feasible_champion": {
+          "schedule_id": "31f01011280c072b8971c9297c2a64b51ac595ffe4671547e9bcf81f5c052217",
+          "domain": "primary_le_8Gy",
+          "n_active": 25,
+          "ott_days": 32.0003,
+          "max_dose_gy": 3.0,
+          "is_feasible_pt139": true,
+          "tcp_eot": 7e-06,
+          "log10_n_surv": 1.073234,
+          "p_plus_indep": 6e-06,
+          "max_oar_ntcp": 0.114336,
+          "feasible_frac_78": 0.820513
+        }
+      },
+      "1B_HNSCC_Hybrid": {
+        "s_std_on_pt139": {
+          "status": "INFEASIBLE",
+          "larynx_ntcp": 0.90976
+        },
+        "tier1_pt139_feasible_champion": {
+          "schedule_id": "31f01011280c072b8971c9297c2a64b51ac595ffe4671547e9bcf81f5c052217",
+          "domain": "primary_le_8Gy",
+          "n_active": 25,
+          "ott_days": 32.0003,
+          "max_dose_gy": 3.0,
+          "is_feasible_pt139": true,
+          "tcp_eot": 7e-06,
+          "log10_n_surv": 1.073234,
+          "p_plus_indep": 6e-06,
+          "max_oar_ntcp": 0.114336,
+          "feasible_frac_78": 0.820513
+        }
+      }
+    },
+    "baseline_feasible_n31_subset": {
+      "candidate_pool_size": 15180,
+      "1A_HNSCC_Pure": {
+        "s_std_n31": {
+          "n_cases": 31,
+          "feasible_count": 31,
+          "feasible_frac_31": 1.0,
+          "tcp_eot": 0.502077,
+          "p_plus_indep_n31_mean": 0.438355,
+          "max_oar_ntcp_n31_mean": 0.097894
+        },
+        "tier1_all31_feasible_champion": {
+          "selection_rule": "100pct_feasible_on_n31",
+          "schedule_id": "d022e20f19f71b916e96f9f874590079ef4491433d8f5ba74b9551b064b6c849",
+          "n_active": 20,
+          "ott_days": 25.0,
+          "max_dose_gy": 4.0,
+          "tcp_eot": 0.849785,
+          "log10_n_surv": -0.78842,
+          "p_plus_indep_n31_mean": 0.742591,
+          "max_oar_ntcp_n31_mean": 0.074442,
+          "feasible_count_31": 31,
+          "feasible_frac_31": 1.0
+        },
+        "tier1_unconstrained_pool_best": {
+          "selection_rule": "max_p_plus_on_n31",
+          "schedule_id": "d2472313596c8c41fa51b1ad56a755c964825567b04c6f81f8e4730d7e9fa218",
+          "n_active": 25,
+          "ott_days": 32.0,
+          "max_dose_gy": 3.0,
+          "tcp_eot": 0.944267,
+          "log10_n_surv": -1.241492,
+          "p_plus_indep_n31_mean": 0.782527,
+          "max_oar_ntcp_n31_mean": 0.09383,
+          "feasible_count_31": 27,
+          "feasible_frac_31": 0.870968
+        }
+      },
+      "1B_HNSCC_Hybrid": {
+        "s_std_n31": {
+          "n_cases": 31,
+          "feasible_count": 31,
+          "feasible_frac_31": 1.0,
+          "tcp_eot": 0.502077,
+          "p_plus_indep_n31_mean": 0.39415,
+          "max_oar_ntcp_n31_mean": 0.12688
+        },
+        "tier1_all31_feasible_champion": {
+          "selection_rule": "100pct_feasible_on_n31",
+          "schedule_id": "d022e20f19f71b916e96f9f874590079ef4491433d8f5ba74b9551b064b6c849",
+          "n_active": 20,
+          "ott_days": 25.0,
+          "max_dose_gy": 4.0,
+          "tcp_eot": 0.849785,
+          "log10_n_surv": -0.78842,
+          "p_plus_indep_n31_mean": 0.697775,
+          "max_oar_ntcp_n31_mean": 0.074442,
+          "feasible_count_31": 31,
+          "feasible_frac_31": 1.0
+        },
+        "tier1_unconstrained_pool_best": {
+          "selection_rule": "max_p_plus_on_n31",
+          "schedule_id": "cb127f7996456081c50b98281f07f3b4b4b4f9c8c4987259fa53f7432f12d8c9",
+          "n_active": 20,
+          "ott_days": 25.0,
+          "max_dose_gy": 4.0,
+          "tcp_eot": 0.914926,
+          "log10_n_surv": -1.051037,
+          "p_plus_indep_n31_mean": 0.724719,
+          "max_oar_ntcp_n31_mean": 0.080492,
+          "feasible_count_31": 29,
+          "feasible_frac_31": 0.935484
+        }
+      }
+    }
+  }
+}

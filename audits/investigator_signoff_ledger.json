@@ -1,0 +1,30 @@
+{
+  "protocol_version": "RFIE v3.4.9a",
+  "checkpoint_scope": "Mid-Project Independent Checkpoint Audit (Phases 0, 1, 2, Phase 3 Step 1b)",
+  "generated_utc": "2026-12-11T23:12:00+00:00",
+  "items": {
+    "belderbos2005_nonconcurrent_n119": {
+      "status": "PENDING_PI_SIGNATURE",
+      "signed": false,
+      "signed_utc": null,
+      "signed_by": "Dr. Vishnu Alagarsamy (ORCID 0009-0006-1420-9042)",
+      "co_investigator": "Dr. Yuvalakshmi Ilango",
+      "audit_artifact_path": "audits/belderbos2005_provenance_audit.json",
+      "audit_artifact_sha256": "2c349994c91ee8a236cd85870d01289cc9fab2bc5db2ab1416a6f8e6bed49b3d",
+      "verified_provenance_summary": "Total N=156 (74 RT-alone, 45 seq CRT, 37 conc CRT); LKB fitted to non-concurrent subgroup n=119 (7x17 bins, zero exclusions); TD50=47 Gy [41-60], m=0.36 [0.25-0.55], n=0.69 [0.18-6.3]; clinical_ntcp_registry.csv untouched.",
+      "action_required": "Principal Investigator reviews audits/belderbos2005_provenance_audit.json, verifies full-text extraction, and sets signed=true with status='SIGNED_BY_PI' prior to final manuscript submission."
+    },
+    "osf_deviation_001_openkbp_nmin": {
+      "status": "PENDING_OSF_TIMESTAMP",
+      "osf_registration_url": "https://osf.io/b7nwa/",
+      "osf_addendum_url": null,
+      "osf_timestamp_utc": null,
+      "addendum_path": "audits/OSF_Deviation_001_OpenKBP_Nmin.md",
+      "addendum_sha256": "7591e0f131122b7b20f25716b0aa2e8bc5c861a2d4ca40cb93997f0ac76d456f",
+      "amended_manifest_path": "manifests/openkbp_release_manifest.json",
+      "amended_manifest_sha256": "3571a1eba237605fab99284b320e23154d32978357c3c0eac9dede6fdc67a951",
+      "summary": "Post-registration deviation lowering OpenKBP Gate 10 effective min_eligible_required from 100 to 78 (observed complete-contour N=78/200) while isolating N=167 3-OAR cohort for Phase 5 selection-bias sensitivity.",
+      "action_required": "Principal Investigator uploads audits/OSF_Deviation_001_OpenKBP_Nmin.md to OSF registration https://osf.io/b7nwa/, pastes the live osf_addendum_url + osf_timestamp_utc, and updates status='TIMESTAMPED_ON_OSF'."
+    }
+  }
+}
