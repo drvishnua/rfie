@@ -1,0 +1,56 @@
+{
+  "1A_HNSCC_Pure": {
+    "config_id": "1A_HNSCC_Pure",
+    "v_pilot": 300,
+    "pilot_discordance_rate": 0.076667,
+    "v_required_unclamped": 2738,
+    "v_confirmatory_locked": 2738,
+    "flag": "OK",
+    "pilot_discarded": true
+  },
+  "2A_NSCLC_Belderbos_RT": {
+    "config_id": "2A_NSCLC_Belderbos_RT",
+    "v_pilot": 300,
+    "pilot_discordance_rate": 0.106667,
+    "v_required_unclamped": 3809,
+    "v_confirmatory_locked": 3809,
+    "flag": "OK",
+    "pilot_discarded": true
+  },
+  "3_PROSTATE": {
+    "config_id": "3_PROSTATE",
+    "v_pilot": 300,
+    "pilot_discordance_rate": 0.0,
+    "v_required_unclamped": 715,
+    "v_confirmatory_locked": 2000,
+    "flag": "OK",
+    "pilot_discarded": true
+  },
+  "4_GBM": {
+    "config_id": "4_GBM",
+    "v_pilot": 300,
+    "pilot_discordance_rate": 0.0,
+    "v_required_unclamped": 715,
+    "v_confirmatory_locked": 2000,
+    "flag": "OK",
+    "pilot_discarded": true
+  },
+  "1B_HNSCC_Hybrid": {
+    "config_id": "1B_HNSCC_Hybrid",
+    "v_pilot": 300,
+    "pilot_discordance_rate": 0.123333,
+    "v_required_unclamped": 4404,
+    "v_confirmatory_locked": 4404,
+    "flag": "OK",
+    "pilot_discarded": true
+  },
+  "2B_NSCLC_Huang_CRT": {
+    "config_id": "2B_NSCLC_Huang_CRT",
+    "v_pilot": 300,
+    "pilot_discordance_rate": 0.153333,
+    "v_required_unclamped": 5476,
+    "v_confirmatory_locked": 5000,
+    "flag": "UNDERPOWERED_AT_VMAX_5000_EXPLORATORY",
+    "pilot_discarded": true
+  }
+}

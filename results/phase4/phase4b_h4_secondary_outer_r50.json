@@ -1,0 +1,62 @@
+{
+  "1A_HNSCC_Pure": {
+    "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
+    "config_id": "1A_HNSCC_Pure",
+    "r_outer": 50,
+    "iut_pass_at_00625_count": 39,
+    "iut_pass_frac": 0.78,
+    "median_delta_p_plus_across_r": 0.064084,
+    "min_delta_p_plus_across_r": 0.034573,
+    "max_delta_p_plus_across_r": 0.094351
+  },
+  "2A_NSCLC_Belderbos_RT": {
+    "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
+    "config_id": "2A_NSCLC_Belderbos_RT",
+    "r_outer": 50,
+    "iut_pass_at_00625_count": 34,
+    "iut_pass_frac": 0.68,
+    "median_delta_p_plus_across_r": -0.0,
+    "min_delta_p_plus_across_r": -0.0,
+    "max_delta_p_plus_across_r": -0.0
+  },
+  "3_PROSTATE": {
+    "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
+    "config_id": "3_PROSTATE",
+    "r_outer": 50,
+    "iut_pass_at_00625_count": 47,
+    "iut_pass_frac": 0.94,
+    "median_delta_p_plus_across_r": 0.098516,
+    "min_delta_p_plus_across_r": 0.069164,
+    "max_delta_p_plus_across_r": 0.104484
+  },
+  "4_GBM": {
+    "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
+    "config_id": "4_GBM",
+    "r_outer": 50,
+    "iut_pass_at_00625_count": 34,
+    "iut_pass_frac": 0.68,
+    "median_delta_p_plus_across_r": 0.0,
+    "min_delta_p_plus_across_r": 0.0,
+    "max_delta_p_plus_across_r": 0.0
+  },
+  "1B_HNSCC_Hybrid": {
+    "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
+    "config_id": "1B_HNSCC_Hybrid",
+    "r_outer": 50,
+    "iut_pass_at_00625_count": 43,
+    "iut_pass_frac": 0.86,
+    "median_delta_p_plus_across_r": -0.180524,
+    "min_delta_p_plus_across_r": -0.201185,
+    "max_delta_p_plus_across_r": -0.129709
+  },
+  "2B_NSCLC_Huang_CRT": {
+    "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
+    "config_id": "2B_NSCLC_Huang_CRT",
+    "r_outer": 50,
+    "iut_pass_at_00625_count": 0,
+    "iut_pass_frac": 0.0,
+    "median_delta_p_plus_across_r": -0.0,
+    "min_delta_p_plus_across_r": -0.0,
+    "max_delta_p_plus_across_r": -0.0
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "generated_utc": "2026-12-12T20:18:13.932922+00:00",
+  "git_sha": "526204d4a95dc795889aa3c3a60c3a717ab9c695",
+  "git_tree_sha": "ffa081ae6d0c7e4ae0ecb03a03b8cc7a5d5afa40",
+  "source_tree_clean": true,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "elapsed_sec": 504.169,
+  "peak_vram_gb": 0.333466,
+  "peak_rss_mb": 1308.49,
+  "holm_summary": {
+    "safety_holm_alpha": 0.025,
+    "safety_confirmed_by_site": {
+      "2A_NSCLC_Belderbos_RT": true,
+      "3_PROSTATE": true,
+      "1A_HNSCC_Pure": true,
+      "4_GBM": true
+    },
+    "all_4_safety_confirmed": true,
+    "efficacy_holm_alpha": 0.05,
+    "efficacy_confirmed_by_site": {
+      "3_PROSTATE": true,
+      "1A_HNSCC_Pure": true,
+      "2A_NSCLC_Belderbos_RT": false
+    },
+    "all_3_efficacy_confirmed": false
+  },
+  "phase4b_pass": true
+}

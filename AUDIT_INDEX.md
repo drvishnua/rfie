@@ -106,3 +106,18 @@ python scripts/verify_checkpoint_audit.py
   - [phase4a_level1_ntcp_sensitivity.json](results/phase4/phase4a_level1_ntcp_sensitivity.json): `631234d0ae0d0c8b403962eb7edff896263d768f3a68f05ce355d2e68785ceb4`
   - [phase4a_operating_point_sensitivity.csv](results/phase4/phase4a_operating_point_sensitivity.csv): `30c45e2d121d388c53b83a61074168edbded84d1d5f8111f3c681da1d9e924b7`
 - **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `240.936 s` wall time, `1.195195 GB` peak VRAM, `1,434.27 MB` peak RSS.
+
+---
+
+## 7. Phase 4B — H4 Noisy Adaptive MPC (`PHASE4B_CODE_SHA_v2 = 526204d` -> `PHASE4B_RESULT_SHA_v2`)
+
+- **Producing Clean-Tree Commit (`PHASE4B_CODE_SHA_v2`):** `526204d4a95dc795889aa3c3a60c3a717ab9c695` (`526204d`, `source_tree_clean: true`, zero diff against `526204d` on `src/`, `manifests/`, `scripts/`)
+- **Consumed Inputs:** Phase 4A handover (`af6b593f...`), locked Set A candidates (`768c0c51...`), stacking/CV summary (`29ed90a8...`), and frozen manifests (`02bfdda0...`, `24cf11ae...`, `81836260...`).
+- **Tracked Phase 4B Audit & Result Artifacts (Canonical LF SHA-256):**
+  - [phase4b_h4_mpc_audit.json](audits/phase4b_h4_mpc_audit.json): `6cfd0ac23bb502d1e41d58892a634b541a86aee20c26ab9d325ee963f4ab3b72`
+  - [phase4b_input_lock.json](results/phase4/phase4b_input_lock.json): `03e7e270a8ba7b067fadd877ef97f263d8a9568c0031205145dc5b0e035389c1`
+  - [phase4b_handover_artifact_manifest.json](results/phase4/phase4b_handover_artifact_manifest.json): `e64ef1243bc873e28873793cac8979adb4122918db131992447883e54b064276`
+  - [phase4b_h4_pilot_sizing.json](results/phase4/phase4b_h4_pilot_sizing.json): `6487ed6848cc84feb60e45b6494aa7b1600a009958968841658617a6a4906f50`
+  - [phase4b_h4_primary_safety_efficacy.json](results/phase4/phase4b_h4_primary_safety_efficacy.json): `a575f34b7977dde0893ad423d7403403189a0f1de7e5d9e1a493b20b2309c7b1`
+  - [phase4b_h4_secondary_outer_r50.json](results/phase4/phase4b_h4_secondary_outer_r50.json): `a33b2c50c912cbde39b6de1bf69551cf96c8735938aba02d047b655e5232d987`
+- **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `504.169 s` wall time, `0.333466 GB` peak VRAM, `1,308.49 MB` peak RSS.

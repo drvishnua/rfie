@@ -1,0 +1,580 @@
+{
+  "holm": {
+    "safety_holm_alpha": 0.025,
+    "safety_confirmed_by_site": {
+      "2A_NSCLC_Belderbos_RT": true,
+      "3_PROSTATE": true,
+      "1A_HNSCC_Pure": true,
+      "4_GBM": true
+    },
+    "all_4_safety_confirmed": true,
+    "efficacy_holm_alpha": 0.05,
+    "efficacy_confirmed_by_site": {
+      "3_PROSTATE": true,
+      "1A_HNSCC_Pure": true,
+      "2A_NSCLC_Belderbos_RT": false
+    },
+    "all_3_efficacy_confirmed": false
+  },
+  "sites": {
+    "1A_HNSCC_Pure": {
+      "config_id": "1A_HNSCC_Pure",
+      "v_patients": 2738,
+      "strata_n": [
+        2738
+      ],
+      "safety_only": false,
+      "error_control_qualification": "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4",
+      "hat_p_comp_std": 0.145362,
+      "hat_p_comp_mpc": 0.067933,
+      "hat_delta_comp": -0.077429,
+      "k_mpc_comp": 186,
+      "serial_oars_checked": [
+        "spinal_cord",
+        "brainstem"
+      ],
+      "serial_max_rate_mpc": 0.0,
+      "serial_max_delta": 0.0,
+      "per_oar_tox_rates": {
+        "spinal_cord": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        },
+        "brainstem": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        },
+        "parotid_contralateral": {
+          "std": 0.082177,
+          "open_loop": 0.075237,
+          "mpc": 0.051863
+        },
+        "larynx": {
+          "std": 0.068663,
+          "open_loop": 0.047845,
+          "mpc": 0.016435
+        }
+      },
+      "iut_components": {
+        "log10_p_c1": -59.986266,
+        "p_c1": 1.0321284520158209e-60,
+        "log10_p_c2": -18.938706,
+        "p_c2": 1.151578705133839e-19,
+        "c3_by_oar": {
+          "spinal_cord": {
+            "log10_p": -7.140023,
+            "p": 7.243974116781026e-08
+          },
+          "brainstem": {
+            "log10_p": -7.140023,
+            "p": 7.243974116781026e-08
+          }
+        },
+        "c4_by_oar": {
+          "spinal_cord": {
+            "log10_p": -17.971601,
+            "p": 1.067576738778967e-18
+          },
+          "brainstem": {
+            "log10_p": -17.971601,
+            "p": 1.067576738778967e-18
+          }
+        },
+        "i_veto": false,
+        "veto_reasons": []
+      },
+      "strata_breakdown": null,
+      "iut": {
+        "p_iut_float": 7.243974116781026e-08,
+        "log10_p_iut": -7.140023110119334,
+        "log10_p_iut_display": -7.14,
+        "p_iut_display": "7.24397e-08",
+        "serial_components_included": true
+      },
+      "median_p_plus_std": 0.470492,
+      "median_p_plus_mpc": 0.677101,
+      "median_delta_p_plus_vs_std": 0.063455,
+      "mean_delta_p_plus_vs_std": 0.107617,
+      "wilcoxon_p_vs_std": 8.907194515640046e-49,
+      "median_delta_p_plus_vs_ol": -0.088819,
+      "wilcoxon_p_vs_ol": 7.428821431100855e-127
+    },
+    "2A_NSCLC_Belderbos_RT": {
+      "config_id": "2A_NSCLC_Belderbos_RT",
+      "v_patients": 3809,
+      "strata_n": [
+        1271,
+        1272,
+        1266
+      ],
+      "safety_only": false,
+      "error_control_qualification": "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4",
+      "hat_p_comp_std": 0.158834,
+      "hat_p_comp_mpc": 0.07141,
+      "hat_delta_comp": -0.087425,
+      "k_mpc_comp": 272,
+      "serial_oars_checked": [
+        "spinal_cord"
+      ],
+      "serial_max_rate_mpc": 0.0,
+      "serial_max_delta": -0.001313,
+      "per_oar_tox_rates": {
+        "normal_lungs": {
+          "std": 0.057758,
+          "open_loop": 0.051982,
+          "mpc": 0.027566
+        },
+        "esophagus_acute_rt_alone_belderbos2005": {
+          "std": 0.109478,
+          "open_loop": 0.089525,
+          "mpc": 0.045156
+        },
+        "pericardium": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        },
+        "spinal_cord": {
+          "std": 0.001313,
+          "open_loop": 0.001313,
+          "mpc": 0.0
+        }
+      },
+      "iut_components": {
+        "log10_p_c1": -90.510289,
+        "p_c1": 3.088238089473631e-91,
+        "log10_p_c2": -22.486361,
+        "p_c2": 3.263160989988161e-23,
+        "c3_by_oar": {
+          "spinal_cord": {
+            "log10_p": -10.67931,
+            "p": 2.092617964204445e-11
+          }
+        },
+        "c4_by_oar": {
+          "spinal_cord": {
+            "log10_p": -25.001398,
+            "p": 9.967860821043334e-26
+          }
+        },
+        "i_veto": false,
+        "veto_reasons": []
+      },
+      "strata_breakdown": {
+        "High_Sparing": {
+          "N": 1271,
+          "hat_p_comp_std": 0.051928,
+          "hat_p_comp_mpc": 0.055862,
+          "hat_delta_comp": 0.003934,
+          "median_delta_p_plus_vs_std": 0.002736
+        },
+        "Moderate_Sparing": {
+          "N": 1272,
+          "hat_p_comp_std": 0.140723,
+          "hat_p_comp_mpc": 0.069969,
+          "hat_delta_comp": -0.070755,
+          "median_delta_p_plus_vs_std": -0.0
+        },
+        "Low_Sparing": {
+          "N": 1266,
+          "hat_p_comp_std": 0.28436,
+          "hat_p_comp_mpc": 0.088468,
+          "hat_delta_comp": -0.195893,
+          "median_delta_p_plus_vs_std": -0.0
+        }
+      },
+      "iut": {
+        "p_iut_float": 2.092617964204445e-11,
+        "log10_p_iut": -10.679310050773635,
+        "log10_p_iut_display": -10.6793,
+        "p_iut_display": "2.09262e-11",
+        "serial_components_included": true
+      },
+      "median_p_plus_std": 0.0,
+      "median_p_plus_mpc": 0.0,
+      "median_delta_p_plus_vs_std": -0.0,
+      "mean_delta_p_plus_vs_std": 0.03409,
+      "wilcoxon_p_vs_std": 0.22905867902003485,
+      "median_delta_p_plus_vs_ol": -0.0,
+      "wilcoxon_p_vs_ol": 3.1051013072259582e-06,
+      "model_conditional_cross_cohort_extrapolation": true
+    },
+    "3_PROSTATE": {
+      "config_id": "3_PROSTATE",
+      "v_patients": 2000,
+      "strata_n": [
+        667,
+        668,
+        665
+      ],
+      "safety_only": false,
+      "error_control_qualification": "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4",
+      "hat_p_comp_std": 0.037,
+      "hat_p_comp_mpc": 0.0375,
+      "hat_delta_comp": 0.0005,
+      "k_mpc_comp": 75,
+      "serial_oars_checked": [],
+      "serial_max_rate_mpc": 0.0,
+      "serial_max_delta": 0.0,
+      "per_oar_tox_rates": {
+        "rectum": {
+          "std": 0.037,
+          "open_loop": 0.0405,
+          "mpc": 0.0375
+        },
+        "urinary_bladder": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        },
+        "femoral_head_worst": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        }
+      },
+      "iut_components": {
+        "log10_p_c1": -9.413675,
+        "p_c1": 3.857666293275101e-10,
+        "log10_p_c2": -38.21474,
+        "p_c2": 6.099021088543846e-39,
+        "c3_by_oar": {},
+        "c4_by_oar": {},
+        "i_veto": false,
+        "veto_reasons": []
+      },
+      "strata_breakdown": {
+        "High_Sparing": {
+          "N": 667,
+          "hat_p_comp_std": 0.004498,
+          "hat_p_comp_mpc": 0.005997,
+          "hat_delta_comp": 0.001499,
+          "median_delta_p_plus_vs_std": 0.324729
+        },
+        "Moderate_Sparing": {
+          "N": 668,
+          "hat_p_comp_std": 0.026946,
+          "hat_p_comp_mpc": 0.028443,
+          "hat_delta_comp": 0.001497,
+          "median_delta_p_plus_vs_std": 0.098013
+        },
+        "Low_Sparing": {
+          "N": 665,
+          "hat_p_comp_std": 0.079699,
+          "hat_p_comp_mpc": 0.078195,
+          "hat_delta_comp": -0.001504,
+          "median_delta_p_plus_vs_std": 0.015593
+        }
+      },
+      "iut": {
+        "p_iut_float": 3.857666293275101e-10,
+        "log10_p_iut": -9.413675343632896,
+        "log10_p_iut_display": -9.4137,
+        "p_iut_display": "3.85767e-10",
+        "serial_components_included": false
+      },
+      "median_p_plus_std": 0.001519,
+      "median_p_plus_mpc": 0.131684,
+      "median_delta_p_plus_vs_std": 0.098525,
+      "mean_delta_p_plus_vs_std": 0.178274,
+      "wilcoxon_p_vs_std": 0.0,
+      "median_delta_p_plus_vs_ol": 0.003551,
+      "wilcoxon_p_vs_ol": 1.606589083654518e-72
+    },
+    "4_GBM": {
+      "config_id": "4_GBM",
+      "v_patients": 2000,
+      "strata_n": [
+        667,
+        668,
+        665
+      ],
+      "safety_only": true,
+      "error_control_qualification": "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4",
+      "hat_p_comp_std": 0.0,
+      "hat_p_comp_mpc": 0.0005,
+      "hat_delta_comp": 0.0005,
+      "k_mpc_comp": 1,
+      "serial_oars_checked": [
+        "brainstem",
+        "optic_pathway"
+      ],
+      "serial_max_rate_mpc": 0.0,
+      "serial_max_delta": 0.0,
+      "per_oar_tox_rates": {
+        "normal_brain": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0005
+        },
+        "brainstem": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        },
+        "optic_pathway": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        }
+      },
+      "iut_components": {
+        "log10_p_c1": -9.629596,
+        "p_c1": 2.3464123698978307e-10,
+        "log10_p_c2": -108.597338,
+        "p_c2": 2.5273324331947848e-109,
+        "c3_by_oar": {
+          "brainstem": {
+            "log10_p": -5.457926,
+            "p": 3.483965536424911e-06
+          },
+          "optic_pathway": {
+            "log10_p": -5.457926,
+            "p": 3.483965536424911e-06
+          }
+        },
+        "c4_by_oar": {
+          "brainstem": {
+            "log10_p": -13.127539,
+            "p": 7.455229122535713e-14
+          },
+          "optic_pathway": {
+            "log10_p": -13.127539,
+            "p": 7.455229122535713e-14
+          }
+        },
+        "i_veto": false,
+        "veto_reasons": []
+      },
+      "strata_breakdown": {
+        "High_Sparing": {
+          "N": 667,
+          "hat_p_comp_std": 0.0,
+          "hat_p_comp_mpc": 0.0,
+          "hat_delta_comp": 0.0,
+          "median_delta_p_plus_vs_std": 0.0
+        },
+        "Moderate_Sparing": {
+          "N": 668,
+          "hat_p_comp_std": 0.0,
+          "hat_p_comp_mpc": 0.0,
+          "hat_delta_comp": 0.0,
+          "median_delta_p_plus_vs_std": 0.0
+        },
+        "Low_Sparing": {
+          "N": 665,
+          "hat_p_comp_std": 0.0,
+          "hat_p_comp_mpc": 0.001504,
+          "hat_delta_comp": 0.001504,
+          "median_delta_p_plus_vs_std": 0.0
+        }
+      },
+      "iut": {
+        "p_iut_float": 3.483965536424911e-06,
+        "log10_p_iut": -5.457926149707577,
+        "log10_p_iut_display": -5.4579,
+        "p_iut_display": "3.48397e-06",
+        "serial_components_included": true
+      },
+      "median_p_plus_std": 0.0,
+      "median_p_plus_mpc": 0.0,
+      "median_delta_p_plus_vs_std": 0.0,
+      "mean_delta_p_plus_vs_std": 0.008001,
+      "wilcoxon_p_vs_std": 0.0,
+      "median_delta_p_plus_vs_ol": 0.0,
+      "wilcoxon_p_vs_ol": 0.0
+    },
+    "1B_HNSCC_Hybrid": {
+      "config_id": "1B_HNSCC_Hybrid",
+      "v_patients": 4404,
+      "strata_n": [
+        4404
+      ],
+      "safety_only": false,
+      "error_control_qualification": "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4",
+      "hat_p_comp_std": 0.224342,
+      "hat_p_comp_mpc": 0.075159,
+      "hat_delta_comp": -0.149183,
+      "k_mpc_comp": 331,
+      "serial_oars_checked": [
+        "spinal_cord",
+        "brainstem"
+      ],
+      "serial_max_rate_mpc": 0.0,
+      "serial_max_delta": 0.0,
+      "per_oar_tox_rates": {
+        "spinal_cord": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        },
+        "brainstem": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        },
+        "parotid_contralateral": {
+          "std": 0.072434,
+          "open_loop": 0.068574,
+          "mpc": 0.034968
+        },
+        "larynx": {
+          "std": 0.066757,
+          "open_loop": 0.057221,
+          "mpc": 0.002498
+        },
+        "swallowing_spcm_sgl": {
+          "std": 0.108765,
+          "open_loop": 0.07584,
+          "mpc": 0.039964
+        }
+      },
+      "iut_components": {
+        "log10_p_c1": -166.934093,
+        "p_c1": 1.1638770364030104e-167,
+        "log10_p_c2": -21.905719,
+        "p_c2": 1.2424552766088427e-22,
+        "c3_by_oar": {
+          "spinal_cord": {
+            "log10_p": -10.892225,
+            "p": 1.2816667203051218e-11
+          },
+          "brainstem": {
+            "log10_p": -10.892225,
+            "p": 1.2816667203051218e-11
+          }
+        },
+        "c4_by_oar": {
+          "spinal_cord": {
+            "log10_p": -28.906841,
+            "p": 1.2392505247687601e-29
+          },
+          "brainstem": {
+            "log10_p": -28.906841,
+            "p": 1.2392505247687601e-29
+          }
+        },
+        "i_veto": false,
+        "veto_reasons": []
+      },
+      "strata_breakdown": null,
+      "iut": {
+        "p_iut_float": 1.2816667203051218e-11,
+        "log10_p_iut": -10.89222489240675,
+        "log10_p_iut_display": -10.8922,
+        "p_iut_display": "1.28167e-11",
+        "serial_components_included": true
+      },
+      "median_p_plus_std": 0.4267,
+      "median_p_plus_mpc": 0.000234,
+      "median_delta_p_plus_vs_std": -0.182842,
+      "mean_delta_p_plus_vs_std": -0.22342,
+      "wilcoxon_p_vs_std": 0.0,
+      "median_delta_p_plus_vs_ol": -0.425914,
+      "wilcoxon_p_vs_ol": 0.0
+    },
+    "2B_NSCLC_Huang_CRT": {
+      "config_id": "2B_NSCLC_Huang_CRT",
+      "v_patients": 5000,
+      "strata_n": [
+        1668,
+        1670,
+        1662
+      ],
+      "safety_only": false,
+      "error_control_qualification": "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4",
+      "hat_p_comp_std": 0.5286,
+      "hat_p_comp_mpc": 0.387,
+      "hat_delta_comp": -0.1416,
+      "k_mpc_comp": 1935,
+      "serial_oars_checked": [
+        "spinal_cord"
+      ],
+      "serial_max_rate_mpc": 0.0,
+      "serial_max_delta": -0.002,
+      "per_oar_tox_rates": {
+        "normal_lungs": {
+          "std": 0.0668,
+          "open_loop": 0.063,
+          "mpc": 0.0244
+        },
+        "esophagus_acute_crt_huang2012": {
+          "std": 0.501,
+          "open_loop": 0.4838,
+          "mpc": 0.3716
+        },
+        "pericardium": {
+          "std": 0.0,
+          "open_loop": 0.0,
+          "mpc": 0.0
+        },
+        "spinal_cord": {
+          "std": 0.002,
+          "open_loop": 0.002,
+          "mpc": 0.0
+        }
+      },
+      "iut_components": {
+        "log10_p_c1": -180.893392,
+        "p_c1": 1.2782267183904819e-181,
+        "log10_p_c2": 0.0,
+        "p_c2": 1.0,
+        "c3_by_oar": {
+          "spinal_cord": {
+            "log10_p": -14.457679,
+            "p": 3.4859514773032414e-15
+          }
+        },
+        "c4_by_oar": {
+          "spinal_cord": {
+            "log10_p": -32.818848,
+            "p": 1.5175831227489024e-33
+          }
+        },
+        "i_veto": true,
+        "veto_reasons": [
+          "hat_p_MPC=0.3870>0.10"
+        ]
+      },
+      "strata_breakdown": {
+        "High_Sparing": {
+          "N": 1668,
+          "hat_p_comp_std": 0.359113,
+          "hat_p_comp_mpc": 0.27458,
+          "hat_delta_comp": -0.084532,
+          "median_delta_p_plus_vs_std": -0.0
+        },
+        "Moderate_Sparing": {
+          "N": 1670,
+          "hat_p_comp_std": 0.530539,
+          "hat_p_comp_mpc": 0.38982,
+          "hat_delta_comp": -0.140719,
+          "median_delta_p_plus_vs_std": -0.0
+        },
+        "Low_Sparing": {
+          "N": 1662,
+          "hat_p_comp_std": 0.696751,
+          "hat_p_comp_mpc": 0.496992,
+          "hat_delta_comp": -0.199759,
+          "median_delta_p_plus_vs_std": -0.0
+        }
+      },
+      "iut": {
+        "p_iut_float": 1.0,
+        "log10_p_iut": 0.0,
+        "log10_p_iut_display": 0.0,
+        "p_iut_display": "1",
+        "serial_components_included": true
+      },
+      "median_p_plus_std": 0.0,
+      "median_p_plus_mpc": 0.0,
+      "median_delta_p_plus_vs_std": -0.0,
+      "mean_delta_p_plus_vs_std": -0.000521,
+      "wilcoxon_p_vs_std": 0.0,
+      "median_delta_p_plus_vs_ol": -0.0,
+      "wilcoxon_p_vs_ol": 0.0
+    }
+  }
+}
