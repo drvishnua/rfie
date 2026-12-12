@@ -89,3 +89,19 @@ python scripts/verify_checkpoint_audit.py
   - `results/phase3/tier2_nsga3_pareto_fronts.parquet`: `30,662` rows, SHA-256 `c971771cf2770bb4ea499794dcf7a519cd581248d20aeb76c6d5afe23add9c43`
   - `data/vault/phase3_tier2`: `11,134,517` total rows (`9,207,833` feasible, `1,926,684` rejected, `11,108,292` unique `schedule_id`s), `vault_merkle_sha256 = e7a4b4cb0c70350c026878b036008f62bd9c18102224b3211ecbb9143827e7a8`
 - **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `5,120.906 s` wall time, `0.347008 GB` peak VRAM, `704.86 MB` peak RSS.
+
+---
+
+## 6. Phase 4A (`PHASE4A_CODE_SHA = 62a8289` -> `PHASE4A_RESULT_SHA`)
+
+- **Producing Clean-Tree Commit (`PHASE4A_CODE_SHA`):** `62a82898fdfc6247f7280781642c319879fb2c6b` (`62a8289`, `source_tree_clean: true`, zero diff against `62a8289` on `src/`, `manifests/`, `scripts/`)
+- **Consumed Inputs:** `data/processed/radiobio/in_vitro_registry.parquet` (`3,133` `strict_photon_confirmed` rows, SHA-256 `49046af83a46bec87dfa4d767b9753f65312852c541d331217656bf546f2bf8d`) + Phase 3 candidate pools (`d55358fe...`, `c971771c...`, `66188066...`).
+- **Tracked Phase 4A Audit & Result Artifacts (Canonical LF SHA-256):**
+  - [phase4a_calibration_h1_audit.json](audits/phase4a_calibration_h1_audit.json): `3007cb9b454ae214becd2774ef85c90a893ea8c9da8694b5a8c136289fe4b859`
+  - [phase4a_input_lock.json](results/phase4/phase4a_input_lock.json): `fca99f8e57f93ce78dd8a8d167fd28b271bbf031ca403855d13340b2da588788`
+  - [phase4a_handover_artifact_manifest.json](results/phase4/phase4a_handover_artifact_manifest.json): `113da39bd6ca468d8e37082b7daa46305dd7ad46a195d35125ce796f419206a5`
+  - [phase4a_stacking_and_cv_summary.json](results/phase4/phase4a_stacking_and_cv_summary.json): `8520d2c77d2d26a729f62748a8e39153e57079f1e3e1adb02fce3a1f1cf47aa6`
+  - [phase4a_locked_setA_candidates.json](results/phase4/phase4a_locked_setA_candidates.json): `15853d1ee4e3595c77a7f72ca26ca3f37a0fe2f91352136f3dd230a4e80203ec`
+  - [phase4a_h1b_h1a_setB_results.json](results/phase4/phase4a_h1b_h1a_setB_results.json): `063db4498266e5d82876e8ebd6453523b703fb297744b40a28fa88872c401012`
+  - [phase4a_operating_point_sensitivity.csv](results/phase4/phase4a_operating_point_sensitivity.csv): `89eedcb6f976af52f5364b758b0db8feee3f529823a08140bf09df8120eba5ab`
+- **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `46.099 s` wall time, `0.022136 GB` peak VRAM, `1,362.98 MB` peak RSS.

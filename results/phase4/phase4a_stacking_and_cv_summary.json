@@ -1,0 +1,66 @@
+{
+  "protocol_a": {
+    "protocol": "Protocol_A_Chronological",
+    "n_records": 3133,
+    "records_with_pub_year": 0,
+    "n_splits": 3
+  },
+  "protocol_c": {
+    "protocol": "Protocol_C_Tripartite_Grouped",
+    "n_records": 3133,
+    "n_folds": 5,
+    "tripartite_largest_component_frac": 0.508458,
+    "fallback_triggered": true,
+    "fallback_mode": "C1_C2_EXPERIMENT_AND_DOI_ONLY",
+    "effective_n_components": 638,
+    "effective_largest_component_frac": 0.090967
+  },
+  "bayesian_models": {
+    "sampler_engine": "rfie_torch_adaptive_hmc_v1 (torch==2.14.1+cu126)",
+    "n_calibration_points": 3133,
+    "models": {
+      "LQ": {
+        "uses_geff_approximation": false,
+        "elpd_proto_a": -1.0102,
+        "elpd_proto_c": -0.901,
+        "stacking_weight": 0.0
+      },
+      "LQL": {
+        "uses_geff_approximation": true,
+        "elpd_proto_a": -1.0108,
+        "elpd_proto_c": -0.9038,
+        "stacking_weight": 0.0
+      },
+      "USC": {
+        "uses_geff_approximation": true,
+        "elpd_proto_a": -1.0104,
+        "elpd_proto_c": -0.9011,
+        "stacking_weight": 0.0
+      },
+      "IndRep": {
+        "uses_geff_approximation": true,
+        "elpd_proto_a": -1.0108,
+        "elpd_proto_c": -0.8975,
+        "stacking_weight": 1.0
+      }
+    },
+    "mcmc_diagnostics": {
+      "set_a": {
+        "split_rhat_max": 1.033,
+        "ess_min": 159.0
+      },
+      "set_b": {
+        "split_rhat_max": 1.0318,
+        "ess_min": 244.6
+      }
+    }
+  },
+  "exploratory_gt_8gy_counts": {
+    "1A_HNSCC_Pure": 4783,
+    "1B_HNSCC_Hybrid": 5771,
+    "2A_NSCLC_Belderbos_RT": 5369,
+    "2B_NSCLC_Huang_CRT": 5510,
+    "3_PROSTATE": 6590,
+    "4_GBM": 4330
+  }
+}

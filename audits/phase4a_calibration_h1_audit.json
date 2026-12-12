@@ -1,0 +1,398 @@
+{
+  "generated_utc": "2026-12-12T17:48:47.859636+00:00",
+  "git_sha": "62a82898fdfc6247f7280781642c319879fb2c6b",
+  "git_tree_sha": "9f6d3f6d82bb3effa2ae25d8e160182e59385a1f",
+  "source_tree_clean": true,
+  "consumed_phase1_sha256": "49046af83a46bec87dfa4d767b9753f65312852c541d331217656bf546f2bf8d",
+  "consumed_tier1_sha256": "d55358fe7681bfe5afd5fad2681cb9b2e0a682f9a24ae788b7e623d2b0902e15",
+  "consumed_tier2_sha256": "c971771cf2770bb4ea499794dcf7a519cd581248d20aeb76c6d5afe23add9c43",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "elapsed_sec": 46.099,
+  "peak_vram_gb": 0.022136,
+  "peak_rss_mb": 1362.98,
+  "stacking_summary": {
+    "protocol_a": {
+      "protocol": "Protocol_A_Chronological",
+      "n_records": 3133,
+      "records_with_pub_year": 0,
+      "n_splits": 3
+    },
+    "protocol_c": {
+      "protocol": "Protocol_C_Tripartite_Grouped",
+      "n_records": 3133,
+      "n_folds": 5,
+      "tripartite_largest_component_frac": 0.508458,
+      "fallback_triggered": true,
+      "fallback_mode": "C1_C2_EXPERIMENT_AND_DOI_ONLY",
+      "effective_n_components": 638,
+      "effective_largest_component_frac": 0.090967
+    },
+    "bayesian_models": {
+      "sampler_engine": "rfie_torch_adaptive_hmc_v1 (torch==2.14.1+cu126)",
+      "n_calibration_points": 3133,
+      "models": {
+        "LQ": {
+          "uses_geff_approximation": false,
+          "elpd_proto_a": -1.0102,
+          "elpd_proto_c": -0.901,
+          "stacking_weight": 0.0
+        },
+        "LQL": {
+          "uses_geff_approximation": true,
+          "elpd_proto_a": -1.0108,
+          "elpd_proto_c": -0.9038,
+          "stacking_weight": 0.0
+        },
+        "USC": {
+          "uses_geff_approximation": true,
+          "elpd_proto_a": -1.0104,
+          "elpd_proto_c": -0.9011,
+          "stacking_weight": 0.0
+        },
+        "IndRep": {
+          "uses_geff_approximation": true,
+          "elpd_proto_a": -1.0108,
+          "elpd_proto_c": -0.8975,
+          "stacking_weight": 1.0
+        }
+      },
+      "mcmc_diagnostics": {
+        "set_a": {
+          "split_rhat_max": 1.033,
+          "ess_min": 159.0
+        },
+        "set_b": {
+          "split_rhat_max": 1.0318,
+          "ess_min": 244.6
+        }
+      }
+    },
+    "exploratory_gt_8gy_counts": {
+      "1A_HNSCC_Pure": 4783,
+      "1B_HNSCC_Hybrid": 5771,
+      "2A_NSCLC_Belderbos_RT": 5369,
+      "2B_NSCLC_Huang_CRT": 5510,
+      "3_PROSTATE": 6590,
+      "4_GBM": 4330
+    }
+  },
+  "set_b_results": {
+    "1A_HNSCC_Pure": {
+      "config_id": "1A_HNSCC_Pure",
+      "stratum": "Moderate_Sparing",
+      "role": "CONFIRMATORY",
+      "n_setB_draws_used": 1000,
+      "h1b_champion_id": "5ac64ff98c4467aef62c94b4a05bc1cb6f6e1e08f944c0a8f45bac95b42740fd",
+      "p_setB_h1b": 0.0,
+      "mcse_h1b": 0.0,
+      "h1b_confirmed": false,
+      "h1a_k_eff": 5,
+      "p_setB_h1a_union": 0.0,
+      "mcse_h1a_union": 0.0,
+      "h1a_confirmed": false,
+      "h1a_individual_Dj": [
+        {
+          "schedule_id": "5ac64ff98c4467aef62c94b4a05bc1cb6f6e1e08f944c0a8f45bac95b42740fd",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "8fd9d93e9916296cf766f83c1acc13698ab64bc6b203e294b99c31f3dbe28536",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "9f82d213f60748c8214ae89c2ac5b7e2afdf76d7a371fc9395490c6fb063fe6b",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "9d316dac1d407be507ca367daef86d1d490be1113d095707dc0b45d523e75029",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "de626a6c6e6534cc82e0ffb3c2b0ca855cd763d69c7546e3ef8c5e555107970f",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        }
+      ],
+      "e_setB_delta_p_plus": 0.335188,
+      "e_setB_delta_tcp": 0.388467,
+      "n47_e_setB_p_plus": 0.241665
+    },
+    "1B_HNSCC_Hybrid": {
+      "config_id": "1B_HNSCC_Hybrid",
+      "stratum": "Moderate_Sparing",
+      "role": "CONFIRMATORY",
+      "n_setB_draws_used": 1000,
+      "h1b_champion_id": "1b453cc862b76cb6b1c6b9f3a8ae4f060599e3bd292cac0bd5322a426dc46889",
+      "p_setB_h1b": 0.0,
+      "mcse_h1b": 0.0,
+      "h1b_confirmed": false,
+      "h1a_k_eff": 5,
+      "p_setB_h1a_union": 0.0,
+      "mcse_h1a_union": 0.0,
+      "h1a_confirmed": false,
+      "h1a_individual_Dj": [
+        {
+          "schedule_id": "1b453cc862b76cb6b1c6b9f3a8ae4f060599e3bd292cac0bd5322a426dc46889",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "3d2f114d66c7005141e9fd6cb167d1f813e2b39bbd746fcfeec801b88e3abbe9",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "d022e20f19f71b916e96f9f874590079ef4491433d8f5ba74b9551b064b6c849",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "29359581c11fb3ca6ffb6e35137e205e6deaff416ae33333ad1e1419fb2dc6d7",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "7052b91246e2ab3fa83efcf7f847b33a968fe792bba91e7d9779083b750b2460",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        }
+      ],
+      "e_setB_delta_p_plus": 0.325,
+      "e_setB_delta_tcp": 0.426339,
+      "n47_e_setB_p_plus": 0.224657
+    },
+    "2A_NSCLC_Belderbos_RT": {
+      "config_id": "2A_NSCLC_Belderbos_RT",
+      "stratum": "Moderate_Sparing",
+      "role": "CONFIRMATORY",
+      "n_setB_draws_used": 1000,
+      "h1b_champion_id": "e10912cbf1603ae9990b86b560056e92b568b61466c789a2aac2085147c9ff84",
+      "p_setB_h1b": 0.0,
+      "mcse_h1b": 0.0,
+      "h1b_confirmed": false,
+      "h1a_k_eff": 5,
+      "p_setB_h1a_union": 0.0,
+      "mcse_h1a_union": 0.0,
+      "h1a_confirmed": false,
+      "h1a_individual_Dj": [
+        {
+          "schedule_id": "e10912cbf1603ae9990b86b560056e92b568b61466c789a2aac2085147c9ff84",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "cca35a22edb3c2a1066df54801b4e2d5d5b5ebc96c780e5004907849fcabbb60",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "07180c2c432515f43df8e72a5911995d373a14a5e812d72d4f58f6cae04c6213",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "5057aa80cda1dd82ccd87392a2ad5c241c0c048e861bb94f80c02164b58409d5",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "7811bf15a101fa95061cbb8a44dd6c9d718b1a049530eb26d77682895969221f",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        }
+      ],
+      "e_setB_delta_p_plus": 0.306186,
+      "e_setB_delta_tcp": 0.387502,
+      "n47_e_setB_p_plus": null
+    },
+    "2B_NSCLC_Huang_CRT__High_Sparing": {
+      "config_id": "2B_NSCLC_Huang_CRT",
+      "stratum": "High_Sparing",
+      "role": "CONFIRMATORY",
+      "n_setB_draws_used": 1000,
+      "h1b_champion_id": "a57d34fbb2ed3343b5b90df6a22ec1e4a93e27a4338570c9198ecbbe35cab857",
+      "p_setB_h1b": 0.0,
+      "mcse_h1b": 0.0,
+      "h1b_confirmed": false,
+      "h1a_k_eff": 5,
+      "p_setB_h1a_union": 0.0,
+      "mcse_h1a_union": 0.0,
+      "h1a_confirmed": false,
+      "h1a_individual_Dj": [
+        {
+          "schedule_id": "a57d34fbb2ed3343b5b90df6a22ec1e4a93e27a4338570c9198ecbbe35cab857",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "b656700aabf52c0037e58a96045d2eee19ad183b416d58e8440ba08abd0b1bb0",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "c3f58a28b8c5c24cc396967cd409f45c6b6bc05fce413d684e55d4fa8290193f",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "34e8a31dfad1a009d13257e73d8c405aab9892628c895bd779d1101d996d2ca3",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "6a70744b56173bf6998760ecb15899ae89fe37167bc7e85e3a4d1253dcafd02b",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        }
+      ],
+      "e_setB_delta_p_plus": 0.208684,
+      "e_setB_delta_tcp": 0.344047,
+      "n47_e_setB_p_plus": null
+    },
+    "2B_NSCLC_Huang_CRT__Moderate_Sparing": {
+      "config_id": "2B_NSCLC_Huang_CRT",
+      "stratum": "Moderate_Sparing",
+      "role": "CONFIRMATORY",
+      "n_setB_draws_used": 1000,
+      "h1b_champion_id": "a57d34fbb2ed3343b5b90df6a22ec1e4a93e27a4338570c9198ecbbe35cab857",
+      "p_setB_h1b": 0.0,
+      "mcse_h1b": 0.0,
+      "h1b_confirmed": false,
+      "h1a_k_eff": 5,
+      "p_setB_h1a_union": 0.0,
+      "mcse_h1a_union": 0.0,
+      "h1a_confirmed": false,
+      "h1a_individual_Dj": [
+        {
+          "schedule_id": "a57d34fbb2ed3343b5b90df6a22ec1e4a93e27a4338570c9198ecbbe35cab857",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "b656700aabf52c0037e58a96045d2eee19ad183b416d58e8440ba08abd0b1bb0",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "c3f58a28b8c5c24cc396967cd409f45c6b6bc05fce413d684e55d4fa8290193f",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "34e8a31dfad1a009d13257e73d8c405aab9892628c895bd779d1101d996d2ca3",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "568523ec3812ec74515db4084d97daede49228e54b026b4f6ad556cd55915884",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        }
+      ],
+      "e_setB_delta_p_plus": 0.142431,
+      "e_setB_delta_tcp": 0.344047,
+      "n47_e_setB_p_plus": null
+    },
+    "2B_NSCLC_Huang_CRT__Low_Sparing": {
+      "config_id": "2B_NSCLC_Huang_CRT",
+      "stratum": "Low_Sparing",
+      "status": "NO_FEASIBLE_CANDIDATE_FOUND",
+      "h1b_confirmed": false,
+      "h1a_confirmed": false,
+      "role": "CONFIRMATORY"
+    },
+    "3_PROSTATE": {
+      "config_id": "3_PROSTATE",
+      "stratum": "Moderate_Sparing",
+      "role": "CONFIRMATORY",
+      "n_setB_draws_used": 1000,
+      "h1b_champion_id": "e26290a9c1a6e3912f3e6c017454820589dc0f8be7037d85f37f0c087955b8b4",
+      "p_setB_h1b": 0.0,
+      "mcse_h1b": 0.0,
+      "h1b_confirmed": false,
+      "h1a_k_eff": 5,
+      "p_setB_h1a_union": 0.0,
+      "mcse_h1a_union": 0.0,
+      "h1a_confirmed": false,
+      "h1a_individual_Dj": [
+        {
+          "schedule_id": "e26290a9c1a6e3912f3e6c017454820589dc0f8be7037d85f37f0c087955b8b4",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "e983bd711ff38dea2b31e7cdcd620e08c7011b48e771084ade715a3fbac6dc8a",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "c61c6b28d90e163cfb48d1cdb03abb167a34f76b1f5b6adc38b74571cc65657a",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "b2e9558414fc5cce18af6f61af5cabfe35289c4f029611c7545b419b4b4ae248",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "8e60762b4a168a9124fa930fa2ecd268f27905274c7f0f7af2a43fc6bac90216",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        }
+      ],
+      "e_setB_delta_p_plus": 0.507007,
+      "e_setB_delta_tcp": 0.608936,
+      "n47_e_setB_p_plus": null
+    },
+    "4_GBM": {
+      "config_id": "4_GBM",
+      "stratum": "Moderate_Sparing",
+      "role": "EXPLORATORY_ONLY",
+      "n_setB_draws_used": 1000,
+      "h1b_champion_id": "67f7554b632b8ea396d0c7a7dd6f30cf8779fe7abbf4287a366b01bdbd2e12c9",
+      "p_setB_h1b": 0.0,
+      "mcse_h1b": 0.0,
+      "h1b_confirmed": false,
+      "h1a_k_eff": 5,
+      "p_setB_h1a_union": 0.0,
+      "mcse_h1a_union": 0.0,
+      "h1a_confirmed": false,
+      "h1a_individual_Dj": [
+        {
+          "schedule_id": "67f7554b632b8ea396d0c7a7dd6f30cf8779fe7abbf4287a366b01bdbd2e12c9",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "bdab739a98f5af0045bb442ccfa570902eff3761caf0500c3779fc9189763e20",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "bf43fdfd7107cc004dfb3420d8d9360673e78aee7fbb401c7ac41f0988bbbb2e",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "62870089bb7020ba545bfed6156a7e022fa8db44dc3886bed55deb1da11d3eb3",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        },
+        {
+          "schedule_id": "a6bc653876d27702e08452998121a36604c8868e97691e124d6cbb4bcd9d2f98",
+          "p_setB_Dj": 0.0,
+          "mcse_Dj": 0.0
+        }
+      ],
+      "e_setB_delta_p_plus": 0.13419,
+      "e_setB_delta_tcp": 0.134394,
+      "n47_e_setB_p_plus": null
+    }
+  },
+  "phase4a_pass": true
+}
