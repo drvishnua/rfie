@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software or the RFIE v3.4.9a computational dataset, please cite it as below."
+title: "Radiobiological Fractionation Intelligence Engine (RFIE) v3.4.9a"
+version: "1.0.0"
+date-released: "2026-12-13"
+license: MIT
+repository-code: "https://github.com/drvishnua/rfie"
+url: "https://osf.io/b7nwa/"
+authors:
+  - family-names: Alagarsamy
+    given-names: Vishnu
+    orcid: "https://orcid.org/0009-0006-1420-9042"
+    affiliation: "Independent Radiation Oncology Research"
+  - family-names: Ilango
+    given-names: Yuvalakshmi
+keywords:
+  - computational radiobiology
+  - radiotherapy fractionation
+  - normal tissue complication probability
+  - tumor control probability
+  - Bayesian adaptive model predictive control
+  - NSGA-III
+  - MAP-Elites
+abstract: >-
+  In silico hypothesis-generating computational radiobiology framework evaluating
+  non-uniform temporal radiotherapy fractionation across six strictly non-pooled
+  clinical configurations using GPU-accelerated Lea-Catcheside repair, hybrid
+  impulse-ODE tumour kinetics, Bayesian survival stacking, and causal particle-filter
+  adaptive MPC.

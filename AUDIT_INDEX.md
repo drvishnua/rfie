@@ -146,3 +146,20 @@ python scripts/verify_checkpoint_audit.py
   - [fig5_phase5_sensitivity_suite.png](results/phase5/figures/fig5_phase5_sensitivity_suite.png): `a6a74c1548e18961dae43cad91b3bdbb241be3ec4b1174cf3b3bae0b6ea1d77f`
   - [fig5_phase5_sensitivity_suite.svg](results/phase5/figures/fig5_phase5_sensitivity_suite.svg): `c32d3d0742122840cd6b52b4613c8359b825a0b6d31ebe0312d93b3283fb3bf2`
 - **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `213.438 s` wall time, `0.021236 GB` peak VRAM, `1,018.73 MB` peak RSS.
+
+---
+
+## 9. Phase 6 — Reproducibility Freeze & Programmatic Manuscript Audit (`d36003d` -> `PHASE6_PRE_RELEASE_SHA`)
+
+- **Base Commit (`PHASE5_RESULT_SHA`):** `d36003d275ede8b82a11486dbc540973b745c718` (`d36003d`)
+- **Tracked Phase 6 Governance, Manuscript, & Audit Artifacts (Canonical LF SHA-256):**
+  - [CITATION.cff](CITATION.cff): `71a9f20f8187b94e8947f0b9b7940abfa9edd1a1fdc3beab83c11b6d96cc846e`
+  - [.zenodo.json](.zenodo.json): `5c6ac6ad349d297b1015f16a14c23ed068b8bcc88ef1843ec9d57a70aa1cd9e1`
+  - [README.md](README.md): `d231187ab589d0bd33bc4544b4e85208a2134474b3e6329b9f0808d93152e8c9`
+  - [RFIE_v349a_manuscript.md](manuscript/RFIE_v349a_manuscript.md): `8513a6ecb0a4330a8084fb0a3b44976167a5ab7c1650a6b6ed838701ac69bb5d`
+  - [table1_six_configurations_and_ntcp_registry.md](manuscript/tables/table1_six_configurations_and_ntcp_registry.md): `18c3fa96e916a1c622e0a32884fc62c6f4c2f537c40ab19510fb4916841decd3`
+  - [table2_phase3_lens1_lens2_lens3_summary.md](manuscript/tables/table2_phase3_lens1_lens2_lens3_summary.md): `91ea29f693a8f6dc413c425734829341f0b95c9b5be6a6dc83691401737f6ec4`
+  - [table3_phase4a_calibration_and_h1_verdicts.md](manuscript/tables/table3_phase4a_calibration_and_h1_verdicts.md): `2aed673aede767b5e680f756004fdbf16d67504f9be5dab0479401139613e0c5`
+  - [table4_phase4b_h4_adaptive_mpc_results.md](manuscript/tables/table4_phase4b_h4_adaptive_mpc_results.md): `967d70f1fa040b24354b53f095cfd8fe34d6eae6bd418f273c0432367ec8a858`
+  - [table5_phase5_sensitivity_audits.md](manuscript/tables/table5_phase5_sensitivity_audits.md): `7d6416ae18bb8262e0ce1accc0868ce0e1a74cd76341f6f795274744f8f551d`
+  - [phase6_manuscript_and_release_audit.json](audits/phase6_manuscript_and_release_audit.json): `3477a4cd181541eb08620f9b190d49eac771a5597c83d4cac46d51002e08352e`
