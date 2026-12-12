@@ -10,13 +10,19 @@ import numpy as np
 import pytest
 import torch
 
+from rfie.calibration.posterior_eval_cuda import evaluate_oar_and_ott_once
 from rfie.config import REPO_ROOT
-from rfie.search.tier2_init import standard_clinical_genome
+from rfie.search.arm0_and_lens2 import load_openkbp_hnscc_cohort
+from rfie.search.tier2_init import pack_genomes_padded, standard_clinical_genome
 from rfie.simulation.h4_decision_engine import (
     apply_holm_families,
     evaluate_site_h4_safety_and_efficacy,
 )
-from rfie.simulation.mpc_particle_controller import MpcSimulationResult, run_mpc_simulation
+from rfie.simulation.mpc_particle_controller import (
+    MpcSimulationResult,
+    _eval_oars_vp,
+    run_mpc_simulation,
+)
 from rfie.simulation.mpc_virtual_patients import generate_paired_virtual_cohort
 
 
@@ -116,3 +122,45 @@ def test_phase4b_smoke_cli() -> None:
         capture_output=True, text=True, check=False,
     )
     assert proc.returncode == 0, f"Phase 4B smoke failed:\n{proc.stdout}\n{proc.stderr}"
+
+
+def test_phase4b_s_std_ntcp_parity_all_6_configs_and_n31() -> None:
+    """VP MLE S_std NTCPs match Phase 4A (<1e-6 on Tier B) and 1A samples strictly N=31."""
+    kbp = REPO_ROOT / "data" / "processed" / "openkbp_hnscc_20bin_dvhs.parquet"
+    if not kbp.is_file():
+        pytest.skip("Requires gitignored OpenKBP processed parquet")
+    dev = torch.device("cpu")
+    cohort = load_openkbp_hnscc_cohort(kbp, device=dev)
+    post = _dummy_post_draws(32)
+    for cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",
+                "2B_NSCLC_Huang_CRT", "3_PROSTATE", "4_GBM"):
+        g_std = standard_clinical_genome(cid)
+        dp, tp, drp, mp = pack_genomes_padded([g_std])
+        vp = generate_paired_virtual_cohort(
+            cid, 300 if "HNSCC" in cid else 3, post, seed=910,
+            cohort=cohort if "HNSCC" in cid else None,
+        )
+        if "HNSCC" not in cid:
+            # Exact [High, Mod, Low] 1-1-1 strata match Phase 4A stratum-by-stratum < 1e-6.
+            vp = dataclasses.replace(vp, case_idx=np.array([0, 1, 2], dtype=np.int64))
+        n_v = vp.v_patients
+        nt_mle = _eval_oars_vp(
+            vp,
+            torch.tensor(dp, dtype=torch.float64).expand(n_v, -1),
+            torch.tensor(tp, dtype=torch.float64).expand(n_v, -1),
+            torch.tensor(drp, dtype=torch.float64).expand(n_v, -1),
+            torch.tensor(mp, dtype=torch.bool).expand(n_v, -1),
+            torch.tensor(vp.case_idx, dtype=torch.long),
+            cohort if "HNSCC" in cid else None, dev, apply_inner_re=False,
+        ).numpy()
+        if "HNSCC" in cid:
+            for j, sp in enumerate(vp.organ_specs):
+                assert np.all(nt_mle[:, j] <= float(sp["tau"]) + 1e-9)
+            comp_mle = float(np.mean(1.0 - np.prod(1.0 - nt_mle, axis=1)))
+            if cid == "1A_HNSCC_Pure":
+                assert comp_mle < 0.25
+        else:
+            for s_i, st in enumerate(("High_Sparing", "Moderate_Sparing", "Low_Sparing")):
+                ref = evaluate_oar_and_ott_once(cid, [g_std], stratum=st, device=dev)
+                for j, sp in enumerate(vp.organ_specs):
+                    assert abs(float(nt_mle[s_i, j]) - float(ref["oar_ntcps"][sp["organ_id"]][0])) < 1e-6  # noqa: E501

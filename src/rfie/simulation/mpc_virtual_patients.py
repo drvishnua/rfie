@@ -16,7 +16,9 @@ from rfie.calibration.bayesian_models import (
     sample_site_posterior_draws,
 )
 from rfie.calibration.calibration_data import load_in_vitro_calibration_records
+from rfie.calibration.posterior_eval_cuda import _get_hnscc_n31_n47_indices
 from rfie.config import MANIFEST_DIR, REPO_ROOT
+from rfie.physics.ntcp_cuda import load_ntcp_registry_specs
 from rfie.physics.objectives_cuda import CONFIG_SITE_MAP
 from rfie.search.arm0_and_lens2 import _OPENKBP_OARS, OpenKbpHnsccCohort
 from rfie.search.tier2_eval import _TIER_B_MAP
@@ -113,12 +115,17 @@ def generate_paired_virtual_cohort(
         sigma_logit=sigma_logit, rng=rng,
     )
     if config_id in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
-        n_pool = n_openkbp_eligible if cohort is None else min(
-            n_openkbp_eligible, int(cohort.s_by_oar["spinal_cord"].shape[0])
-        )
+        if cohort is not None:
+            specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
+            idx31_t, _ = _get_hnscc_n31_n47_indices(
+                cohort, specs, cohort.s_by_oar["spinal_cord"].device
+            )
+            pool_idx = idx31_t.cpu().numpy().astype(np.int64)
+            case_idx = pool_idx[rng.integers(0, len(pool_idx), size=v_patients)]
+        else:
+            case_idx = rng.integers(0, max(n_openkbp_eligible, 1), size=v_patients, dtype=np.int64)
         strata_n = np.array([v_patients], dtype=np.int64)
         stratum_idx = np.zeros(v_patients, dtype=np.int64)
-        case_idx = rng.integers(0, max(n_pool, 1), size=v_patients, dtype=np.int64)
     else:
         strata_n = _scaled_tier_b_strata(v_patients)
         stratum_idx = np.concatenate([

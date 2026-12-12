@@ -15,6 +15,7 @@ from rfie.search.tier2_init import ScheduleGenome, pack_genomes_padded
 from rfie.simulation.mpc_particle_controller import MpcSimulationResult, _eval_oars_vp
 from rfie.simulation.mpc_virtual_patients import PairedVirtualCohort
 from rfie.simulation.stratified_vp import (
+    LN10,
     compute_site_iut_pvalue,
     stratified_maxsafe_tango_logp_and_p,
 )
@@ -112,10 +113,45 @@ def evaluate_site_h4_safety_and_efficacy(
         k_mpc_ser_list=k_ser_list if k_ser_list else None,
         delta_hat_ser_list=d_ser_list if d_ser_list else None,
     )
+    lp_c2 = float(stats.binom.logcdf(k_mpc_comp, vp.v_patients, 0.12) / LN10)
+    veto_reasons: list[str] = []
+    if k_mpc_comp / vp.v_patients > 0.10:
+        veto_reasons.append(f"hat_p_MPC={k_mpc_comp / vp.v_patients:.4f}>0.10")
+    c3_map, c4_map = {}, {}
+    for oid_s, lp3_val, k_ser, d_ser in zip(
+        [o for o in serial_oars if o in oar_names], lp_c3_list, k_ser_list, d_ser_list, strict=True
+    ):
+        lp4 = float(stats.binom.logcdf(k_ser, vp.v_patients, 0.015) / LN10)
+        c3_map[oid_s] = {"log10_p": round(lp3_val, 6), "p": float(10.0**lp3_val) if lp3_val > -300 else 0.0}  # noqa: E501
+        c4_map[oid_s] = {"log10_p": round(lp4, 6), "p": float(10.0**lp4) if lp4 > -300 else 0.0}
+        if d_ser > 0.005:
+            veto_reasons.append(f"{oid_s}:delta_ser={d_ser:.4f}>0.005")
+        if k_ser / vp.v_patients > 0.010:
+            veto_reasons.append(f"{oid_s}:rate_ser={k_ser / vp.v_patients:.4f}>0.010")
+
+    per_oar_tox = {
+        oid: {
+            "std": round(float(np.mean(sim.tox_std[:, j])), 6),
+            "open_loop": round(float(np.mean(sim.tox_ol[:, j])), 6),
+            "mpc": round(float(np.mean(sim.tox_mpc[:, j])), 6),
+        }
+        for j, oid in enumerate(oar_names)
+    }
 
     # Paired Wilcoxon on P+_indep (MPC vs S_std primary; MPC vs Open-Loop descriptive).
     diff_std = sim.p_plus_mpc - sim.p_plus_std
     diff_ol = sim.p_plus_mpc - sim.p_plus_ol
+    strata_bd: dict[str, Any] = {}
+    if n_strata == 3:
+        for s_i, sn in enumerate(("High_Sparing", "Moderate_Sparing", "Low_Sparing")):
+            m = vp.stratum_idx == s_i
+            strata_bd[sn] = {
+                "N": int(np.sum(m)),
+                "hat_p_comp_std": round(float(np.mean(comp_std[m])), 6),
+                "hat_p_comp_mpc": round(float(np.mean(comp_mpc[m])), 6),
+                "hat_delta_comp": round(float(np.mean(comp_mpc[m]) - np.mean(comp_std[m])), 6),
+                "median_delta_p_plus_vs_std": round(float(np.median(diff_std[m])), 6),
+            }
     if np.all(np.abs(diff_std) < 1e-12):
         w_p_std = 1.0
     else:
@@ -138,6 +174,18 @@ def evaluate_site_h4_safety_and_efficacy(
         "serial_oars_checked": serial_oars,
         "serial_max_rate_mpc": round(max((k / vp.v_patients for k in k_ser_list), default=0.0), 6),
         "serial_max_delta": round(max(d_ser_list, default=0.0), 6),
+        "per_oar_tox_rates": per_oar_tox,
+        "iut_components": {
+            "log10_p_c1": round(float(lp_c1[0]), 6),
+            "p_c1": float(10.0 ** float(lp_c1[0])) if float(lp_c1[0]) > -300 else 0.0,
+            "log10_p_c2": round(lp_c2, 6),
+            "p_c2": float(10.0**lp_c2) if lp_c2 > -300 else 0.0,
+            "c3_by_oar": c3_map,
+            "c4_by_oar": c4_map,
+            "i_veto": bool(veto_reasons),
+            "veto_reasons": veto_reasons,
+        },
+        "strata_breakdown": strata_bd if strata_bd else None,
         "iut": iut,
         "median_p_plus_std": round(float(np.median(sim.p_plus_std)), 6),
         "median_p_plus_mpc": round(float(np.median(sim.p_plus_mpc)), 6),

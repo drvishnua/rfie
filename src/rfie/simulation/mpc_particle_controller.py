@@ -24,7 +24,7 @@ from rfie.search.arm0_and_lens2 import OpenKbpHnsccCohort
 from rfie.search.tier2_init import ScheduleGenome, pack_genomes_padded
 from rfie.simulation.mpc_virtual_patients import PairedVirtualCohort
 
-_MULTS: tuple[float, ...] = (0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15)
+_MULTS: tuple[float, ...] = (0.75, 0.80, 0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15)
 
 
 @dataclass(frozen=True)
@@ -214,9 +214,23 @@ def run_mpc_simulation(
     case_t = torch.tensor(vp.case_idx, dtype=torch.long, device=dev)
     vp_idx = torch.arange(v, dtype=torch.long, device=dev)
     pf_sched_idx = torch.repeat_interleave(vp_idx, n_particles)
-    tau_vec = torch.tensor([
-        0.006 if sp["tau"] <= 0.01 else float(sp["tau"]) for sp in vp.organ_specs
-    ], dtype=torch.float64, device=dev)
+    tau_vec = torch.tensor([float(sp["tau"]) for sp in vp.organ_specs], dtype=torch.float64, device=dev)  # noqa: E501
+    is_serial = torch.tensor([float(sp["tau"]) <= 0.01 for sp in vp.organ_specs], dtype=torch.bool, device=dev)  # noqa: E501
+
+    # Causal baseline S_std risk under population MLE + Level 2 guard (zero true Z_pat leakage).
+    dp_s, tp_s, drp_s, mp_s = pack_genomes_padded([g_std])
+    nt_std_guard = _eval_oars_vp(
+        vp,
+        torch.tensor(dp_s, dtype=torch.float64, device=dev).expand(v, -1),
+        torch.tensor(tp_s, dtype=torch.float64, device=dev).expand(v, -1),
+        torch.tensor(drp_s, dtype=torch.float64, device=dev).expand(v, -1),
+        torch.tensor(mp_s, dtype=torch.bool, device=dev).expand(v, -1),
+        case_t, cohort, dev, apply_inner_re=False, guard_mode=True,
+    )
+    comp_std_guard = 1.0 - (1.0 - nt_std_guard).prod(dim=1)
+    comp_cap = torch.minimum(torch.full_like(comp_std_guard, 0.085), comp_std_guard + 0.005)
+    ser_cap = torch.minimum(torch.full_like(nt_std_guard, 0.005), nt_std_guard + 0.002)
+    oar_cap_per_vp = torch.where(is_serial.unsqueeze(0), ser_cap, tau_vec.unsqueeze(0))
 
     for w_i, wk in enumerate(unique_wks[:-1]):
         end_k = int(np.max(np.where(weeks <= wk)[0])) + 1
@@ -267,9 +281,10 @@ def run_mpc_simulation(
         oar_nt = _eval_oars_vp(
             vp, d_flat, t_flat, dr_flat, m_flat, c_flat, cohort, dev,
             apply_inner_re=False, guard_mode=True,
-        )
-        feas_act = (oar_nt <= tau_vec.unsqueeze(0)).all(dim=1).view(v, n_act)
-        surv_prod = (1.0 - oar_nt).prod(dim=1).view(v, n_act)
+        ).view(v, n_act, len(vp.organ_specs))
+        p_comp_pred = 1.0 - (1.0 - oar_nt).prod(dim=2)
+        feas_act = (oar_nt <= oar_cap_per_vp.unsqueeze(1)).all(dim=2) & (p_comp_pred <= comp_cap.unsqueeze(1))  # noqa: E501
+        surv_prod = 1.0 - p_comp_pred
 
         # Evaluate TCP_EoT across [V * n_act * k_mpc] using selected particles.
         top_t = torch.tensor(top_idx, dtype=torch.long, device=dev)
@@ -284,9 +299,11 @@ def run_mpc_simulation(
         e_tcp = (tcp_sub.view(v, n_act, k_mpc) * w_sub.unsqueeze(1)).sum(dim=2)
         score = torch.where(feas_act, e_tcp * surv_prod, torch.full_like(e_tcp, -1.0))
         best_a = torch.argmax(score, dim=1).cpu().numpy()
-        # Fallback to lowest-dose action (0.85x) if all actions exceed guard.
+        # Fallback to lowest composite-risk action if all actions exceed cap.
         none_ok = (~feas_act.any(dim=1)).cpu().numpy()
-        best_a[none_ok] = 0
+        if np.any(none_ok):
+            min_risk_a = torch.argmin(p_comp_pred, dim=1).cpu().numpy()
+            best_a[none_ok] = min_risk_a[none_ok]
         d_mpc[:, end_k:] = d_cands[np.arange(v), best_a, end_k:]
 
     # Final true VP evaluation for S_std, MPC, and Open-Loop.
