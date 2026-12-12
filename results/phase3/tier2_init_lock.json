@@ -1,0 +1,59 @@
+{
+  "protocol_version": "RFIE v3.4.9a",
+  "seed_parquet_relpath": "results/phase3/tier1_pareto_seeds.parquet",
+  "seed_row_count": 57855,
+  "seed_size_bytes": 3896391,
+  "seed_sha256": "d55358fe7681bfe5afd5fad2681cb9b2e0a682f9a24ae788b7e623d2b0902e15",
+  "seed_schema": [
+    {"name": "schedule_id", "type": "string"},
+    {"name": "site_config", "type": "string"},
+    {"name": "domain", "type": "string"},
+    {"name": "n_active", "type": "int32"},
+    {"name": "ott_days", "type": "double"},
+    {"name": "max_dose_gy", "type": "double"},
+    {"name": "tcp_eot", "type": "double"},
+    {"name": "log10_n_surv", "type": "double"},
+    {"name": "p_plus_indep", "type": "double"},
+    {"name": "max_oar_ntcp", "type": "double"},
+    {"name": "feasible_frac_78", "type": "double"},
+    {"name": "payload_json", "type": "string"}
+  ],
+  "configs": [
+    "1A_HNSCC_Pure",
+    "1B_HNSCC_Hybrid",
+    "2A_NSCLC_Belderbos_RT",
+    "2B_NSCLC_Huang_CRT",
+    "3_PROSTATE",
+    "4_GBM"
+  ],
+  "domains": {
+    "primary_le_8Gy": {"dose_grid_step_gy": 0.25, "min_dose_gy": 0.5, "max_dose_gy": 8.0},
+    "exploratory_gt_8Gy": {"dose_grid_step_gy": 0.25, "min_dose_gy": 0.5, "max_dose_gy": 18.0, "require_gt_gy": 8.0}
+  },
+  "schedule_bounds": {
+    "n_active_min": 3,
+    "n_active_max": 45,
+    "dose_rates_gy_h": [60.0, 180.0, 360.0, 720.0, 1440.0],
+    "min_end_to_start_gap_h": 4.0,
+    "ott_min_days": 1.0,
+    "ott_max_days": 56.0
+  },
+  "nsga3": {
+    "population_size": 512,
+    "seeds": [42, 101, 202, 303, 404],
+    "max_seeded_tier1_including_anchors": 256,
+    "min_gen": 100,
+    "max_gen": 400,
+    "hv_patience": 50,
+    "hv_tol": 0.0001
+  },
+  "map_elites": {
+    "grid_shape": [10, 10, 8],
+    "total_cells": 800,
+    "gap_overflow_h": 196.0,
+    "seed_base": 2026,
+    "batch_size": 4000,
+    "n_batches": 50,
+    "total_search_evals": 200000
+  }
+}

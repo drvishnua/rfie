@@ -12,7 +12,7 @@ The frozen pre-registration protocol, verification suite, and six canonical mani
 - **Immutable Lock Directory:** [`preregistration_lock/`](preregistration_lock/)
 - **Lock Audit Record:** [`docs/PREREGISTRATION_LOCK.md`](docs/PREREGISTRATION_LOCK.md)
 
-The active manifests in [`manifests/`](manifests/) are byte-for-byte identical copies of [`preregistration_lock/manifests/`](preregistration_lock/manifests/).
+Five of the six active manifests in [`manifests/`](manifests/) are byte-identical (after canonical LF normalization) to [`preregistration_lock/manifests/`](preregistration_lock/manifests/); `manifests/openkbp_release_manifest.json` carries the post-registration [`OSF_Deviation_001`](audits/OSF_Deviation_001_OpenKBP_Nmin.md) amendment (`preregistered_min_eligible_required: 100` preserved intact alongside `effective_min_eligible_required: 78`).
 
 ## License & External GPL-3.0 Isolation Policy
 

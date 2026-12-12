@@ -21,7 +21,7 @@ Under the `OSF_Deviation_001` complete-contour HNSCC cohort (`N = 78` cases from
 2. **Arm 0 HNSCC `W_95/5` Median Case:**
    - Primary Arm 0 HNSCC `w95_5_median_case` is set to **`pt_36`**, while `pt_139` is preserved in `legacy_parotid_median_pt139_infeasible_s_std` for audit continuity.
 3. **Full Transparency on `N = 47` and `N = 78`:**
-   - Every archived `1A`/`1B` schedule in `ScheduleVault` and `tier1_pareto_seeds.parquet` also records `feasible_frac_47`, `p_plus_indep_n47_mean`, `feasible_frac_78`, `is_feasible_all78`, and `is_feasible_cohort_mean` with zero silent exclusion.
+   - Full `N = 47` per-schedule sensitivity fields (`feasible_frac_47`, `p_plus_indep_n47_mean`, `is_feasible_all78`, `is_feasible_cohort_mean`) are preserved in the full transactional `ScheduleVault` (`vault_merkle_sha256: a50f56dd266ebc75e3c338759ddaf5c28970a66085a24bf0b043a095cba28fe6`), whereas `results/phase3/tier1_pareto_seeds.parquet` (`57,855` rows, `12` columns, `SHA-256: d55358fe7681bfe5afd5fad2681cb9b2e0a682f9a24ae788b7e623d2b0902e15`) carries the primary `N = 31` matched selection results, `feasible_frac_78`, and base schedule payloads; all separate `N = 47` sensitivity analyses source from `ScheduleVault` or recompute directly with zero silent exclusion.
 4. **Strict Non-Pooling & Untouched Thresholds:**
    - `1A_HNSCC_Pure` (6 objectives) and `1B_HNSCC_Hybrid` (7 objectives) remain strictly non-pooled; `clinical_ntcp_registry.csv`, `tau_O` caps, and all frozen pre-registration manifests remain untouched.
 

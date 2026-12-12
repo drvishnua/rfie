@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-12T08:30:18.225277+00:00",
-  "elapsed_sec": 0.063,
+  "generated_utc": "2026-12-12T08:47:30.815047+00:00",
+  "elapsed_sec": 0.065,
   "checkpoint_scope": "Phases 0, 1, 2, and Phase 3 Step 1b",
   "manifests_check": {
     "pass": true,
@@ -49,9 +49,9 @@
   },
   "verified_audit_files": {
     "audits/OSF_Deviation_001_OpenKBP_Nmin.md": "ae66d08d87d4614a04ee4474e772b90d56d9406edd8a3679a4549585020d7814",
-    "audits/OSF_Deviation_002_HNSCC_Matched_N31.md": "a2840d1e9ebee3173bce75b3ef9b0ee2d315a1ea6c510998e219c203d3f68d4f",
+    "audits/OSF_Deviation_002_HNSCC_Matched_N31.md": "767aa28a27478464657c97a221cd6f8b1413b4adf8ee3548f8c9878c75706f10",
     "audits/belderbos2005_provenance_audit.json": "b29f2299b1c846bb7929d58ffba5575d47603aee4c5558591b57fa4a23430a1d",
-    "audits/investigator_signoff_ledger.json": "728102dd5acd7df34722e630bc02dd5ed9439aeb5a9d8740aebaa1ea625e4f49",
+    "audits/investigator_signoff_ledger.json": "4fe80594b9830edb0d22ca095c6fadcf4981fa22a1d7bf6528794ed6600ecf9c",
     "audits/openkbp_ingestion_audit.json": "c492be4bb2fb56e234457a5ce3afe41cd4e18f928825908d7a4d0af97eb6efd4",
     "audits/phase0_env_manifest.json": "c38b09d5119771400362fe1bc4a781f095a44749c05313ce7509ec718e2c12a9",
     "audits/phase0_gate9_fu2026_audit.json": "aa280c3f97a8c11741a703c3503e9cf7d2d7ee471c0ecf356b3a71ca04dbb150",

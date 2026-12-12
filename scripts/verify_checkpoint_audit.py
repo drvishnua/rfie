@@ -200,8 +200,16 @@ def _check_audits() -> dict[str, Any]:
         AUDIT_DIR / "OSF_Deviation_001_OpenKBP_Nmin.md"
     )
     assert osf_item["amended_manifest_sha256"] == AMENDED_OPENKBP_SHA256
-    assert (AUDIT_DIR / "OSF_Deviation_002_HNSCC_Matched_N31.md").is_file()
-    assert "osf_deviation_002_hnscc_matched_n31" in items
+    osf2_path = AUDIT_DIR / "OSF_Deviation_002_HNSCC_Matched_N31.md"
+    assert osf2_path.is_file()
+    osf2_item = items["osf_deviation_002_hnscc_matched_n31"]
+    assert osf2_item["status"] == "TIMESTAMPED_ON_OSF" and osf2_item["signed"] is True
+    assert osf2_item["addendum_sha256"] == _sha256(osf2_path)
+    assert str(ledger["generated_utc"]) >= str(osf2_item["osf_snapshot_verified_utc"])
+    t2_lock_path = REPO_ROOT / "results" / "phase3" / "tier2_init_lock.json"
+    assert t2_lock_path.is_file()
+    t2_lock = json.loads(t2_lock_path.read_text(encoding="utf-8"))
+    assert t2_lock["seed_sha256"] == hm["pareto_seeds_artifact"]["sha256"]
 
     for rel_name in (
         "investigator_signoff_ledger.json",

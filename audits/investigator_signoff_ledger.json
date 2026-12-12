@@ -1,7 +1,7 @@
 {
   "protocol_version": "RFIE v3.4.9a",
   "checkpoint_scope": "Mid-Project Independent Checkpoint Audit (Phases 0, 1, 2, Phase 3 Step 1b)",
-  "generated_utc": "2026-12-12T06:50:00Z",
+  "generated_utc": "2026-12-12T08:40:00Z",
   "items": {
     "belderbos2005_nonconcurrent_n119": {
       "status": "APPROVED_AND_SIGNED",
@@ -46,7 +46,7 @@
       "osf_snapshot_verified_utc": "2026-12-12T08:27:00Z",
       "updated_section": "Analysis Plan -> Inference criteria",
       "addendum_path": "audits/OSF_Deviation_002_HNSCC_Matched_N31.md",
-      "addendum_sha256": "a2840d1e9ebee3173bce75b3ef9b0ee2d315a1ea6c510998e219c203d3f68d4f",
+      "addendum_sha256": "767aa28a27478464657c97a221cd6f8b1413b4adf8ee3548f8c9878c75706f10",
       "producing_git_sha": "de55a8ce29bc17691bc7bd53c0cd68c9feb39e8f",
       "summary": "Post-registration deviation formalizing the matched N=31 S_std-feasible OpenKBP cohort feasibility rule (1A/1B) and pt_36 Arm 0 median case, while reporting N=47 and N=78 metrics transparently."
     }

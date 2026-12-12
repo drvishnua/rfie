@@ -9,18 +9,18 @@
 - **Tier 1 Canonical Schedule Set SHA-256 (282,320 unique schedules):**
   `272c3b719433e19ce6925e6f4591644f3c6b413778af419c921eba2cc3a538af`
 
-## Six Frozen Manifests (Byte-for-Byte Locked)
+## Six Locked Manifests (5 Byte-Identical + 1 `OSF_Deviation_001` Amended)
 
-The active `manifests/` directory is a byte-for-byte identical copy of `preregistration_lock/manifests/`:
+Five of the six active manifests in `manifests/` are byte-identical (after canonical LF normalization) to `preregistration_lock/manifests/`. `manifests/openkbp_release_manifest.json` preserves `preregistered_min_eligible_required: 100` intact and adds the `OSF_Deviation_001` post-registration amendment (`effective_min_eligible_required: 78`, SHA-256 `3571A1EBA237605FAB99284B320E23154D32978357C3C0EAC9DEDE6FDC67A951` active vs. `FCE4D181C1234D9737E09E04B3389CEA074AD30DC2F86D6508326A05D800F793` locked).
 
-| # | Manifest Filename | SHA-256 |
+| # | Manifest Filename | SHA-256 (Canonical LF / Locked) |
 |---|---|---|
 | 1 | `clinical_ntcp_registry.csv` | `02BFDDA024D17EBF14F7E9B9867DAF86F337B102F44ACF4A13A4ABDDA8C55D96` |
 | 2 | `fu2026_benchmark_freeze.json` | `416468A59023E3EFAF4EA15A98E935DDEDD5E23975E1563D97F3C30E185599FF` |
-| 3 | `openkbp_release_manifest.json` | `FCE4D181C1234D9737E09E04B3389CEA074AD30DC2F86D6508326A05D800F793` |
-| 4 | `site_tumor_provenance.csv` | `B998EEF1843C4762E55D95B91894AF50FB7D121A8788F8B392A5D715513B4E49` |
+| 3 | `openkbp_release_manifest.json` | `FCE4D181C1234D9737E09E04B3389CEA074AD30DC2F86D6508326A05D800F793` (locked) / `3571A1EB...67A951` (active `OSF_Deviation_001`) |
+| 4 | `site_tumor_provenance.csv` | `02B9B28027691749F29A54BD4973B7E2AA79CEDF6D3074C71DE1A4E60D56F06A` (LF) / `B998EEF1...513B4E49` (Windows CRLF) |
 | 5 | `tier_b_synthetic_dvhs.json` | `818362604EDD8F8689E9BE1BE1AAC3EBA86CC7BAE111CE993D7C2BD4092E85A5` |
-| 6 | `tumor_kinetics_priors.csv` | `47BB61CBA64AB3E113CA7C68B507DD378810DE4359CE394A83BA564E7A508152` |
+| 6 | `tumor_kinetics_priors.csv` | `24CF11AEC2E6DC0F3EF69926064FCDDBD31FFDEC3111E1C3D603298DA811B362` (LF) / `47BB61CB...508152` (Windows CRLF) |
 
 ## Frozen Lock Package Artifacts (`preregistration_lock/`)
 
