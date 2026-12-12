@@ -1,6 +1,6 @@
 {
   "protocol_version": "RFIE v3.4.9a",
-  "sampler_engine": "rfie_torch_adaptive_hmc_v2 (torch==2.14.1+cu126, scipy==1.18.1)",
+  "sampler_engine": "rfie_torch_adaptive_hmc_v3 (torch==2.14.1+cu126, scipy==1.18.1)",
   "phase1_inputs": {
     "in_vitro_registry_parquet": {
       "relpath": "data/processed/radiobio/in_vitro_registry.parquet",
@@ -39,7 +39,8 @@
     "set_a_seed": 4201,
     "set_b_seed": 4202,
     "target_ess_min": 1000,
-    "set_b_max_draws": 2000,
+    "set_b_expansion_schedule": [1000, 2000, 3000],
+    "set_b_max_draws": 3000,
     "max_rhat": 1.01,
     "max_mcse": 0.010
   },

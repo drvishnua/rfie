@@ -50,14 +50,14 @@ def _extract_sf_arrays(
 
 
 def _predict_neg_ln_sf(model: str, d: torch.Tensor, theta: torch.Tensor) -> torch.Tensor:
-    """Predict -ln(SF) for LQ, LQL (Guerrero-Li), USC (Park), or IndRep (Joiner)."""
-    alpha = torch.clamp(theta[0], min=0.01, max=1.5)
-    beta = torch.clamp(theta[1], min=0.001, max=0.5)
+    """Predict -ln(SF) in unconstrained log-space theta=[log_a, log_b, z_extra, log_sig]."""
+    alpha = torch.exp(theta[0])
+    beta = torch.exp(theta[1])
     extra = theta[2]
     if model == "LQ":
         return alpha * d + beta * (d ** 2)
     if model == "LQL":
-        delta = torch.clamp(torch.exp(extra), min=1e-4, max=2.0)
+        delta = torch.exp(extra)
         x = delta * d
         g_lql = torch.where(
             x < 1e-4,
@@ -66,7 +66,7 @@ def _predict_neg_ln_sf(model: str, d: torch.Tensor, theta: torch.Tensor) -> torc
         )
         return alpha * d + beta * g_lql * (d ** 2)
     if model == "USC":
-        d_t = torch.clamp(4.0 + 10.0 * torch.sigmoid(extra), min=4.0, max=14.0)
+        d_t = 4.0 + 10.0 * torch.sigmoid(extra)
         s_t = alpha + 2.0 * beta * d_t
         return torch.where(
             d <= d_t,
@@ -82,13 +82,15 @@ def _log_posterior(
     model: str, theta: torch.Tensor, d: torch.Tensor, y: torch.Tensor
 ) -> torch.Tensor:
     pred = _predict_neg_ln_sf(model, d, theta)
-    sigma = torch.clamp(torch.exp(theta[3]), min=0.05, max=5.0)
-    ll = -0.5 * torch.sum(((y - pred) / sigma) ** 2 + 2.0 * torch.log(sigma) + math.log(2.0 * math.pi))  # noqa: E501
+    sigma = torch.exp(theta[3])
+    ll = -0.5 * torch.sum(((y - pred) / sigma) ** 2 + 2.0 * theta[3] + math.log(2.0 * math.pi))
+    mu_ex = math.log(0.20) if model == "LQL" else 0.0
+    sd_ex = 0.65 if model == "LQL" else 1.2
     lp = (
-        -0.5 * ((theta[0] - 0.30) / 0.25) ** 2
-        - 0.5 * ((theta[1] - 0.035) / 0.05) ** 2
-        - 0.5 * (theta[2] / 1.5) ** 2
-        - 0.5 * ((theta[3] - 0.0) / 1.0) ** 2
+        -0.5 * ((theta[0] - math.log(0.30)) / 0.70) ** 2
+        - 0.5 * ((theta[1] - math.log(0.035)) / 0.80) ** 2
+        - 0.5 * ((theta[2] - mu_ex) / sd_ex) ** 2
+        - 0.5 * ((theta[3] - 0.0) / 0.80) ** 2
     )
     return ll + lp
 
@@ -101,13 +103,17 @@ def _run_adaptive_hmc(
     seed: int,
     n_draws: int,
     n_chains: int = 4,
-    warmup: int = 120,
-    n_leapfrog: int = 7,
+    warmup: int = 140,
+    n_leapfrog: int = 8,
 ) -> tuple[np.ndarray, dict[str, Any]]:
-    return run_adaptive_hmc(
+    raw, diag = run_adaptive_hmc(
         _log_posterior, model, d_np, y_np,
         seed=seed, n_draws=n_draws, n_chains=n_chains, warmup=warmup, n_leapfrog=n_leapfrog,
     )
+    phys = raw.copy()
+    phys[:, 0] = np.exp(raw[:, 0])
+    phys[:, 1] = np.exp(raw[:, 1])
+    return phys, diag
 
 
 def _eval_lpd(model: str, draws: np.ndarray, d_val: np.ndarray, y_val: np.ndarray) -> np.ndarray:
@@ -117,9 +123,12 @@ def _eval_lpd(model: str, draws: np.ndarray, d_val: np.ndarray, y_val: np.ndarra
     lpds = []
     for th_np in draws[:128]:
         th = torch.tensor(th_np, dtype=torch.float64)
-        pred = _predict_neg_ln_sf(model, d_t, th)
-        sig = torch.clamp(torch.exp(th[3]), min=0.05, max=5.0)
-        lp = -0.5 * (((y_t - pred) / sig) ** 2 + 2.0 * torch.log(sig) + math.log(2.0 * math.pi))
+        th_log = th.clone()
+        th_log[0] = math.log(max(float(th_np[0]), 1e-8))
+        th_log[1] = math.log(max(float(th_np[1]), 1e-8))
+        pred = _predict_neg_ln_sf(model, d_t, th_log)
+        sig = torch.exp(th_log[3])
+        lp = -0.5 * (((y_t - pred) / sig) ** 2 + 2.0 * th_log[3] + math.log(2.0 * math.pi))
         lpds.append(lp.numpy())
     mat = np.stack(lpds, axis=0)
     m_max = np.max(mat, axis=0, keepdims=True)
@@ -192,7 +201,7 @@ def fit_and_stack_survival_models(
     set_a_seed: int = 4201,
     set_b_seed: int = 4202,
     n_draws: int = 1000,
-    n_draws_b_max: int = 2000,
+    n_draws_b_max: int = 3000,
 ) -> dict[str, Any]:
     """Fit 4 survival models, compute Protocol A/C ELPD + stacking weights, & sample Set A/B."""
     d_all, y_all = _extract_sf_arrays(records)
@@ -223,6 +232,7 @@ def fit_and_stack_survival_models(
     w_stack = optimize_stacking_weights(np.stack(lpd_c_cols, axis=1))
     draws_a, diag_a = _run_adaptive_hmc("LQ", d_all, y_all, seed=set_a_seed, n_draws=n_draws)
     draws_b, diag_b = _run_adaptive_hmc("LQ", d_all, y_all, seed=set_b_seed, n_draws=n_draws_b_max)
+    per_model_diag: dict[str, dict[str, Any]] = {"LQ": {"set_a": diag_a, "set_b": diag_b}}
 
     rng_s = np.random.default_rng(set_a_seed + 17)
     st_a_parts: list[np.ndarray] = []
@@ -241,6 +251,7 @@ def fit_and_stack_survival_models(
             db_m, d_b_m = _run_adaptive_hmc(
                 m, d_all, y_all, seed=set_b_seed + i + 1, n_draws=n_draws_b_max
             )
+            per_model_diag[m] = {"set_a": d_a_m, "set_b": d_b_m}
             diag_a["split_rhat_max"] = max(diag_a["split_rhat_max"], d_a_m["split_rhat_max"])
             diag_a["ess_min"] = min(diag_a["ess_min"], d_a_m["ess_min"])
             diag_b["split_rhat_max"] = max(diag_b["split_rhat_max"], d_b_m["split_rhat_max"])
@@ -250,14 +261,14 @@ def fit_and_stack_survival_models(
     stacked_a = np.concatenate(st_a_parts, axis=0)[:n_draws]
     stacked_b = np.concatenate(st_b_parts, axis=0)[:n_draws_b_max]
     return {
-        "sampler_engine": f"rfie_torch_adaptive_hmc_v2 (torch=={torch.__version__})",
+        "sampler_engine": f"rfie_torch_adaptive_hmc_v3 (torch=={torch.__version__})",
         "n_calibration_points": int(d_all.shape[0]),
         "models": {
             m: {"uses_geff_approximation": (m != "LQ"), "elpd_proto_a": model_elpd_a[m],
                 "elpd_proto_c": model_elpd_c[m], "stacking_weight": round(float(w_stack[i]), 6)}
             for i, m in enumerate(_MODELS)
         },
-        "mcmc_diagnostics": {"set_a": diag_a, "set_b": diag_b},
+        "mcmc_diagnostics": {"set_a": diag_a, "set_b": diag_b, "per_model": per_model_diag},
         "lq_posterior_summary": summarize_ab(draws_a),
         "stacked_posterior_summary": summarize_ab(stacked_a),
         "lq_draws_set_a": stacked_a,

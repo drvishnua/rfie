@@ -87,7 +87,7 @@ def run_phase4a(*, smoke: bool = False) -> int:
 
     dev_name = torch.cuda.get_device_name(dev) if dev.type == "cuda" else "CPU"
     n_draws = 32 if smoke else 1000
-    n_draws_b_max = 64 if smoke else 2000
+    n_draws_b_max = 64 if smoke else 3000
     print(f"[Phase4A] Starting ({'SMOKE' if smoke else 'PROD'}) on {dev_name} | draws={n_draws}", flush=True)  # noqa: E501
 
     cohort: OpenKbpHnsccCohort | None = None

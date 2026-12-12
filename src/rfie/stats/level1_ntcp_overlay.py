@@ -49,13 +49,15 @@ def _eval_lkb_outer_draws(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Evaluate [n_outer] NTCP for (S_std, cand) under outer (TD50, m, n, T_half_O)."""
     n_out = int(outer_p["TD50_pop"].shape[0])
-    q0 = torch.empty(n_out, dtype=torch.float64, device=dev)
-    q1 = torch.empty(n_out, dtype=torch.float64, device=dev)
-    for r, th in enumerate(outer_p["T_half_O_pop"]):
-        qr = markov_lea_catcheside_cuda(
-            d_t, t_t, dr_t, float(th), mask=m_t, _validated=True
-        ).q_eff_total
-        q0[r], q1[r] = qr[0], qr[1]
+    th_t = torch.tensor(outer_p["T_half_O_pop"], dtype=torch.float64, device=dev)
+    d_b = torch.cat([d_t[0:1].expand(n_out, -1), d_t[1:2].expand(n_out, -1)], dim=0)
+    t_b = torch.cat([t_t[0:1].expand(n_out, -1), t_t[1:2].expand(n_out, -1)], dim=0)
+    dr_b = torch.cat([dr_t[0:1].expand(n_out, -1), dr_t[1:2].expand(n_out, -1)], dim=0)
+    m_b = torch.cat([m_t[0:1].expand(n_out, -1), m_t[1:2].expand(n_out, -1)], dim=0)
+    q_all = markov_lea_catcheside_cuda(
+        d_b, t_b, dr_b, torch.cat([th_t, th_t], dim=0), mask=m_b, _validated=True
+    ).q_eff_total
+    q0, q1 = q_all[:n_out], q_all[n_out:]
 
     td50 = torch.tensor(outer_p["TD50_pop"], dtype=torch.float64, device=dev)
     m_v = torch.tensor(outer_p["m_pop"], dtype=torch.float64, device=dev)

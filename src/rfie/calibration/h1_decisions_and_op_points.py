@@ -174,8 +174,10 @@ def evaluate_set_b_h1_decisions(
     genomes = [c.genome for c in cands]
 
     n_total_b = int(draws_set_b_full["alpha_s"].shape[0])
-    n_use = min(initial_draws, n_total_b)
-    for attempt in range(2):
+    steps_b = list(dict.fromkeys([
+        min(initial_draws, n_total_b), min(2000, n_total_b), n_total_b
+    ]))
+    for n_use in steps_b:
         sub_draws = {k: v[:n_use] for k, v in draws_set_b_full.items()}
         mat_b = evaluate_candidates_posterior_cuda(
             cid, genomes, sub_draws, cohort=cohort, stratum=stratum, device=device
@@ -202,9 +204,8 @@ def evaluate_set_b_h1_decisions(
         p_h1a_union = float(np.mean(union_vec))
         mcse_h1a = compute_binary_mcse(union_vec)
 
-        if (mcse_h1b <= max_mcse and mcse_h1a <= max_mcse) or n_use >= n_total_b or attempt == 1:
+        if mcse_h1b <= max_mcse and mcse_h1a <= max_mcse:
             break
-        n_use = n_total_b
 
     h1b_ok = (not is_gbm) and (p_h1b > confirm_prob) and (mcse_h1b <= max_mcse)
     h1a_ok = (not is_gbm) and (p_h1a_union > confirm_prob) and (mcse_h1a <= max_mcse)

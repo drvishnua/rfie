@@ -2,7 +2,7 @@
 
 - **Protocol:** RFIE v3.4.9a
 - **Machine-Readable Lock:** [`results/phase4/phase4a_input_lock.json`](../results/phase4/phase4a_input_lock.json)
-- **MCMC Sampler Engine:** `rfie_torch_adaptive_hmc_v2 (torch==2.14.1+cu126, scipy==1.18.1)` (`pyro-ppl`, `numpyro`, and `arviz` are absent in Python 3.14; self-contained dense-Laplace-preconditioned Adaptive HMC implemented in `src/rfie/calibration/hmc_sampler.py`).
+- **MCMC Sampler Engine:** `rfie_torch_adaptive_hmc_v3 (torch==2.14.1+cu126, scipy==1.18.1)` (`pyro-ppl`, `numpyro`, and `arviz` are absent in Python 3.14; self-contained dense-Laplace + empirical-rewhitened Adaptive HMC implemented in `src/rfie/calibration/hmc_sampler.py`).
 
 ## 1. Locked Inputs (Runtime Loader Aborts on Mismatch)
 
@@ -23,7 +23,7 @@
 
 ## 3. Set A / Set B & H1b / H1a Statistical Rules
 
-- **Independent Posterior Draws:** Set A (`seed=4201`, `>= 1,000` ESS, `R-hat <= 1.01`) locks candidate(s); Set B (`seed=4202`, `>= 1,000` ESS, auto-expanded to `2,000` if any derived decision indicator `MCSE > 0.010`) performs single-shot confirmatory evaluation. `phase4a_pass` hard-fails if `split_rhat_max > 1.01`, `ess_min < 1,000`, or any Set B `MCSE > 0.010`. Both are independent draws from the same fitted posterior (not external clinical validation).
+- **Independent Posterior Draws:** Set A (`seed=4201`, `>= 1,000` ESS, `R-hat <= 1.01`) locks candidate(s); Set B (`seed=4202`, `>= 1,000` ESS, deterministic `1,000 -> 2,000 -> 3,000` expansion if any derived decision indicator `MCSE > 0.010`; `N = 3,000` guarantees worst-case `MCSE <= 0.00913`) performs single-shot confirmatory evaluation. `phase4a_pass` hard-fails if `split_rhat_max > 1.01`, `ess_min < 1,000`, or any Set B `MCSE > 0.010`. Both are independent draws from the same fitted posterior (not external clinical validation).
 - **H1b:** Lock single `S*_champ` (`d_i <= 8.0 Gy`) on Set A maximizing `E_SetA[P+_indep]` subject to `tau_O` feasibility and `E_SetA[TCP_EoT] >= E_SetA[TCP_EoT(S_std)] - 0.02`. Empty Set A emits `NO_FEASIBLE_CANDIDATE_FOUND` -> `NOT_CONFIRMED`. Confirmed on Set B iff `P_SetB(Delta_P+_indep > +0.005 AND all NTCP_O <= min(tau_O, NTCP_O(S_std) + 1e-6) AND OTT <= OTT_std | data) > 0.95` with `MCSE <= 0.010` (`1A, 1B, 2A, 2B [per stratum], 3`; `4_GBM` strictly Exploratory). Secondary diagnostic `p_h1b_tau_only` (`NTCP_O <= tau_O` without non-worsening) is also logged without overriding H1b.
 - **H1a:** Lock up to `K_cand = 5` Set-A feasible candidates: Slot 1 = `S*_champ`, Slots 2–5 = top `4` distinct Set-A candidates maximizing `P_SetA(D_j)` (ties broken by `E_SetA[Delta_P+_indep]`, then `schedule_id`). Strict multi-objective dominance `D_j`: `Delta_TCP_EoT > +0.005`, `NTCP_O <= min(tau_O, NTCP_O(S_std) + 1e-6)` on all OARs (with `< -0.005` on `>= 1` OAR or non-worsening within `1e-6` on all), and `Delta_OTT <= 0`. Confirmed iff `P_SetB(Union_{j=1..K_eff} D_j | data) > 0.95` with `MCSE <= 0.010`; report every individual `P_SetB(D_j)`.
 - **Level 1 Outer NTCP Sensitivity Overlay:** Evaluated for every locked H1b champion and best H1a candidate across all 6 configs using `src/rfie/stats/copula.py` (`16`-row `6+1+9` registry, `1,000` outer draws, tagged `PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR`), saved to `results/phase4/phase4a_level1_ntcp_sensitivity.json`.
