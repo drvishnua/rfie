@@ -12,14 +12,14 @@ Non-Uniform RT & Adaptive MPC (RFIE v3.4.9a) *(44 characters)*
 
 ## Authors & Affiliations
 
-1. **Vishnu Alagarsamy, MD** (Corresponding Author)  
+1. **Dr. Vishnu Alagarsamy, MD** (Corresponding Author)  
    ORCID: `0009-0006-1420-9042`  
-   Affiliation: `[ADD INSTITUTIONAL / INDEPENDENT AFFILIATION, CITY, COUNTRY]`  
-   Email: `[ADD CORRESPONDING AUTHOR EMAIL]`  
+   Affiliation: `Independent Researcher, Chennai, Tamil Nadu, India`  
+   Email: `drvishnu.a.245@gmail.com`  
 
-2. **Yuvalakshmi Ilango, MD**  
-   Affiliation: `[ADD INSTITUTIONAL / INDEPENDENT AFFILIATION, CITY, COUNTRY]`  
-   Email: `[ADD CO-AUTHOR EMAIL]`  
+2. **Dr. Yuvalakshmi Ilango, MD**  
+   Affiliation: `Independent Researcher, Chennai, Tamil Nadu, India`  
+   Email: `yuvalakshmi.ilango@gmail.com`  
 
 ---
 
@@ -42,8 +42,8 @@ This is a purely *in silico* computational and mathematical modeling study utili
 RFIE is an *in silico*, strictly hypothesis-generating computational study. No patient clinical trial or IRB data are used. Nothing in this manuscript or its accompanying software repository constitutes clinical treatment advice or is validated, approved, or intended for clinical decision-making, treatment planning, or patient care.
 
 ### Data and Code Availability
-- **Preregistration:** Open Science Framework (OSF) Protocol v3.4.9a (`https://osf.io/b7nwa/`), locked prior to outcome generation with post-registration deviations (`OSF_Deviation_001`, `OSF_Deviation_002`) timestamped transparently on OSF.
-- **Software & Reproducibility Archive:** All MIT-licensed source code, verification scripts, auto-generated tables, and 300-dpi vector/raster figures will be archived on GitHub (`v1.0.0`) and Zenodo (`[ZENODO DOI UPON PUBLICATION]`). External GPL-3.0 reference comparison (`opt_frac`, commit `2798c60`) is strictly isolated via subprocess JSON exchange outside the MIT repository.
+- **Preregistration:** Open Science Framework (OSF) Protocol v3.4.9a (`https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42`), locked prior to outcome generation with post-registration deviations (`OSF_Deviation_001`, `OSF_Deviation_002`) timestamped transparently on OSF.
+- **Software & Reproducibility Archive:** All MIT-licensed source code, verification scripts, auto-generated tables, and 300-dpi vector/raster figures are archived via the anonymous peer-review code mirror (`https://anonymous.4open.science/r/rfie-1473/`), GitHub repository (`https://github.com/drvishnua/rfie`, tag `v1.0.0`), and permanent Zenodo DOI (`https://doi.org/10.5281/zenodo.25137473`). External GPL-3.0 reference comparison (`opt_frac`, commit `2798c60`) is strictly isolated via subprocess JSON exchange outside the MIT repository.
 
 ### Manuscript Counts
 - **Abstract Word Count:** 249 words (limit <= 250)

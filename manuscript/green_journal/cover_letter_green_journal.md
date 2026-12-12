@@ -21,12 +21,15 @@ In this preregistered *in silico* investigation (Open Science Framework Protocol
 3. **Domain-Separated Bayesian Calibration & Causal Adaptive MPC:** Using `3,133` strict photon *in vitro* survival records and weekly noisy volume observations (`sigma_obs = 0.12`), we demonstrate that causal particle-filter model predictive control passes all four primary Holm-adjusted safety gates (`alpha = 0.025`) and significantly improves joint therapeutic-ratio (`P+_indep`) in HNSCC (`+0.063455`) and prostate (`+0.098525`).
 4. **Full Preregistered Transparency & Negative-Result Reporting:** We report all confirmatory failures candidly—including `0.0` strict non-worsening for single-champion H1b, non-significant efficacy in `2A_NSCLC_Belderbos_RT` (`p = 0.229`), and baseline-exceeding esophagitis veto (`38.7%`) in `2B_NSCLC_Huang_CRT`—backed by an MIT-licensed, SHA-256-verified reproducibility archive (`v1.0.0`).
 
-We confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. Both authors have approved the final manuscript and declare no competing financial interests. Because this is a purely *in silico* computational study using publicly available de-identified datasets, institutional review board approval was not required.
+We confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. Both authors have approved the final manuscript and declare no competing financial interests. Because this is a purely *in silico* computational study using publicly available de-identified datasets, institutional review board approval was not required. For peer-review blinding, an anonymized OSF preregistration (`https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42`) and anonymized code repository (`https://anonymous.4open.science/r/rfie-1473/`) are embedded in the blinded manuscript, while the permanent MIT `v1.0.0` Zenodo archive (`https://doi.org/10.5281/zenodo.25137473`) is disclosed on the Title Page.
 
 Thank you for your time and consideration.
 
 Sincerely,
 
-**Dr. Vishnu Alagarsamy, MD** (Corresponding Author; ORCID: `0009-0006-1420-9042`)  
+**Dr. Vishnu Alagarsamy, MD (Radiation Oncology)**  
+Independent Researcher, Chennai, Tamil Nadu, India  
+ORCID: `0009-0006-1420-9042` | Email: `drvishnu.a.245@gmail.com`  
+
 **Dr. Yuvalakshmi Ilango, MD**  
-`[ADD INSTITUTIONAL / INDEPENDENT AFFILIATION & CONTACT DETAILS]`
+Independent Researcher, Chennai, Tamil Nadu, India

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import json
 import re
+import zipfile
+from pathlib import Path
 from typing import Any
+
+from docx import Document
 
 from rfie.config import REPO_ROOT
 
@@ -28,7 +32,10 @@ _AUTHOR_STRINGS: tuple[str, ...] = (
     "ilango",
     "drvishnua",
     "0009-0006-1420-9042",
+    "zenodo",
+    "25137473",
 )
+_PLACEHOLDER_TOKENS: tuple[str, ...] = ("[ADD", "[CITE", "[ANONYMIZED")
 
 
 def _extract_section(txt: str, start_hdr: str, end_hdr: str) -> str:
@@ -75,7 +82,12 @@ def verify_green_journal_bundle() -> dict[str, Any]:
     bad_hi = [(i + 1, len(b), b) for i, b in enumerate(hi_lines) if len(b) > 85]
     assert not bad_hi, f"Highlights > 85 chars: {bad_hi}"
 
-    # Blinding check on main and supplementary
+    # Placeholder & blinding checks across Markdown files
+    for md_p in sorted(gj_dir.glob("*.md")):
+        md_txt = md_p.read_text(encoding="utf-8")
+        found_ph = [t for t in _PLACEHOLDER_TOKENS if t in md_txt]
+        assert not found_ph, f"Unresolved placeholders in {md_p.name}: {found_ph}"
+
     for name, content in (("main", main_txt), ("supplementary", supp_txt)):
         low = content.lower()
         found = [s for s in _AUTHOR_STRINGS if s in low]
@@ -125,16 +137,73 @@ def verify_green_journal_bundle() -> dict[str, Any]:
     mismatches = [(k, val) for k, val in checks if val not in combined]
     assert not mismatches, f"Green Journal number mismatches: {mismatches}"
 
+    docx_audit = _verify_docx_bundle(gj_dir / "docx")
+
     return {
         "abstract_words": abs_words,
         "body_words": body_words,
         "highlight_char_lengths": hi_lengths,
         "blinding_clean": True,
+        "placeholders_remaining": 0,
         "claims_verified": len(checks),
         "phrases_verified": len(_REQUIRED_PHRASES),
         "sequential_figures": ["1", "2", "3", "4", "5"],
         "sequential_tables": ["1", "2", "3"],
         "sequential_supp_tables": ["S1", "S2", "S3", "S4", "S5"],
+        "docx_audit": docx_audit,
+    }
+
+
+def _docx_all_text(doc: Any) -> str:
+    parts = [p.text for p in doc.paragraphs]
+    for tbl in doc.tables:
+        for row in tbl.rows:
+            for cell in row.cells:
+                parts.append(cell.text)
+    for sec in doc.sections:
+        for p in list(sec.header.paragraphs) + list(sec.footer.paragraphs):
+            parts.append(p.text)
+    return "\n".join(parts)
+
+
+def _verify_docx_bundle(docx_dir: Path) -> dict[str, Any]:
+    names = (
+        "01_Cover_Letter.docx",
+        "02_Title_Page.docx",
+        "03_Highlights.docx",
+        "04_Manuscript_Blinded.docx",
+        "05_Supplementary_Material_Blinded.docx",
+    )
+    sizes: dict[str, int] = {}
+    for nm in names:
+        p = docx_dir / nm
+        assert p.is_file() and p.stat().st_size > 1000, f"Missing/empty DOCX: {p}"
+        sizes[nm] = p.stat().st_size
+        doc = Document(str(p))
+        txt = _docx_all_text(doc)
+        if nm in ("01_Cover_Letter.docx", "02_Title_Page.docx"):
+            assert "https://doi.org/10.5281/zenodo.25137473" in txt, f"Zenodo DOI missing in {nm}"
+        if "Blinded" in nm:
+            cp = doc.core_properties
+            for prop in (cp.author, cp.last_modified_by, cp.comments, cp.subject):
+                assert not prop, f"Non-empty core property in {nm}: {prop!r}"
+            low = txt.lower()
+            found = [s for s in _AUTHOR_STRINGS if s in low]
+            assert not found, f"Author-identifying strings in {nm}: {found}"
+
+    # Verify continuous line numbering & double spacing on 04_Manuscript_Blinded.docx
+    ms_p = docx_dir / "04_Manuscript_Blinded.docx"
+    with zipfile.ZipFile(ms_p) as zf:
+        doc_xml = zf.read("word/document.xml").decode("utf-8")
+    assert "lnNumType" in doc_xml and "continuous" in doc_xml, "Missing continuous line numbering"
+    ms_doc = Document(str(ms_p))
+    assert ms_doc.styles["Normal"].paragraph_format.line_spacing == 2.0, "Normal not double-spaced"
+    return {
+        "files_verified": len(sizes),
+        "sizes_bytes": sizes,
+        "manuscript_continuous_line_numbers": True,
+        "manuscript_double_spaced": True,
+        "blinded_docx_metadata_and_text_clean": True,
     }
 
 

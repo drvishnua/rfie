@@ -6,7 +6,7 @@
 
 ## Abstract
 
-**Background and Purpose:** Uniform daily radiotherapy may be suboptimal when tumour repopulation, hypoxia, and normal-tissue repair evolve on distinct timescales. Under preregistered Protocol v3.4.9a (`[ANONYMIZED OSF LINK]`), we evaluated non-uniform fractionation and adaptive control across six non-pooled clinical configurations (`1A_HNSCC_Pure`, `1B_HNSCC_Hybrid`, `2A_NSCLC_Belderbos_RT`, `2B_NSCLC_Huang_CRT`, `3_PROSTATE`, `4_GBM`).
+**Background and Purpose:** Uniform daily radiotherapy may be suboptimal when tumour repopulation, hypoxia, and normal-tissue repair evolve on distinct timescales. Under preregistered Protocol v3.4.9a (`https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42`), we evaluated non-uniform fractionation and adaptive control across six non-pooled clinical configurations (`1A_HNSCC_Pure`, `1B_HNSCC_Hybrid`, `2A_NSCLC_Belderbos_RT`, `2B_NSCLC_Huang_CRT`, `3_PROSTATE`, `4_GBM`).
 
 **Materials and Methods:** A GPU Lea–Catcheside repair kernel and four-compartment hybrid impulse-ODE tumour model powered Tier 1 enumeration (`282,320` schedules) and Tier 2 NSGA-III/MAP-Elites optimization (`<= 8.0 Gy/fx` primary) across Pareto search, constant-BED crossover, and dynamic iso-TCP dose reduction. Bayesian calibration (`LQ`, `LQL`, `USC`, `IndRep`) used `3,133` photon *in vitro* records (Protocol A, `643` dated records `1972–2022`; Protocol C grouped CV), with independent Set A (`n = 1,000`) locking and Set B (`n = 1,000–3,000`) testing. Causal weekly particle-filter model predictive control (MPC; `256` particles, `sigma_obs = 0.12`) was evaluated in Hypothesis H4 (`V_site = 2,000–5,000`) using Intersection–Union Tests (IUT) and Holm adjustment.
 
@@ -24,7 +24,7 @@ Standard external-beam radiotherapy delivers equal daily doses on a five-day-per
 
 Despite encouraging mathematical prototypes [1], prior non-uniform fractionation studies have left four translational gaps unaddressed. First, schedules optimized under deterministic point estimates rarely propagate epistemic uncertainty in *in vitro* tumour survival kernels or OAR normal tissue complication probability (NTCP) parameters. Second, continuous-time incomplete repair during finite-duration irradiation or closely spaced fractions is frequently approximated by complete-repair linear-quadratic (LQ) formulas, potentially misestimating OAR tolerance at higher doses per fraction. Third, incompatible clinical endpoints and dosimetric cohorts are sometimes pooled, obscuring site-specific failure modes. Fourth, open-loop schedules cannot respond to inter-patient biological heterogeneity or noisy on-treatment tumour volume observations.
 
-To address these gaps under strict confirmatory governance, we preregistered the Radiobiological Fractionation Intelligence Engine (RFIE, Protocol v3.4.9a; `[ANONYMIZED OSF LINK]`) prior to outcome generation. RFIE evaluates non-uniform open-loop fractionation (Hypotheses H1a, H1b, H2a, H2b) and closed-loop causal particle-filter adaptive model predictive control (MPC; Hypothesis H4) across six strictly non-pooled clinical configurations spanning head-and-neck, lung, prostate, and glioblastoma radiotherapy. Here, we report the complete preregistered optimization, Bayesian calibration, adaptive control, and global sensitivity outcomes, emphasizing both positive confirmations and negative boundary conditions.
+To address these gaps under strict confirmatory governance, we preregistered the Radiobiological Fractionation Intelligence Engine (RFIE, Protocol v3.4.9a; `https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42`) prior to outcome generation. RFIE evaluates non-uniform open-loop fractionation (Hypotheses H1a, H1b, H2a, H2b) and closed-loop causal particle-filter adaptive model predictive control (MPC; Hypothesis H4) across six strictly non-pooled clinical configurations spanning head-and-neck, lung, prostate, and glioblastoma radiotherapy. Here, we report the complete preregistered optimization, Bayesian calibration, adaptive control, and global sensitivity outcomes, emphasizing both positive confirmations and negative boundary conditions.
 
 ---
 
@@ -103,7 +103,7 @@ Several methodological limitations constrain direct clinical extrapolation. All 
 *Funding:* This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.  
 *Declaration of Competing Interests:* None declared.  
 *Declaration of Generative AI and AI-Assisted Technologies:* During the preparation of this work, the authors used AI-assisted coding and editorial tools to accelerate software verification, programmatic table generation, and manuscript formatting. After using these tools, the authors reviewed, verified against SHA-256-locked outputs, and edited all content and take full responsibility for the publication.  
-*Data and Code Availability:* Preregistered protocol (`[ANONYMIZED OSF LINK]`) and MIT-licensed reproducibility archive (`[ANONYMIZED CODE ARCHIVE]`).
+*Data and Code Availability:* Preregistered protocol (`https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42`) and MIT-licensed reproducibility archive (`https://anonymous.4open.science/r/rfie-1473/`).
 
 ---
 
