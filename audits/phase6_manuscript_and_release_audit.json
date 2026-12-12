@@ -13,7 +13,7 @@
       "fig1_pareto_frontiers.png": {
         "width": 3899,
         "height": 2581,
-        "sha256": "19ccbd18c938dfc14054555f69d6ab0687eeff91e336508c44fa556eaa7e57b2"
+        "sha256": "674eccd01eb057fbed447d194b09a11e348a65b11587281405c3009ea7f2feb3"
       },
       "fig2_lens2_lens3_mechanistic.png": {
         "width": 3784,
@@ -23,7 +23,7 @@
       "fig3_phase4a_calibration_h1.png": {
         "width": 4384,
         "height": 1506,
-        "sha256": "82661e75c16c00a07657060419eea0eceb49253cee42988e897515da652c2f69"
+        "sha256": "be0b13e4250e8cc7aa8fd83e5825b77c27201a16c71107c5c25b2e7fd37903f5"
       },
       "fig4_phase4b_h4_adaptive_mpc.png": {
         "width": 4084,
@@ -33,13 +33,13 @@
       "fig5_phase5_sensitivity_suite.png": {
         "width": 4080,
         "height": 2734,
-        "sha256": "e16dd10044a19b2a84c3e6023f30152cf8e5c961ea5ef1157d2b4a9da99836bd"
+        "sha256": "294b257b1df7c084046f9deb43269514dc8bba975d1a4778c4723e4eff035b1b"
       }
     },
     "clean_git_archive_import_ok": true
   },
   "manuscript_audit": {
-    "generated_utc": "2026-12-12T21:50:47.192012+00:00",
+    "generated_utc": "2026-12-12T21:59:30.692688+00:00",
     "manuscript_checked": "manuscript/RFIE_v349a_manuscript.md",
     "tables_verified": [
       "table1_six_configurations_and_ntcp_registry.md",

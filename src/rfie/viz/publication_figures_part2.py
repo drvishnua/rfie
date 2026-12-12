@@ -158,24 +158,26 @@ def fig5_phase5(
             )
     fig.colorbar(im1, ax=ax1, label="S_Ti", shrink=0.85)
 
-    # Panel B: Level 2 Prostate NTCP Grid (rho_pat = 0.25) with cell annotations
+    # Panel B: Level 2 Prostate NTCP Grid (sigma_logit = 0.40) across rho_pat
     l2 = nl["level2_heterogeneity_grid"]
-    sub_l2 = [r for r in l2 if r["rho_pat"] == 0.25]
+    sub_l2 = [r for r in l2 if r["sigma_logit"] == 0.4]
     sp_vals = sorted({r["sigma_pat"] for r in sub_l2})
-    sl_vals = sorted({r["sigma_logit"] for r in sub_l2})
+    rp_vals = sorted({r["rho_pat"] for r in sub_l2})
     mat = np.array([
-        [next(r["prostate_mean_comp_ntcp"] for r in sub_l2 if r["sigma_pat"] == a and r["sigma_logit"] == b)  # noqa: E501
-         for b in sl_vals] for a in sp_vals
+        [next(r["prostate_mean_comp_ntcp"] for r in sub_l2 if r["sigma_pat"] == a and r["rho_pat"] == b)  # noqa: E501
+         for b in rp_vals] for a in sp_vals
     ])
     im2 = ax2.imshow(mat, cmap="YlOrRd", aspect="auto")
-    ax2.set_xticks(range(len(sl_vals)), [str(v) for v in sl_vals])
-    ax2.set_yticks(range(len(sp_vals)), [str(v) for v in sp_vals])
-    ax2.set_xlabel("sigma_logit (Provisional Heterogeneity)")
+    ax2.set_xticks(range(len(rp_vals)), [f"{v:.2f}" for v in rp_vals])
+    ax2.set_yticks(range(len(sp_vals)), [f"{v:.2f}" for v in sp_vals])
+    ax2.set_xlabel("rho_pat (Inter-Organ Correlation)")
     ax2.set_ylabel("sigma_pat (Patient Frailty SD)")
-    ax2.set_title("B. Level 2 Prostate Composite NTCP (rho_pat = 0.25)", fontsize=10, fontweight="bold")  # noqa: E501
+    ax2.set_title("B. Level 2 Prostate NTCP (sigma_logit = 0.40)\n(LKB-only Prostate OARs; sigma_logit invariant)", fontsize=9.5, fontweight="bold")  # noqa: E501
     for i in range(mat.shape[0]):
         for j in range(mat.shape[1]):
-            ax2.text(j, i, f"{mat[i, j]:.3f}", ha="center", va="center", fontsize=8, color="#111111")  # noqa: E501
+            v = float(mat[i, j])
+            ax2.text(j, i, f"{v:.4f}", ha="center", va="center", fontsize=8,
+                     color="white" if v > 0.038 else "#111111", fontweight="bold" if v > 0.038 else "normal")  # noqa: E501
     fig.colorbar(im2, ax=ax2, label="Mean Composite NTCP", shrink=0.85)
 
     # Panel C: LQL vs LQ Max |Delta NTCP| by Dose Domain
@@ -191,18 +193,29 @@ def fig5_phase5(
     ax3.legend(fontsize=8)
     ax3.grid(axis="y", alpha=0.25)
 
-    # Panel D: Independent-Per-Organ Tier B Geometry E[P+]
+    # Panel D: Geometry Sensitivity Cap Feasibility P(all NTCP <= tau_O) across all 5 cohorts
     indep = geo["independent_tier_b"]
-    tb_c = list(indep.keys())
-    xi = np.arange(len(tb_c))
-    pp_s = [float(indep[c]["roles"]["S_std"]["mean_p_plus_indep"]) for c in tb_c]
-    pp_a = [float(indep[c]["roles"]["best_h1a"]["mean_p_plus_indep"]) for c in tb_c]
-    ax4.bar(xi - 0.18, pp_s, width=0.35, color=_OKABE_ITO[7], label="S_std")
-    ax4.bar(xi + 0.18, pp_a, width=0.35, color=_OKABE_ITO[0], label="Locked best_h1a")
-    ax4.set_xticks(xi, [_SHORT[c] for c in tb_c], rotation=20, ha="right", fontsize=8.5)
-    ax4.set_ylabel("Mean E[P+_indep]")
-    ax4.set_title("D. Independent-Per-Organ Tier B Geometry E[P+]", fontsize=10, fontweight="bold")
-    ax4.legend(fontsize=8)
+    geo_cohorts: list[tuple[str, dict[str, Any]]] = [
+        (_SHORT[c], indep[c]["roles"]) for c in indep
+    ]
+    if "openkbp_n167_3oar" in geo:
+        geo_cohorts.append(("1A OpenKBP (N=167)", geo["openkbp_n167_3oar"]["roles"]))
+    xi = np.arange(len(geo_cohorts))
+    f_std = [float(r["S_std"]["feasible_frac"]) for _, r in geo_cohorts]
+    f_h1b = [float(r["h1b_champion"]["feasible_frac"]) for _, r in geo_cohorts]
+    f_h1a = [float(r["best_h1a"]["feasible_frac"]) for _, r in geo_cohorts]
+    b1 = ax4.bar(xi - 0.25, f_std, width=0.24, color=_OKABE_ITO[7], label="S_std")
+    b2 = ax4.bar(xi, f_h1b, width=0.24, color=_OKABE_ITO[3], label="Locked h1b_champion")
+    b3 = ax4.bar(xi + 0.25, f_h1a, width=0.24, color=_OKABE_ITO[0], label="Locked best_h1a")
+    for bars in (b1, b2, b3):
+        for bar in bars:
+            h = bar.get_height()
+            ax4.text(bar.get_x() + bar.get_width() / 2.0, h + 0.015, f"{h:.2f}", ha="center", va="bottom", fontsize=6.5)  # noqa: E501
+    ax4.set_xticks(xi, [lbl for lbl, _ in geo_cohorts], rotation=18, ha="right", fontsize=8)
+    ax4.set_ylim(0.0, 1.16)
+    ax4.set_ylabel("Cap Feasibility P(all NTCP <= tau_O)")
+    ax4.set_title("D. Geometry Sensitivity Cap Feasibility (Indep. Tier B + N=167)", fontsize=10, fontweight="bold")  # noqa: E501
+    ax4.legend(fontsize=7.5, loc="upper right")
     ax4.grid(axis="y", alpha=0.25)
 
     fig.suptitle("Phase 5 Global Sensitivity, Two-Level NTCP, LQL Audit & Geometry Suite", fontsize=12, fontweight="bold")  # noqa: E501

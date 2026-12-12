@@ -135,16 +135,16 @@ python scripts/verify_checkpoint_audit.py
   - [phase5_ntcp_lql_w95_5.json](results/phase5/phase5_ntcp_lql_w95_5.json): `f31ce30087bb8eccc6f676a2ac621fe46806533343693dad2649f895cdc04ad1`
   - [phase5_geometry_sensitivity.json](results/phase5/phase5_geometry_sensitivity.json): `a700a3c569f51249c23840d18246e0ce58414ea1448030e3cd0aafcc4aee9131`
   - [results_summary.json](results/phase5/results_summary.json): `fbecf0ef76fa0f24ef317f7f847def981301f6b756e1d498fa0efa1f8a7ccc0a`
-  - [fig1_pareto_frontiers.png](results/phase5/figures/fig1_pareto_frontiers.png): `19ccbd18c938dfc14054555f69d6ab0687eeff91e336508c44fa556eaa7e57b2`
-  - [fig1_pareto_frontiers.svg](results/phase5/figures/fig1_pareto_frontiers.svg): `d1e9b6183b1c6728d19a99fd9f1c914441014d9577c02cddd92819c0eba57a2e`
+  - [fig1_pareto_frontiers.png](results/phase5/figures/fig1_pareto_frontiers.png): `674eccd01eb057fbed447d194b09a11e348a65b11587281405c3009ea7f2feb3`
+  - [fig1_pareto_frontiers.svg](results/phase5/figures/fig1_pareto_frontiers.svg): `7750da21331958834f0ecd59501b27e0483a31de9ff43ee454d9af2114b505d6`
   - [fig2_lens2_lens3_mechanistic.png](results/phase5/figures/fig2_lens2_lens3_mechanistic.png): `dd70af0cab3f0c35dace73a7174db73873763f19f757e110776767e514a54e92`
   - [fig2_lens2_lens3_mechanistic.svg](results/phase5/figures/fig2_lens2_lens3_mechanistic.svg): `152fc134a9aa5a5a604ae023072ccc87dade0bdf5ca631c3725cec156aff8829`
-  - [fig3_phase4a_calibration_h1.png](results/phase5/figures/fig3_phase4a_calibration_h1.png): `82661e75c16c00a07657060419eea0eceb49253cee42988e897515da652c2f69`
-  - [fig3_phase4a_calibration_h1.svg](results/phase5/figures/fig3_phase4a_calibration_h1.svg): `251297bdfb861ec468ec21830f858f1edfd38279180f75d43017f6555f9f8630`
+  - [fig3_phase4a_calibration_h1.png](results/phase5/figures/fig3_phase4a_calibration_h1.png): `be0b13e4250e8cc7aa8fd83e5825b77c27201a16c71107c5c25b2e7fd37903f5`
+  - [fig3_phase4a_calibration_h1.svg](results/phase5/figures/fig3_phase4a_calibration_h1.svg): `2b83bbe8bb675535f67f0cf94a191854dc748a2a5b8495b3da2cf68e87d0d213`
   - [fig4_phase4b_h4_adaptive_mpc.png](results/phase5/figures/fig4_phase4b_h4_adaptive_mpc.png): `fcade99f6b4d6bba7014b0caf2bdf1bf2b270be2909fc284d68f12595843eff5`
   - [fig4_phase4b_h4_adaptive_mpc.svg](results/phase5/figures/fig4_phase4b_h4_adaptive_mpc.svg): `b73a410c80f24795b1cfe2e5284f9e687b0da68a579ea86ece741f54c7dcf7c7`
-  - [fig5_phase5_sensitivity_suite.png](results/phase5/figures/fig5_phase5_sensitivity_suite.png): `e16dd10044a19b2a84c3e6023f30152cf8e5c961ea5ef1157d2b4a9da99836bd`
-  - [fig5_phase5_sensitivity_suite.svg](results/phase5/figures/fig5_phase5_sensitivity_suite.svg): `38b3d033bc90df6a234ab5e041481da7e9582939dd79cecb33ef5def8b384456`
+  - [fig5_phase5_sensitivity_suite.png](results/phase5/figures/fig5_phase5_sensitivity_suite.png): `294b257b1df7c084046f9deb43269514dc8bba975d1a4778c4723e4eff035b1b`
+  - [fig5_phase5_sensitivity_suite.svg](results/phase5/figures/fig5_phase5_sensitivity_suite.svg): `71c1c06c44e2cb805f2fecf80e3706ff27f168eb6a7001c0512dafcfa73552f3`
 - **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `213.438 s` wall time, `0.021236 GB` peak VRAM, `1,018.73 MB` peak RSS.
 
 ---

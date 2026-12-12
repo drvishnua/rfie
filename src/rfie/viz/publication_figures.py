@@ -18,6 +18,8 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator, ScalarFormatter
 
 from rfie.config import PREREG_LOCK_DIR, REPO_ROOT
+from rfie.physics.objectives_cuda import evaluate_config_cuda
+from rfie.search.arm0_and_lens2 import OPENKBP_PRIMARY_PARQUET, load_openkbp_hnscc_cohort
 from rfie.viz.publication_figures_part2 import (
     _CFG_ORDER,
     _OKABE_ITO,
@@ -48,18 +50,45 @@ def _save_fig(fig: Figure, out_dir: Path, stem: str) -> list[str]:
 
 def _lookup_schedule_xy(
     s1: Any, s2: Any, sched_id: str | None
-) -> tuple[float, float] | None:
+) -> tuple[float, float, str | None] | None:
     if not sched_id:
         return None
-    for df in (s2, s1):
+    for df in (s1, s2):
         m = df[df["schedule_id"] == sched_id]
         if len(m) > 0:
-            return float(m.iloc[0]["max_oar_ntcp"]), float(m.iloc[0]["tcp_eot"])
+            row = m.iloc[0]
+            return float(row["max_oar_ntcp"]), float(row["tcp_eot"]), str(row["payload_json"])
     return None
 
 
+def _eval_hnscc_n31_xy(cid: str, payload_json: str) -> tuple[float, float] | None:
+    if not OPENKBP_PRIMARY_PARQUET.exists():
+        return None
+    import torch
+
+    tbl = pq.read_table(OPENKBP_PRIMARY_PARQUET, columns=["s_std_all_oars_feasible"])
+    idx31 = [i for i, f in enumerate(tbl["s_std_all_oars_feasible"].to_pylist()) if bool(f)]
+    coh = load_openkbp_hnscc_cohort(OPENKBP_PRIMARY_PARQUET, device=torch.device("cpu"), dtype=torch.float64)  # noqa: E501
+    dvhs_31 = {o: (coh.s_by_oar[o][idx31], coh.v_by_oar[o][idx31]) for o in coh.s_by_oar}
+    p = json.loads(payload_json)
+    d_arr = p.get("doses", p.get("d"))
+    t_arr = p.get("t_start_h", p.get("t"))
+    dr_arr = p.get("dose_rates", p.get("dr"))
+    m_arr = p.get("mask", [True] * len(d_arr))
+    res = evaluate_config_cuda(
+        cid,
+        torch.tensor([d_arr], dtype=torch.float64),
+        torch.tensor([t_arr], dtype=torch.float64),
+        torch.tensor([dr_arr], dtype=torch.float64),
+        mask=torch.tensor([m_arr], dtype=torch.bool),
+        custom_dvhs=dvhs_31,
+    )
+    max_oar = max(float(v.mean().item()) for v in res.ntcp_by_organ.values())
+    return max_oar, float(res.tcp_eot.item())
+
+
 def _fig1_pareto(out_dir: Path, locked_a: dict[str, Any]) -> list[str]:
-    cols = ["schedule_id", "site_config", "domain", "tcp_eot", "max_oar_ntcp", "ott_days"]
+    cols = ["schedule_id", "site_config", "domain", "tcp_eot", "max_oar_ntcp", "ott_days", "payload_json"]  # noqa: E501
     df1 = pq.read_table(REPO_ROOT / "results" / "phase3" / "tier1_pareto_seeds.parquet", columns=cols).to_pandas()  # noqa: E501
     df2 = pq.read_table(REPO_ROOT / "results" / "phase3" / "tier2_nsga3_pareto_fronts.parquet", columns=cols).to_pandas()  # noqa: E501
     fig, axes = plt.subplots(2, 3, figsize=(13.5, 8.8))
@@ -75,15 +104,19 @@ def _fig1_pareto(out_dir: Path, locked_a: dict[str, Any]) -> list[str]:
         cs = lk.get("champion_schedule")
         if cs:
             ax.axvline(cs["s_std_max_oar_ntcp"], color="#D55E00", ls="--", lw=1.1, zorder=4)
-        h1b_xy = _lookup_schedule_xy(s1, s2, lk.get("h1b_champion_id"))
-        if h1b_xy is None and cs:
-            h1b_xy = (float(cs["max_oar_ntcp"]), float(cs["tcp_eot"]))
-        if h1b_xy is not None:
-            ax.scatter([h1b_xy[0]], [h1b_xy[1]], marker="*", s=280, color="#D55E00", edgecolor="white", linewidth=0.7, zorder=6)  # noqa: E501
+        h1b_lu = _lookup_schedule_xy(s1, s2, lk.get("h1b_champion_id"))
+        if cs and h1b_lu is not None:
+            ax.scatter([float(cs["max_oar_ntcp"])], [h1b_lu[1]], marker="*", s=240, color="#D55E00", edgecolor="white", linewidth=0.7, zorder=6)  # noqa: E501
         h1a_ids = lk.get("h1a_candidate_ids") or []
-        h1a_xy = _lookup_schedule_xy(s1, s2, h1a_ids[0] if h1a_ids else None)
-        if h1a_xy is not None:
-            ax.scatter([h1a_xy[0]], [h1a_xy[1]], marker="D", s=40, facecolor="#000000", edgecolor="white", linewidth=0.9, zorder=7)  # noqa: E501
+        h1a_id = h1a_ids[1] if len(h1a_ids) > 1 else (h1a_ids[0] if h1a_ids else None)
+        h1a_lu = _lookup_schedule_xy(s1, s2, h1a_id)
+        if h1a_lu is not None:
+            hx, hy, h_pay = h1a_lu
+            if cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid") and len(s1[s1["schedule_id"] == h1a_id]) == 0 and h_pay:  # noqa: E501
+                n31_xy = _eval_hnscc_n31_xy(cid, h_pay)
+                if n31_xy is not None:
+                    hx, hy = n31_xy
+            ax.scatter([hx], [hy], marker="D", s=55, facecolor="#000000", edgecolor="white", linewidth=0.9, zorder=7)  # noqa: E501
 
         if cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
             ax.text(0.97, 0.05, "Tier 1 <=0.08;\nTier 2 explores <=0.25", transform=ax.transAxes,
@@ -209,7 +242,7 @@ def _fig3_phase4a(out_dir: Path, stack_s: dict[str, Any], setb: dict[str, Any]) 
     ax3.set_title("C. Arm A Operating-Point ΔTCP", fontsize=10, fontweight="bold")
     ax3.set_xlabel("Baseline TCP (p_base)")
     ax3.set_ylabel("E[ΔTCP]")
-    ax3.legend(h3, l3, fontsize=7, loc="upper left")
+    ax3.legend(h3, l3, fontsize=7, loc="lower left")
     ax3.grid(alpha=0.25)
     return _save_fig(fig, out_dir, "fig3_phase4a_calibration_h1")
 
