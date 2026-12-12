@@ -18,8 +18,8 @@ from rfie.physics import (
     load_site_kinetics_dict,
     load_tier_b_dvhs,
     markov_lea_catcheside_cuda,
-    simulate_tumor_ode_cuda,
 )
+from rfie.physics.tumor_ode_fused_cuda import simulate_tumor_ode_fused_cuda
 from rfie.search.arm0_and_lens2 import (
     _OPENKBP_OARS,
     OpenKbpHnsccCohort,
@@ -116,7 +116,7 @@ def evaluate_batch_for_config(
     dr_t = torch.tensor(dr_pad, dtype=dt, device=ctx.dev)
     m_t = torch.tensor(mask_pad, dtype=torch.bool, device=ctx.dev)
 
-    ode = simulate_tumor_ode_cuda(d_t, t_t, dr_t, ctx.kin, mask=m_t, dt_sub=0.25)
+    ode = simulate_tumor_ode_fused_cuda(d_t, t_t, dr_t, ctx.kin, mask=m_t, dt_sub=0.25)
     n_surv = torch.clamp(ode.n_surv, min=1e-300)
     log10_n = torch.log10(n_surv)
     tcp = ode.tcp_eot

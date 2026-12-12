@@ -14,9 +14,9 @@ from rfie.physics import (
     evaluate_config_cuda,
     load_ntcp_registry_specs,
     load_site_kinetics_dict,
-    simulate_tumor_ode_cuda,
     solve_dual_n0_operating_points,
 )
+from rfie.physics.tumor_ode_fused_cuda import simulate_tumor_ode_fused_cuda
 from rfie.search.arm0_and_lens2 import OpenKbpHnsccCohort, compute_s_std_n31_n47_indices
 from rfie.search.tier2_init import ScheduleGenome, project_genome, standard_clinical_genome
 
@@ -38,7 +38,7 @@ def _eval_tcp_and_log10n(
     t_t = torch.tensor(g.to_start_times()[None, :], dtype=torch.float64, device=dev)
     dr_t = torch.tensor(g.dose_rates[None, :], dtype=torch.float64, device=dev)
     m_t = torch.ones_like(d_t, dtype=torch.bool)
-    res = simulate_tumor_ode_cuda(
+    res = simulate_tumor_ode_fused_cuda(
         d_t, t_t, dr_t, kin, mask=m_t, dt_sub=0.25, n0_override=n0_override
     )
     tcp = float(res.tcp_eot[0])
@@ -87,7 +87,7 @@ def solve_dynamic_isotcp_schedule(
         np.repeat(g_cand.dose_rates[None, :], 64, axis=0), dtype=torch.float64, device=b_dev
     )
     m_grid = torch.ones_like(d_grid, dtype=torch.bool)
-    res_grid = simulate_tumor_ode_cuda(
+    res_grid = simulate_tumor_ode_fused_cuda(
         d_grid, t_grid, dr_grid, kin, mask=m_grid, dt_sub=0.25, n0_override=n0_override
     )
     if match_mode == "tcp_eot":

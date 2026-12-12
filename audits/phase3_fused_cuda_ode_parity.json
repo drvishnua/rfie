@@ -1,0 +1,58 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "b2560_eager_ode_sec": 4.446,
+  "b2560_fused_ode_sec": 0.0632,
+  "ode_speedup_x": 70.4,
+  "peak_vram_gb": 0.222736,
+  "parity_4_sites_b256": {
+    "HNSCC": {
+      "max_rel_n_surv": 1.3723801213379259e-10,
+      "max_abs_tcp_eot": 2.2298274338083957e-12,
+      "max_mass_cons_err": 2.2190821234118822e-16
+    },
+    "NSCLC": {
+      "max_rel_n_surv": 1.1970240601548267e-10,
+      "max_abs_tcp_eot": 8.655012470604184e-14,
+      "max_mass_cons_err": 2.2177618930435487e-16
+    },
+    "PROSTATE": {
+      "max_rel_n_surv": 1.524599759267365e-10,
+      "max_abs_tcp_eot": 2.5782327661705295e-15,
+      "max_mass_cons_err": 4.3747760628538036e-16
+    },
+    "GBM": {
+      "max_rel_n_surv": 1.0943566853280645e-10,
+      "max_abs_tcp_eot": 3.0822928895510205e-31,
+      "max_mass_cons_err": 2.931794967750931e-16
+    }
+  },
+  "nsga3_3gen_profile": [
+    {
+      "gen": 1,
+      "t_eval_gpu": 0.2201,
+      "t_sort_select": 0.0392,
+      "t_hv": 0.0036,
+      "t_variation": 0.1374,
+      "t_vault": 0.1619,
+      "total": 0.5623
+    },
+    {
+      "gen": 2,
+      "t_eval_gpu": 0.247,
+      "t_sort_select": 0.0985,
+      "t_hv": 0.0038,
+      "t_variation": 0.1508,
+      "t_vault": 0.1383,
+      "total": 0.6383
+    },
+    {
+      "gen": 3,
+      "t_eval_gpu": 0.2248,
+      "t_sort_select": 0.1659,
+      "t_hv": 0.0041,
+      "t_variation": 0.1381,
+      "t_vault": 0.1332,
+      "total": 0.6661
+    }
+  ]
+}
