@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import platform
 import shutil
@@ -9,8 +10,10 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
+import pyarrow.parquet as pq
 import torch
 
 from rfie.config import AUDIT_DIR, REPO_ROOT
@@ -26,12 +29,35 @@ from rfie.search.tier1_lattice import (
 )
 
 
-def _git_sha() -> str:
+def _git_out(*args: str) -> str:
     try:
-        out = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        return out
+        return subprocess.check_output(["git", *args], cwd=str(REPO_ROOT), text=True).strip()
     except Exception:
         return "UNKNOWN"
+
+
+def _source_tree_clean() -> bool:
+    try:
+        out = subprocess.check_output(
+            ["git", "status", "--porcelain", "src/", "manifests/", "scripts/"],
+            cwd=str(REPO_ROOT),
+            text=True,
+        ).strip()
+        return out == ""
+    except Exception:
+        return False
+
+
+def _lf_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _source_files_sha256() -> dict[str, str]:
+    files: list[Path] = []
+    for sub in ("physics", "search", "ledger"):
+        files.extend(sorted((REPO_ROOT / "src" / "rfie" / sub).rglob("*.py")))
+    files.append(REPO_ROOT / "scripts" / "run_phase3_step1_tier1.py")
+    return {p.relative_to(REPO_ROOT).as_posix(): _lf_sha256(p) for p in sorted(set(files))}
 
 
 def main() -> int:
@@ -93,9 +119,16 @@ def main() -> int:
             ),
         }
 
+    git_sha = _git_out("rev-parse", "HEAD")
+    git_tree_sha = _git_out("rev-parse", "HEAD^{tree}")
+    src_clean = _source_tree_clean()
+    src_hashes = _source_files_sha256()
+
     audit_payload: dict[str, Any] = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "git_sha": _git_sha(),
+        "git_sha": git_sha,
+        "git_tree_sha": git_tree_sha,
+        "source_tree_clean": src_clean,
         "device": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "CPU",
         "tier1_lattice": {
             "raw_counts_by_family": t1_set.raw_counts,
@@ -161,15 +194,20 @@ def main() -> int:
                 "pareto_front_primary_count": v.get("pareto_front_primary_count"),
                 "pareto_front_exploratory_count": v.get("pareto_front_exploratory_count"),
                 "top_p_plus_champion": v.get("top_p_plus_champion"),
+                "top_exploratory_champion": v.get("top_exploratory_champion"),
             }
             for cid, v in eval_res["configs"].items()
         },
     }
+    rem_payload["git_tree_sha"] = git_tree_sha
+    rem_payload["source_tree_clean"] = src_clean
     rem_path.write_text(json.dumps(rem_payload, indent=2) + "\n", encoding="utf-8")
 
     manifest_payload: dict[str, Any] = {
         "generated_utc": audit_payload["generated_utc"],
         "git_sha": audit_payload["git_sha"],
+        "git_tree_sha": git_tree_sha,
+        "source_tree_clean": src_clean,
         "python_version": sys.version.split()[0],
         "platform": platform.platform(),
         "torch_version": torch.__version__,
@@ -194,6 +232,53 @@ def main() -> int:
     p3_dir.mkdir(parents=True, exist_ok=True)
     (p3_dir / "run_manifest_tier1.json").write_text(
         json.dumps(manifest_payload, indent=2) + "\n", encoding="utf-8"
+    )
+
+    seeds_path = REPO_ROOT / eval_res["pareto_seeds_path"]
+    seeds_tbl = pq.read_table(seeds_path)
+    counts_cfg: dict[str, dict[str, int]] = {}
+    for cfg_v, dom_v in zip(
+        seeds_tbl.column("site_config").to_pylist(),
+        seeds_tbl.column("domain").to_pylist(),
+        strict=True,
+    ):
+        d_c = counts_cfg.setdefault(str(cfg_v), {"primary_le_8Gy": 0, "exploratory_gt_8Gy": 0})
+        d_c[str(dom_v)] = d_c.get(str(dom_v), 0) + 1
+    v_cm = eval_res["vault_committed_manifest"]
+    vs_sum = eval_res["vault_summary"]
+    handover_manifest = {
+        "generated_utc": audit_payload["generated_utc"],
+        "producing_git_sha": git_sha,
+        "producing_git_tree_sha": git_tree_sha,
+        "source_tree_clean": src_clean,
+        "source_files_sha256": src_hashes,
+        "run_id": eval_res["vault_run_id"],
+        "pareto_seeds_artifact": {
+            "relpath": eval_res["pareto_seeds_path"],
+            "sha256": hashlib.sha256(seeds_path.read_bytes()).hexdigest(),
+            "size_bytes": seeds_path.stat().st_size,
+            "row_count": int(seeds_tbl.num_rows),
+            "schema": [{"name": f.name, "type": str(f.type)} for f in seeds_tbl.schema],
+            "counts_by_config_and_domain": counts_cfg,
+        },
+        "schedule_vault_artifact": {
+            "vault_relpath": eval_res["vault_dir"],
+            "total_rows": vs_sum["total_rows"],
+            "feasible_rows": vs_sum["feasible_rows"],
+            "rejected_rows": vs_sum["rejected_rows"],
+            "unique_schedule_ids": vs_sum["unique_schedule_ids"],
+            "committed_chunk_count": v_cm["committed_chunk_count"],
+            "vault_merkle_sha256": v_cm["vault_merkle_sha256"],
+            "committed_chunks": v_cm["committed_chunks"],
+        },
+        "tier2_consumption_contract": (
+            "Phase 3 Step 2 (NSGA-III / MAP-Elites) MUST assert sha256("
+            "results/phase3/tier1_pareto_seeds.parquet) == pareto_seeds_artifact.sha256 "
+            "before launching."
+        ),
+    }
+    (p3_dir / "tier1_handover_artifact_manifest.json").write_text(
+        json.dumps(handover_manifest, indent=2) + "\n", encoding="utf-8"
     )
     rows_n = eval_res["vault_summary"]["total_rows"]
     print(

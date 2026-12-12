@@ -125,37 +125,41 @@ def build_pareto_summary_and_seeds(
                     "payload_json": json.dumps(seed_obj, separators=(",", ":"), sort_keys=True),
                 })
 
-        f_all = np.flatnonzero(res_feas[cid])
-        best_p_idx = (
-            int(f_all[int(np.lexsort((-res_log10_n[cid][f_all], res_pplus[cid][f_all]))[-1])])
-            if f_all.size > 0 else -1
-        )
-        champ: dict[str, Any] | None = None
-        if best_p_idx >= 0:
-            c_dom = "primary_le_8Gy" if bool(is_primary[best_p_idx]) else "exploratory_gt_8Gy"
-            champ = {
-                "schedule_id": sched_ids_all[best_p_idx], "domain": c_dom,
-                "n_active": int(n_active[best_p_idx]),
-                "ott_days": round(float(ott_days[best_p_idx]), 4),
-                "max_dose_gy": float(max_dose_gy[best_p_idx]),
-                "dose_pattern_gy": list(base_json_all[best_p_idx]["d"]),
-                "tcp_eot": round(float(res_tcp[cid][best_p_idx]), 6),
-                "log10_n_surv": round(float(res_log10_n[cid][best_p_idx]), 6),
-                "p_plus_indep": round(float(res_pplus[cid][best_p_idx]), 6),
-                "max_oar_ntcp": round(float(res_maxntcp[cid][best_p_idx]), 6),
-                "feasible_frac_78": round(float(hnscc_feas_frac78[cid][best_p_idx]), 6)
-                if cid in hnscc_feas_frac78 else None,
-                "feasible_frac_47": round(float(hnscc_feas_frac47[cid][best_p_idx]), 6)
-                if cid in hnscc_feas_frac47 else None,
-                "p_plus_indep_n47_mean": round(float(hnscc_pplus_n47[cid][best_p_idx]), 6)
-                if cid in hnscc_pplus_n47 else None,
+        def _select_champ(
+            mask_arr: np.ndarray, c_dom: str, c_id: str = cid
+        ) -> dict[str, Any] | None:
+            f_sub = np.flatnonzero(mask_arr)
+            if f_sub.size == 0:
+                return None
+            order = np.lexsort((-res_log10_n[c_id][f_sub], res_pplus[c_id][f_sub]))
+            best_i = int(f_sub[int(order[-1])])
+            return {
+                "schedule_id": sched_ids_all[best_i], "domain": c_dom,
+                "n_active": int(n_active[best_i]),
+                "ott_days": round(float(ott_days[best_i]), 4),
+                "max_dose_gy": float(max_dose_gy[best_i]),
+                "dose_pattern_gy": list(base_json_all[best_i]["d"]),
+                "tcp_eot": round(float(res_tcp[c_id][best_i]), 6),
+                "log10_n_surv": round(float(res_log10_n[c_id][best_i]), 6),
+                "p_plus_indep": round(float(res_pplus[c_id][best_i]), 6),
+                "max_oar_ntcp": round(float(res_maxntcp[c_id][best_i]), 6),
+                "feasible_frac_78": round(float(hnscc_feas_frac78[c_id][best_i]), 6)
+                if c_id in hnscc_feas_frac78 else None,
+                "feasible_frac_47": round(float(hnscc_feas_frac47[c_id][best_i]), 6)
+                if c_id in hnscc_feas_frac47 else None,
+                "p_plus_indep_n47_mean": round(float(hnscc_pplus_n47[c_id][best_i]), 6)
+                if c_id in hnscc_pplus_n47 else None,
                 "benchmark_scope_note": (
                     "Descriptive in-cohort Tier 1 benchmark on N=31 S_std-feasible OpenKBP subset "
                     "(not external validation)"
-                    if cid in hnscc_feas_frac78
+                    if c_id in hnscc_feas_frac78
                     else "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
                 ),
             }
+
+        f_all = np.flatnonzero(res_feas[cid])
+        champ = _select_champ(res_feas[cid] & is_primary, "primary_le_8Gy")
+        exp_champ = _select_champ(res_feas[cid] & (~is_primary), "exploratory_gt_8Gy")
         pareto_summary[cid] = {
             "total_evaluated": n_tot,
             "n_pareto_objectives": int(obj_mat.shape[1]),
@@ -175,6 +179,7 @@ def build_pareto_summary_and_seeds(
             "pareto_front_primary_count": len(prim_idx),
             "pareto_front_exploratory_count": len(exp_idx),
             "top_p_plus_champion": champ,
+            "top_exploratory_champion": exp_champ,
             "strata_feasible_counts": stratum_feas_counts.get(cid),
         }
 

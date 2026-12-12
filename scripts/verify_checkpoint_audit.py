@@ -81,11 +81,15 @@ def _check_ast_and_line_limits() -> dict[str, Any]:
                 assert "opt_frac" not in node.module.lower(), f"GPL ref {node.module} in {pyf.name}"
 
     counts: dict[str, int] = {}
-    for sub in ("physics", "search"):
+    for sub in ("physics", "search", "ledger", "data"):
         for pyf in sorted((src_pkg / sub).glob("*.py")):
             n_lines = len(pyf.read_text(encoding="utf-8").splitlines())
             assert n_lines < 350, f"{pyf.name} has {n_lines} >= 350 lines"
             counts[f"src/rfie/{sub}/{pyf.name}"] = n_lines
+    t1_script = REPO_ROOT / "scripts" / "run_phase3_step1_tier1.py"
+    t1_lines = len(t1_script.read_text(encoding="utf-8").splitlines())
+    assert t1_lines < 350, f"run_phase3_step1_tier1.py has {t1_lines} >= 350 lines"
+    counts["scripts/run_phase3_step1_tier1.py"] = t1_lines
     return {"pass": True, "gpl_imports_found": 0, "module_line_counts": counts}
 
 
@@ -159,8 +163,22 @@ def _check_audits() -> dict[str, Any]:
     assert af["1B_HNSCC_Hybrid"]["feasible_count_n31_matched"] == 78_274
     for cid, cinfo in af.items():
         ch = cinfo["top_p_plus_champion"]
+        assert ch["domain"] == "primary_le_8Gy" and float(ch["max_dose_gy"]) <= 8.0, cid
         tcp_est = math.exp(-(10.0 ** float(ch["log10_n_surv"])))
         assert abs(tcp_est - float(ch["tcp_eot"])) < 1e-5, f"TCP/N_surv mismatch for {cid}"
+    for cid, cinfo in p3_s1["tier1_evaluation"]["configs"].items():
+        ch = cinfo["top_p_plus_champion"]
+        assert ch["domain"] == "primary_le_8Gy" and float(ch["max_dose_gy"]) <= 8.0, cid
+
+    hm_path = REPO_ROOT / "results" / "phase3" / "tier1_handover_artifact_manifest.json"
+    assert hm_path.is_file(), f"Missing {hm_path}"
+    hm = json.loads(hm_path.read_text(encoding="utf-8"))
+    rm_path = REPO_ROOT / "results" / "phase3" / "run_manifest_tier1.json"
+    rm = json.loads(rm_path.read_text(encoding="utf-8"))
+    assert hm["source_tree_clean"] is True
+    assert hm["producing_git_sha"] == p3_s1["git_sha"] == p3_1b["git_sha"] == rm["git_sha"]
+    for rel_src, exp_h in hm["source_files_sha256"].items():
+        assert _sha256(REPO_ROOT / rel_src) == exp_h, f"Source hash mismatch: {rel_src}"
 
     p3_hnscc = _load_json("phase3_hnscc_apples_to_apples_addendum.json")
     assert p3_hnscc["pt_139_selection_audit"]["s_std_is_feasible_on_pt139"] is False
@@ -182,6 +200,8 @@ def _check_audits() -> dict[str, Any]:
         AUDIT_DIR / "OSF_Deviation_001_OpenKBP_Nmin.md"
     )
     assert osf_item["amended_manifest_sha256"] == AMENDED_OPENKBP_SHA256
+    assert (AUDIT_DIR / "OSF_Deviation_002_HNSCC_Matched_N31.md").is_file()
+    assert "osf_deviation_002_hnscc_matched_n31" in items
 
     for rel_name in (
         "investigator_signoff_ledger.json",

@@ -19,23 +19,15 @@ import pyarrow.parquet as pq
 
 from rfie.config import DEFAULT_VAULT_FLUSH_ROWS, SCHEDULE_VAULT_COLUMN_NAMES
 
-ARROW_SCHEDULE_SCHEMA: pa.Schema = pa.schema(
-    [
-        pa.field("schedule_id", pa.string()),
-        pa.field("site_config", pa.string()),
-        pa.field("lens", pa.string()),
-        pa.field("domain", pa.string()),
-        pa.field("n_active", pa.int32()),
-        pa.field("ott_days", pa.float64()),
-        pa.field("max_dose_gy", pa.float64()),
-        pa.field("is_feasible", pa.bool_()),
-        pa.field("rejection_reason", pa.string()),
-        pa.field("tcp_eot", pa.float64()),
-        pa.field("p_plus_indep", pa.float64()),
-        pa.field("max_oar_ntcp", pa.float64()),
-        pa.field("payload_json", pa.string()),
-    ]
-)
+ARROW_SCHEDULE_SCHEMA: pa.Schema = pa.schema([
+    pa.field("schedule_id", pa.string()), pa.field("site_config", pa.string()),
+    pa.field("lens", pa.string()), pa.field("domain", pa.string()),
+    pa.field("n_active", pa.int32()), pa.field("ott_days", pa.float64()),
+    pa.field("max_dose_gy", pa.float64()), pa.field("is_feasible", pa.bool_()),
+    pa.field("rejection_reason", pa.string()), pa.field("tcp_eot", pa.float64()),
+    pa.field("p_plus_indep", pa.float64()), pa.field("max_oar_ntcp", pa.float64()),
+    pa.field("payload_json", pa.string()),
+])
 _ARROW_DATA_SCHEMA: pa.Schema = pa.schema(
     [f for f in ARROW_SCHEDULE_SCHEMA if f.name not in ("site_config", "lens")]
 )
@@ -141,17 +133,10 @@ class ScheduleRecord:
         if extra_payload:
             payload.update(extra_payload)
         return cls(
-            schedule_id=sid,
-            site_config=site_config,
-            lens=lens,
-            domain=domain,
-            n_active=n_act,
-            ott_days=float(ott_days),
-            max_dose_gy=float(max_dose),
-            is_feasible=bool(is_feasible),
-            rejection_reason=rejection_reason,
-            tcp_eot=float(tcp_eot),
-            p_plus_indep=float(p_plus_indep),
+            schedule_id=sid, site_config=site_config, lens=lens, domain=domain,
+            n_active=n_act, ott_days=float(ott_days), max_dose_gy=float(max_dose),
+            is_feasible=bool(is_feasible), rejection_reason=rejection_reason,
+            tcp_eot=float(tcp_eot), p_plus_indep=float(p_plus_indep),
             max_oar_ntcp=float(max_oar_ntcp),
             payload_json=json.dumps(payload, separators=(",", ":"), sort_keys=True),
         )
@@ -169,12 +154,9 @@ class ScheduleVault:
     ) -> None:
         if flush_every <= 0:
             raise ValueError("flush_every must be positive")
-        self.vault_dir = Path(vault_dir)
-        self.parquet_dir = self.vault_dir / "parquet"
+        self.vault_dir, self.parquet_dir = Path(vault_dir), Path(vault_dir) / "parquet"
         self.db_path = self.vault_dir / "schedule_vault.duckdb"
-        self.flush_every = int(flush_every)
-        self.compression = compression
-
+        self.flush_every, self.compression = int(flush_every), compression
         self.vault_dir.mkdir(parents=True, exist_ok=True)
         self.parquet_dir.mkdir(parents=True, exist_ok=True)
 
@@ -205,20 +187,8 @@ class ScheduleVault:
     def append(self, record: ScheduleRecord) -> None:
         """Append one ScheduleRecord and flush automatically every `flush_every` rows."""
         buf = self._buffers
-        buf["schedule_id"].append(record.schedule_id)
-        buf["site_config"].append(record.site_config)
-        buf["lens"].append(record.lens)
-        buf["domain"].append(record.domain)
-        buf["n_active"].append(record.n_active)
-        buf["ott_days"].append(record.ott_days)
-        buf["max_dose_gy"].append(record.max_dose_gy)
-        buf["is_feasible"].append(record.is_feasible)
-        buf["rejection_reason"].append(record.rejection_reason)
-        buf["tcp_eot"].append(record.tcp_eot)
-        buf["p_plus_indep"].append(record.p_plus_indep)
-        buf["max_oar_ntcp"].append(record.max_oar_ntcp)
-        buf["payload_json"].append(record.payload_json)
-
+        for name in SCHEDULE_VAULT_COLUMN_NAMES:
+            buf[name].append(getattr(record, name))
         self._buffer_len += 1
         self._total_appended += 1
         if self._buffer_len >= self.flush_every:
@@ -230,7 +200,7 @@ class ScheduleVault:
             self.append(rec)
 
     def flush(self) -> int:
-        """Flush buffered rows atomically to partitioned Parquet chunks and free RAM."""
+        """Flush buffered rows as one atomic multi-partition chunk transaction."""
         if self._buffer_len == 0:
             return 0
         rows_to_flush = self._buffer_len
@@ -239,25 +209,44 @@ class ScheduleVault:
         for idx, (sc, ln) in enumerate(zip(buf["site_config"], buf["lens"], strict=True)):
             groups.setdefault((str(sc), str(ln)), []).append(idx)
 
+        tx_name = f"tx_{self._run_id}_{self._chunk_idx:06d}"
+        tx_dir = self.parquet_dir / tx_name
         staged: list[tuple[Path, Path]] = []
+        file_meta: list[dict[str, Any]] = []
+        tmp_files: list[Path] = []
         data_cols = _ARROW_DATA_SCHEMA.names
         try:
-            for (sc, ln), idxs in groups.items():
-                pdir = self.parquet_dir / f"site_config={sc}" / f"lens={ln}"
+            for (sc, ln), idxs in sorted(groups.items()):
+                pdir = tx_dir / f"site_config={sc}" / f"lens={ln}"
                 pdir.mkdir(parents=True, exist_ok=True)
-                fname = f"part_{self._run_id}_{self._chunk_idx:06d}.parquet"
-                tmp_path = pdir / f"{fname}.tmp"
+                tmp_p, fin_p = pdir / "part.parquet.tmp", pdir / "part.parquet"
+                tmp_files.append(tmp_p)
                 sub_dict = {col: [buf[col][i] for i in idxs] for col in data_cols}
                 sub_table = pa.Table.from_pydict(sub_dict, schema=_ARROW_DATA_SCHEMA)
-                pq.write_table(sub_table, str(tmp_path), compression=self.compression)
-                staged.append((tmp_path, pdir / fname))
-                del sub_table, sub_dict
-            for tmp_path, final_path in staged:
-                os.replace(tmp_path, final_path)
+                pq.write_table(sub_table, str(tmp_p), compression=self.compression)
+                raw_b = tmp_p.read_bytes()
+                file_meta.append({
+                    "relpath": f"{tx_name}/site_config={sc}/lens={ln}/part.parquet",
+                    "site_config": sc, "lens": ln, "rows": len(idxs),
+                    "bytes": len(raw_b), "sha256": hashlib.sha256(raw_b).hexdigest(),
+                })
+                staged.append((tmp_p, fin_p))
+                del sub_table, sub_dict, raw_b
+            for tmp_p, fin_p in staged:
+                os.replace(tmp_p, fin_p)
+            c_tmp = tx_dir / "_COMMITTED.json.tmp"
+            tmp_files.append(c_tmp)
+            c_payload = {
+                "run_id": self._run_id, "chunk_idx": self._chunk_idx,
+                "committed_utc": datetime.now(timezone.utc).isoformat(),
+                "total_rows": rows_to_flush, "files": file_meta,
+            }
+            c_tmp.write_text(json.dumps(c_payload, indent=2) + "\n", encoding="utf-8")
+            os.replace(c_tmp, tx_dir / "_COMMITTED.json")
         except Exception:
-            for tmp_path, _ in staged:
-                if tmp_path.exists():
-                    tmp_path.unlink()
+            for tp in tmp_files:
+                if tp.exists():
+                    tp.unlink()
             raise
 
         for col_buf in self._buffers.values():
@@ -265,7 +254,6 @@ class ScheduleVault:
         self._buffer_len = 0
         self._chunk_idx += 1
         self._flushed_rows += rows_to_flush
-
         pa.default_memory_pool().release_unused()
         gc.collect()
         return rows_to_flush
@@ -275,8 +263,36 @@ class ScheduleVault:
         self.flush()
         self._register_duckdb_view()
 
-    def _parquet_glob(self) -> str:
-        return (self.parquet_dir / "**" / "*.parquet").as_posix()
+    def _committed_manifests(self) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for tx_dir in sorted(p for p in self.parquet_dir.glob("tx_*") if p.is_dir()):
+            c_file = tx_dir / "_COMMITTED.json"
+            if c_file.is_file():
+                data = dict(json.loads(c_file.read_text(encoding="utf-8")))
+                data["tx_dir"] = tx_dir.name
+                out.append(data)
+        return out
+
+    def _committed_parquet_paths(self) -> list[str]:
+        return [
+            (self.parquet_dir / f["relpath"]).as_posix()
+            for m in self._committed_manifests()
+            for f in m.get("files", [])
+        ]
+
+    def export_committed_manifest(self) -> dict[str, Any]:
+        """Return committed chunk manifests and deterministic vault_merkle_sha256."""
+        chunks = self._committed_manifests()
+        lines = sorted(
+            f"{f['relpath']}:{f['sha256']}:{f['rows']}\n"
+            for c in chunks for f in c.get("files", [])
+        )
+        merkle = hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
+        return {
+            "committed_chunk_count": len(chunks),
+            "vault_merkle_sha256": merkle,
+            "committed_chunks": chunks,
+        }
 
     def _connect_duckdb(self) -> duckdb.DuckDBPyConnection:
         con = duckdb.connect(database=str(self.db_path))
@@ -284,50 +300,38 @@ class ScheduleVault:
         con.execute("PRAGMA threads=2")
         return con
 
-    def _has_parquet_files(self) -> bool:
-        return self._flushed_rows > 0 or any(self.parquet_dir.rglob("*.parquet"))
-
     def _register_duckdb_view(self) -> None:
-        if not self._has_parquet_files():
+        paths = self._committed_parquet_paths()
+        if not paths:
             return
-        glob_path = self._parquet_glob()
+        files_sql = ", ".join(f"'{p}'" for p in paths)
         cols_sql = ", ".join(SCHEDULE_VAULT_COLUMN_NAMES)
         with self._connect_duckdb() as con:
             con.execute(
                 f"CREATE OR REPLACE VIEW schedules AS "
-                f"SELECT {cols_sql} FROM read_parquet('{glob_path}', hive_partitioning=true)"
+                f"SELECT {cols_sql} FROM read_parquet([{files_sql}], hive_partitioning=true)"
             )
 
     def query_summary(self) -> dict[str, int]:
         """Query exact total, feasible, rejected, and deduplicated schedule_id counts."""
         self.flush()
-        if not self._has_parquet_files():
+        if not self._committed_parquet_paths():
             return {
-                "total_rows": 0,
-                "feasible_rows": 0,
-                "rejected_rows": 0,
-                "unique_schedule_ids": 0,
+                "total_rows": 0, "feasible_rows": 0,
+                "rejected_rows": 0, "unique_schedule_ids": 0,
             }
         self._register_duckdb_view()
         with self._connect_duckdb() as con:
             row = con.execute(
-                """
-                SELECT
-                    COUNT(*)::BIGINT AS total_rows,
-                    COALESCE(SUM(CASE WHEN is_feasible THEN 1 ELSE 0 END), 0)::BIGINT
-                        AS feasible_rows,
-                    COALESCE(SUM(CASE WHEN NOT is_feasible THEN 1 ELSE 0 END), 0)::BIGINT
-                        AS rejected_rows,
-                    COUNT(DISTINCT schedule_id)::BIGINT AS unique_schedule_ids
-                FROM schedules
-                """
+                "SELECT COUNT(*)::BIGINT, "
+                "COALESCE(SUM(CASE WHEN is_feasible THEN 1 ELSE 0 END), 0)::BIGINT, "
+                "COALESCE(SUM(CASE WHEN NOT is_feasible THEN 1 ELSE 0 END), 0)::BIGINT, "
+                "COUNT(DISTINCT schedule_id)::BIGINT FROM schedules"
             ).fetchone()
         assert row is not None
         return {
-            "total_rows": int(row[0]),
-            "feasible_rows": int(row[1]),
-            "rejected_rows": int(row[2]),
-            "unique_schedule_ids": int(row[3]),
+            "total_rows": int(row[0]), "feasible_rows": int(row[1]),
+            "rejected_rows": int(row[2]), "unique_schedule_ids": int(row[3]),
         }
 
     def describe_schema(self) -> list[tuple[str, str]]:

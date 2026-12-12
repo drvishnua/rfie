@@ -302,6 +302,8 @@ def evaluate_tier1_to_vault(
             peak_rss_mb = max(peak_rss_mb, float(proc.memory_info().rss) / (1024.0**2))
 
         vault_summary = vault.query_summary()
+        vault_committed_manifest = vault.export_committed_manifest()
+        vault_run_id = vault._run_id
         peak_rss_mb = max(peak_rss_mb, float(proc.memory_info().rss) / (1024.0**2))
 
     elapsed_sec = time.perf_counter() - t_eval0
@@ -333,6 +335,8 @@ def evaluate_tier1_to_vault(
         ),
         "pareto_seeds_count": n_seeds,
         "vault_summary": vault_summary,
+        "vault_run_id": vault_run_id,
+        "vault_committed_manifest": vault_committed_manifest,
         "configs": pareto_summary,
         "tb_mod_keys": list(tb_mod.keys()),
     }

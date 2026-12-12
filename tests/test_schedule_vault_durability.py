@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -77,3 +78,38 @@ def test_reopen_vault_preserves_prior_chunks_and_unions_rows(tmp_path: Path) -> 
     assert files_after_run1[0] in files_after_run2
     assert summary["total_rows"] == 9
     assert summary["unique_schedule_ids"] == 9
+
+
+def test_partial_rename_failure_across_partitions_is_invisible_on_reopen(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """If 2nd partition os.replace fails, partial chunk is invisible and retry commits all."""
+    vdir = tmp_path / "vault_partial_tx"
+    vault = ScheduleVault(vdir, flush_every=100)
+    vault.append(_make_record(0, site="1A_HNSCC_Pure"))
+    vault.append(_make_record(1, site="1B_HNSCC_Hybrid"))
+    assert vault.buffered_rows == 2
+
+    real_replace = os.replace
+    calls = {"n": 0}
+
+    def _fail_second_replace(src: Any, dst: Any) -> None:
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise OSError("Simulated mid-transaction rename failure")
+        real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", _fail_second_replace)
+    with pytest.raises(OSError, match="Simulated mid-transaction rename failure"):
+        vault.flush()
+
+    assert vault.buffered_rows == 2
+    reopened = ScheduleVault(vdir, flush_every=100)
+    assert reopened.query_summary()["total_rows"] == 0
+    reopened.close()
+
+    monkeypatch.setattr(os, "replace", real_replace)
+    assert vault.flush() == 2
+    assert vault.buffered_rows == 0
+    assert vault.query_summary()["total_rows"] == 2
+    vault.close()

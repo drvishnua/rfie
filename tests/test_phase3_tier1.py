@@ -44,6 +44,45 @@ def test_step1b_log10_nsurv_tiebreak_and_hnscc_pt139_feasibility(tmp_path: Path)
     _invoke_isolated(f"step1b:{tmp_path}")
 
 
+def test_primary_champion_strictly_le_8gy_when_exploratory_higher(tmp_path: Path) -> None:
+    """Primary champion must stay <= 8.0 Gy/fx even when an exploratory schedule has higher P+."""
+    import numpy as np
+
+    from rfie.search.pareto_utils import build_pareto_summary_and_seeds
+
+    cfgs = ("3_PROSTATE",)
+    summary, _ = build_pareto_summary_and_seeds(
+        configs=cfgs,
+        n_active=np.array([10, 5], dtype=np.int32),
+        ott_days=np.array([12.0, 5.0], dtype=np.float64),
+        max_dose_gy=np.array([7.5, 12.0], dtype=np.float64),
+        is_primary=np.array([True, False], dtype=bool),
+        sched_ids_all=["prim_id", "exp_id"],
+        base_json_all=[{"d": [7.5] * 10}, {"d": [12.0] * 5}],
+        res_tcp={"3_PROSTATE": np.array([0.60, 0.92])},
+        res_log10_n={"3_PROSTATE": np.array([-0.2, -1.1])},
+        res_pplus={"3_PROSTATE": np.array([0.50, 0.85])},
+        res_maxntcp={"3_PROSTATE": np.array([0.10, 0.08])},
+        res_oars={"3_PROSTATE": np.array([[0.10, 0.05, 0.02], [0.08, 0.04, 0.01]])},
+        res_feas={"3_PROSTATE": np.array([True, True])},
+        hnscc_feas_frac78={},
+        hnscc_feas_all78={},
+        hnscc_feas_cmean={},
+        hnscc_feas_pt139={},
+        hnscc_feas_frac47={},
+        hnscc_pplus_n47={},
+        stratum_feas_counts={"3_PROSTATE": {"Moderate_Sparing": 2}},
+        seeds_out_path=tmp_path / "seeds.parquet",
+    )
+    c3 = summary["3_PROSTATE"]
+    assert c3["top_p_plus_champion"]["domain"] == "primary_le_8Gy"
+    assert c3["top_p_plus_champion"]["max_dose_gy"] <= 8.0
+    assert c3["top_p_plus_champion"]["schedule_id"] == "prim_id"
+    assert c3["top_exploratory_champion"]["domain"] == "exploratory_gt_8Gy"
+    assert c3["top_exploratory_champion"]["max_dose_gy"] == 12.0
+    assert c3["top_exploratory_champion"]["schedule_id"] == "exp_id"
+
+
 def _run_isolated(arg: str) -> None:
     if arg == "tier1_counts":
         from rfie.search.tier1_lattice import (
