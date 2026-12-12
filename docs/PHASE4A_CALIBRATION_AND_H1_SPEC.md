@@ -2,7 +2,7 @@
 
 - **Protocol:** RFIE v3.4.9a
 - **Machine-Readable Lock:** [`results/phase4/phase4a_input_lock.json`](../results/phase4/phase4a_input_lock.json)
-- **MCMC Sampler Engine:** `rfie_torch_adaptive_hmc_v1 (torch==2.14.1+cu126, scipy==1.18.1)` (`pyro-ppl`, `numpyro`, and `arviz` are absent in Python 3.14; self-contained Laplace-initialized Adaptive HMC implemented in `src/rfie/calibration/bayesian_models.py`).
+- **MCMC Sampler Engine:** `rfie_torch_adaptive_hmc_v2 (torch==2.14.1+cu126, scipy==1.18.1)` (`pyro-ppl`, `numpyro`, and `arviz` are absent in Python 3.14; self-contained dense-Laplace-preconditioned Adaptive HMC implemented in `src/rfie/calibration/hmc_sampler.py`).
 
 ## 1. Locked Inputs (Runtime Loader Aborts on Mismatch)
 
@@ -17,15 +17,16 @@
 ## 2. Deterministic Candidate Pool Construction (Pre-Set-A)
 
 - Per configuration (`1A_HNSCC_Pure`, `1B_HNSCC_Hybrid`, `2A_NSCLC_Belderbos_RT`, `2B_NSCLC_Huang_CRT` per stratum, `3_PROSTATE`, `4_GBM`):
-  - Primary H1b/H1a pool = deduplicated union (by `schedule_id`) of feasible **`primary_le_8Gy`** (`max(d_i) <= 8.0 Gy`) elites from Tier 1 Pareto seeds + Tier 2 NSGA-III fronts + Tier 2 MAP-Elites elites, deterministically ranked pre-Set-A by `(-p_plus_indep, log10_n_surv, schedule_id)` and capped at `256` candidates per config.
+  - Primary H1b/H1a pool = deduplicated union (by `schedule_id`) of feasible **`primary_le_8Gy`** (`max(d_i) <= 8.0 Gy`) elites from Tier 1 Pareto seeds + Tier 2 NSGA-III fronts, deterministically ranked pre-Set-A by `(-p_plus_indep, log10_n_surv, schedule_id)`: up to `128` top `tau_O`-feasible elites PLUS up to `128` top strictly non-worsening elites (`all MLE NTCP_O <= min(tau_O, NTCP_O(S_std) + 1e-6)` and `OTT <= OTT_std`), deduplicated to `<= 256` per config.
   - `exploratory_gt_8Gy` (`> 8.0 Gy/fx`) is archived strictly separately and never mixed into primary H1b/H1a.
   - HNSCC `1A`/`1B` primary H1b/H1a runs on matched `N = 31` (`OSF_Deviation_002`); `N = 47` is reported strictly separately.
 
 ## 3. Set A / Set B & H1b / H1a Statistical Rules
 
-- **Independent Posterior Draws:** Set A (`seed=4201`, `>= 1,000` ESS, `R-hat <= 1.01`) locks candidate(s); Set B (`seed=4202`, `>= 1,000` ESS, auto-expanded to `2,000` if any derived decision indicator `MCSE > 0.010`) performs single-shot confirmatory evaluation. Both are independent draws from the same fitted posterior (not external clinical validation).
-- **H1b:** Lock single `S*_champ` (`d_i <= 8.0 Gy`) on Set A maximizing `E_SetA[P+_indep]` subject to `tau_O` feasibility and `E_SetA[TCP_EoT] >= E_SetA[TCP_EoT(S_std)] - 0.02`. Empty Set A emits `NO_FEASIBLE_CANDIDATE_FOUND` -> `NOT_CONFIRMED`. Confirmed on Set B iff `P_SetB(Delta_P+_indep > +0.005 AND all NTCP_O <= min(tau_O, NTCP_O(S_std) + 1e-6) AND OTT <= OTT_std | data) > 0.95` with `MCSE <= 0.010` (`1A, 1B, 2A, 2B [per stratum], 3`; `4_GBM` strictly Exploratory).
-- **H1a:** Lock up to `K_cand = 5` Set-A feasible candidates (always including `S*_champ`, deduplicated to `K_eff <= 5`). Strict multi-objective dominance `D_j`: `Delta_TCP_EoT > +0.005`, `NTCP_O <= min(tau_O, NTCP_O(S_std) + 1e-6)` on all OARs (with `< -0.005` on `>= 1` OAR or non-worsening within `1e-6` on all), and `Delta_OTT <= 0`. Confirmed iff `P_SetB(Union_{j=1..K_eff} D_j | data) > 0.95` with `MCSE <= 0.010`; report every individual `P_SetB(D_j)`.
+- **Independent Posterior Draws:** Set A (`seed=4201`, `>= 1,000` ESS, `R-hat <= 1.01`) locks candidate(s); Set B (`seed=4202`, `>= 1,000` ESS, auto-expanded to `2,000` if any derived decision indicator `MCSE > 0.010`) performs single-shot confirmatory evaluation. `phase4a_pass` hard-fails if `split_rhat_max > 1.01`, `ess_min < 1,000`, or any Set B `MCSE > 0.010`. Both are independent draws from the same fitted posterior (not external clinical validation).
+- **H1b:** Lock single `S*_champ` (`d_i <= 8.0 Gy`) on Set A maximizing `E_SetA[P+_indep]` subject to `tau_O` feasibility and `E_SetA[TCP_EoT] >= E_SetA[TCP_EoT(S_std)] - 0.02`. Empty Set A emits `NO_FEASIBLE_CANDIDATE_FOUND` -> `NOT_CONFIRMED`. Confirmed on Set B iff `P_SetB(Delta_P+_indep > +0.005 AND all NTCP_O <= min(tau_O, NTCP_O(S_std) + 1e-6) AND OTT <= OTT_std | data) > 0.95` with `MCSE <= 0.010` (`1A, 1B, 2A, 2B [per stratum], 3`; `4_GBM` strictly Exploratory). Secondary diagnostic `p_h1b_tau_only` (`NTCP_O <= tau_O` without non-worsening) is also logged without overriding H1b.
+- **H1a:** Lock up to `K_cand = 5` Set-A feasible candidates: Slot 1 = `S*_champ`, Slots 2–5 = top `4` distinct Set-A candidates maximizing `P_SetA(D_j)` (ties broken by `E_SetA[Delta_P+_indep]`, then `schedule_id`). Strict multi-objective dominance `D_j`: `Delta_TCP_EoT > +0.005`, `NTCP_O <= min(tau_O, NTCP_O(S_std) + 1e-6)` on all OARs (with `< -0.005` on `>= 1` OAR or non-worsening within `1e-6` on all), and `Delta_OTT <= 0`. Confirmed iff `P_SetB(Union_{j=1..K_eff} D_j | data) > 0.95` with `MCSE <= 0.010`; report every individual `P_SetB(D_j)`.
+- **Level 1 Outer NTCP Sensitivity Overlay:** Evaluated for every locked H1b champion and best H1a candidate across all 6 configs using `src/rfie/stats/copula.py` (`16`-row `6+1+9` registry, `1,000` outer draws, tagged `PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR`), saved to `results/phase4/phase4a_level1_ntcp_sensitivity.json`.
 
 ## 4. Six Non-Crossed Operating-Point Scenarios
 

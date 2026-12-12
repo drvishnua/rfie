@@ -1,20 +1,15 @@
-"""GPU-accelerated posterior schedule evaluator & locked Phase 3 candidate pool loader."""
+"""GPU-accelerated posterior schedule evaluator."""
 
 from __future__ import annotations
 
-import hashlib
-import json
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pyarrow.parquet as pq
 import torch
 from torch import Tensor
 
-from rfie.calibration.calibration_data import load_phase4a_input_lock
-from rfie.config import REPO_ROOT
+from rfie.calibration.candidate_pool import CandidateSchedule, load_locked_candidate_pools
 from rfie.physics.ntcp_cuda import (
     OarModelSpec,
     eval_christianen_logistic_cuda,
@@ -29,12 +24,15 @@ from rfie.physics.tumor_ode_cuda import load_site_kinetics_dict
 from rfie.physics.tumor_ode_posterior_cuda import simulate_tumor_ode_batched_params_cuda
 from rfie.search.arm0_and_lens2 import _OPENKBP_OARS, OpenKbpHnsccCohort
 from rfie.search.tier2_eval import _TIER_B_MAP
-from rfie.search.tier2_init import (
-    ScheduleGenome,
-    genome_from_lists,
-    pack_genomes_padded,
-    standard_clinical_genome,
-)
+from rfie.search.tier2_init import ScheduleGenome, pack_genomes_padded, standard_clinical_genome
+
+__all__ = [
+    "CandidateSchedule",
+    "PosteriorEvalMatrix",
+    "evaluate_candidates_posterior_cuda",
+    "evaluate_oar_and_ott_once",
+    "load_locked_candidate_pools",
+]
 
 _HNSCC_IDX_CACHE: dict[tuple[int, str], tuple[Tensor, Tensor]] = {}
 
@@ -75,19 +73,6 @@ def _get_hnscc_n31_n47_indices(
 
 
 @dataclass(frozen=True)
-class CandidateSchedule:
-    """Locked Phase 3 candidate schedule entry."""
-
-    schedule_id: str
-    site_config: str
-    domain: str
-    genome: ScheduleGenome
-    source_tag: str
-    pre_set_a_p_plus: float
-    pre_set_a_log10_n: float
-
-
-@dataclass(frozen=True)
 class PosteriorEvalMatrix:
     """Evaluated [N_cand, N_draws] TCP/P+ and [N_cand] OAR/OTT metrics for one config."""
 
@@ -99,69 +84,6 @@ class PosteriorEvalMatrix:
     oar_ntcps: dict[str, np.ndarray]  # oar_id -> [N_cand] (matched N=31 mean for HNSCC)
     is_feasible: np.ndarray    # [N_cand] bool
     n47_p_plus_mean: np.ndarray | None = None  # [N_cand, N_draws] for HNSCC
-
-
-def load_locked_candidate_pools(
-    lock_path: Path | None = None,
-) -> tuple[dict[str, Any], dict[str, list[CandidateSchedule]], dict[str, int]]:
-    """Verify Phase 3 artifacts against phase4a_input_lock.json & build pre-Set-A pools."""
-    lock = load_phase4a_input_lock(lock_path)
-    p3 = lock["phase3_inputs"]
-    for k in ("tier1_pareto_seeds_parquet", "tier2_nsga3_pareto_fronts_parquet",
-              "tier2_map_elites_summary_json"):
-        p = REPO_ROOT / str(p3[k]["relpath"])
-        if not p.is_file():
-            raise RuntimeError(f"Missing Phase 3 input: {p}")
-        raw_b = p.read_bytes()
-        if p.suffix == ".json":
-            raw_b = raw_b.replace(b"\r\n", b"\n")
-        sha = hashlib.sha256(raw_b).hexdigest()
-        if sha != str(p3[k]["sha256"]):
-            raise RuntimeError(f"Phase 3 SHA-256 mismatch for {k}: {sha} != {p3[k]['sha256']}")
-
-    t1 = pq.read_table(REPO_ROOT / str(p3["tier1_pareto_seeds_parquet"]["relpath"]))
-    t2 = pq.read_table(REPO_ROOT / str(p3["tier2_nsga3_pareto_fronts_parquet"]["relpath"]))
-    if int(t1.num_rows) != int(p3["tier1_pareto_seeds_parquet"]["row_count"]):
-        raise RuntimeError("Tier 1 seed row count mismatch")
-    if int(t2.num_rows) != int(p3["tier2_nsga3_pareto_fronts_parquet"]["row_count"]):
-        raise RuntimeError("Tier 2 Pareto row count mismatch")
-
-    by_cfg_pri: dict[str, dict[str, CandidateSchedule]] = {c: {} for c in CONFIG_SITE_MAP}
-    exp_counts: dict[str, int] = {c: 0 for c in CONFIG_SITE_MAP}
-
-    for tag, tbl in (("tier1", t1), ("tier2_nsga3", t2)):
-        cols = {c: tbl.column(c).to_pylist() for c in (
-            "schedule_id", "site_config", "domain", "p_plus_indep", "log10_n_surv", "payload_json"
-        )}
-        for i in range(int(tbl.num_rows)):
-            cid = str(cols["site_config"][i])
-            dom = str(cols["domain"][i])
-            if dom != "primary_le_8Gy":
-                exp_counts[cid] = exp_counts.get(cid, 0) + 1
-                continue
-            sid = str(cols["schedule_id"][i])
-            pl = json.loads(str(cols["payload_json"][i]))
-            g = genome_from_lists(pl["d"], pl["t"], pl["dr"])
-            if float(np.max(g.doses)) > 8.0 + 1e-9:
-                continue
-            cand = CandidateSchedule(
-                schedule_id=sid, site_config=cid, domain=dom, genome=g, source_tag=tag,
-                pre_set_a_p_plus=float(cols["p_plus_indep"][i]),
-                pre_set_a_log10_n=float(cols["log10_n_surv"][i]),
-            )
-            cur = by_cfg_pri[cid].get(sid)
-            if cur is None or cand.pre_set_a_p_plus > cur.pre_set_a_p_plus:
-                by_cfg_pri[cid][sid] = cand
-
-    max_pool = int(lock["candidate_pool_rule"]["max_pool_per_config"])
-    pools: dict[str, list[CandidateSchedule]] = {}
-    for cid, d_map in by_cfg_pri.items():
-        ranked = sorted(
-            d_map.values(),
-            key=lambda c: (-c.pre_set_a_p_plus, c.pre_set_a_log10_n, c.schedule_id),
-        )
-        pools[cid] = ranked[:max_pool]
-    return lock, pools, exp_counts
 
 
 @torch.inference_mode()

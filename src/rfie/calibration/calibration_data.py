@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -57,7 +58,13 @@ def assert_single_domain_records(records: list[CalibrationRecord], expected: str
         )
 
 
-def _extract_year(raw_meta_json: str) -> int | None:
+_PIDE_YR_RE = re.compile(r":[^:]*?(\d{2})[a-z]?$")
+_DOI_YR_RE = re.compile(r"(?:^|[^0-9])(19[5-9]\d|20[0-2]\d)(?:[^0-9]|$)")
+
+
+def _extract_year(
+    raw_meta_json: str, source_registry: str = "", source_doi_or_id: str = ""
+) -> int | None:
     try:
         meta = json.loads(raw_meta_json)
         for k in ("year", "Year", "pub_year", "publication_year"):
@@ -67,6 +74,16 @@ def _extract_year(raw_meta_json: str) -> int | None:
                     return y
     except Exception:
         pass
+    sid = source_doi_or_id.strip()
+    if source_registry == "pide":
+        m = _PIDE_YR_RE.search(sid)
+        if m:
+            yy = int(m.group(1))
+            return (1900 + yy) if yy >= 50 else (2000 + yy)
+    elif source_registry == "storedb_hrs_irr" and not sid.lower().startswith("pmid:"):
+        m = _DOI_YR_RE.search(sid)
+        if m:
+            return int(m.group(1))
     return None
 
 
@@ -117,7 +134,11 @@ def load_in_vitro_calibration_records(
                 float(cols["surviving_fraction"][i])
                 if cols["surviving_fraction"][i] is not None else None
             ),
-            pub_year=_extract_year(str(cols["raw_metadata_json"][i])),
+            pub_year=_extract_year(
+                str(cols["raw_metadata_json"][i]),
+                str(cols["source_registry"][i]),
+                str(cols["source_doi_or_id"][i]),
+            ),
             strict_photon_confirmed=spc,
         ))
     assert_single_domain_records(recs, "in_vitro")
@@ -131,22 +152,39 @@ def protocol_a_chronological_splits(
     n = len(records)
     years = np.array([r.pub_year if r.pub_year is not None else -1 for r in records], dtype=int)
     known = years > 0
-    if int(known.sum()) >= max(20, n // 4):
-        order = np.argsort(np.where(known, years, 1900), kind="mergesort")
+    n_known = int(known.sum())
+    if n_known >= 20:
+        dated = np.where(known)[0]
+        order = dated[np.argsort(years[dated], kind="mergesort")]
     else:
         order = np.arange(n, dtype=int)
-    edges = np.linspace(0, n, n_splits + 2, dtype=int)
+    m_ord = int(order.size)
+    edges = np.linspace(0, m_ord, n_splits + 2, dtype=int)
     splits: list[tuple[np.ndarray, np.ndarray]] = []
+    cutoffs: list[dict[str, int]] = []
     for k in range(1, n_splits + 1):
         tr = order[: int(edges[k])]
         va = order[int(edges[k]) : int(edges[k + 1])]
         if tr.size > 0 and va.size > 0:
             splits.append((tr, va))
+            if n_known >= 20:
+                cutoffs.append({
+                    "split": len(splits),
+                    "train_max_year": int(np.max(years[tr])),
+                    "val_min_year": int(np.min(years[va])),
+                    "val_max_year": int(np.max(years[va])),
+                    "n_train": int(tr.size),
+                    "n_val": int(va.size),
+                })
     return splits, {
         "protocol": "Protocol_A_Chronological",
-        "n_records": n,
-        "records_with_pub_year": int(known.sum()),
+        "n_records_total": n,
+        "records_with_pub_year": n_known,
+        "records_excluded_no_pub_year": n - n_known,
+        "year_min": int(np.min(years[known])) if n_known > 0 else None,
+        "year_max": int(np.max(years[known])) if n_known > 0 else None,
         "n_splits": len(splits),
+        "split_cutoff_years": cutoffs,
     }
 
 

@@ -20,6 +20,23 @@ from rfie.search.arm0_and_lens2 import OpenKbpHnsccCohort
 from rfie.search.tier2_init import standard_clinical_genome
 
 
+def _schedule_summary_attrs(
+    cand: CandidateSchedule, mat: Any, idx: int, std_idx: int
+) -> dict[str, Any]:
+    g = cand.genome
+    max_oar = max(float(v[idx]) for v in mat.oar_ntcps.values()) if mat.oar_ntcps else 0.0
+    std_oar = max(float(v[std_idx]) for v in mat.oar_ntcps.values()) if mat.oar_ntcps else 0.0
+    return {
+        "schedule_id": cand.schedule_id,
+        "n_active": int(g.n_active),
+        "max_dose_gy": round(float(np.max(g.doses)), 4),
+        "total_dose_gy": round(float(np.sum(g.doses)), 4),
+        "ott_days": round(float(mat.ott_days[idx]), 4),
+        "max_oar_ntcp": round(max_oar, 6),
+        "s_std_max_oar_ntcp": round(std_oar, 6),
+    }
+
+
 def _h1_indicators(
     cand_idx: int,
     mat: Any,
@@ -27,28 +44,32 @@ def _h1_indicators(
     tau_by_oar: dict[str, float],
     *,
     non_worsen_tol: float = 1e-6,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Compute per-draw binary H1b and H1a dominance indicators for one candidate."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Compute per-draw binary H1b, H1b-tau-only diagnostic, and H1a dominance indicators."""
     ott_ok = float(mat.ott_days[cand_idx]) <= float(mat.ott_days[std_idx]) + non_worsen_tol
     oar_ok = bool(mat.is_feasible[cand_idx])
+    tau_only_ok = oar_ok and ott_ok
     strict_improve_oar = False
     for oid, tau_o in tau_by_oar.items():
         c_val = float(mat.oar_ntcps[oid][cand_idx])
         s_val = float(mat.oar_ntcps[oid][std_idx])
+        if c_val > tau_o:
+            tau_only_ok = False
         if c_val > min(tau_o, s_val + non_worsen_tol):
             oar_ok = False
         if c_val < s_val - 0.005:
             strict_improve_oar = True
 
+    d_pplus = mat.p_plus_indep[cand_idx] - mat.p_plus_indep[std_idx]
+    h1b_tau_only = (d_pplus > 0.005) if tau_only_ok else np.zeros(mat.tcp_eot.shape[1], dtype=bool)
     if not (ott_ok and oar_ok):
         z = np.zeros(mat.tcp_eot.shape[1], dtype=bool)
-        return z, z
+        return z, h1b_tau_only, z
 
-    d_pplus = mat.p_plus_indep[cand_idx] - mat.p_plus_indep[std_idx]
     d_tcp = mat.tcp_eot[cand_idx] - mat.tcp_eot[std_idx]
     h1b = d_pplus > 0.005
     h1a = (d_tcp > 0.005) & (strict_improve_oar or oar_ok)
-    return h1b, h1a
+    return h1b, h1b_tau_only, h1a
 
 
 def lock_set_a_candidates(
@@ -92,14 +113,27 @@ def lock_set_a_candidates(
         key=lambda i: (-float(np.mean(mat_a.p_plus_indep[i])), all_cands[i].schedule_id),
     )
     h1b_champ = all_cands[ranked[0]]
-    # Deduplicate up to k_cand_max Set-A candidates, always including S*_champ first.
-    h1a_cands: list[CandidateSchedule] = []
-    seen_ids: set[str] = set()
-    for i in ranked:
-        c = all_cands[i]
-        if c.schedule_id not in seen_ids:
+    champ_attrs = _schedule_summary_attrs(h1b_champ, mat_a, ranked[0], 0)
+
+    # H1a (Set A ONLY): Slot 1 = S*_champ; Slots 2..5 = top 4 maximizing P_SetA(D_j).
+    site_id = CONFIG_SITE_MAP[config_id]
+    specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
+    tau_map = {oid: specs[(site_id, oid)].tau for oid in mat_a.oar_ntcps}
+    h1a_scored: list[tuple[float, float, str, CandidateSchedule]] = []
+    for i in elig_idx:
+        if all_cands[i].schedule_id == h1b_champ.schedule_id:
+            continue
+        _, _, dj_a = _h1_indicators(i, mat_a, 0, tau_map)
+        e_dpp = float(np.mean(mat_a.p_plus_indep[i] - mat_a.p_plus_indep[0]))
+        h1a_scored.append((float(np.mean(dj_a)), e_dpp, all_cands[i].schedule_id, all_cands[i]))
+    h1a_scored.sort(key=lambda x: (-x[0], -x[1], x[2]))
+
+    h1a_cands: list[CandidateSchedule] = [h1b_champ]
+    seen_ids: set[str] = {h1b_champ.schedule_id}
+    for _, _, sid, c in h1a_scored:
+        if sid not in seen_ids:
             h1a_cands.append(c)
-            seen_ids.add(c.schedule_id)
+            seen_ids.add(sid)
         if len(h1a_cands) >= k_cand_max:
             break
 
@@ -108,6 +142,7 @@ def lock_set_a_candidates(
         "e_setA_tcp_std": round(e_tcp_std, 6),
         "e_setA_pplus_std": round(float(np.mean(mat_a.p_plus_indep[0])), 6),
         "e_setA_pplus_champ": round(float(np.mean(mat_a.p_plus_indep[ranked[0]])), 6),
+        "champion_schedule": champ_attrs,
         "s_std": std_cand, "h1b_champion": h1b_champ, "h1a_candidates": h1a_cands,
     }
 
@@ -148,14 +183,16 @@ def evaluate_set_b_h1_decisions(
         tau_map = {
             oid: specs[(site_id, oid)].tau for oid in mat_b.oar_ntcps
         }
-        h1b_vec, _ = _h1_indicators(1, mat_b, 0, tau_map)
+        h1b_vec, h1b_tau_vec, _ = _h1_indicators(1, mat_b, 0, tau_map)
         p_h1b = float(np.mean(h1b_vec))
         mcse_h1b = compute_binary_mcse(h1b_vec)
+        p_h1b_tau = float(np.mean(h1b_tau_vec))
+        mcse_h1b_tau = compute_binary_mcse(h1b_tau_vec)
 
         ind_h1a_probs: list[dict[str, Any]] = []
         union_vec = np.zeros(n_use, dtype=bool)
         for j in range(1, len(cands)):
-            _, dj = _h1_indicators(j, mat_b, 0, tau_map)
+            _, _, dj = _h1_indicators(j, mat_b, 0, tau_map)
             union_vec |= dj
             ind_h1a_probs.append({
                 "schedule_id": cands[j].schedule_id,
@@ -176,8 +213,11 @@ def evaluate_set_b_h1_decisions(
         "role": "EXPLORATORY_ONLY" if is_gbm else "CONFIRMATORY",
         "n_setB_draws_used": n_use,
         "h1b_champion_id": locked_a["h1b_champion"].schedule_id,
+        "champion_schedule": locked_a.get("champion_schedule"),
         "p_setB_h1b": round(p_h1b, 6), "mcse_h1b": round(mcse_h1b, 6),
         "h1b_confirmed": h1b_ok,
+        "secondary_p_h1b_tau_only": round(p_h1b_tau, 6),
+        "secondary_mcse_h1b_tau_only": round(mcse_h1b_tau, 6),
         "h1a_k_eff": len(cands) - 1,
         "p_setB_h1a_union": round(p_h1a_union, 6), "mcse_h1a_union": round(mcse_h1a, 6),
         "h1a_confirmed": h1a_ok,

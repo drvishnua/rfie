@@ -10,11 +10,13 @@ import pytest
 import torch
 
 from rfie.calibration.bayesian_models import (
+    check_convergence_gates,
     compute_binary_mcse,
     optimize_stacking_weights,
 )
 from rfie.calibration.calibration_data import (
     CalibrationRecord,
+    _extract_year,
     assert_single_domain_records,
     protocol_c_grouped_folds,
 )
@@ -138,3 +140,27 @@ def test_phase4a_smoke_cli() -> None:
         capture_output=True, text=True, check=False,
     )
     assert proc.returncode == 0, f"Phase 4A smoke failed:\n{proc.stdout}\n{proc.stderr}"
+
+
+def test_convergence_gates_enforce_rhat_ess_mcse() -> None:
+    """check_convergence_gates must fail when R-hat > 1.01, ESS < 1000, or MCSE > 0.010."""
+    good_diag = {
+        "set_a": {"split_rhat_max": 1.005, "ess_min": 1200.0},
+        "set_b": {"split_rhat_max": 1.004, "ess_min": 1400.0},
+    }
+    good_b = {"1A": {"mcse_h1b": 0.005, "mcse_h1a_union": 0.004}}
+    assert check_convergence_gates(good_diag, good_b) is True
+    low_ess = {**good_diag, "set_a": {"split_rhat_max": 1.005, "ess_min": 999.0}}
+    assert check_convergence_gates(low_ess, good_b) is False
+    high_rhat = {**good_diag, "set_b": {"split_rhat_max": 1.015, "ess_min": 1500.0}}
+    assert check_convergence_gates(high_rhat, good_b) is False
+    high_mcse = {"1A": {"mcse_h1b": 0.012, "mcse_h1a_union": 0.004}}
+    assert check_convergence_gates(good_diag, high_mcse) is False
+
+
+def test_protocol_a_year_extraction_pide_storedb_excludes_pmid() -> None:
+    """Parse real PIDE 2-digit and STOREDB DOI 4-digit years while ignoring PMIDs."""
+    assert _extract_year("{}", "pide", "pide_pub:1:chapman77") == 1977
+    assert _extract_year("{}", "pide", "pide_pub:125:mein19") == 2019
+    assert _extract_year("{}", "storedb_hrs_irr", "https://doi.org/10.1016/j.ijrobp.2009.04.088") == 2009  # noqa: E501
+    assert _extract_year("{}", "matsui_2019", "pmid:19745602") is None
