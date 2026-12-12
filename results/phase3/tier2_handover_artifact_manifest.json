@@ -1,0 +1,53 @@
+{
+  "generated_utc": "2026-12-12T16:51:56.409144+00:00",
+  "producing_git_sha": "80afdccd2506ae00da96a739fbe868977af40c0d",
+  "producing_git_tree_sha": "bca0d7de1de4bac7a57405f78770c369a6506495",
+  "source_tree_clean": true,
+  "source_files_sha256": {
+    "scripts/run_phase3_step2_tier2.py": "dac1b30709555e1145fc5676458947c3a9eadaddbe9849a7200c6555d72d9f80",
+    "src/rfie/ledger/__init__.py": "a71e8a1c16068f7b542a5d72bedd77dcc16e952de9ce2e74133c0e06b2e103f0",
+    "src/rfie/ledger/schedule_vault.py": "2fb22a5f7337be1c75e42fdce3ff33ad816b4b0fafb8d0f280bf7f16ce2d73ff",
+    "src/rfie/physics/__init__.py": "cd968633120e7c124e9b9573e65531520aaf4689a49a703ab6da33f8e0378c57",
+    "src/rfie/physics/ntcp_cuda.py": "154e9615ad6ea72fe8ea36e21dac10981eae83bbe181616788ceda2da733d4ba",
+    "src/rfie/physics/objectives_cuda.py": "fa6c25431eaecb83ffbfe3b46292f5ed79b0df16ca00a8d97762d06be57be0e4",
+    "src/rfie/physics/repair_cuda.py": "9ffc09857f694417f70b2c0e2ea6c1aa0f9728d9d63acd8082d39c3c4da2bff8",
+    "src/rfie/physics/survival_cuda.py": "2f6bde7a30387a0efdb779c55337a2d59e2845ad05e485c2a14124de8f334622",
+    "src/rfie/physics/tumor_ode_cuda.py": "86220690fd6380a296ff94ccff87d27e20e4fad413f11c308c52266f5921e494",
+    "src/rfie/physics/tumor_ode_fused_cuda.py": "68593811a14ce9a3310cf7ce983afdb07f9485f3ada79160f6de528d81afa9a8",
+    "src/rfie/physics/windows_cuda.py": "47b77e9caec21bfde85288ca89a52254fcbc21248ab26a4b7ba3ad7987494d20",
+    "src/rfie/search/__init__.py": "647ed5386518df5026ca0e5d572a616b91d139ffcf859130619459b50489b01e",
+    "src/rfie/search/arm0_and_lens2.py": "3a157051a41dee672ab81d6e7c421ddf5d22c9da5e5cf95c66ff09404cb7cafe",
+    "src/rfie/search/lens3_isotcp.py": "74d91ce2b1df430fec4fc7d0b5e5b61a81925dc84fd27e2357e870536fb20fb0",
+    "src/rfie/search/map_elites_and_cvx.py": "40b6078a8f846ac0e0ba8bd378d83a4fb49a8fe92f6860ac6431031ccef42823",
+    "src/rfie/search/nsga3_search.py": "46d276625989f6a89bb63da4fbe13358cff9747b9d591c6eb96b981ebb43bebc",
+    "src/rfie/search/nsga3_utils.py": "22315e52d6327aa876a746df607c8b715abaf6b97d6147f8a7134bb6fd51d0fe",
+    "src/rfie/search/pareto_utils.py": "e85feae5742ef19ef759b7d79b640413135be6871595743a43fc2a0cf723f5a5",
+    "src/rfie/search/tier1_evaluator.py": "d6a7a3ce40ea5c87dea0b97cb74bbf650725e8ebc87394481ee5187b0218a37c",
+    "src/rfie/search/tier1_lattice.py": "4864a0dfe3b09f852a52b0c080511255efbe38968819595083b72e5c8cd93a80",
+    "src/rfie/search/tier2_eval.py": "425c46a4b474498effa3c0c387ebfd0d1260337a07ff7f3ff3716b175c8fa026",
+    "src/rfie/search/tier2_init.py": "bed52b463017e256e7e8391eded2efe18c2eeaba6c561f3dc6fdacd8712cea6c"
+  },
+  "consumed_tier1_seeds_sha256": "d55358fe7681bfe5afd5fad2681cb9b2e0a682f9a24ae788b7e623d2b0902e15",
+  "run_id": "20261212T152636Z_65d6e947",
+  "artifacts": {
+    "tier2_nsga3_pareto_fronts_parquet": {
+      "relpath": "results/phase3/tier2_nsga3_pareto_fronts.parquet",
+      "sha256": "c971771cf2770bb4ea499794dcf7a519cd581248d20aeb76c6d5afe23add9c43",
+      "row_count": 30662
+    },
+    "lens3_dynamic_isotcp_summary_csv": {
+      "relpath": "results/phase3/lens3_dynamic_isotcp_summary.csv",
+      "sha256": "1f1ee8a79f8d72fad4b0ea338db21950fe9bc2036c7593c50f2ca85f2d20820f",
+      "row_count": 60
+    }
+  },
+  "schedule_vault_artifact": {
+    "vault_relpath": "data/vault/phase3_tier2",
+    "total_rows": 11134517,
+    "feasible_rows": 9207833,
+    "rejected_rows": 1926684,
+    "unique_schedule_ids": 11108292,
+    "committed_chunk_count": 223,
+    "vault_merkle_sha256": "e7a4b4cb0c70350c026878b036008f62bd9c18102224b3211ecbb9143827e7a8"
+  }
+}

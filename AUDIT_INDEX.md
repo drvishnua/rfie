@@ -73,3 +73,19 @@ python scripts/verify_checkpoint_audit.py
 - **`results/phase3/tier1_pareto_seeds.parquet` (`57,855` rows):** `d55358fe7681bfe5afd5fad2681cb9b2e0a682f9a24ae788b7e623d2b0902e15`
 - **`data/vault/phase3_tier1` (`1,693,920` rows, `34` committed chunks):** `vault_merkle_sha256 = a50f56dd266ebc75e3c338759ddaf5c28970a66085a24bf0b043a095cba28fe6`
 - **Companion Export Artifacts (outside git):** `../rfie_checkpoint_audit_bundle_v3.zip`, `../rfie_tier1_pareto_seeds_v3.parquet` (exact SHA-256 `d55358fe...`), and `../rfie_tier1_vault_archive_v3.zip`.
+
+---
+
+## 5. Phase 3 Step 2 (`TIER2_CODE_SHA = 80afdcc` -> `TIER2_RESULT_SHA`)
+
+- **Producing Clean-Tree Commit (`TIER2_CODE_SHA`):** `80afdccd2506ae00da96a739fbe868977af40c0d` (`80afdcc`, `source_tree_clean: true`, zero diff against `80afdcc` on `src/`, `manifests/`, `scripts/`)
+- **Consumed Tier 1 Seed Input:** `results/phase3/tier1_pareto_seeds.parquet` (`57,855` rows, SHA-256 `d55358fe7681bfe5afd5fad2681cb9b2e0a682f9a24ae788b7e623d2b0902e15`)
+- **Tracked Step 2 Audit & Result Artifacts (Canonical LF SHA-256):**
+  - [phase3_step2_tier2_audit.json](audits/phase3_step2_tier2_audit.json): `3f29129f910af1e01bdbdaf34bac70fa28bf5c216dc4c0fa65b87feb9575a26f`
+  - [tier2_handover_artifact_manifest.json](results/phase3/tier2_handover_artifact_manifest.json): `1c60efb675363475c6b7d7435823e51f80f3510ed8a9c7b93ca6b45442fe785b`
+  - [tier2_map_elites_summary.json](results/phase3/tier2_map_elites_summary.json): `66188066d905cc4fb59b4ff24a78e2db775bce7fa952c7687cf6f0862b55b13c`
+  - [lens3_dynamic_isotcp_summary.csv](results/phase3/lens3_dynamic_isotcp_summary.csv): `1f1ee8a79f8d72fad4b0ea338db21950fe9bc2036c7593c50f2ca85f2d20820f`
+- **Gitignored Binary & Vault Anchors:**
+  - `results/phase3/tier2_nsga3_pareto_fronts.parquet`: `30,662` rows, SHA-256 `c971771cf2770bb4ea499794dcf7a519cd581248d20aeb76c6d5afe23add9c43`
+  - `data/vault/phase3_tier2`: `11,134,517` total rows (`9,207,833` feasible, `1,926,684` rejected, `11,108,292` unique `schedule_id`s), `vault_merkle_sha256 = e7a4b4cb0c70350c026878b036008f62bd9c18102224b3211ecbb9143827e7a8`
+- **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `5,120.906 s` wall time, `0.347008 GB` peak VRAM, `704.86 MB` peak RSS.
