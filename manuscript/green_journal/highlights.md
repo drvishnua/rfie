@@ -1,0 +1,5 @@
+- Preregistered 6-config radiobiological engine avoids cross-cohort pooling
+- Non-uniform open-loop HNSCC schedules achieve 100% posterior H1a dominance
+- Causal particle-filter MPC passes 4/4 primary safety Holm gates (alpha=0.025)
+- Adaptive MPC improves joint efficacy in HNSCC (+0.0635) and prostate (+0.0985)
+- Honest negative findings: NSCLC CRT esophagitis veto and H1b trade-offs
