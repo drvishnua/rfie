@@ -1,6 +1,8 @@
 {
-  "generated_utc": "2026-12-12T07:14:32.385904+00:00",
-  "git_sha": "443b4cae149631d2baebe5c1145a425bb68be4ac",
+  "generated_utc": "2026-12-12T08:12:24.125909+00:00",
+  "git_sha": "de55a8ce29bc17691bc7bd53c0cd68c9feb39e8f",
+  "git_tree_sha": "4778b514a81d6deb23eabe2b5c0b36c79b52e14c",
+  "source_tree_clean": true,
   "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
   "tier1_lattice": {
     "raw_counts_by_family": {
@@ -638,9 +640,9 @@
     "surface_rows": 108
   },
   "tier1_evaluation": {
-    "elapsed_sec": 312.22,
+    "elapsed_sec": 315.48,
     "peak_vram_gb": 0.873493,
-    "peak_rss_mb": 2693.55,
+    "peak_rss_mb": 2104.09,
     "vault_summary": {
       "total_rows": 1693920,
       "feasible_rows": 537765,
@@ -697,6 +699,27 @@
           "p_plus_indep_n47_mean": 0.223906,
           "benchmark_scope_note": "Descriptive in-cohort Tier 1 benchmark on N=31 S_std-feasible OpenKBP subset (not external validation)"
         },
+        "top_exploratory_champion": {
+          "schedule_id": "334f051a7a54eb4599ef4148160a636d64df44cb446035d5da506bce7266a6f1",
+          "domain": "exploratory_gt_8Gy",
+          "n_active": 4,
+          "ott_days": 9.0013,
+          "max_dose_gy": 11.0,
+          "dose_pattern_gy": [
+            7.0,
+            7.0,
+            9.0,
+            11.0
+          ],
+          "tcp_eot": 0.0,
+          "log10_n_surv": 1.366366,
+          "p_plus_indep": 0.0,
+          "max_oar_ntcp": 0.064627,
+          "feasible_frac_78": 0.410256,
+          "feasible_frac_47": 0.021277,
+          "p_plus_indep_n47_mean": 0.0,
+          "benchmark_scope_note": "Descriptive in-cohort Tier 1 benchmark on N=31 S_std-feasible OpenKBP subset (not external validation)"
+        },
         "strata_feasible_counts": null
       },
       "1B_HNSCC_Hybrid": {
@@ -746,6 +769,27 @@
           "feasible_frac_78": 0.397436,
           "feasible_frac_47": 0.0,
           "p_plus_indep_n47_mean": 0.210393,
+          "benchmark_scope_note": "Descriptive in-cohort Tier 1 benchmark on N=31 S_std-feasible OpenKBP subset (not external validation)"
+        },
+        "top_exploratory_champion": {
+          "schedule_id": "334f051a7a54eb4599ef4148160a636d64df44cb446035d5da506bce7266a6f1",
+          "domain": "exploratory_gt_8Gy",
+          "n_active": 4,
+          "ott_days": 9.0013,
+          "max_dose_gy": 11.0,
+          "dose_pattern_gy": [
+            7.0,
+            7.0,
+            9.0,
+            11.0
+          ],
+          "tcp_eot": 0.0,
+          "log10_n_surv": 1.366366,
+          "p_plus_indep": 0.0,
+          "max_oar_ntcp": 0.064627,
+          "feasible_frac_78": 0.410256,
+          "feasible_frac_47": 0.021277,
+          "p_plus_indep_n47_mean": 0.0,
           "benchmark_scope_note": "Descriptive in-cohort Tier 1 benchmark on N=31 S_std-feasible OpenKBP subset (not external validation)"
         },
         "strata_feasible_counts": null
@@ -799,6 +843,27 @@
           "log10_n_surv": 0.437132,
           "p_plus_indep": 0.051051,
           "max_oar_ntcp": 0.124148,
+          "feasible_frac_78": null,
+          "feasible_frac_47": null,
+          "p_plus_indep_n47_mean": null,
+          "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
+        },
+        "top_exploratory_champion": {
+          "schedule_id": "064167aac09ec31dbc3ce2d3d34fb9e84a3977dbe752b474f0378dd6391c97cf",
+          "domain": "exploratory_gt_8Gy",
+          "n_active": 4,
+          "ott_days": 9.001,
+          "max_dose_gy": 9.0,
+          "dose_pattern_gy": [
+            7.0,
+            9.0,
+            9.0,
+            9.0
+          ],
+          "tcp_eot": 0.0,
+          "log10_n_surv": 2.396784,
+          "p_plus_indep": 0.0,
+          "max_oar_ntcp": 0.05133,
           "feasible_frac_78": null,
           "feasible_frac_47": null,
           "p_plus_indep_n47_mean": null,
@@ -859,6 +924,27 @@
           "p_plus_indep_n47_mean": null,
           "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
         },
+        "top_exploratory_champion": {
+          "schedule_id": "064167aac09ec31dbc3ce2d3d34fb9e84a3977dbe752b474f0378dd6391c97cf",
+          "domain": "exploratory_gt_8Gy",
+          "n_active": 4,
+          "ott_days": 9.001,
+          "max_dose_gy": 9.0,
+          "dose_pattern_gy": [
+            7.0,
+            9.0,
+            9.0,
+            9.0
+          ],
+          "tcp_eot": 0.0,
+          "log10_n_surv": 2.396784,
+          "p_plus_indep": 0.0,
+          "max_oar_ntcp": 0.332938,
+          "feasible_frac_78": null,
+          "feasible_frac_47": null,
+          "p_plus_indep_n47_mean": null,
+          "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
+        },
         "strata_feasible_counts": {
           "High_Sparing": 164481,
           "Moderate_Sparing": 83830,
@@ -903,6 +989,27 @@
           "log10_n_surv": -0.679202,
           "p_plus_indep": 0.693471,
           "max_oar_ntcp": 0.145067,
+          "feasible_frac_78": null,
+          "feasible_frac_47": null,
+          "p_plus_indep_n47_mean": null,
+          "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
+        },
+        "top_exploratory_champion": {
+          "schedule_id": "0d408d96e363b0e8b46632c0196de96807e99ad6f9d6e324b27ae071e761df5e",
+          "domain": "exploratory_gt_8Gy",
+          "n_active": 4,
+          "ott_days": 9.0013,
+          "max_dose_gy": 11.0,
+          "dose_pattern_gy": [
+            9.0,
+            9.0,
+            9.0,
+            11.0
+          ],
+          "tcp_eot": 0.000429,
+          "log10_n_surv": 0.88948,
+          "p_plus_indep": 0.00037,
+          "max_oar_ntcp": 0.139239,
           "feasible_frac_78": null,
           "feasible_frac_47": null,
           "p_plus_indep_n47_mean": null,
@@ -958,6 +1065,27 @@
           "log10_n_surv": 1.267761,
           "p_plus_indep": 0.0,
           "max_oar_ntcp": 0.001083,
+          "feasible_frac_78": null,
+          "feasible_frac_47": null,
+          "p_plus_indep_n47_mean": null,
+          "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
+        },
+        "top_exploratory_champion": {
+          "schedule_id": "76425d499a726157ca121944c0c7c2eda6a3a53c38d952291faf6e2e339b2006",
+          "domain": "exploratory_gt_8Gy",
+          "n_active": 4,
+          "ott_days": 9.0015,
+          "max_dose_gy": 13.0,
+          "dose_pattern_gy": [
+            5.0,
+            7.0,
+            7.0,
+            13.0
+          ],
+          "tcp_eot": 0.0,
+          "log10_n_surv": 2.68013,
+          "p_plus_indep": 0.0,
+          "max_oar_ntcp": 0.000952,
           "feasible_frac_78": null,
           "feasible_frac_47": null,
           "p_plus_indep_n47_mean": null,

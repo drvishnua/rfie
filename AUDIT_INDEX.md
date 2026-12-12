@@ -19,11 +19,13 @@
 | [radiobio_registry_audit.json](audits/radiobio_registry_audit.json) | PIDE (`3,133` strict + `159` unresolved), STOREDB, CLARIFi, Matsui 2019 | `2891429b9a0a71a6cc5f7ad6900b0a2b922b7caaecf7ee2c1c2bb8e814bbd1c3` | `43c6ebc` -> `443b4ca` |
 | [belderbos2005_provenance_audit.json](audits/belderbos2005_provenance_audit.json) | Full-text confirmation: Belderbos (2005) `N=156`, LKB `n=119` (`7x17` bins) | `b29f2299b1c846bb7929d58ffba5575d47603aee4c5558591b57fa4a23430a1d` | `43c6ebc` |
 | [phase2_gate8_gpu_parity.json](audits/phase2_gate8_gpu_parity.json) | Post-Session-A single-owner LKB CUDA vs CPU `float64` parity (`0.3846 GB` VRAM, `0` warnings) | `9ef5b2e4680abb7846619f2f313cea9161c0b4b38f8b2ab47d12adb250784ffd` | `d513eea` -> `66634cb` -> Session B `HEAD` |
-| [phase3_step1_tier1_audit.json](audits/phase3_step1_tier1_audit.json) | Arm 0 baselines (`pt_36` `W_95/5=0.6841`), Lens 2 H2b, `1,693,920`-row vault over restricted finite template benchmark set, exhaustively enumerated within the three predefined families (`282,320` schedules) | `d240d50866f875fb978bb5406e4d903d628bdf6bfeb5dcb371c2fa43545da7dd` | `6e0e61f` -> `af07b2e` -> Session B `HEAD` |
-| [phase3_step1b_remediation_audit.json](audits/phase3_step1b_remediation_audit.json) | `log10(N_surv)` Pareto tie-breaking, matched `N=31` HNSCC rule, & `57,855` Pareto seed export | `53bc6d9760e56df60d017256a969bfdf982a0a9fc64b429efaf4929bfc8d4550` | `af07b2e` -> Session B `HEAD` |
+| [phase3_step1_tier1_audit.json](audits/phase3_step1_tier1_audit.json) | Arm 0 baselines (`pt_36` `W_95/5=0.6841`), Lens 2 H2b, `1,693,920`-row vault over restricted finite template benchmark set, exhaustively enumerated within the three predefined families (`282,320` schedules) | `88ca7fcfdc3be3a90387046e64b65fcf1317a660de914a7d1e0b3d59e41f7ef2` | `de55a8c` (`CODE_SHA`) |
+| [phase3_step1b_remediation_audit.json](audits/phase3_step1b_remediation_audit.json) | `log10(N_surv)` Pareto tie-breaking, primary `<= 8 Gy/fx` champion cap, matched `N=31` HNSCC rule, & `57,855` Pareto seed export | `668230c8b0223eda4b24f7e047155ec1561d6828d200b8a0d9824b1c91975bd9` | `de55a8c` (`CODE_SHA`) |
+| [tier1_handover_artifact_manifest.json](results/phase3/tier1_handover_artifact_manifest.json) | Immutable Tier 1 -> Tier 2 handover manifest (`tier1_pareto_seeds.parquet` SHA-256 + `34`-chunk `ScheduleVault` Merkle root) | `73d59e2f8eb28412d86c8fa53363326c9d193f8da7dc278f62d9afccefa3805e` | `de55a8c` (`CODE_SHA`) |
+| [OSF_Deviation_002_HNSCC_Matched_N31.md](audits/OSF_Deviation_002_HNSCC_Matched_N31.md) | Post-reg addendum: matched `N=31` HNSCC cohort-feasibility rule & `pt_36` Arm 0 median | `a2840d1e9ebee3173bce75b3ef9b0ee2d315a1ea6c510998e219c203d3f68d4f` | `HANDOVER_SHA` |
 | [phase3_hnscc_apples_to_apples_addendum.json](audits/phase3_hnscc_apples_to_apples_addendum.json) | `pt_139` larynx finding + matched `N=31` baseline-feasible HNSCC parity | `9fc96a7efa59f9f6a67270629bf2dc7d55aa00e72f862e815d6f1ca668e60527` | `66634cb` |
-| [investigator_signoff_ledger.json](audits/investigator_signoff_ledger.json) | Closed PI sign-off ledger (`APPROVED_AND_SIGNED` + `TIMESTAMPED_ON_OSF`) | `6d65d785dd8e0d7a915db878daabb19931969b9e346557053e2da05d4e7d9de0` | `66634cb` -> Session B `HEAD` |
-| [checkpoint_audit_verification.json](audits/checkpoint_audit_verification.json) | Automated CPU verifier output (`all_checks_pass: true`, `< 0.5s`) | Self-verifying summary | `66634cb` -> Session B `HEAD` |
+| [investigator_signoff_ledger.json](audits/investigator_signoff_ledger.json) | PI sign-off ledger (`Belderbos n=119` signed, `OSF_Deviation_001` timestamped, `OSF_Deviation_002` signed pending OSF upload) | Updated at `HANDOVER_SHA` | `HANDOVER_SHA` |
+| [checkpoint_audit_verification.json](audits/checkpoint_audit_verification.json) | Automated CPU verifier output (`all_checks_pass: true`, `< 0.5s`) | Self-verifying summary | `HANDOVER_SHA` |
 
 > **CRLF vs. LF Manifest Reconciliation:** Five of six manifests in `manifests/` are byte-identical (after `\r\n -> \n` canonical LF normalization) to `preregistration_lock/manifests/`:
 > - `clinical_ntcp_registry.csv`: `02bfdda024d17ebf14f7e9b9867daf86f337b102f44acf4a13a4abdda8c55d96` (LF)
@@ -60,3 +62,13 @@ python scripts/verify_checkpoint_audit.py
    - Arm 0 `w95_5_median_case` is **`pt_36`** (`W_95/5 = 0.6841`, `parotid_contralateral`-limited), while `pt_139` (`larynx NTCP = 0.90976 > 0.25`) is preserved under `legacy_parotid_median_pt139_infeasible_s_std`.
    - On the matched **`N = 31`** `S_std`-feasible OpenKBP subset (`78,274` feasible schedules), the Tier 1 champion (`[2.0, 3.0, 3.0, 3.0, 4.0] x 4 = 60.0 Gy / 20 fx`, `OTT = 25.0005 d`) achieves `P+_indep = 0.742591` (`1A`) / `0.697775` (`1B`) vs. `S_std`'s `0.438355` (`1A`) / `0.39415` (`1B`).
    - Separately on the **`N = 47`** `S_std`-infeasible subset, the same champion yields `P+_indep_n47_mean = 0.223906` (`1A`) / `0.210393` (`1B`).
+
+---
+
+## 4. Two-Commit Tier 1 -> Tier 2 Handover Provenance & Companion Artifacts
+
+- **Producing Clean-Tree Commit (`CODE_SHA`):** `de55a8ce29bc17691bc7bd53c0cd68c9feb39e8f` (`de55a8c`, `source_tree_clean: true`)
+- **Handover Bundle Commit (`HANDOVER_SHA`):** Zero code/manifest/script diffs relative to `CODE_SHA` (`git diff --name-only de55a8c HEAD -- src/ manifests/ scripts/` is empty)
+- **`results/phase3/tier1_pareto_seeds.parquet` (`57,855` rows):** `d55358fe7681bfe5afd5fad2681cb9b2e0a682f9a24ae788b7e623d2b0902e15`
+- **`data/vault/phase3_tier1` (`1,693,920` rows, `34` committed chunks):** `vault_merkle_sha256 = a50f56dd266ebc75e3c338759ddaf5c28970a66085a24bf0b043a095cba28fe6`
+- **Companion Export Artifacts (outside git):** `../rfie_checkpoint_audit_bundle_v3.zip`, `../rfie_tier1_pareto_seeds_v3.parquet` (exact SHA-256 `d55358fe...`), and `../rfie_tier1_vault_archive_v3.zip`.

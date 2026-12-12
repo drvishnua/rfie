@@ -1,0 +1,2056 @@
+{
+  "generated_utc": "2026-12-12T08:12:24.125909+00:00",
+  "producing_git_sha": "de55a8ce29bc17691bc7bd53c0cd68c9feb39e8f",
+  "producing_git_tree_sha": "4778b514a81d6deb23eabe2b5c0b36c79b52e14c",
+  "source_tree_clean": true,
+  "source_files_sha256": {
+    "scripts/run_phase3_step1_tier1.py": "29e54555588e048e5a428da7e437be586657b590f4f71a60786455718f1a4b61",
+    "src/rfie/ledger/__init__.py": "a71e8a1c16068f7b542a5d72bedd77dcc16e952de9ce2e74133c0e06b2e103f0",
+    "src/rfie/ledger/schedule_vault.py": "2fb22a5f7337be1c75e42fdce3ff33ad816b4b0fafb8d0f280bf7f16ce2d73ff",
+    "src/rfie/physics/__init__.py": "cd968633120e7c124e9b9573e65531520aaf4689a49a703ab6da33f8e0378c57",
+    "src/rfie/physics/ntcp_cuda.py": "154e9615ad6ea72fe8ea36e21dac10981eae83bbe181616788ceda2da733d4ba",
+    "src/rfie/physics/objectives_cuda.py": "fa6c25431eaecb83ffbfe3b46292f5ed79b0df16ca00a8d97762d06be57be0e4",
+    "src/rfie/physics/repair_cuda.py": "9ffc09857f694417f70b2c0e2ea6c1aa0f9728d9d63acd8082d39c3c4da2bff8",
+    "src/rfie/physics/survival_cuda.py": "2f6bde7a30387a0efdb779c55337a2d59e2845ad05e485c2a14124de8f334622",
+    "src/rfie/physics/tumor_ode_cuda.py": "86220690fd6380a296ff94ccff87d27e20e4fad413f11c308c52266f5921e494",
+    "src/rfie/physics/windows_cuda.py": "47b77e9caec21bfde85288ca89a52254fcbc21248ab26a4b7ba3ad7987494d20",
+    "src/rfie/search/__init__.py": "647ed5386518df5026ca0e5d572a616b91d139ffcf859130619459b50489b01e",
+    "src/rfie/search/arm0_and_lens2.py": "3a157051a41dee672ab81d6e7c421ddf5d22c9da5e5cf95c66ff09404cb7cafe",
+    "src/rfie/search/pareto_utils.py": "e85feae5742ef19ef759b7d79b640413135be6871595743a43fc2a0cf723f5a5",
+    "src/rfie/search/tier1_evaluator.py": "d6a7a3ce40ea5c87dea0b97cb74bbf650725e8ebc87394481ee5187b0218a37c",
+    "src/rfie/search/tier1_lattice.py": "4864a0dfe3b09f852a52b0c080511255efbe38968819595083b72e5c8cd93a80"
+  },
+  "run_id": "20261212T080643Z_e0676092",
+  "pareto_seeds_artifact": {
+    "relpath": "results/phase3/tier1_pareto_seeds.parquet",
+    "sha256": "d55358fe7681bfe5afd5fad2681cb9b2e0a682f9a24ae788b7e623d2b0902e15",
+    "size_bytes": 3896391,
+    "row_count": 57855,
+    "schema": [
+      {
+        "name": "schedule_id",
+        "type": "string"
+      },
+      {
+        "name": "site_config",
+        "type": "string"
+      },
+      {
+        "name": "domain",
+        "type": "string"
+      },
+      {
+        "name": "n_active",
+        "type": "int32"
+      },
+      {
+        "name": "ott_days",
+        "type": "double"
+      },
+      {
+        "name": "max_dose_gy",
+        "type": "double"
+      },
+      {
+        "name": "tcp_eot",
+        "type": "double"
+      },
+      {
+        "name": "log10_n_surv",
+        "type": "double"
+      },
+      {
+        "name": "p_plus_indep",
+        "type": "double"
+      },
+      {
+        "name": "max_oar_ntcp",
+        "type": "double"
+      },
+      {
+        "name": "feasible_frac_78",
+        "type": "double"
+      },
+      {
+        "name": "payload_json",
+        "type": "string"
+      }
+    ],
+    "counts_by_config_and_domain": {
+      "1A_HNSCC_Pure": {
+        "primary_le_8Gy": 5786,
+        "exploratory_gt_8Gy": 2233
+      },
+      "1B_HNSCC_Hybrid": {
+        "primary_le_8Gy": 11299,
+        "exploratory_gt_8Gy": 3217
+      },
+      "2A_NSCLC_Belderbos_RT": {
+        "primary_le_8Gy": 7348,
+        "exploratory_gt_8Gy": 2816
+      },
+      "2B_NSCLC_Huang_CRT": {
+        "primary_le_8Gy": 7278,
+        "exploratory_gt_8Gy": 2958
+      },
+      "3_PROSTATE": {
+        "primary_le_8Gy": 4711,
+        "exploratory_gt_8Gy": 4033
+      },
+      "4_GBM": {
+        "primary_le_8Gy": 4398,
+        "exploratory_gt_8Gy": 1778
+      }
+    }
+  },
+  "schedule_vault_artifact": {
+    "vault_relpath": "data/vault/phase3_tier1",
+    "total_rows": 1693920,
+    "feasible_rows": 537765,
+    "rejected_rows": 1156155,
+    "unique_schedule_ids": 282320,
+    "committed_chunk_count": 34,
+    "vault_merkle_sha256": "a50f56dd266ebc75e3c338759ddaf5c28970a66085a24bf0b043a095cba28fe6",
+    "committed_chunks": [
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 0,
+        "committed_utc": "2026-12-12T08:06:56.948924+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000000/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1331808,
+            "sha256": "93a6edd16acb69810c59889107cadafba3708bb8b8813518e7dce922c802eb4c"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000000/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1327588,
+            "sha256": "1aeb9ba6277a26bfa32efc37ce10004333e130b46e91e2b160d3047a91be4b61"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000000/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1117162,
+            "sha256": "f75d329921b16b97cf39a9a072aa4f6b34928dd6fc4f855b8b041275f0f1d805"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000000/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1041303,
+            "sha256": "6bc8e47914a1808edc9a3647ba0c3e392fc1ac397aaa54979f4940ec845b0140"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000000/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1113593,
+            "sha256": "b92cb740ed289765c016c8a2309ba8f06f4a6d3b60b8db46c0286a5a19402678"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000000/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1094680,
+            "sha256": "6a79c2cc1bdb33684d4e90f55a508b479de1b6de2a135c41c8dcabbc5a2229be"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000000"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 1,
+        "committed_utc": "2026-12-12T08:07:08.723763+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000001/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1366531,
+            "sha256": "bf2bdd207fe79501a5d41a5872895f7ed2fb7e12de49c4181483de4ea24690ea"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000001/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1363550,
+            "sha256": "80014f4b72e71a143e7313589c3ea0201e7cb18b875bb40181fa5bdb4670a4b3"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000001/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1152054,
+            "sha256": "556326ef8a8e6d44ddd9db50031a518b3dd2211c379cfe1029c5d29fe032c6ea"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000001/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1078657,
+            "sha256": "5f3ccbd91ae949a8bb685ceed51ac8e113721aedf19ba9bdb001c0bf9d007a1a"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000001/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1150862,
+            "sha256": "022c3d9bb7fad37b60b48ce4d38064e7072b9a9c72d0b1ea5a008ee0cb0d2c0e"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000001/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1132157,
+            "sha256": "f4c5d6e7c450f1a7caea091c7e976c716b93850ad3b06a7db79b98dc040e2f94"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000001"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 2,
+        "committed_utc": "2026-12-12T08:07:22.001829+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000002/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1364241,
+            "sha256": "4f2c58be4f19c250a5b02cdb8be156f1d397040ad35a41c9560bbda76510c5c2"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000002/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1362092,
+            "sha256": "9816f738bd457ffd953dbc2fe3ab843798303f04cb3370df015d4c5685d693b8"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000002/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1168190,
+            "sha256": "8d0a7c84558ebf97e75c8c286173b8ae0669eb34b74fb0a99848e9462a59ef3e"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000002/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1101713,
+            "sha256": "5602e7b2a9c4db10f746407b0f5fe9cdd4fc8b4a5e94dd8aac692ef1e2927920"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000002/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1171031,
+            "sha256": "0f609af3d6f2cadbebfacab65aebb4b0fb8a73021db453ee05433e46333c0e4d"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000002/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1159554,
+            "sha256": "b5897941759896eb99e3c5a6c8d01c72e571934dd0d70d5c1879e4eaedcda02d"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000002"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 3,
+        "committed_utc": "2026-12-12T08:07:33.914482+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000003/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1348492,
+            "sha256": "b4fc34bb3cb675178e29866ea3f4eaa74b1d05652f70c135cadc98c0295b3528"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000003/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1342028,
+            "sha256": "34552e075345968ac567086dbd9b56e1d88190ec7767dbe9ec640f76837dfec9"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000003/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1144530,
+            "sha256": "abb6de5721af68c4c8c7172ea34aedecf0f8d3e7cbf67d17270b8b47ae7428bf"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000003/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1074744,
+            "sha256": "5611d006937816c75b2f9afad41c24cd1418b8298f025896f9b7acf873b72891"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000003/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1139413,
+            "sha256": "e7409edcf2bb1fdf6ca9dd100927cd1ab7c5869ace896ea87529161bfb6533be"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000003/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1129218,
+            "sha256": "32373c272673d6ff287c8c52033b5006b9a184a34af079ae7b1c1bd1d1716ce4"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000003"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 4,
+        "committed_utc": "2026-12-12T08:07:45.996693+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000004/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1358573,
+            "sha256": "9273d9791f05d6b02d582ba97e810e7aa5312f932886cc582afcc3cf4bc8280f"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000004/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1354165,
+            "sha256": "4ad50e7da398b6d39dbd313463ff7af9ac2d488c5f91bc050554fa217861a751"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000004/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1137603,
+            "sha256": "481b68da62b0ad6aab7a62f2f4e7ff7a350a3145013c0309a8c779406a5728da"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000004/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1063054,
+            "sha256": "5b6a2e49452abe2a1d4e0acad6d8c938b4f46ca9f23666fa980f0ff9a1d6e7b4"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000004/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1134559,
+            "sha256": "71bf6ed10ac52e19283ef7c75e048066f66a51e3846a8f991be068fc650f9418"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000004/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1118226,
+            "sha256": "1e4613d6b0d5e6412afee3e8cc4cb43536899ce3f9eebfc7027a0985970abc15"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000004"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 5,
+        "committed_utc": "2026-12-12T08:07:47.279947+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000005/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1361665,
+            "sha256": "49ba51be3c73d4c6f4ee376961c91d87711514360db0e27765074db67ce7ecf0"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000005/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1357789,
+            "sha256": "eea3938195044c00c5ffa5407522bb07cdace761dcdc3186e3006d6e5c02b53e"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000005/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1168819,
+            "sha256": "fd4467cdfd4db760e164eca9384495351a357b4a7392ee695d199d5f29d071dd"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000005/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1102341,
+            "sha256": "867e2abaf5337280af6fb99706424a3f481a6a518c1f3cce10729695b427b663"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000005/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1172558,
+            "sha256": "2697337f40bce4d2ab3a5a1c100f17b75161dc74dd9f5ee145d81433d52d0357"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000005/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1162555,
+            "sha256": "572abcdbbb7e994477c013f3297d648d3e45da7851b566d2c134bab4081c013d"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000005"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 6,
+        "committed_utc": "2026-12-12T08:08:00.871936+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000006/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1345610,
+            "sha256": "feb259e25b67fad005728e4b74f40d07989859ee7c04ddada051493c76b34ff5"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000006/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1341535,
+            "sha256": "3449ab0f66cdb491e57bdef2f85799243c9a09b36a93fb9cae2713015213b021"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000006/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1142181,
+            "sha256": "e9a34e6600a4025000768cbe7fa23abf95c81f6ddfef7210c341e34b47c6d622"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000006/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1074537,
+            "sha256": "19f4e75cbd499f3c0e0993585492958649e59702f85faf10f09d06e86c8b8384"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000006/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1137286,
+            "sha256": "03815c6049546ce445ba0b8e58fdc203706828b9db57c320878b16dbf9fc1163"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000006/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1127522,
+            "sha256": "38a2c0536932a6225049e612d604ed049e16a6ec77ac3a1f7584efeae219a3b5"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000006"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 7,
+        "committed_utc": "2026-12-12T08:08:12.639589+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000007/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1347497,
+            "sha256": "07ecff113224de6fb8c17521ca7cee90663e209da3b89085451b4a278348e12a"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000007/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1342086,
+            "sha256": "d342d91cd4fc954f10fd6d0f213357631609c5558a5711a07bccfc8d34c4aee1"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000007/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1130340,
+            "sha256": "5e064ad652e80ed9555df366dcbbce629af5852fe7e58319019a8594b7678290"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000007/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1059103,
+            "sha256": "03a98321f7ec48318855f6a3574e9344dc53b88c6f4dcd4cdee6263bb0bbe07d"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000007/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1130583,
+            "sha256": "655ba870dfc636d324b09c46bb0d7f843dc17cd163bbc9cc6f9c9e5a1f27c1f8"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000007/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1115204,
+            "sha256": "cfef4d5ab1b5112173e33486711a3e01066e4a0b442dbc7dd49da5f1a228d296"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000007"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 8,
+        "committed_utc": "2026-12-12T08:08:24.449755+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000008/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1342502,
+            "sha256": "3cb70946422f3971c818c403faad864aa8891fd2343ea3e5aeb7392fa2e86e35"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000008/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1339032,
+            "sha256": "a491658be9661d4f06251e8c6a588c97fc18d995c3d8d617e960c278e93b2664"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000008/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1144099,
+            "sha256": "857b5601e28218c24e1cfdbe559a6efc5bd5ee16a3b00cc5e86cf4a91d420833"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000008/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1075454,
+            "sha256": "61424830b204b140b783be001f6d6edd2d81dc5f61f35c89463625f8fc20e8da"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000008/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1143388,
+            "sha256": "081fffd2fb2f1969b9a9c55522e84dad2c2d030823b66bdf54156787258ceac9"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000008/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1131819,
+            "sha256": "e1ede613b099a82c64d8cff2028981aacdc38dee91d1c5e214e66301a1dd5700"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000008"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 9,
+        "committed_utc": "2026-12-12T08:08:36.198372+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000009/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1228610,
+            "sha256": "f878c052fb83fd523490f7c3d2f7be1df230d25ef46cc615bacf19594b294334"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000009/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1226020,
+            "sha256": "965a10670ffd13023381bd863fddaaeb4145ed316eea07a81cfb188cbec22fb0"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000009/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1057597,
+            "sha256": "68bac1275cc3862802afd7fa94af68c0c30df052d8811f7bb618eda8a6c69104"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000009/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1005182,
+            "sha256": "50e5455d8e86efa76c8aade28a7770882c311e31c192b4c3db53473f674b2dd3"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000009/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1062128,
+            "sha256": "41cf69ae03abafdcd178a2d839294b5e3e97eeb217ebc30a314b5e2f4afb3234"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000009/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1052403,
+            "sha256": "53a59702c19ee311cac17c69eaf45cabd087b8211d2e8e0d24f7b3834511f376"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000009"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 10,
+        "committed_utc": "2026-12-12T08:08:49.649283+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000010/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1353864,
+            "sha256": "b8800f70964c84db74ba26f341a6cf3a40ae1de41c74d02d8f08a9e6c9a15dc4"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000010/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1347304,
+            "sha256": "58327e8fbc5cf23d9e0b33ca9f85f995bb031540eb9d9c59af3cf4127fde9a96"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000010/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1136452,
+            "sha256": "cfb3b78fb8fb23a64a21f8f47cb9baddc4a8a6267942c07c444eb257d557ac4f"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000010/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1062634,
+            "sha256": "74a129939fb72e00fc4b1236458d4fbeda69d85e9a25d6dfe7b2df8048b0bc04"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000010/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1133102,
+            "sha256": "347aa31e5638c49f7366840b391853065e7a203e626873d504ec8401300dbbd1"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000010/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1117121,
+            "sha256": "487e1c08548d590b86f3e255e71b15462e6693b9dfc91d07025079527d8836de"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000010"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 11,
+        "committed_utc": "2026-12-12T08:08:51.010475+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000011/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1371100,
+            "sha256": "77ac998924a5988e05605a1f67b66616805b5af1763879e1aa6c944cc44600de"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000011/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1365113,
+            "sha256": "fdc55438b469eb6c1d865d48b9aa66704fd519ace5a869be12de47c069c3e6f7"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000011/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1168112,
+            "sha256": "898c7a0035e060026c6869382fb112fdd4d9a76eead1258f27523277b945f614"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000011/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1097270,
+            "sha256": "4ac019cfefe44ccd882e5a7007f281d13f1ae680ce8c6f41877f7b3a7a3fdb80"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000011/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1169383,
+            "sha256": "bd618daf3b0d673dd3835157dcb0c984567f908416f5c8e1e2a301fc4657f7fd"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000011/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1158943,
+            "sha256": "1b24b8d613104a0e0b1c71cf695114cfc1a4cce6a23de1ad4c9c0d3711b960eb"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000011"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 12,
+        "committed_utc": "2026-12-12T08:09:03.122981+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000012/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1359728,
+            "sha256": "7770804f464606f41573051b443ec7229ffd457354e5a7ca67d2ea3034ba3def"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000012/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1354986,
+            "sha256": "e00108ce12df5735eabaf5bdc81e91ce96ebba067316f9ab5e18020065db6e94"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000012/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1179367,
+            "sha256": "07277e1b3cbc32e538f21ac8ec690621318e7ca775da30c2532cb04d931212cd"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000012/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1117130,
+            "sha256": "fc4913800439672e0d73cdbf1852e9b1092e103d61efd6ff835188bc6996bfc1"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000012/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1177049,
+            "sha256": "1491f58338544f30a36a4f2d1961c091653ca3ce3a278fc34db68fdc48edb63f"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000012/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1171095,
+            "sha256": "f5c6aac9e13a319d89b6b028d98ae05181801fcc4fd1c6cee68bb9aeb4f9d3e1"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000012"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 13,
+        "committed_utc": "2026-12-12T08:09:14.980854+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000013/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1356477,
+            "sha256": "571e2f3cb3f44cac3d3a26acc3a2a9602947ff3f56bb05afa6d198d2fe1f2020"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000013/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1350942,
+            "sha256": "80bf5b7a7c434b4ac2b2b30a2b20c2f00e5d8ea3992cfbc4242364e7dabfecdf"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000013/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1157882,
+            "sha256": "ec9dfba7ecc0043e4878db2716144fc30a62d09258fc127a9bcb8dcc797228d2"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000013/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1092008,
+            "sha256": "66c929595d25a0c31ddd49ba0d750a6b6ff5753c89c076dd042175cf964b3c09"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000013/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1152594,
+            "sha256": "b3a153bb492188a6c9c675100d26020b5dd704dba4ca826c6cc90d42c1be5ba0"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000013/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1142460,
+            "sha256": "cb062f544ab83be9b787dc06d252c882bce41496f83fe9c80c9ed852212b810c"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000013"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 14,
+        "committed_utc": "2026-12-12T08:09:28.312116+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000014/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1363846,
+            "sha256": "40ee53b0fabb2e9cc007821c87e330c8d2c58bb31ef27bef89225a8660acad4d"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000014/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1358830,
+            "sha256": "a45614bd50ff75217f4ef43c27bf6ff18f0e8b15e21e9c8538447d5815f9121e"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000014/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1162143,
+            "sha256": "49a1a71b1201cc359e49141de7d38a5d0954a567a30a1dc1b41abba3565d9506"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000014/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1090991,
+            "sha256": "8d500571597d47efc478479f66b1a815f30df53091c3849280ea737008f40251"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000014/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1169343,
+            "sha256": "a35ef038a2ced06c3f8b8379016434805c0e35e65718bc445dde60d9e3bd0d59"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000014/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1156251,
+            "sha256": "956ecefeff80c566be7b1fa5341852bb2cb6fdd700f26c42ee7ce214c7a6f612"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000014"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 15,
+        "committed_utc": "2026-12-12T08:09:40.397651+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000015/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1309722,
+            "sha256": "22d79edb0a0c973bff5c955934b996923c1af09aec96ecdbbf8a70bb1a707623"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000015/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1305017,
+            "sha256": "feea6983a8f9d252f81322b19353831ad9e73b1570325de58ad9615dd3f4a447"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000015/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1138293,
+            "sha256": "c36a3e691a0338da44da409fc7a8acad69cdbf498a659b64e3662a29ad3c2de6"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000015/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1073878,
+            "sha256": "a899e1eff68abf4f1ab5616375042dc90249d10f40b8de04e46d89d26489a746"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000015/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1135915,
+            "sha256": "5bd2484585f552f3c9b10c9a9b783e5d0bfbede9803134e9a9754723911aa031"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000015/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1133901,
+            "sha256": "d983388f76fddcdd0ea6595da22229b486935699e97e298677f38eef5d1661d8"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000015"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 16,
+        "committed_utc": "2026-12-12T08:09:52.317335+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000016/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1120964,
+            "sha256": "3cc9461246092fcbf5a83e50825205af62e20073f8abb9f2ddbb9414c9ec7467"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000016/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1116533,
+            "sha256": "cc3f72e6f0a26e9542a4a242a444ac240b2e1866ff652037b575cbe86cef6b77"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000016/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 994967,
+            "sha256": "ba92d446ac3ef989abdb3c2c2878b725038c1f09cf929c64b84ee7fac0a5eb59"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000016/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 930772,
+            "sha256": "eb177b266cbb7ba0d1816d8925a989e6bdac88d1b2c252fe49889f706e9138f5"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000016/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1000482,
+            "sha256": "196b363c218f414bc05f344c7fcfbbf9a7fb3dc707529a66a2890a39962723df"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000016/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 988358,
+            "sha256": "e53e8a60ade3bd90d9ee10b4e9339849d5476bad4a9a1aacfd2898215204876e"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000016"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 17,
+        "committed_utc": "2026-12-12T08:09:53.698968+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000017/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1360342,
+            "sha256": "ed88033bc598bcafac1ea6fc3fc3dc6ceb50ebe0ccf6f5d76cd0bd5b5c428a73"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000017/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1358816,
+            "sha256": "6b6f868457b5ebd804705947b73875cc8c5648eee024f545d9ebe5aee34a8733"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000017/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1158954,
+            "sha256": "0f146da319951a38203b0b7fed0f6ea1ea4647949e9ceb139e4a322e47874303"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000017/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1088652,
+            "sha256": "80b30afd165a2616989e1b1680bc953f6340aba9c6e21add6e7d363ae8893190"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000017/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1164338,
+            "sha256": "114a2128ff196663fa0b1ce9b69baf35f626099c50f6604fe503f62c92a61208"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000017/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1149610,
+            "sha256": "954b4352e124aab112898daa057edb78ad9019156e56e9248908b7d13fb9074a"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000017"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 18,
+        "committed_utc": "2026-12-12T08:10:05.792129+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000018/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1346912,
+            "sha256": "fbeb7ddcaf7f905e022b18e90a13ca289f4a486df374d132e738f2c2c235fcab"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000018/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1343759,
+            "sha256": "15767ab05ed869323e1fa50030b206e4972e1b367d999a89645fe938bf867bc3"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000018/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1160540,
+            "sha256": "1f574e49158d1709082c4ce4214a90a039d031b3d9b42e349febb8094e6dd184"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000018/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1095500,
+            "sha256": "41d27a0e26be5fd53f65dc3e495e6a7281605afa27020087f25a58c52eed2572"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000018/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1159167,
+            "sha256": "ec18b72c582acb1e10278a7ce9077c6e8f0df028c830bc08264e034e9562ed4b"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000018/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1152227,
+            "sha256": "b15a3c5e741790641a12354d1d55b9903a589c6092e873452e4d0955522bdab7"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000018"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 19,
+        "committed_utc": "2026-12-12T08:10:19.091232+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000019/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1328640,
+            "sha256": "867f1fb82f5a2d9b3535ff38cea84c52cc8cb0f8fceb641dd4563f208bcccce1"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000019/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1320364,
+            "sha256": "2e9f6ad5af4480c10ae84e295dc251ae6aa0ef0c230c5258d81f08852027539a"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000019/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1164410,
+            "sha256": "de820c8daecff5e2b6cc5c67384655228fa9d51dcd5040202db02be876811eec"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000019/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1110497,
+            "sha256": "9b02c0975d64e2a389945c6f9042f709ffce14aa15b6b8bfd4d5021f69d377e8"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000019/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1158018,
+            "sha256": "6935870d866476e90a8463d227e9fd99076590f8a6eb0b76cd1ecd3f3e285898"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000019/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1164339,
+            "sha256": "38c1336a64544bef03e3206e3c4eb4ea0ef5ab19b1d2cfda61b5c69b4de2d1ed"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000019"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 20,
+        "committed_utc": "2026-12-12T08:10:30.764687+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000020/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1222079,
+            "sha256": "22a95ba56f430637afd62df09e16e1817eb2c5259045e18f032bc08d3755d271"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000020/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1218032,
+            "sha256": "fd016b259a20e4235e0967507412742cf966f277a82c2b3315e0a62dc4efca83"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000020/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1050878,
+            "sha256": "d20c14870334317313b39e930c08a0c411bcf373c1452d2682b91586426b510c"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000020/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 999820,
+            "sha256": "7ded7f18cf158835b8012d6d6750136239fee5a352056011161ec5c93ec487cc"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000020/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1063951,
+            "sha256": "65e892948712595919ebce45d8f219977afb68c98dc8f2ffc1dd07878b2f7e20"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000020/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1052536,
+            "sha256": "25948082b6d7d7c7d1d383c21e237a637f358ee87a20094eb2451915f03c101f"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000020"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 21,
+        "committed_utc": "2026-12-12T08:10:42.733653+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000021/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1360785,
+            "sha256": "bc6edd49d6c33a8c726fefc8e688f650a05b09f59596929b45a6723cf3409a18"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000021/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1356687,
+            "sha256": "59094d9ae16369ab7696dc8122a20b8d7721bb5f5cbc0dd66f16c5ee1d25b75c"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000021/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1178171,
+            "sha256": "937a4e14b9bea9f5523f45cef9007596f9f39ddf2856a58cd3988ae02d9ff676"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000021/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1116490,
+            "sha256": "d81d6d9607028795441c164a9633925ad52e444ffc8da772aa0eae4d967c315d"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000021/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1174252,
+            "sha256": "135d0428cd1961b5f92f609579f7431e065f384b0e031d991f8580b7cb1d947a"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000021/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1171209,
+            "sha256": "dd00edaa9ea9d498836515cd19d624813e640b651399bcc664bf689523d2363e"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000021"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 22,
+        "committed_utc": "2026-12-12T08:10:56.143911+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000022/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1298648,
+            "sha256": "44a26b8756632061bfef21ac2c369e0de7c7ccf58161babfb4f7366cb5efe63f"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000022/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1292963,
+            "sha256": "59c9998dce6544db224938aac33e79a1a008d8c04ca41b19d285e0828d73f901"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000022/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1131908,
+            "sha256": "56913f159ecfa0fe683aeba31f2be72dbdef52e6191514801e134db73edf28b8"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000022/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1071779,
+            "sha256": "38f57b990be107522a3644a67abcaf4db57e17d8b8625c47d0227e4c8ee4522f"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000022/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1127101,
+            "sha256": "b2809c7d04cdfc132716da3b5a7233ba3ab8bcf257781a49e3d553fef9e198cb"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000022/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1129236,
+            "sha256": "8ae6cdf61aacdc56da3c0c20b151dedc2390cf0f68287d3b91e075080a9ccfae"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000022"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 23,
+        "committed_utc": "2026-12-12T08:10:57.531057+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000023/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1287837,
+            "sha256": "e0fded6d22caad0fc69982dcaebf9a722b6233fcc0bf4b60c0fdda5397084e1f"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000023/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1278022,
+            "sha256": "54960e680f5e8873984db2a725aeec7269c848d28f059bf0f67bc1ab2310176d"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000023/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1140745,
+            "sha256": "722fd814fa8756b891b28e1766eac2b68f00b4847cfab238923900db6434f25c"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000023/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1097669,
+            "sha256": "f7a6abf880516fa32770912e2647eb7a159b17eac1bb594290d6c4f719e29cb9"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000023/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1126536,
+            "sha256": "18546267789382f361a40ef3bf520593ef950cb9f24a8b36c7845f18a23277f7"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000023/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1142012,
+            "sha256": "98a05227ff96b0ccfa807dde54a11d8a3dfdff279a219017702f474f1691bede"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000023"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 24,
+        "committed_utc": "2026-12-12T08:11:09.530058+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000024/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1178029,
+            "sha256": "3205ad2526230dd06cf526e21947144218bcdc94302e2d22146ddc56a9053727"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000024/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1172815,
+            "sha256": "9a8488631aeb1b56eef3a3e3c02db017feed81dd4ee80addb094e0d7a5df30b6"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000024/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1027999,
+            "sha256": "fbe5a7d40c93357b40719569c010a1203976da0f69017fe7042d4accb70dd3d4"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000024/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 964619,
+            "sha256": "33ea8e13b5403157d44fad8ff9e6a4970b1cb0045bb81ed7c4a987fed94c82f3"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000024/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1032525,
+            "sha256": "8356b19417db659e32c62e1e95d6f5d80ca475782eb3c02fe426953989bb464d"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000024/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1021307,
+            "sha256": "7c32b3d7bdb2ae6c6d0a21f9a0c6016b8e8c3d1bf832cafd1ed05f78684476d3"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000024"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 25,
+        "committed_utc": "2026-12-12T08:11:21.542549+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000025/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1337337,
+            "sha256": "d05999ce858d4dd728a5fd415f6244317f4fdcbb738198711d57811e3ee9ad05"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000025/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1331894,
+            "sha256": "2de1b42cf6dd426667606f0866444b1fee1d32fcb06003a97b75f516b873c5bb"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000025/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1153899,
+            "sha256": "630583e4a65ad1093fce6dccb9707936fa5e8fb2a72922a5bd486d27258a5905"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000025/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1098876,
+            "sha256": "58a64369e62acb0dc82efffb9dbae151689a75331fbb2308f190ddeeda043c8d"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000025/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1148089,
+            "sha256": "fbccaef2a3119cf8ab851b9400c93c639810cd77da1ab0b4c033e92a0edbb92d"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000025/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1149221,
+            "sha256": "d545aff8d09ad65d49101a7d17debbd218a15532465017f7129df44a9172a987"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000025"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 26,
+        "committed_utc": "2026-12-12T08:11:33.629841+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000026/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1332535,
+            "sha256": "ab6f5a0107d849ecaafe7ca442a68215bc0a9188f1707ea62d13cf765c25bcd6"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000026/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1322081,
+            "sha256": "c2b829d0ebf8a231fa6c33b168f60f1b14606765507fdd943a1720654303e048"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000026/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1174210,
+            "sha256": "b5ee0251d8995210f2df505691f211a06a3a886e5a3910b0ff37051dcdf695a7"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000026/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1130656,
+            "sha256": "e2701cc3962b9a2141761cf6bef5a01684b59bd63ae51e2c230a39cd66aa8a5f"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000026/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1149469,
+            "sha256": "3f7011f8658832e8992aae3ed562320f9987b54ab086fa436c7f7b88b2544c06"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000026/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1163488,
+            "sha256": "0d12bb0d9c80cf7f98fc31d3307df53a06a2ef27b97b4b36a963f56dc77d545f"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000026"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 27,
+        "committed_utc": "2026-12-12T08:11:47.125357+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000027/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1256631,
+            "sha256": "74f43ac6a5488f961cdcf0754bc65e77e6177cf65b0732c2fadd5cc371b29627"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000027/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1245140,
+            "sha256": "983f378a9c18bc9100708e8cada3416e0a39378fbec062426d770f0d5a302b8c"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000027/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1109302,
+            "sha256": "8cc37c4951b2e81940c6d3f989e63cb0788d94076db13cf790d22d53d2077cee"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000027/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1078462,
+            "sha256": "cd340796e7e160326713d512c125ac71f89a1d4a40d149437d547ea3ae8ae812"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000027/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1089620,
+            "sha256": "d883be90a60d3feddbbddad59172f427730be74e6f77a500dff1e411c297137e"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000027/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1108782,
+            "sha256": "3b3f2816f2791e6b6808b8a7f11570bc983673c928b046db40bf8066e8d873de"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000027"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 28,
+        "committed_utc": "2026-12-12T08:11:49.336052+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000028/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1022732,
+            "sha256": "0347b16ffeefc9a578fc909df173d00474e3f41b43c38b91aff5582d79f67b53"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000028/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1022694,
+            "sha256": "4b9184161db59b6eeeb9544fcc22b57fe16339f92ff66f9d4d1b8da973a97097"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000028/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 866554,
+            "sha256": "85234cb9248e247c8c09fad0e1c72641e782d5345941ffb0ef4d3713d5e1c61f"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000028/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 802193,
+            "sha256": "3093defc45f56ac16baccc6057b9ce1c70f7fb592855658a238b14fe57451033"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000028/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 896084,
+            "sha256": "e3b37102f1b2e92d4dc64ab1fde138a34ec840b5852f9a3f638874c995ecc9d8"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000028/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 859570,
+            "sha256": "2af6ae2b857a1251ce2a6a280018f17adc0be5ae3586471d67fd08b60d3c8394"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000028"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 29,
+        "committed_utc": "2026-12-12T08:11:50.311058+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000029/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1038280,
+            "sha256": "34a83f6e4222428af915c5ad8f64ff16799588cc96f6b7919ed0139ed0ad3ef1"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000029/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1038230,
+            "sha256": "8b5cde986ab2bb8ffb96ef765bb48098bbcd13e0b18dccaaad547515d3bb4446"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000029/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 894220,
+            "sha256": "1f492170e3520f6b312eda495dcc51f60502281ee2bb159466ff9fbf93eedd5a"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000029/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 832248,
+            "sha256": "ab05f5621b05aa785514323f92a4c641011ea6dfbafc219ecc9344395a8b6db5"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000029/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 917572,
+            "sha256": "31959672c2925411de57d8515ecbdd9ebb9160de6e434760285ab6462ef23ce5"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000029/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 882452,
+            "sha256": "9204dd1bebe806db2ce32e8a4ca83b5470ae8a043bb0b7034f991e2cdae4c23d"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000029"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 30,
+        "committed_utc": "2026-12-12T08:11:52.404016+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000030/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1041908,
+            "sha256": "b4f3e05185c2f8b33ad5d99d25406b946117ea95e7838892e40b0bed6cac6cd4"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000030/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 1041784,
+            "sha256": "42127597bc3056e9bfd3767b4e37ff205602af311d5065fbf415154ff9ab0363"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000030/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 902682,
+            "sha256": "9d3be3d750d3efb16d147b59788d5e1bf8deb7a5667513af469b56aace09bcd3"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000030/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 845229,
+            "sha256": "444f2f24beed00fcebd628b11f3f841d7fa29aabb2442054df108d32c0353fc8"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000030/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 923135,
+            "sha256": "97630f407f3decfc2669ce6d4cb6c326fd130a76f3b8302fdd7c229b3ba8365a"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000030/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 891624,
+            "sha256": "c498969b606b6141aeb5676dc9b12ec52a32b4590f73bd47b37e8a423cb0466b"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000030"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 31,
+        "committed_utc": "2026-12-12T08:11:54.657519+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000031/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1053791,
+            "sha256": "dfafb463aa115d30974075f017c7487fb6ceb8bffb58b32d0b35d0adee5af627"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000031/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1053721,
+            "sha256": "3583e74cceac51ba0b61bb3be2ed8fd795266761e2a71a9525e3a4dac03b6418"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000031/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 920554,
+            "sha256": "4b957d4d76cff6ca1fcfd1c10b095118bef040ccf58f17a693d45e2c3584841e"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000031/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 866233,
+            "sha256": "d4e3b67eac62ee3c281190696ecd4dd7b894f7846c76273eb7e441ac6e165ce0"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000031/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 938633,
+            "sha256": "9392a4e22589050b10f7dc565182c77bcd2126f6d6b5008451ee01e33d0f65b5"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000031/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 910644,
+            "sha256": "2eada0631dd9a5f4fb1d0f3c44a54b6d8fe63b1540c0d1676ce651694b1efe5b"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000031"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 32,
+        "committed_utc": "2026-12-12T08:11:56.863120+00:00",
+        "total_rows": 50000,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000032/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1047984,
+            "sha256": "b856d540c0beb25f722b91607fb60495eafefe4d7e63fcd2b9b694dc4023d9a9"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000032/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 1047909,
+            "sha256": "8f72b1ca11922fc1b76bbc874e8563aab28a227b41c2e9fdd10f10e802ec0d54"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000032/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 920025,
+            "sha256": "eed1623286e0ccf928c78ff1384be2638d036570e51952f4a38bc052c841b2ab"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000032/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 8333,
+            "bytes": 861272,
+            "sha256": "9b29294bc454bf1f23943a3250386795e84751deeef0480a3fc9727fda0e4849"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000032/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 936297,
+            "sha256": "3448d6f44e51ccc65082ee3333edb20405044a744df5231603b9645986de09f9"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000032/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 8334,
+            "bytes": 905368,
+            "sha256": "2f6a5defa83baa08c20396c79b0c4de1268528de6c47fe619b1e4b32fface36b"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000032"
+      },
+      {
+        "run_id": "20261212T080643Z_e0676092",
+        "chunk_idx": 33,
+        "committed_utc": "2026-12-12T08:11:58.423727+00:00",
+        "total_rows": 43920,
+        "files": [
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000033/site_config=1A_HNSCC_Pure/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1A_HNSCC_Pure",
+            "lens": "tier1_exhaustive",
+            "rows": 7320,
+            "bytes": 937150,
+            "sha256": "89f5a25e40ea1269571b2988fcf36fc3f977427362568e9142a67cecad3db527"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000033/site_config=1B_HNSCC_Hybrid/lens=tier1_exhaustive/part.parquet",
+            "site_config": "1B_HNSCC_Hybrid",
+            "lens": "tier1_exhaustive",
+            "rows": 7320,
+            "bytes": 937002,
+            "sha256": "e088fc970fec790b5d5e3ae51760638f332536f89da808672038460bcd0dfdd9"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000033/site_config=2A_NSCLC_Belderbos_RT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2A_NSCLC_Belderbos_RT",
+            "lens": "tier1_exhaustive",
+            "rows": 7320,
+            "bytes": 827673,
+            "sha256": "ebb92c1f24a5edd105188ca2742505a01cc93bdf8349619225146ffa30492a69"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000033/site_config=2B_NSCLC_Huang_CRT/lens=tier1_exhaustive/part.parquet",
+            "site_config": "2B_NSCLC_Huang_CRT",
+            "lens": "tier1_exhaustive",
+            "rows": 7320,
+            "bytes": 815878,
+            "sha256": "4082dcaa23e6b88b26d81d488978219fd57e16e37eab4b44e1274b767dee3061"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000033/site_config=3_PROSTATE/lens=tier1_exhaustive/part.parquet",
+            "site_config": "3_PROSTATE",
+            "lens": "tier1_exhaustive",
+            "rows": 7320,
+            "bytes": 826300,
+            "sha256": "f67e12a9561249f818b00807200021868420df3fabb5cfc07e05ab489b91b666"
+          },
+          {
+            "relpath": "tx_20261212T080643Z_e0676092_000033/site_config=4_GBM/lens=tier1_exhaustive/part.parquet",
+            "site_config": "4_GBM",
+            "lens": "tier1_exhaustive",
+            "rows": 7320,
+            "bytes": 821541,
+            "sha256": "a7fb6f6819f345b2b3749f9785ced5224b19d2775dd2a4751783ba40a6696e20"
+          }
+        ],
+        "tx_dir": "tx_20261212T080643Z_e0676092_000033"
+      }
+    ]
+  },
+  "tier2_consumption_contract": "Phase 3 Step 2 (NSGA-III / MAP-Elites) MUST assert sha256(results/phase3/tier1_pareto_seeds.parquet) == pareto_seeds_artifact.sha256 before launching."
+}

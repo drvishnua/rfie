@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-12T07:29:19.318157+00:00",
-  "elapsed_sec": 0.064,
+  "generated_utc": "2026-12-12T08:23:13.648694+00:00",
+  "elapsed_sec": 0.07,
   "checkpoint_scope": "Phases 0, 1, 2, and Phase 3 Step 1b",
   "manifests_check": {
     "pass": true,
@@ -28,9 +28,18 @@
       "src/rfie/physics/windows_cuda.py": 348,
       "src/rfie/search/__init__.py": 1,
       "src/rfie/search/arm0_and_lens2.py": 328,
-      "src/rfie/search/pareto_utils.py": 182,
-      "src/rfie/search/tier1_evaluator.py": 338,
-      "src/rfie/search/tier1_lattice.py": 271
+      "src/rfie/search/pareto_utils.py": 187,
+      "src/rfie/search/tier1_evaluator.py": 342,
+      "src/rfie/search/tier1_lattice.py": 271,
+      "src/rfie/ledger/__init__.py": 7,
+      "src/rfie/ledger/schedule_vault.py": 342,
+      "src/rfie/data/__init__.py": 1,
+      "src/rfie/data/belderbos_audit.py": 242,
+      "src/rfie/data/openkbp_baseline.py": 119,
+      "src/rfie/data/openkbp_ingest.py": 349,
+      "src/rfie/data/radiobio_ingest.py": 348,
+      "src/rfie/data/radiobio_schema.py": 341,
+      "scripts/run_phase3_step1_tier1.py": 292
     }
   },
   "audits_arithmetic_and_isolation_check": {
@@ -40,16 +49,17 @@
   },
   "verified_audit_files": {
     "audits/OSF_Deviation_001_OpenKBP_Nmin.md": "ae66d08d87d4614a04ee4474e772b90d56d9406edd8a3679a4549585020d7814",
+    "audits/OSF_Deviation_002_HNSCC_Matched_N31.md": "a2840d1e9ebee3173bce75b3ef9b0ee2d315a1ea6c510998e219c203d3f68d4f",
     "audits/belderbos2005_provenance_audit.json": "b29f2299b1c846bb7929d58ffba5575d47603aee4c5558591b57fa4a23430a1d",
-    "audits/investigator_signoff_ledger.json": "6d65d785dd8e0d7a915db878daabb19931969b9e346557053e2da05d4e7d9de0",
+    "audits/investigator_signoff_ledger.json": "141eba101ad5676c355be9cad9da7826af90bb3c3954a7641d584180fcf01d53",
     "audits/openkbp_ingestion_audit.json": "c492be4bb2fb56e234457a5ce3afe41cd4e18f928825908d7a4d0af97eb6efd4",
     "audits/phase0_env_manifest.json": "c38b09d5119771400362fe1bc4a781f095a44749c05313ce7509ec718e2c12a9",
     "audits/phase0_gate9_fu2026_audit.json": "aa280c3f97a8c11741a703c3503e9cf7d2d7ee471c0ecf356b3a71ca04dbb150",
     "audits/phase0_schedule_vault_bench.json": "ef98f8c746527f6f21a7f52817f41e230468c9eeec125727c82c62baaa61c7ba",
     "audits/phase2_gate8_gpu_parity.json": "9ef5b2e4680abb7846619f2f313cea9161c0b4b38f8b2ab47d12adb250784ffd",
     "audits/phase3_hnscc_apples_to_apples_addendum.json": "9fc96a7efa59f9f6a67270629bf2dc7d55aa00e72f862e815d6f1ca668e60527",
-    "audits/phase3_step1_tier1_audit.json": "d240d50866f875fb978bb5406e4d903d628bdf6bfeb5dcb371c2fa43545da7dd",
-    "audits/phase3_step1b_remediation_audit.json": "53bc6d9760e56df60d017256a969bfdf982a0a9fc64b429efaf4929bfc8d4550",
+    "audits/phase3_step1_tier1_audit.json": "88ca7fcfdc3be3a90387046e64b65fcf1317a660de914a7d1e0b3d59e41f7ef2",
+    "audits/phase3_step1b_remediation_audit.json": "668230c8b0223eda4b24f7e047155ec1561d6828d200b8a0d9824b1c91975bd9",
     "audits/radiobio_registry_audit.json": "2891429b9a0a71a6cc5f7ad6900b0a2b922b7caaecf7ee2c1c2bb8e814bbd1c3"
   },
   "all_checks_pass": true
