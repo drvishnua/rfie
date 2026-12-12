@@ -1,0 +1,138 @@
+"""Paired virtual patient generator & Phase 4B input lock verifier."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from rfie.calibration.bayesian_models import (
+    _extract_sf_arrays,
+    _run_adaptive_hmc,
+    sample_site_posterior_draws,
+)
+from rfie.calibration.calibration_data import load_in_vitro_calibration_records
+from rfie.config import MANIFEST_DIR, REPO_ROOT
+from rfie.physics.objectives_cuda import CONFIG_SITE_MAP
+from rfie.search.arm0_and_lens2 import _OPENKBP_OARS, OpenKbpHnsccCohort
+from rfie.search.tier2_eval import _TIER_B_MAP
+from rfie.stats.copula import load_ntcp_registry_specs as load_copula_specs
+from rfie.stats.copula import sample_inner_patient_susceptibility
+
+DEFAULT_PHASE4B_LOCK: Path = REPO_ROOT / "results" / "phase4" / "phase4b_input_lock.json"
+
+
+@dataclass(frozen=True)
+class PairedVirtualCohort:
+    """Paired virtual patient cohort with latent kinetics, Level 2 REs, and CRN tox draws."""
+
+    config_id: str
+    site_id: str
+    v_patients: int
+    strata_n: np.ndarray          # [1] for OpenKBP, [3] for Tier B
+    stratum_idx: np.ndarray       # [V] in {0} or {0,1,2}
+    case_idx: np.ndarray          # [V] OpenKBP case index (or stratum index for Tier B)
+    kinetics: dict[str, np.ndarray]
+    organ_specs: list[dict[str, Any]]
+    inner_re: dict[str, dict[str, np.ndarray]]
+    u_tox: np.ndarray             # [V, K_oars]
+    obs_noise: np.ndarray         # [V, 12] lognormal multipliers
+
+
+def load_and_verify_phase4b_lock(lock_path: Path | None = None) -> dict[str, Any]:
+    """Verify all 6 consumed Phase 4A/manifest SHA-256 hashes against phase4b_input_lock.json."""
+    lp = lock_path or DEFAULT_PHASE4B_LOCK
+    if not lp.is_file():
+        raise RuntimeError(f"Missing Phase 4B input lock: {lp}")
+    lock = dict(json.loads(lp.read_text(encoding="utf-8")))
+    for k, meta in lock["consumed_inputs"].items():
+        p = REPO_ROOT / str(meta["relpath"])
+        if not p.is_file():
+            raise RuntimeError(f"Missing Phase 4B consumed input {k}: {p}")
+        sha = hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        if sha != str(meta["sha256"]):
+            raise RuntimeError(f"Phase 4B SHA-256 mismatch for {k}: {sha} != {meta['sha256']}")
+    return lock
+
+
+def get_phase4b_posterior_draws(
+    *, n_draws: int = 1000, seed: int = 4202
+) -> np.ndarray:
+    """Draw IndRep stacked posterior (alpha, beta) draws for Phase 4B VP/particle priors."""
+    _, recs = load_in_vitro_calibration_records()
+    d_all, y_all = _extract_sf_arrays(recs)
+    draws, _ = _run_adaptive_hmc("IndRep", d_all, y_all, seed=seed, n_draws=n_draws)
+    return draws
+
+
+def get_config_organ_specs(config_id: str) -> list[dict[str, Any]]:
+    """Return exact copula organ specs for a single non-pooled config."""
+    site_id = CONFIG_SITE_MAP[config_id]
+    all_sp = { (s["site_id"], s["organ_id"]): s for s in load_copula_specs(MANIFEST_DIR / "clinical_ntcp_registry.csv") }  # noqa: E501
+    if config_id in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
+        oids = list(_OPENKBP_OARS)
+        if config_id == "1B_HNSCC_Hybrid":
+            oids.append("swallowing_spcm_sgl")
+        return [dict(all_sp[(site_id, o)]) for o in oids]
+    return [dict(all_sp[(site_id, o)], tb_key=tb_k) for o, tb_k in _TIER_B_MAP[config_id]]
+
+
+def _scaled_tier_b_strata(v_patients: int) -> np.ndarray:
+    base = np.array([667.0, 668.0, 665.0], dtype=np.float64) / 2000.0
+    raw = np.floor(base * v_patients).astype(np.int64)
+    rem = int(v_patients - np.sum(raw))
+    for i in range(rem):
+        raw[i % 3] += 1
+    return raw
+
+
+def generate_paired_virtual_cohort(
+    config_id: str,
+    v_patients: int,
+    posterior_draws: np.ndarray,
+    *,
+    seed: int,
+    sigma_obs: float = 0.12,
+    rho_pat: float = 0.25,
+    sigma_pat: float = 0.08,
+    sigma_logit: float = 0.40,
+    n_openkbp_eligible: int = 31,
+    cohort: OpenKbpHnsccCohort | None = None,
+) -> PairedVirtualCohort:
+    """Generate paired virtual cohort with Level 2 REs & common random numbers."""
+    rng = np.random.default_rng(seed)
+    site_id = CONFIG_SITE_MAP[config_id]
+    kin = sample_site_posterior_draws(site_id, posterior_draws, seed=seed + 1, n_draws=v_patients)
+    organ_specs = get_config_organ_specs(config_id)
+    inner_re, _, _ = sample_inner_patient_susceptibility(
+        v_patients, organ_specs, rho_pat=rho_pat, sigma_pat=sigma_pat,
+        sigma_logit=sigma_logit, rng=rng,
+    )
+    if config_id in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
+        n_pool = n_openkbp_eligible if cohort is None else min(
+            n_openkbp_eligible, int(cohort.s_by_oar["spinal_cord"].shape[0])
+        )
+        strata_n = np.array([v_patients], dtype=np.int64)
+        stratum_idx = np.zeros(v_patients, dtype=np.int64)
+        case_idx = rng.integers(0, max(n_pool, 1), size=v_patients, dtype=np.int64)
+    else:
+        strata_n = _scaled_tier_b_strata(v_patients)
+        stratum_idx = np.concatenate([
+            np.full(int(strata_n[0]), 0, dtype=np.int64),
+            np.full(int(strata_n[1]), 1, dtype=np.int64),
+            np.full(int(strata_n[2]), 2, dtype=np.int64),
+        ])
+        case_idx = stratum_idx.copy()
+
+    u_tox = rng.random((v_patients, len(organ_specs)))
+    obs_noise = np.exp(rng.normal(0.0, sigma_obs, size=(v_patients, 12)))
+    return PairedVirtualCohort(
+        config_id=config_id, site_id=site_id, v_patients=v_patients,
+        strata_n=strata_n, stratum_idx=stratum_idx, case_idx=case_idx,
+        kinetics=kin, organ_specs=organ_specs, inner_re=inner_re,
+        u_tox=u_tox, obs_noise=obs_noise,
+    )

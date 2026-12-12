@@ -1,0 +1,106 @@
+{
+  "protocol_version": "RFIE v3.4.9a",
+  "error_control_qualification": "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4",
+  "consumed_inputs": {
+    "phase4a_handover_artifact_manifest_json": {
+      "relpath": "results/phase4/phase4a_handover_artifact_manifest.json",
+      "sha256": "af6b593fa4cabfb66f55a22354be106a0fba8458a8c49091c72fbad038b75f01"
+    },
+    "phase4a_locked_setA_candidates_json": {
+      "relpath": "results/phase4/phase4a_locked_setA_candidates.json",
+      "sha256": "768c0c5186e5568b9b20f776d6cd09d27c6a0169ceae62a4b15e11794ddbab39"
+    },
+    "phase4a_stacking_and_cv_summary_json": {
+      "relpath": "results/phase4/phase4a_stacking_and_cv_summary.json",
+      "sha256": "29ed90a84730bd48ab80f018cfa06b567c04f98446a4168ca3b67f1a29a5efdb"
+    },
+    "clinical_ntcp_registry_csv": {
+      "relpath": "manifests/clinical_ntcp_registry.csv",
+      "sha256": "02bfdda024d17ebf14f7e9b9867daf86f337b102f44acf4a13a4abdda8c55d96"
+    },
+    "tumor_kinetics_priors_csv": {
+      "relpath": "manifests/tumor_kinetics_priors.csv",
+      "sha256": "24cf11aec2e6dc0f3ef69926064fcddbd31ffdec3111e1c3d603298da811b362"
+    },
+    "tier_b_synthetic_dvhs_json": {
+      "relpath": "manifests/tier_b_synthetic_dvhs.json",
+      "sha256": "818362604edd8f8689e9be1be1aac3eba86cc7bae111ce993d7c2bd4092e85a5"
+    }
+  },
+  "cohorts": {
+    "primary_safety_holm_family": [
+      "1A_HNSCC_Pure",
+      "2A_NSCLC_Belderbos_RT",
+      "3_PROSTATE",
+      "4_GBM"
+    ],
+    "primary_efficacy_holm_family": [
+      "1A_HNSCC_Pure",
+      "2A_NSCLC_Belderbos_RT",
+      "3_PROSTATE"
+    ],
+    "parallel_exploratory_cohorts": [
+      "1B_HNSCC_Hybrid",
+      "2B_NSCLC_Huang_CRT"
+    ],
+    "1A_HNSCC_Pure": {
+      "geometry_mode": "unstratified_openkbp_n31_with_replacement",
+      "n47_descriptive_sensitivity": true,
+      "serial_cns_oars": ["spinal_cord", "brainstem"]
+    },
+    "2A_NSCLC_Belderbos_RT": {
+      "geometry_mode": "tier_b_fixed_667_668_665",
+      "model_conditional_cross_cohort_extrapolation": true,
+      "serial_cns_oars": ["spinal_cord"]
+    },
+    "3_PROSTATE": {
+      "geometry_mode": "tier_b_fixed_667_668_665",
+      "serial_cns_oars": []
+    },
+    "4_GBM": {
+      "geometry_mode": "tier_b_fixed_667_668_665",
+      "safety_only": true,
+      "serial_cns_oars": ["brainstem", "optic_pathway"]
+    },
+    "1B_HNSCC_Hybrid": {
+      "geometry_mode": "unstratified_openkbp_n31_with_replacement",
+      "serial_cns_oars": ["spinal_cord", "brainstem"]
+    },
+    "2B_NSCLC_Huang_CRT": {
+      "geometry_mode": "tier_b_fixed_667_668_665",
+      "serial_cns_oars": ["spinal_cord"]
+    }
+  },
+  "safety_and_sample_size": {
+    "primary_ntcp_mode": "PUBLISHED_MLE_PLUS_LEVEL2_ONLY",
+    "sigma_pat": 0.08,
+    "sigma_logit": 0.40,
+    "rho_pat": 0.25,
+    "c1_delta_ni": 0.02,
+    "c2_p0": 0.12,
+    "c2_veto_max_rate": 0.10,
+    "c3_delta_serial": 0.010,
+    "c3_veto_max_delta": 0.005,
+    "c4_p0": 0.015,
+    "c4_veto_max_rate": 0.010,
+    "safety_holm_alpha_one_sided": 0.025,
+    "efficacy_holm_alpha_two_sided": 0.05,
+    "pilot_v": 300,
+    "pilot_seed": 2026030,
+    "confirmatory_v_min": 2000,
+    "confirmatory_v_max": 5000,
+    "confirmatory_seed_base": 2026100,
+    "tier_b_strata_base": [667, 668, 665],
+    "secondary_outer_r": 50,
+    "secondary_outer_seed": 2026500
+  },
+  "mpc_controller": {
+    "n_particles": 256,
+    "sigma_obs": 0.12,
+    "dose_multipliers": [0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15],
+    "dose_grid_step_gy": 0.25,
+    "dose_min_gy": 0.50,
+    "dose_max_gy": 8.00,
+    "early_stop_tcp_thresh": 0.99
+  }
+}
