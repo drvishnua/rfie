@@ -1,0 +1,88 @@
+{
+  "protocol_version": "RFIE v3.4.9a",
+  "consumed_inputs": {
+    "tier2_handover_artifact_manifest_json": {
+      "relpath": "results/phase3/tier2_handover_artifact_manifest.json",
+      "sha256": "1c60efb675363475c6b7d7435823e51f80f3510ed8a9c7b93ca6b45442fe785b"
+    },
+    "tier2_nsga3_pareto_fronts_parquet": {
+      "relpath": "results/phase3/tier2_nsga3_pareto_fronts.parquet",
+      "sha256": "c971771cf2770bb4ea499794dcf7a519cd581248d20aeb76c6d5afe23add9c43"
+    },
+    "lens3_dynamic_isotcp_summary_csv": {
+      "relpath": "results/phase3/lens3_dynamic_isotcp_summary.csv",
+      "sha256": "1f1ee8a79f8d72fad4b0ea338db21950fe9bc2036c7593c50f2ca85f2d20820f"
+    },
+    "phase4a_handover_artifact_manifest_json": {
+      "relpath": "results/phase4/phase4a_handover_artifact_manifest.json",
+      "sha256": "af6b593fa4cabfb66f55a22354be106a0fba8458a8c49091c72fbad038b75f01"
+    },
+    "phase4a_locked_setA_candidates_json": {
+      "relpath": "results/phase4/phase4a_locked_setA_candidates.json",
+      "sha256": "768c0c5186e5568b9b20f776d6cd09d27c6a0169ceae62a4b15e11794ddbab39"
+    },
+    "phase4a_h1b_h1a_setB_results_json": {
+      "relpath": "results/phase4/phase4a_h1b_h1a_setB_results.json",
+      "sha256": "394ccc7e8a69e066e9a113215841740eeb4a17c951349dbb17d36212b39ee2de"
+    },
+    "phase4a_level1_ntcp_sensitivity_json": {
+      "relpath": "results/phase4/phase4a_level1_ntcp_sensitivity.json",
+      "sha256": "631234d0ae0d0c8b403962eb7edff896263d768f3a68f05ce355d2e68785ceb4"
+    },
+    "phase4a_operating_point_sensitivity_csv": {
+      "relpath": "results/phase4/phase4a_operating_point_sensitivity.csv",
+      "sha256": "30c45e2d121d388c53b83a61074168edbded84d1d5f8111f3c681da1d9e924b7"
+    },
+    "phase4b_handover_artifact_manifest_json": {
+      "relpath": "results/phase4/phase4b_handover_artifact_manifest.json",
+      "sha256": "e64ef1243bc873e28873793cac8979adb4122918db131992447883e54b064276"
+    },
+    "phase4b_h4_primary_safety_efficacy_json": {
+      "relpath": "results/phase4/phase4b_h4_primary_safety_efficacy.json",
+      "sha256": "a575f34b7977dde0893ad423d7403403189a0f1de7e5d9e1a493b20b2309c7b1"
+    },
+    "phase4b_h4_secondary_outer_r50_json": {
+      "relpath": "results/phase4/phase4b_h4_secondary_outer_r50.json",
+      "sha256": "a33b2c50c912cbde39b6de1bf69551cf96c8735938aba02d047b655e5232d987"
+    },
+    "openkbp_hnscc_20bin_dvhs_parquet": {
+      "relpath": "data/processed/openkbp_hnscc_20bin_dvhs.parquet",
+      "sha256": "b9aa63c7164f3f568005210255540ccd63e8a35220e35a45186b7f1852f20ae5"
+    },
+    "openkbp_hnscc_phase5_3oar_sensitivity_20bin_dvhs_parquet": {
+      "relpath": "data/processed/openkbp_hnscc_phase5_3oar_sensitivity_20bin_dvhs.parquet",
+      "sha256": "1e2491c9d917a4fab8f1136690f98daaff378e56f650f7a2fa82b92a3168cde9"
+    }
+  },
+  "global_sensitivity": {
+    "n_sobol_base": 512,
+    "r_morris": 40,
+    "sobol_seed": 2026601,
+    "morris_seed": 2026602,
+    "parameters": ["alpha_s", "beta_s", "T_half_T", "T_k", "lambda_repop", "f_h", "oer_h", "rho_clon"]
+  },
+  "ntcp_and_lql_audits": {
+    "ntcp_framework_labels": [
+      "PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR",
+      "PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION"
+    ],
+    "level1_copula_scenarios": {
+      "zero": {"r_within": 0.0, "rho_cross": 0.0, "rho_repair": 0.0},
+      "baseline": {"r_within": 0.5, "rho_cross": 0.25, "rho_repair": 0.25},
+      "high_corr": {"r_within": 0.85, "rho_cross": 0.70, "rho_repair": 0.70}
+    },
+    "level1_n_outer": 256,
+    "level2_grid": {
+      "sigma_pat": [0.0, 0.08, 0.15],
+      "sigma_logit": [0.0, 0.40, 0.80],
+      "rho_pat": [0.0, 0.25, 0.50]
+    },
+    "lql_delta_gy_inv": 0.10
+  },
+  "geometry_sensitivity": {
+    "v_geom": 2000,
+    "geom_seed": 2026701,
+    "openkbp_3oar_tag": "EXPLORATORY_3OAR_GEOMETRY_SENSITIVITY_NEVER_POOLED_WITH_N31_PRIMARY",
+    "openkbp_3oar_n_expected": 167
+  }
+}
