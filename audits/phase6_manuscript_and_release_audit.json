@@ -11,35 +11,35 @@
     },
     "figures_verified": {
       "fig1_pareto_frontiers.png": {
-        "width": 3933,
-        "height": 2434,
-        "sha256": "6bed62029860139f981a472e60bcece3d048ebec759e4cc4bda5e144ac952a42"
+        "width": 3899,
+        "height": 2581,
+        "sha256": "19ccbd18c938dfc14054555f69d6ab0687eeff91e336508c44fa556eaa7e57b2"
       },
       "fig2_lens2_lens3_mechanistic.png": {
-        "width": 3634,
-        "height": 1474,
-        "sha256": "cfd442836210c477f09265e6842607445b698ce2e367f8113f540f9536c780a8"
+        "width": 3784,
+        "height": 1504,
+        "sha256": "dd70af0cab3f0c35dace73a7174db73873763f19f757e110776767e514a54e92"
       },
       "fig3_phase4a_calibration_h1.png": {
-        "width": 4234,
-        "height": 1384,
-        "sha256": "a0c579b363f0c469af25a5303b470fee549a438c8bc833cd83a47def8bd03ffe"
+        "width": 4384,
+        "height": 1506,
+        "sha256": "82661e75c16c00a07657060419eea0eceb49253cee42988e897515da652c2f69"
       },
       "fig4_phase4b_h4_adaptive_mpc.png": {
-        "width": 4234,
-        "height": 1384,
-        "sha256": "18f3814a85ca09b3bcacbbae65dafb8257ec9cca570b33d5b499b104ab9e36fe"
+        "width": 4084,
+        "height": 2674,
+        "sha256": "fcade99f6b4d6bba7014b0caf2bdf1bf2b270be2909fc284d68f12595843eff5"
       },
       "fig5_phase5_sensitivity_suite.png": {
-        "width": 3932,
-        "height": 2584,
-        "sha256": "a6a74c1548e18961dae43cad91b3bdbb241be3ec4b1174cf3b3bae0b6ea1d77f"
+        "width": 4080,
+        "height": 2734,
+        "sha256": "e16dd10044a19b2a84c3e6023f30152cf8e5c961ea5ef1157d2b4a9da99836bd"
       }
     },
     "clean_git_archive_import_ok": true
   },
   "manuscript_audit": {
-    "generated_utc": "2026-12-12T21:38:36.003350+00:00",
+    "generated_utc": "2026-12-12T21:50:47.192012+00:00",
     "manuscript_checked": "manuscript/RFIE_v349a_manuscript.md",
     "tables_verified": [
       "table1_six_configurations_and_ntcp_registry.md",
