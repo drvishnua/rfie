@@ -24,7 +24,7 @@
 | [tier1_handover_artifact_manifest.json](results/phase3/tier1_handover_artifact_manifest.json) | Immutable Tier 1 -> Tier 2 handover manifest (`tier1_pareto_seeds.parquet` SHA-256 + `34`-chunk `ScheduleVault` Merkle root) | `73d59e2f8eb28412d86c8fa53363326c9d193f8da7dc278f62d9afccefa3805e` | `de55a8c` (`CODE_SHA`) |
 | [OSF_Deviation_002_HNSCC_Matched_N31.md](audits/OSF_Deviation_002_HNSCC_Matched_N31.md) | Post-reg addendum: matched `N=31` HNSCC cohort-feasibility rule & `pt_36` Arm 0 median | `a2840d1e9ebee3173bce75b3ef9b0ee2d315a1ea6c510998e219c203d3f68d4f` | `HANDOVER_SHA` |
 | [phase3_hnscc_apples_to_apples_addendum.json](audits/phase3_hnscc_apples_to_apples_addendum.json) | `pt_139` larynx finding + matched `N=31` baseline-feasible HNSCC parity | `9fc96a7efa59f9f6a67270629bf2dc7d55aa00e72f862e815d6f1ca668e60527` | `66634cb` |
-| [investigator_signoff_ledger.json](audits/investigator_signoff_ledger.json) | PI sign-off ledger (`Belderbos n=119` signed, `OSF_Deviation_001` timestamped, `OSF_Deviation_002` signed pending OSF upload) | Updated at `HANDOVER_SHA` | `HANDOVER_SHA` |
+| [investigator_signoff_ledger.json](audits/investigator_signoff_ledger.json) | Closed PI sign-off ledger (`Belderbos n=119` signed, `OSF_Deviation_001` & `OSF_Deviation_002` `TIMESTAMPED_ON_OSF`) | Updated at `HANDOVER_SHA` | `HANDOVER_SHA` |
 | [checkpoint_audit_verification.json](audits/checkpoint_audit_verification.json) | Automated CPU verifier output (`all_checks_pass: true`, `< 0.5s`) | Self-verifying summary | `HANDOVER_SHA` |
 
 > **CRLF vs. LF Manifest Reconciliation:** Five of six manifests in `manifests/` are byte-identical (after `\r\n -> \n` canonical LF normalization) to `preregistration_lock/manifests/`:

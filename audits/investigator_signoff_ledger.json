@@ -36,11 +36,15 @@
       "summary": "Post-registration deviation lowering OpenKBP Gate 10 effective min_eligible_required from 100 to 78 (observed complete-contour N=78/200) while isolating N=167 3-OAR cohort for Phase 5 selection-bias sensitivity."
     },
     "osf_deviation_002_hnscc_matched_n31": {
-      "status": "PENDING_OSF_TIMESTAMP",
+      "status": "TIMESTAMPED_ON_OSF",
       "signed": true,
       "signed_utc": "2026-12-12T08:15:00Z",
       "signed_by": "Dr. Vishnu Alagarsamy (ORCID 0009-0006-1420-9042)",
       "osf_registration_url": "https://osf.io/b7nwa/overview",
+      "osf_revision_label": "Latest (Update 2; following Original and Update 1)",
+      "osf_update_timestamp_date_utc": "2026-12-12",
+      "osf_snapshot_verified_utc": "2026-12-12T08:27:00Z",
+      "updated_section": "Analysis Plan -> Inference criteria",
       "addendum_path": "audits/OSF_Deviation_002_HNSCC_Matched_N31.md",
       "addendum_sha256": "a2840d1e9ebee3173bce75b3ef9b0ee2d315a1ea6c510998e219c203d3f68d4f",
       "producing_git_sha": "de55a8ce29bc17691bc7bd53c0cd68c9feb39e8f",
