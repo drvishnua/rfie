@@ -1,0 +1,140 @@
+"""Fast deterministic unit and smoke tests for Phase 3 Step 2 (Tier 2 + Lens 3)."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+import torch
+
+from rfie.config import REPO_ROOT
+from rfie.search.lens3_isotcp import solve_dynamic_isotcp_schedule
+from rfie.search.map_elites_and_cvx import (
+    compute_behavioral_cell,
+    is_better_archive_entry,
+    run_convex_benchmark_all_configs,
+    run_map_elites_config_domain,
+)
+from rfie.search.nsga3_search import run_nsga3_config_domain
+from rfie.search.nsga3_utils import constrained_non_dominated_sort
+from rfie.search.tier2_eval import ConfigGpuContext
+from rfie.search.tier2_init import (
+    init_nsga3_population,
+    load_verified_tier1_seeds,
+    project_genome,
+)
+
+_SEEDS_PARQUET = REPO_ROOT / "results" / "phase3" / "tier1_pareto_seeds.parquet"
+_OPENKBP_PARQUET = REPO_ROOT / "data" / "processed" / "openkbp_hnscc_20bin_dvhs.parquet"
+
+
+def test_load_verified_tier1_seeds_tamper_and_valid(tmp_path: Path) -> None:
+    """load_verified_tier1_seeds must fail loudly on SHA-256 mismatch and pass on locked file."""
+    bad_lock = tmp_path / "bad_lock.json"
+    orig_lock = json.loads(
+        (REPO_ROOT / "results" / "phase3" / "tier2_init_lock.json").read_text(encoding="utf-8")
+    )
+    orig_lock["seed_sha256"] = "0" * 64
+    bad_lock.write_text(json.dumps(orig_lock), encoding="utf-8")
+    if _SEEDS_PARQUET.is_file():
+        with pytest.raises(RuntimeError, match="SHA-256 mismatch"):
+            load_verified_tier1_seeds(bad_lock)
+        lock, rows = load_verified_tier1_seeds()
+        assert len(rows) == int(lock["seed_row_count"]) == 57_855
+    else:
+        with pytest.raises(RuntimeError, match="Missing Tier 1 seed Parquet"):
+            load_verified_tier1_seeds(bad_lock)
+
+
+def test_deterministic_init_domain_isolation_and_non_pooling() -> None:
+    """Repeated init with same seed is identical; Primary <= 8 Gy and Exploratory > 8 Gy."""
+    synth_seeds: list[dict[str, Any]] = []
+    for cfg in ("1A_HNSCC_Pure", "3_PROSTATE"):
+        for dom, d_val in (("primary_le_8Gy", 4.0), ("exploratory_gt_8Gy", 10.0)):
+            g = project_genome(
+                np.full(5, d_val), np.full(4, 24.0), np.full(5, 360.0), dom
+            )
+            synth_seeds.append({
+                "schedule_id": f"{cfg}_{dom}_{g.schedule_id()}",
+                "site_config": cfg, "domain": dom, "n_active": g.n_active,
+                "ott_days": 5.0, "max_dose_gy": d_val, "tcp_eot": 0.5,
+                "log10_n_surv": -0.3, "p_plus_indep": 0.4, "max_oar_ntcp": 0.1,
+                "feasible_frac_78": 0.5,
+                "d": g.doses.tolist(), "t": g.to_start_times().tolist(),
+                "dr": g.dose_rates.tolist(),
+            })
+
+    p1 = init_nsga3_population("3_PROSTATE", "primary_le_8Gy", 42, synth_seeds, pop_size=32)
+    p2 = init_nsga3_population("3_PROSTATE", "primary_le_8Gy", 42, synth_seeds, pop_size=32)
+    assert [g.schedule_id() for g in p1] == [g.schedule_id() for g in p2]
+    assert all(float(np.max(g.doses)) <= 8.0 for g in p1)
+
+    p_exp = init_nsga3_population("3_PROSTATE", "exploratory_gt_8Gy", 42, synth_seeds, pop_size=32)
+    assert all(8.0 < float(np.max(g.doses)) <= 18.0 for g in p_exp)
+
+
+def test_log10_nsurv_pareto_pressure_on_gbm_tcp_zero() -> None:
+    """Higher-kill GBM schedule strictly dominates lower-kill even when both have TCP_EoT==0."""
+    # obj0 = log10(N_surv), obj1..3 = NTCPs, obj4 = OTT
+    objs = np.array([
+        [6.5, 0.002, 0.002, 0.002, 25.0],
+        [4.2, 0.002, 0.002, 0.002, 25.0],  # strictly lower log10(N_surv)
+    ], dtype=np.float64)
+    cv = np.array([0.0, 0.0], dtype=np.float64)
+    fronts = constrained_non_dominated_sort(objs, cv)
+    assert fronts[0] == [1]
+
+
+def test_map_elites_800_cells_overflow_and_order_invariance() -> None:
+    """Verify Bin 8 gap overflow (> 196 h) and insertion-order-invariant tie-breaking."""
+    d = np.array([4.0, 4.0, 4.0], dtype=np.float64)
+    dr = np.full(3, 360.0, dtype=np.float64)
+    t_overflow = np.array([0.0, 24.0, 260.0], dtype=np.float64)  # gap > 196 h
+    cell = compute_behavioral_cell(d, t_overflow, dr)
+    assert 0 <= cell[0] <= 9 and 0 <= cell[1] <= 9 and cell[2] == 7
+
+    e_a = {
+        "schedule_id": "aaaa", "is_feasible": True, "p_plus_indep": 0.7,
+        "log10_n_surv": -1.0, "max_oar_ntcp": 0.1, "ott_days": 20.0,
+    }
+    e_b = {
+        "schedule_id": "bbbb", "is_feasible": True, "p_plus_indep": 0.7,
+        "log10_n_surv": -1.0, "max_oar_ntcp": 0.1, "ott_days": 20.0,
+    }
+    assert is_better_archive_entry(e_a, e_b) is True
+    assert is_better_archive_entry(e_b, e_a) is False
+
+
+def test_smoke_nsga3_convex_and_lens3_isotcp() -> None:
+    """Run tiny smoke NSGA-III + MAP-Elites + Convex + Lens 3 dynamic iso-TCP."""
+    dev = torch.device("cpu")
+    ctx = ConfigGpuContext("3_PROSTATE", None, dev)
+    n_res = run_nsga3_config_domain(
+        ctx, "primary_le_8Gy", [], seeds=(42,), pop_size=12, min_gen=1, max_gen=2
+    )
+    assert n_res["gens_run"] == 2
+    me_res = run_map_elites_config_domain(
+        ctx, "primary_le_8Gy", [], n_res["elites"], batch_size=16, n_batches=1
+    )
+    assert me_res["occupied_cells"] >= 1
+
+    g_front = project_genome(
+        np.linspace(8.0, 4.0, 5), np.full(4, 48.0), np.full(5, 360.0), "primary_le_8Gy"
+    )
+    iso = solve_dynamic_isotcp_schedule("3_PROSTATE", "front_loaded", g_front, device=dev)
+    assert abs(float(iso["delta_tcp_eot"])) <= 0.005
+
+    if _OPENKBP_PARQUET.is_file():
+        proc = subprocess.run(
+            [sys.executable, str(REPO_ROOT / "scripts" / "run_phase3_step2_tier2.py"), "--smoke"],
+            capture_output=True, text=True, check=False,
+        )
+        assert proc.returncode == 0, f"Smoke runner failed:\n{proc.stdout}\n{proc.stderr}"
+    else:
+        cvx = run_convex_benchmark_all_configs(None, device=dev)
+        assert "3_PROSTATE" in cvx["configs"]
