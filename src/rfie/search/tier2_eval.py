@@ -145,7 +145,7 @@ def evaluate_batch_for_config(
         for oid in _OPENKBP_OARS:
             sp = ctx.specs[(ctx.site_id, oid)]
             nt, _ = _lkb_ntcp(
-                d_tot.unsqueeze(-1), _qeff(sp.t_half_o_h).unsqueeze(-1),
+                d_tot.unsqueeze(-1).unsqueeze(-1), _qeff(sp.t_half_o_h).unsqueeze(-1),
                 ctx.s_oars[oid].unsqueeze(0), ctx.v_oars[oid].unsqueeze(0), sp,
             )
             nt31, nt47 = nt[:, ctx.idx31], nt[:, ctx.idx47]

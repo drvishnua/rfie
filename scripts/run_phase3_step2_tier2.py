@@ -141,11 +141,17 @@ def run_step2(smoke: bool = False) -> int:
     if v_dir.exists():
         shutil.rmtree(v_dir)
 
-    configs_run = ("3_PROSTATE", "4_GBM") if smoke else _ALL_CONFIGS
+    configs_run = _ALL_CONFIGS
     seeds = (42,) if smoke else (42, 101, 202, 303, 404)
     pop_sz = 16 if smoke else 512
-    min_g, max_g = (1, 2) if smoke else (100, 400)
-    me_bs, me_nb = (64, 1) if smoke else (4000, 50)
+    min_g, max_g = (2, 2) if smoke else (100, 400)
+    me_bs, me_nb = (64, 2) if smoke else (4000, 50)
+    dev_name = torch.cuda.get_device_name(dev) if dev.type == "cuda" else "CPU"
+    print(
+        f"[Step2] Starting ({'SMOKE' if smoke else 'PROD'}) on {dev_name} | "
+        f"configs={len(configs_run)} | P={pop_sz} | gens={min_g}..{max_g}",
+        flush=True,
+    )
 
     nsga_summaries: dict[str, Any] = {}
     me_summaries: dict[str, Any] = {}
@@ -158,6 +164,7 @@ def run_step2(smoke: bool = False) -> int:
             nsga_summaries[cid] = {}
             me_summaries[cid] = {}
             for dom in _DOMAINS:
+                print(f"[Step2] {cid} / {dom}: NSGA-III start...", flush=True)
                 n_res = run_nsga3_config_domain(
                     ctx, dom, seeds_rows, seeds=seeds, pop_size=pop_sz,
                     min_gen=min_g, max_gen=max_g, vault=vault,
@@ -171,9 +178,20 @@ def run_step2(smoke: bool = False) -> int:
                         key=lambda r: (r["p_plus_indep"], -r["log10_n_surv"], r["schedule_id"]),
                     )
                     champs_by_cfg[cid] = best_e["genome"]
-                me_summaries[cid][dom] = run_map_elites_config_domain(
+                me_res = run_map_elites_config_domain(
                     ctx, dom, seeds_rows, elites, config_index=ci,
                     batch_size=me_bs, n_batches=me_nb, vault=vault,
+                )
+                me_summaries[cid][dom] = me_res
+                vram_now = (
+                    float(torch.cuda.max_memory_allocated(dev) / (1024**3))
+                    if dev.type == "cuda" else 0.0
+                )
+                print(
+                    f"[Step2] {cid} / {dom} done: gens={n_res['gens_run']} "
+                    f"({n_res['stop_reason']}) elites={n_res['feasible_elite_count']} "
+                    f"ME_cells={me_res['occupied_cells']} VRAM={vram_now:.3f}GB",
+                    flush=True,
                 )
             peak_rss_mb = max(peak_rss_mb, float(proc.memory_info().rss) / (1024.0**2))
 
@@ -181,11 +199,11 @@ def run_step2(smoke: bool = False) -> int:
         vault_cm = vault.export_committed_manifest()
         vault_run_id = vault._run_id
 
-    cvx_res = run_convex_benchmark_all_configs(cohort, device=dev) if not smoke else {"smoke": True}
+    print("[Step2] Running Convex Benchmark & Lens 3 Dynamic Iso-TCP...", flush=True)
+    cvx_res = run_convex_benchmark_all_configs(cohort, device=torch.device("cpu"), smoke=smoke)
     lens3_rows = run_lens3_isotcp_suite(
         champs_by_cfg, cohort=cohort, device=torch.device("cpu"),
-        configs=("3_PROSTATE",) if smoke else _ALL_CONFIGS,
-        smoke=smoke,
+        configs=_ALL_CONFIGS, smoke=smoke,
     )
 
     p3_out = base_out / "results" / "phase3"

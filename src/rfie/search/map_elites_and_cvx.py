@@ -16,13 +16,20 @@ import torch
 from rfie.ledger.schedule_vault import ScheduleRecord, ScheduleVault
 from rfie.physics import (
     CONFIG_SITE_MAP,
+    eval_christianen_logistic_cuda,
+    eval_huang_logistic_cuda,
+    eval_lkb_from_qeff_cuda,
     evaluate_config_cuda,
     load_ntcp_registry_specs,
     load_site_kinetics_dict,
     load_tier_b_dvhs,
 )
-from rfie.search.arm0_and_lens2 import OpenKbpHnsccCohort, compute_s_std_n31_n47_indices
-from rfie.search.tier2_eval import ConfigGpuContext, evaluate_batch_for_config
+from rfie.search.arm0_and_lens2 import (
+    _OPENKBP_OARS,
+    OpenKbpHnsccCohort,
+    compute_s_std_n31_n47_indices,
+)
+from rfie.search.tier2_eval import _TIER_B_MAP, ConfigGpuContext, evaluate_batch_for_config
 from rfie.search.tier2_init import (
     DOSE_RATES_GY_H,
     ScheduleGenome,
@@ -138,18 +145,17 @@ def run_map_elites_config_domain(
         if cur is None or is_better_archive_entry(entry, cur):
             archive[cell] = entry
 
-    # Stage 1: filtered Tier 1 seeds (sorted by schedule_id) + NSGA-III feasible elites.
     t1_filtered = sorted(
         (r for r in seeds_rows if r["site_config"] == ctx.config_id and r["domain"] == domain),
         key=lambda r: str(r["schedule_id"]),
     )
     for r in t1_filtered:
-        g = genome_from_lists(r["d"], r["t"], r["dr"])
+        g_t1 = genome_from_lists(r["d"], r["t"], r["dr"])
         _insert({
-            "schedule_id": str(r["schedule_id"]), "genome": g, "is_feasible": True,
-            "p_plus_indep": float(r["p_plus_indep"]), "log10_n_surv": float(r["log10_n_surv"]),
-            "max_oar_ntcp": float(r["max_oar_ntcp"]), "ott_days": float(r["ott_days"]),
-            "tcp_eot": float(r["tcp_eot"]),
+            "schedule_id": str(r["schedule_id"]), "genome": g_t1,
+            "is_feasible": True, "p_plus_indep": float(r["p_plus_indep"]),
+            "log10_n_surv": float(r["log10_n_surv"]), "max_oar_ntcp": float(r["max_oar_ntcp"]),
+            "ott_days": float(r["ott_days"]), "tcp_eot": float(r["tcp_eot"]),
         })
     for e in sorted(nsga3_elites, key=lambda x: str(x["schedule_id"])):
         _insert({
@@ -221,8 +227,7 @@ def run_map_elites_config_domain(
 
 def _detect_convex_solver() -> str:
     try:
-        cvxpy = importlib.import_module("cvxpy")
-        return f"cvxpy=={cvxpy.__version__}"
+        return f"cvxpy=={importlib.import_module('cvxpy').__version__}"
     except Exception:
         return f"scipy.optimize.SLSQP+highs=={scipy.__version__}"
 
@@ -231,9 +236,10 @@ def run_convex_benchmark_all_configs(
     cohort: OpenKbpHnsccCohort | None,
     *,
     device: torch.device | None = None,
+    smoke: bool = False,
 ) -> dict[str, Any]:
     """Fixed-timing complete-repair LQ convex benchmark across all 6 configs."""
-    dev = device or torch.device("cpu")
+    dev = torch.device("cpu") if device is None or device.type == "cuda" else device
     solver_name = _detect_convex_solver()
     kin_dict = load_site_kinetics_dict()
     specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
@@ -255,38 +261,68 @@ def run_convex_benchmark_all_configs(
         m_t = torch.ones((1, n_fx), dtype=torch.bool, device=dev)
 
         custom_dvhs = None
-        if cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid") and cohort is not None:
-            med31 = idx31[len(idx31) // 2]
-            custom_dvhs = {
-                o: (cohort.s_by_oar[o][med31].to(dev), cohort.v_by_oar[o][med31].to(dev))
-                for o in ("spinal_cord", "brainstem", "parotid_contralateral", "larynx")
-            }
+        oar_dvhs: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
+        if cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
+            if cohort is not None:
+                med31 = idx31[len(idx31) // 2]
+                custom_dvhs = {
+                    o: (cohort.s_by_oar[o][med31].to(dev), cohort.v_by_oar[o][med31].to(dev))
+                    for o in _OPENKBP_OARS
+                }
+                oar_dvhs.update(custom_dvhs)
+            if cid == "1B_HNSCC_Hybrid":
+                for k_name, oid in (("HNSCC_HYBRID_swallowing_spcm", "spcm"),
+                                    ("HNSCC_HYBRID_swallowing_sgl", "sgl")):
+                    oar_dvhs[oid] = (
+                        torch.tensor(tb_mod[k_name]["s_Ok"], dtype=torch.float64, device=dev),
+                        torch.tensor(tb_mod[k_name]["v_Ok"], dtype=torch.float64, device=dev),
+                    )
+        else:
+            for oid, tb_k in _TIER_B_MAP[cid]:
+                oar_dvhs[oid] = (
+                    torch.tensor(tb_mod[tb_k]["s_Ok"], dtype=torch.float64, device=dev),
+                    torch.tensor(tb_mod[tb_k]["v_Ok"], dtype=torch.float64, device=dev),
+                )
 
-        def _obj_and_con(
-            d_vec: np.ndarray, *, _cid: str = cid, _rho: float = rho_t,
-            _t: Any = t_t, _dr: Any = dr_t, _m: Any = m_t, _cd: Any = custom_dvhs,
-        ) -> tuple[float, float]:
+        def _con_margin(
+            d_vec: np.ndarray, *, _cid: str = cid, _site: str = site_id,
+            _m: Any = m_t, _od: dict[str, tuple[torch.Tensor, torch.Tensor]] = oar_dvhs,
+        ) -> float:
+            d_tot = torch.tensor([[float(np.sum(d_vec))]], dtype=torch.float64, device=dev)
+            q_eff = torch.tensor([float(np.sum(d_vec ** 2))], dtype=torch.float64, device=dev)
             d_t = torch.tensor(d_vec[None, :], dtype=torch.float64, device=dev)
-            res = evaluate_config_cuda(
-                _cid, d_t, _t, _dr, mask=_m, custom_dvhs=_cd,
-                allow_synthetic_hnscc_smoke=True, build_reason_strings=False,
-            )
-            bed = float(np.sum(d_vec + (d_vec ** 2) / _rho))
-            max_viol = float(max(
-                float(res.ntcp_by_organ[o][0]) - specs[(CONFIG_SITE_MAP[_cid], o)].tau
-                for o in res.ntcp_by_organ
-            ))
-            if not bool(res.is_feasible[0]):
-                max_viol = max(max_viol, 1e-4)
-            return -bed, -max_viol
+            max_viol = -1.0
+            for oid, (s_o, v_o) in _od.items():
+                if oid in ("spcm", "sgl"):
+                    continue
+                sp = specs[(_site, oid)]
+                if sp.model_family == "LKB":
+                    assert sp.td50_gy and sp.m_val and sp.n_val
+                    nt, _, eqd2 = eval_lkb_from_qeff_cuda(
+                        d_tot, q_eff, s_o, v_o, sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy
+                    )
+                    max_viol = max(max_viol, float(nt[0]) - sp.tau)
+                    if _cid == "3_PROSTATE" and oid == "femoral_head_worst":
+                        v50 = float(torch.where(eqd2 >= 50.0, v_o, 0.0).sum())
+                        max_viol = max(max_viol, v50 - 0.05)
+                    elif _cid == "4_GBM" and oid == "optic_pathway":
+                        max_viol = max(max_viol, (float(eqd2.max()) - 55.0) / 55.0)
+                else:
+                    nt = eval_huang_logistic_cuda(d_t, s_o, v_o, mask=_m)
+                    max_viol = max(max_viol, float(nt[0]) - sp.tau)
+            if _cid == "1B_HNSCC_Hybrid":
+                sp_d = specs[(_site, "swallowing_spcm_sgl")]
+                dysph = eval_christianen_logistic_cuda(
+                    d_t, *_od["spcm"], *_od["sgl"], _m, eqd2_mode=False
+                )
+                max_viol = max(max_viol, float(dysph[0]) - sp_d.tau)
+            return -max_viol
 
         opt = scipy.optimize.minimize(
-            lambda x, _fn=_obj_and_con: _fn(x)[0],
-            d0,
-            method="SLSQP",
-            bounds=[(0.0, 8.0)] * n_fx,
-            constraints={"type": "ineq", "fun": lambda x, _fn=_obj_and_con: _fn(x)[1]},
-            options={"maxiter": 40, "ftol": 1e-6},
+            lambda x, _rho=rho_t: -float(np.sum(x + (x ** 2) / _rho)), d0,
+            jac=lambda x, _rho=rho_t: -(1.0 + 2.0 * x / _rho), method="SLSQP",
+            bounds=[(0.0, 8.0)] * n_fx, constraints={"type": "ineq", "fun": _con_margin},
+            options={"maxiter": 6 if smoke else 25, "ftol": 1e-4},
         )
         d_sol = np.clip(np.asarray(opt.x, dtype=np.float64), 0.0, 8.0)
         d_sol_t = torch.tensor(d_sol[None, :], dtype=torch.float64, device=dev)

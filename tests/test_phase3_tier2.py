@@ -13,6 +13,17 @@ import pytest
 import torch
 
 from rfie.config import REPO_ROOT
+from rfie.physics import (
+    eval_lkb_from_qeff_cuda,
+    load_ntcp_registry_specs,
+    markov_lea_catcheside_cuda,
+)
+from rfie.search.arm0_and_lens2 import (
+    _OPENKBP_OARS,
+    OpenKbpHnsccCohort,
+    compute_s_std_n31_n47_indices,
+    load_openkbp_hnscc_cohort,
+)
 from rfie.search.lens3_isotcp import solve_dynamic_isotcp_schedule
 from rfie.search.map_elites_and_cvx import (
     compute_behavioral_cell,
@@ -22,11 +33,13 @@ from rfie.search.map_elites_and_cvx import (
 )
 from rfie.search.nsga3_search import run_nsga3_config_domain
 from rfie.search.nsga3_utils import constrained_non_dominated_sort
-from rfie.search.tier2_eval import ConfigGpuContext
+from rfie.search.tier2_eval import ConfigGpuContext, evaluate_batch_for_config
 from rfie.search.tier2_init import (
     init_nsga3_population,
     load_verified_tier1_seeds,
+    pack_genomes_padded,
     project_genome,
+    standard_clinical_genome,
 )
 
 _SEEDS_PARQUET = REPO_ROOT / "results" / "phase3" / "tier1_pareto_seeds.parquet"
@@ -138,3 +151,59 @@ def test_smoke_nsga3_convex_and_lens3_isotcp() -> None:
     else:
         cvx = run_convex_benchmark_all_configs(None, device=dev)
         assert "3_PROSTATE" in cvx["configs"]
+
+
+def test_tier2_eval_broadcasts_openkbp_3d_and_tier_b_all_6_configs() -> None:
+    """Verify B=8 evaluation broadcasts cleanly on all 6 configs & matches LKB < 1e-13."""
+    dev = torch.device("cpu")
+    if _OPENKBP_PARQUET.is_file():
+        cohort = load_openkbp_hnscc_cohort(_OPENKBP_PARQUET, device=dev)
+    else:
+        s_base = torch.linspace(0.05, 0.35, 20, dtype=torch.float64)[None, :].repeat(78, 1)
+        v_base = torch.full((78, 20), 0.05, dtype=torch.float64)
+        cohort = OpenKbpHnsccCohort(
+            case_ids=[f"pt_{i}" for i in range(78)],
+            s_by_oar={o: s_base.clone() for o in _OPENKBP_OARS},
+            v_by_oar={o: v_base.clone() for o in _OPENKBP_OARS},
+            d003cc_s_by_oar={o: torch.full((78,), 0.35, dtype=torch.float64)
+                             for o in ("spinal_cord", "brainstem")},
+            median_case_idx=39,
+        )
+
+    genomes = [standard_clinical_genome("1A_HNSCC_Pure")] + [
+        project_genome(np.full(5 + i, 3.0 + 0.5 * i), np.full(4 + i, 24.0),
+                       np.full(5 + i, 360.0), "primary_le_8Gy")
+        for i in range(7)
+    ]
+    dp, tp, drp, mp = pack_genomes_padded(genomes)
+    for cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",
+                "2B_NSCLC_Huang_CRT", "3_PROSTATE", "4_GBM"):
+        ctx = ConfigGpuContext(cid, cohort if "HNSCC" in cid else None, dev)
+        ev = evaluate_batch_for_config(ctx, dp, tp, drp, mp)
+        assert ev["objs"].shape[0] == 8
+        assert np.all(np.isfinite(ev["objs"]))
+
+    # Exact float64 parity (< 1e-13) against direct eval_lkb_from_qeff_cuda on 1A & 1B.
+    specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
+    idx31, _ = compute_s_std_n31_n47_indices(cohort, specs, dev)
+    d_t = torch.tensor(dp, dtype=torch.float64, device=dev)
+    t_t = torch.tensor(tp, dtype=torch.float64, device=dev)
+    dr_t = torch.tensor(drp, dtype=torch.float64, device=dev)
+    m_t = torch.tensor(mp, dtype=torch.bool, device=dev)
+    d_tot = (d_t * m_t.to(torch.float64)).sum(dim=1, keepdim=True)
+    for cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
+        ctx = ConfigGpuContext(cid, cohort, dev)
+        ev = evaluate_batch_for_config(ctx, dp, tp, drp, mp)
+        for oi, oid in enumerate(_OPENKBP_OARS):
+            sp = specs[("HNSCC", oid)]
+            assert sp.td50_gy and sp.m_val and sp.n_val
+            q = markov_lea_catcheside_cuda(
+                d_t, t_t, dr_t, sp.t_half_o_h, mask=m_t, _validated=True
+            ).q_eff_total
+            nt_ref, _, _ = eval_lkb_from_qeff_cuda(
+                d_tot.unsqueeze(-1), q.unsqueeze(-1),
+                cohort.s_by_oar[oid].unsqueeze(0), cohort.v_by_oar[oid].unsqueeze(0),
+                sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy,
+            )
+            mean31_ref = nt_ref[:, idx31].mean(dim=1).cpu().numpy()
+            assert np.max(np.abs(ev["objs"][:, 1 + oi] - mean31_ref)) < 1e-13
