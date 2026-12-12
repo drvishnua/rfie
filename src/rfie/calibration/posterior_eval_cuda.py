@@ -25,15 +25,53 @@ from rfie.physics.ntcp_cuda import (
 )
 from rfie.physics.objectives_cuda import CONFIG_SITE_MAP
 from rfie.physics.repair_cuda import markov_lea_catcheside_cuda
-from rfie.physics.tumor_ode_cuda import BatchedSiteKinetics, load_site_kinetics_dict
-from rfie.physics.tumor_ode_fused_cuda import simulate_tumor_ode_fused_cuda
-from rfie.search.arm0_and_lens2 import (
-    _OPENKBP_OARS,
-    OpenKbpHnsccCohort,
-    compute_s_std_n31_n47_indices,
-)
+from rfie.physics.tumor_ode_cuda import load_site_kinetics_dict
+from rfie.physics.tumor_ode_posterior_cuda import simulate_tumor_ode_batched_params_cuda
+from rfie.search.arm0_and_lens2 import _OPENKBP_OARS, OpenKbpHnsccCohort
 from rfie.search.tier2_eval import _TIER_B_MAP
-from rfie.search.tier2_init import ScheduleGenome, genome_from_lists, pack_genomes_padded
+from rfie.search.tier2_init import (
+    ScheduleGenome,
+    genome_from_lists,
+    pack_genomes_padded,
+    standard_clinical_genome,
+)
+
+_HNSCC_IDX_CACHE: dict[tuple[int, str], tuple[Tensor, Tensor]] = {}
+
+
+def _get_hnscc_n31_n47_indices(
+    cohort: OpenKbpHnsccCohort, specs: dict[tuple[str, str], OarModelSpec], dev: torch.device
+) -> tuple[Tensor, Tensor]:
+    """Compute & cache S_std-feasible (N=31) and infeasible (N=47) indices via OARs only."""
+    key = (id(cohort), str(dev))
+    if key in _HNSCC_IDX_CACHE:
+        return _HNSCC_IDX_CACHE[key]
+    g_std = standard_clinical_genome("1A_HNSCC_Pure")
+    dp, tp, drp, mp = pack_genomes_padded([g_std])
+    d_t = torch.tensor(dp, dtype=torch.float64, device=dev)
+    t_t = torch.tensor(tp, dtype=torch.float64, device=dev)
+    dr_t = torch.tensor(drp, dtype=torch.float64, device=dev)
+    m_t = torch.tensor(mp, dtype=torch.bool, device=dev)
+    d_tot = (d_t * m_t.to(torch.float64)).sum(dim=1)
+    n_cases = cohort.s_by_oar["spinal_cord"].shape[0]
+    feas = torch.ones((n_cases,), dtype=torch.bool, device=dev)
+    for oid in _OPENKBP_OARS:
+        sp = specs[("HNSCC", oid)]
+        assert sp.td50_gy and sp.m_val and sp.n_val
+        q = markov_lea_catcheside_cuda(
+            d_t, t_t, dr_t, sp.t_half_o_h, mask=m_t, _validated=True
+        ).q_eff_total
+        nt, _, _ = eval_lkb_from_qeff_cuda(
+            d_tot.unsqueeze(-1).unsqueeze(-1), q.unsqueeze(-1),
+            cohort.s_by_oar[oid].to(dev).unsqueeze(0),
+            cohort.v_by_oar[oid].to(dev).unsqueeze(0),
+            sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy,
+        )
+        feas &= (nt.squeeze(0) <= sp.tau)
+    idx31 = torch.nonzero(feas, as_tuple=False).reshape(-1)
+    idx47 = torch.nonzero(~feas, as_tuple=False).reshape(-1)
+    _HNSCC_IDX_CACHE[key] = (idx31, idx47)
+    return idx31, idx47
 
 
 @dataclass(frozen=True)
@@ -168,7 +206,7 @@ def evaluate_oar_and_ott_once(
 
     if config_id in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
         assert cohort is not None
-        idx31, idx47 = compute_s_std_n31_n47_indices(cohort, specs, dev)
+        idx31, idx47 = _get_hnscc_n31_n47_indices(cohort, specs, dev)
         nt31_all: list[Tensor] = []
         nt47_all: list[Tensor] = []
         feas31 = torch.ones((len(genomes), idx31.shape[0]), dtype=torch.bool, device=dev)
@@ -252,10 +290,10 @@ def evaluate_candidates_posterior_cuda(
     *,
     cohort: OpenKbpHnsccCohort | None = None,
     stratum: str = "Moderate_Sparing",
-    chunk_size: int = 4096,
+    chunk_size: int = 16384,
     device: torch.device | None = None,
 ) -> PosteriorEvalMatrix:
-    """Evaluate [N_cand, N_draws] via fused NVRTC CUDA ODE + single-owner OAR NTCPs."""
+    """Evaluate [N_cand, N_draws] via indexed batched-param NVRTC CUDA ODE."""
     dev = device or (torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu"))
     oar_res = evaluate_oar_and_ott_once(
         config_id, genomes, cohort=cohort, stratum=stratum, device=dev
@@ -269,16 +307,15 @@ def evaluate_candidates_posterior_cuda(
     d_t, t_t, dr_t, m_t = oar_res["d_t"], oar_res["t_t"], oar_res["dr_t"], oar_res["m_t"]
     dr_t_dict = {k: torch.tensor(v, dtype=torch.float64, device=dev) for k, v in draws.items()}
 
-    # Flatten (cand, draw) pairs into GPU chunks of `chunk_size`.
     total = n_cand * n_draws
     for start in range(0, total, chunk_size):
         end = min(total, start + chunk_size)
         flat_idx = torch.arange(start, end, device=dev, dtype=torch.long)
         c_idx = torch.div(flat_idx, n_draws, rounding_mode="floor")
         d_idx = flat_idx % n_draws
-        b_kin = BatchedSiteKinetics(
-            base=base_kin,
-            n0_default=dr_t_dict["n0_default"][d_idx],
+        ode = simulate_tumor_ode_batched_params_cuda(
+            d_t, t_t, dr_t, m_t, c_idx, base_kin,
+            n0=dr_t_dict["n0_default"][d_idx],
             alpha_s=dr_t_dict["alpha_s"][d_idx],
             rho_t_gy=dr_t_dict["rho_t_gy"][d_idx],
             t_k_h=dr_t_dict["t_k_h"][d_idx],
@@ -289,14 +326,9 @@ def evaluate_candidates_posterior_cuda(
             f_s0=dr_t_dict["f_s0"][d_idx],
             f_r0=dr_t_dict["f_r0"][d_idx],
             f_h0=dr_t_dict["f_h0"][d_idx],
+            dt_sub=0.25,
         )
-        ode = simulate_tumor_ode_fused_cuda(
-            d_t[c_idx], t_t[c_idx], dr_t[c_idx], b_kin, mask=m_t[c_idx], dt_sub=0.25
-        )
-        tcp_chunk = ode.tcp_eot.cpu().numpy()
-        c_np = c_idx.cpu().numpy()
-        d_np = d_idx.cpu().numpy()
-        tcp_mat[c_np, d_np] = tcp_chunk
+        tcp_mat[c_idx.cpu().numpy(), d_idx.cpu().numpy()] = ode.tcp_eot.cpu().numpy()
 
     surv_prod = oar_res["surv_prod"][:, None]
     p_plus = tcp_mat * surv_prod

@@ -209,37 +209,27 @@ def evaluate_6_operating_points_config(
     n_draws = int(draws["alpha_s"].shape[0])
     dr_t = {k: torch.tensor(v, dtype=torch.float64, device=dev) for k, v in draws.items()}
 
-    def _run_batch(g: Any, n0_vec: torch.Tensor) -> np.ndarray:
+    def _eval_surv_frac_at_1e7(g: Any) -> torch.Tensor:
         n = g.n_active
         d = torch.tensor(g.doses[None, :], dtype=torch.float64, device=dev).expand(n_draws, n)
         t = torch.tensor(g.to_start_times()[None, :], dtype=torch.float64, device=dev).expand(n_draws, n)  # noqa: E501
         dr = torch.tensor(g.dose_rates[None, :], dtype=torch.float64, device=dev).expand(n_draws, n)
         m = torch.ones((n_draws, n), dtype=torch.bool, device=dev)
+        n0_ref = torch.full((n_draws,), 1e7, dtype=torch.float64, device=dev)
         bk = BatchedSiteKinetics(
-            base=base_kin, n0_default=n0_vec, alpha_s=dr_t["alpha_s"], rho_t_gy=dr_t["rho_t_gy"],
+            base=base_kin, n0_default=n0_ref, alpha_s=dr_t["alpha_s"], rho_t_gy=dr_t["rho_t_gy"],
             t_k_h=dr_t["t_k_h"], t_eff_h=dr_t["t_eff_h"], t_half_t_h=dr_t["t_half_t_h"],
             oer_alpha=dr_t["oer_alpha"], oer_beta=dr_t["oer_beta"],
             f_s0=dr_t["f_s0"], f_r0=dr_t["f_r0"], f_h0=dr_t["f_h0"],
         )
-        ode = simulate_tumor_ode_fused_cuda(d, t, dr, bk, mask=m, dt_sub=0.25)
-        return ode.tcp_eot.cpu().numpy()
+        return torch.clamp(
+            simulate_tumor_ode_fused_cuda(d, t, dr, bk, mask=m, dt_sub=0.25).n_surv / 1e7,
+            min=1e-30,
+        )
 
-    # Compute S_surv(S_std) under N0=1e7 reference.
-    n0_ref = torch.full((n_draws,), 1e7, dtype=torch.float64, device=dev)
-    d_s = torch.tensor(g_std.doses[None, :], dtype=torch.float64, device=dev).expand(n_draws, g_std.n_active)  # noqa: E501
-    t_s = torch.tensor(g_std.to_start_times()[None, :], dtype=torch.float64, device=dev).expand(n_draws, g_std.n_active)  # noqa: E501
-    dr_s = torch.tensor(g_std.dose_rates[None, :], dtype=torch.float64, device=dev).expand(n_draws, g_std.n_active)  # noqa: E501
-    m_s = torch.ones_like(d_s, dtype=torch.bool)
-    bk_ref = BatchedSiteKinetics(
-        base=base_kin, n0_default=n0_ref, alpha_s=dr_t["alpha_s"], rho_t_gy=dr_t["rho_t_gy"],
-        t_k_h=dr_t["t_k_h"], t_eff_h=dr_t["t_eff_h"], t_half_t_h=dr_t["t_half_t_h"],
-        oer_alpha=dr_t["oer_alpha"], oer_beta=dr_t["oer_beta"],
-        f_s0=dr_t["f_s0"], f_r0=dr_t["f_r0"], f_h0=dr_t["f_h0"],
-    )
-    u_surv = torch.clamp(
-        simulate_tumor_ode_fused_cuda(d_s, t_s, dr_s, bk_ref, mask=m_s, dt_sub=0.25).n_surv / 1e7,
-        min=1e-30,
-    )
+    # Exploit exact degree-1 homogeneity in N0 (K_cap = 10*N0): evaluate S_std & champ ONCE!
+    u_surv = _eval_surv_frac_at_1e7(g_std)
+    u_surv_ch = _eval_surv_frac_at_1e7(champ.genome)
 
     rows: list[dict[str, Any]] = []
     for pb in p_bases:
@@ -247,8 +237,8 @@ def evaluate_6_operating_points_config(
         was_clipped = (n0_raw < 1e5) | (n0_raw > 1e10)
         f_clip = float(was_clipped.to(torch.float64).mean().item())
         n0_clip = torch.clamp(n0_raw, min=1e5, max=1e10)
-        tcp_std_all = _run_batch(g_std, n0_clip)
-        tcp_ch_all = _run_batch(champ.genome, n0_clip)
+        tcp_std_all = torch.exp(-n0_clip * u_surv).cpu().numpy()
+        tcp_ch_all = torch.exp(-n0_clip * u_surv_ch).cpu().numpy()
         unclip_mask = (~was_clipped).cpu().numpy()
         flag = "PRIOR_RANGE_CLIPPING_GT_5PCT" if f_clip > 0.05 else "OK"
         delta_all = float(np.mean(tcp_ch_all - tcp_std_all))
@@ -267,9 +257,8 @@ def evaluate_6_operating_points_config(
         })
 
     for n0_val in n0_fixed_list:
-        n0_t = torch.full((n_draws,), n0_val, dtype=torch.float64, device=dev)
-        tcp_std = _run_batch(g_std, n0_t)
-        tcp_ch = _run_batch(champ.genome, n0_t)
+        tcp_std = torch.exp(-n0_val * u_surv).cpu().numpy()
+        tcp_ch = torch.exp(-n0_val * u_surv_ch).cpu().numpy()
         rows.append({
             "config_id": config_id, "arm": "Arm_B", "scenario": f"N0={n0_val:.0e}",
             "f_clip": 0.0, "flag": "OK", "unclipped_draws_available": n_draws,

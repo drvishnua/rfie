@@ -6,11 +6,16 @@ import numpy as np
 import pytest
 import torch
 
-from rfie.physics.tumor_ode_cuda import load_site_kinetics_dict, simulate_tumor_ode_cuda
+from rfie.physics.tumor_ode_cuda import (
+    BatchedSiteKinetics,
+    load_site_kinetics_dict,
+    simulate_tumor_ode_cuda,
+)
 from rfie.physics.tumor_ode_fused_cuda import (
     is_fused_cuda_ode_available,
     simulate_tumor_ode_fused_cuda,
 )
+from rfie.physics.tumor_ode_posterior_cuda import simulate_tumor_ode_batched_params_cuda
 
 
 def _make_mixed_schedules(
@@ -113,3 +118,61 @@ def test_fused_cuda_ode_parity_all_4_sites() -> None:
     )
     assert got32.n_surv.dtype == torch.float32
     assert torch.all(torch.isfinite(got32.n_surv))
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA GPU required")
+def test_batched_params_cuda_ode_parity_all_4_sites() -> None:
+    """Verify < 1e-14 parity between indexed batched-param kernel and fused kernel."""
+    dev = torch.device("cuda:0")
+    kin_dict = load_site_kinetics_dict()
+    d, t, dr, m = _make_mixed_schedules(16, 25, seed=555)
+    d_g = torch.tensor(d, dtype=torch.float64, device=dev)
+    t_g = torch.tensor(t, dtype=torch.float64, device=dev)
+    dr_g = torch.tensor(dr, dtype=torch.float64, device=dev)
+    m_g = torch.tensor(m, dtype=torch.bool, device=dev)
+    rng = np.random.default_rng(88)
+    b_sz = 64
+    s_idx = torch.tensor(rng.integers(0, 16, size=b_sz), dtype=torch.long, device=dev)
+
+    for site in ("HNSCC", "NSCLC", "PROSTATE", "GBM"):
+        base = kin_dict[site]
+        n0 = torch.tensor(rng.uniform(1e6, 1e8, size=b_sz), dtype=torch.float64, device=dev)
+        a_s = torch.tensor(rng.uniform(0.12, 0.45, size=b_sz), dtype=torch.float64, device=dev)
+        rho = torch.tensor(rng.uniform(1.5, 12.0, size=b_sz), dtype=torch.float64, device=dev)
+        tk = torch.tensor(rng.uniform(200.0, 900.0, size=b_sz), dtype=torch.float64, device=dev)
+        teff = torch.tensor(rng.uniform(60.0, 400.0, size=b_sz), dtype=torch.float64, device=dev)
+        tht = torch.tensor(rng.uniform(0.5, 2.5, size=b_sz), dtype=torch.float64, device=dev)
+        oa = torch.tensor(rng.uniform(2.1, 2.9, size=b_sz), dtype=torch.float64, device=dev)
+        ob = torch.tensor(rng.uniform(2.3, 3.1, size=b_sz), dtype=torch.float64, device=dev)
+        fs = torch.full((b_sz,), 0.65, dtype=torch.float64, device=dev)
+        fr = torch.full((b_sz,), 0.15, dtype=torch.float64, device=dev)
+        fh = torch.full((b_sz,), 0.20, dtype=torch.float64, device=dev)
+
+        bk = BatchedSiteKinetics(
+            base=base, n0_default=n0, alpha_s=a_s, rho_t_gy=rho, t_k_h=tk,
+            t_eff_h=teff, t_half_t_h=tht, oer_alpha=oa, oer_beta=ob,
+            f_s0=fs, f_r0=fr, f_h0=fh,
+        )
+        ref = simulate_tumor_ode_fused_cuda(d_g[s_idx], t_g[s_idx], dr_g[s_idx], bk, mask=m_g[s_idx])  # noqa: E501
+        got = simulate_tumor_ode_batched_params_cuda(
+            d_g, t_g, dr_g, m_g, s_idx, base,
+            n0=n0, alpha_s=a_s, rho_t_gy=rho, t_k_h=tk, t_eff_h=teff,
+            t_half_t_h=tht, oer_alpha=oa, oer_beta=ob, f_s0=fs, f_r0=fr, f_h0=fh,
+        )
+        rel = float((torch.abs(got.n_surv - ref.n_surv) / torch.clamp(ref.n_surv, min=1.0)).max())
+        assert rel < 1e-14, f"{site} batched_params rel={rel}"
+
+
+def test_n0_homogeneity_exact_invariance() -> None:
+    """Verify N_surv(lambda * N0) == lambda * N_surv(N0) to < 1e-14 when K_cap = 10*N0."""
+    kin = load_site_kinetics_dict()["HNSCC"]
+    d, t, dr, m = _make_mixed_schedules(8, 20, seed=42)
+    d_t = torch.tensor(d, dtype=torch.float64)
+    t_t = torch.tensor(t, dtype=torch.float64)
+    dr_t = torch.tensor(dr, dtype=torch.float64)
+    m_t = torch.tensor(m, dtype=torch.bool)
+    ref = simulate_tumor_ode_cuda(d_t, t_t, dr_t, kin, mask=m_t, n0_override=1e7).n_surv
+    for lam in (0.01, 0.1, 10.0, 1000.0):
+        got = simulate_tumor_ode_cuda(d_t, t_t, dr_t, kin, mask=m_t, n0_override=lam * 1e7).n_surv
+        rel = float((torch.abs(got - lam * ref) / torch.clamp(lam * ref, min=1e-12)).max())
+        assert rel < 1e-14, f"homogeneity failed at lam={lam}: rel={rel}"

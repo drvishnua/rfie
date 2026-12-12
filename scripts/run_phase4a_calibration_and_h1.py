@@ -94,18 +94,21 @@ def run_phase4a(*, smoke: bool = False) -> int:
         recs = recs[:240]
         pools = {k: v[:8] for k, v in pools.items()}
 
+    t_a = time.perf_counter()
     proto_a_splits, proto_a_meta = protocol_a_chronological_splits(recs)
     proto_c_folds, proto_c_meta = protocol_c_grouped_folds(recs)
-    print(
-        f"[Phase4A] Protocol C folds={proto_c_meta['n_folds']} "
-        f"(fallback={proto_c_meta['fallback_mode']}), fitting & stacking...",
-        flush=True,
-    )
     bayes_res = fit_and_stack_survival_models(
         recs, proto_a_splits, proto_c_folds,
         set_a_seed=int(lock["mcmc"]["set_a_seed"]),
         set_b_seed=int(lock["mcmc"]["set_b_seed"]),
         n_draws=n_draws, n_draws_b_max=n_draws_b_max,
+    )
+    t_bayes = time.perf_counter() - t_a
+    print(
+        f"[Phase4A] Calibration+Stacking={t_bayes:.2f}s | "
+        f"Rhat={bayes_res['mcmc_diagnostics']['set_a']['split_rhat_max']} | "
+        f"ESS={bayes_res['mcmc_diagnostics']['set_a']['ess_min']}",
+        flush=True,
     )
     lq_a = bayes_res.pop("lq_draws_set_a")
     lq_b = bayes_res.pop("lq_draws_set_b")

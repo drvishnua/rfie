@@ -126,65 +126,68 @@ def _run_adaptive_hmc(
     d_t = torch.tensor(d_np, dtype=torch.float64)
     y_t = torch.tensor(y_np, dtype=torch.float64)
 
-    # MAP via L-BFGS / Adam warmup for Laplace center.
-    th_map = torch.tensor([0.30, 0.035, 0.0, 0.0], dtype=torch.float64, requires_grad=True)
-    opt = torch.optim.Adam([th_map], lr=0.03)
-    for _ in range(120):
-        opt.zero_grad()
-        loss = -_log_posterior(model, th_map, d_t, y_t)
-        g_map = torch.autograd.grad(loss, th_map)[0]
-        with torch.no_grad():
-            th_map.grad = g_map
-        opt.step()
-        with torch.no_grad():
-            th_map[0].clamp_(0.05, 1.2)
-            th_map[1].clamp_(0.002, 0.3)
-            th_map[2].clamp_(-4.0, 4.0)
-            th_map[3].clamp_(-2.5, 2.0)
+    # Exact MAP via L-BFGS-B for Laplace center.
+    def _neg_lp_and_grad(x_np: np.ndarray) -> tuple[float, np.ndarray]:
+        xv = torch.tensor(x_np, dtype=torch.float64, requires_grad=True)
+        nll = -_log_posterior(model, xv, d_t, y_t)
+        gx = torch.autograd.grad(nll, xv)[0]
+        return float(nll.item()), gx.detach().numpy()
 
-    center = th_map.detach().clone()
-    per_chain = max(16, math.ceil(n_draws / n_chains))
+    res_map = optimize.minimize(
+        _neg_lp_and_grad, np.array([0.30, 0.035, 0.0, 0.0], dtype=np.float64),
+        jac=True, method="L-BFGS-B",
+        bounds=[(0.05, 1.2), (0.002, 0.3), (-4.0, 4.0), (-2.5, 2.0)],
+    )
+    center = torch.tensor(res_map.x, dtype=torch.float64)
+    # Diagonal Laplace preconditioning scales at MAP center.
+    xc = center.clone().requires_grad_(True)
+    lp_c = -_log_posterior(model, xc, d_t, y_t)
+    g_c = torch.autograd.grad(lp_c, xc, create_graph=True)[0]
+    h_diag = torch.stack([torch.autograd.grad(g_c[j], xc, retain_graph=(j < 3))[0][j] for j in range(4)])  # noqa: E501
+    scales = torch.clamp(1.0 / torch.sqrt(torch.clamp(h_diag.detach(), min=1.0)), min=0.005, max=1.5)  # noqa: E501
+
+    thin = 3 if n_draws >= 250 else 1
+    per_chain = max(16, math.ceil((n_draws * thin) / n_chains))
     rng = np.random.default_rng(seed)
     chains = np.zeros((n_chains, per_chain, 4), dtype=np.float64)
 
     for c_i in range(n_chains):
-        q = center + torch.tensor(rng.normal(0.0, 0.01, size=4), dtype=torch.float64)
-        step = 0.004
-        accepts = 0
+        z = torch.tensor(rng.normal(0.0, 0.25, size=4), dtype=torch.float64)
+        step = 0.15
         for it in range(warmup + per_chain):
             p = torch.tensor(rng.normal(0.0, 1.0, size=4), dtype=torch.float64)
-            q_cur, p_cur = q.clone(), p.clone()
+            z_cur, p_cur = z.clone(), p.clone()
 
-            def _grad(x: torch.Tensor) -> tuple[float, torch.Tensor]:
-                xv = x.detach().clone().requires_grad_(True)
-                lp = _log_posterior(model, xv, d_t, y_t)
-                g_x = torch.autograd.grad(lp, xv)[0]
-                return float(lp.item()), g_x.detach()
+            def _grad_z(zv: torch.Tensor) -> tuple[float, torch.Tensor]:
+                z_req = zv.detach().clone().requires_grad_(True)
+                lp = _log_posterior(model, center + z_req * scales, d_t, y_t)
+                g_z = torch.autograd.grad(lp, z_req)[0]
+                return float(lp.item()), g_z.detach()
 
-            lp_cur, g = _grad(q_cur)
+            lp_cur, g = _grad_z(z_cur)
             p_next = p_cur + 0.5 * step * g
-            q_next = q_cur
+            z_next = z_cur
             for l_i in range(n_leapfrog):
-                q_next = q_next + step * p_next
-                lp_new, g = _grad(q_next)
+                z_next = z_next + step * p_next
+                lp_new, g = _grad_z(z_next)
                 if l_i < n_leapfrog - 1:
                     p_next = p_next + step * g
             p_next = p_next + 0.5 * step * g
             h_cur = -lp_cur + 0.5 * float(torch.sum(p_cur**2))
             h_new = -lp_new + 0.5 * float(torch.sum(p_next**2))
             if math.isfinite(h_new) and math.log(max(float(rng.random()), 1e-12)) < (h_cur - h_new):
-                q = q_next
-                if it >= warmup:
-                    accepts += 1
+                z = z_next
             if it < warmup:
                 acc_prob = min(1.0, math.exp(min(0.0, h_cur - h_new))) if math.isfinite(h_new) else 0.0  # noqa: E501
-                step = float(np.clip(step * math.exp(0.05 * (acc_prob - 0.65)), 1e-5, 0.05))
+                step = float(np.clip(step * math.exp(0.08 * (acc_prob - 0.65)), 1e-3, 0.5))
             else:
-                chains[c_i, it - warmup] = q.numpy()
+                chains[c_i, it - warmup] = (center + z * scales).numpy()
 
-    rhat_max = max(compute_split_rhat_ess(chains[:, :, j])[0] for j in range(4))
-    ess_min = min(compute_split_rhat_ess(chains[:, :, j])[1] for j in range(4))
-    flat = chains.reshape(-1, 4)[:n_draws]
+    thinned = chains[:, ::thin, :]
+    active_dims = (0, 1, 3) if model == "LQ" else (0, 1, 2, 3)
+    rhat_max = max(compute_split_rhat_ess(thinned[:, :, j])[0] for j in active_dims)
+    ess_min = min(compute_split_rhat_ess(thinned[:, :, j])[1] for j in active_dims)
+    flat = thinned.reshape(-1, 4)[:n_draws]
     return flat, {"split_rhat_max": round(rhat_max, 4), "ess_min": round(ess_min, 1)}
 
 
