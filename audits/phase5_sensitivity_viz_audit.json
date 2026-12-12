@@ -1,0 +1,33 @@
+{
+  "generated_utc": "2026-12-12T20:52:14.598160+00:00",
+  "git_sha": "ab67af35496cf9283f331be9623fed992383716f",
+  "git_tree_sha": "87da0c252cb4e5b56fd4128b0b68e45c7923606e",
+  "source_tree_clean": true,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "elapsed_sec": 213.438,
+  "peak_vram_gb": 0.021236,
+  "peak_rss_mb": 1018.73,
+  "figures": {
+    "fig1": [
+      "fig1_pareto_frontiers.png",
+      "fig1_pareto_frontiers.svg"
+    ],
+    "fig2": [
+      "fig2_lens2_lens3_mechanistic.png",
+      "fig2_lens2_lens3_mechanistic.svg"
+    ],
+    "fig3": [
+      "fig3_phase4a_calibration_h1.png",
+      "fig3_phase4a_calibration_h1.svg"
+    ],
+    "fig4": [
+      "fig4_phase4b_h4_adaptive_mpc.png",
+      "fig4_phase4b_h4_adaptive_mpc.svg"
+    ],
+    "fig5": [
+      "fig5_phase5_sensitivity_suite.png",
+      "fig5_phase5_sensitivity_suite.svg"
+    ]
+  },
+  "phase5_pass": true
+}

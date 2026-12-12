@@ -1,0 +1,144 @@
+{
+  "independent_tier_b": {
+    "2A_NSCLC_Belderbos_RT": {
+      "v_geom": 2000,
+      "max_abs_inter_oar_stratum_corr": 0.057499,
+      "roles": {
+        "S_std": {
+          "tcp_eot": 0.0,
+          "mean_p_plus_indep": 0.0,
+          "mean_comp_ntcp": 0.162504,
+          "feasible_frac": 1.0
+        },
+        "h1b_champion": {
+          "tcp_eot": 0.332385,
+          "mean_p_plus_indep": 0.244878,
+          "mean_comp_ntcp": 0.263269,
+          "feasible_frac": 0.675
+        },
+        "best_h1a": {
+          "tcp_eot": 0.0,
+          "mean_p_plus_indep": 0.0,
+          "mean_comp_ntcp": 0.136459,
+          "feasible_frac": 1.0
+        }
+      }
+    },
+    "2B_NSCLC_Huang_CRT": {
+      "v_geom": 2000,
+      "max_abs_inter_oar_stratum_corr": 0.051967,
+      "roles": {
+        "S_std": {
+          "tcp_eot": 0.0,
+          "mean_p_plus_indep": 0.0,
+          "mean_comp_ntcp": 0.541842,
+          "feasible_frac": 0.6515
+        },
+        "h1b_champion": {
+          "tcp_eot": 0.24769,
+          "mean_p_plus_indep": 0.098912,
+          "mean_comp_ntcp": 0.600665,
+          "feasible_frac": 0.4245
+        },
+        "best_h1a": {
+          "tcp_eot": 0.0,
+          "mean_p_plus_indep": 0.0,
+          "mean_comp_ntcp": 0.523138,
+          "feasible_frac": 0.6515
+        }
+      }
+    },
+    "3_PROSTATE": {
+      "v_geom": 2000,
+      "max_abs_inter_oar_stratum_corr": 0.048025,
+      "roles": {
+        "S_std": {
+          "tcp_eot": 0.00044,
+          "mean_p_plus_indep": 0.00043,
+          "mean_comp_ntcp": 0.023132,
+          "feasible_frac": 1.0
+        },
+        "h1b_champion": {
+          "tcp_eot": 0.835133,
+          "mean_p_plus_indep": 0.691038,
+          "mean_comp_ntcp": 0.172542,
+          "feasible_frac": 0.681
+        },
+        "best_h1a": {
+          "tcp_eot": 0.040967,
+          "mean_p_plus_indep": 0.039911,
+          "mean_comp_ntcp": 0.025777,
+          "feasible_frac": 1.0
+        }
+      }
+    },
+    "4_GBM": {
+      "v_geom": 2000,
+      "max_abs_inter_oar_stratum_corr": 0.01656,
+      "roles": {
+        "S_std": {
+          "tcp_eot": 0.0,
+          "mean_p_plus_indep": 0.0,
+          "mean_comp_ntcp": 0.000176,
+          "feasible_frac": 1.0
+        },
+        "h1b_champion": {
+          "tcp_eot": 0.004546,
+          "mean_p_plus_indep": 0.004506,
+          "mean_comp_ntcp": 0.008819,
+          "feasible_frac": 0.6785
+        },
+        "best_h1a": {
+          "tcp_eot": 0.0,
+          "mean_p_plus_indep": 0.0,
+          "mean_comp_ntcp": 0.000146,
+          "feasible_frac": 1.0
+        }
+      }
+    }
+  },
+  "openkbp_n167_3oar": {
+    "classification": "EXPLORATORY_3OAR_GEOMETRY_SENSITIVITY_NEVER_POOLED_WITH_N31_PRIMARY",
+    "n_cases": 167,
+    "oars_evaluated": [
+      "spinal_cord",
+      "brainstem",
+      "parotid_contralateral"
+    ],
+    "roles": {
+      "S_std": {
+        "tcp_eot": 0.502542,
+        "mean_p_plus_indep": 0.420793,
+        "feasible_count": 128,
+        "feasible_frac": 0.766467,
+        "mean_oar_ntcp": {
+          "spinal_cord": 0.000166,
+          "brainstem": 1e-06,
+          "parotid_contralateral": 0.162559
+        }
+      },
+      "h1b_champion": {
+        "tcp_eot": 0.950611,
+        "mean_p_plus_indep": 0.793504,
+        "feasible_count": 127,
+        "feasible_frac": 0.760479,
+        "mean_oar_ntcp": {
+          "spinal_cord": 0.000225,
+          "brainstem": 2e-06,
+          "parotid_contralateral": 0.165121
+        }
+      },
+      "best_h1a": {
+        "tcp_eot": 0.901125,
+        "mean_p_plus_indep": 0.766445,
+        "feasible_count": 132,
+        "feasible_frac": 0.790419,
+        "mean_oar_ntcp": {
+          "spinal_cord": 0.000133,
+          "brainstem": 1e-06,
+          "parotid_contralateral": 0.149366
+        }
+      }
+    }
+  }
+}
