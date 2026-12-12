@@ -207,3 +207,49 @@ def test_tier2_eval_broadcasts_openkbp_3d_and_tier_b_all_6_configs() -> None:
             )
             mean31_ref = nt_ref[:, idx31].mean(dim=1).cpu().numpy()
             assert np.max(np.abs(ev["objs"][:, 1 + oi] - mean31_ref)) < 1e-13
+
+
+def test_vectorized_deb_sort_matches_scalar_reference() -> None:
+    """Verify vectorized Deb non-dominated sorting matches scalar reference 100%."""
+    rng = np.random.default_rng(777)
+    n, m = 96, 6
+    objs = rng.uniform(0.0, 1.0, size=(n, m))
+    cv = np.where(rng.random(n) < 0.65, 0.0, rng.uniform(0.01, 0.5, size=n))
+
+    dom_cnt = np.zeros(n, dtype=np.int32)
+    dom_sets: list[list[int]] = [[] for _ in range(n)]
+    ref_fronts: list[list[int]] = [[]]
+    for p in range(n):
+        for q in range(p + 1, n):
+            fp, fq = cv[p] <= 0.0, cv[q] <= 0.0
+            if fp and not fq:
+                pq, qp = True, False
+            elif fq and not fp:
+                pq, qp = False, True
+            elif not fp and not fq:
+                pq, qp = bool(cv[p] < cv[q]), bool(cv[q] < cv[p])
+            else:
+                pq = bool(np.all(objs[p] <= objs[q]) and np.any(objs[p] < objs[q]))
+                qp = bool(np.all(objs[q] <= objs[p]) and np.any(objs[q] < objs[p]))
+            if pq:
+                dom_sets[p].append(q)
+                dom_cnt[q] += 1
+            elif qp:
+                dom_sets[q].append(p)
+                dom_cnt[p] += 1
+        if dom_cnt[p] == 0:
+            ref_fronts[0].append(p)
+    i = 0
+    while ref_fronts[i]:
+        nxt: list[int] = []
+        for p in ref_fronts[i]:
+            for q in dom_sets[p]:
+                dom_cnt[q] -= 1
+                if dom_cnt[q] == 0:
+                    nxt.append(q)
+        i += 1
+        ref_fronts.append(nxt)
+    ref_clean = [sorted(f) for f in ref_fronts if f]
+
+    vec_fronts = [sorted(f) for f in constrained_non_dominated_sort(objs, cv)]
+    assert vec_fronts == ref_clean

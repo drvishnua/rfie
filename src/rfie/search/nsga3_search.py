@@ -7,6 +7,7 @@ import time
 from typing import Any
 
 import numpy as np
+import torch
 
 from rfie.ledger.schedule_vault import ScheduleRecord, ScheduleVault
 from rfie.search.nsga3_utils import (
@@ -103,6 +104,7 @@ def run_nsga3_config_domain(
     hv_hist = [[approx_normalized_hypervolume(pop_objs[i], pop_cv[i])] for i in range(n_s)]
     gens_run, stop_reason = 0, "max_gen_reached"
     for gen in range(1, max_gen + 1):
+        tg0 = time.perf_counter()
         gens_run = gen
         off_pops = [
             [crossover_and_mutate(
@@ -134,6 +136,19 @@ def run_nsga3_config_domain(
                 )
             pop_ev[si] = merged_ev
             hv_hist[si].append(approx_normalized_hypervolume(pop_objs[si], pop_cv[si]))
+        if gen % 25 == 0 or gen == max_gen:
+            dt_g = time.perf_counter() - tg0
+            hv_m = float(np.mean([hv_hist[si][-1] for si in range(n_s)]))
+            n_feas = int(sum(int((pop_cv[si] <= 0.0).sum()) for si in range(n_s)))
+            v_gb = (
+                float(torch.cuda.max_memory_allocated(ctx.dev) / (1024**3))
+                if ctx.dev.type == "cuda" else 0.0
+            )
+            print(
+                f"  [NSGA-III {ctx.config_id}/{domain}] gen={gen}/{max_gen} | "
+                f"sec/gen={dt_g:.2f} | hv={hv_m:.4f} | feas={n_feas} | vram={v_gb:.2f}GB",
+                flush=True,
+            )
         if gen >= min_gen and len(hv_hist[0]) > hv_patience and all(
             (hv_hist[si][-1] - hv_hist[si][-1 - hv_patience]) < hv_tol for si in range(n_s)
         ):

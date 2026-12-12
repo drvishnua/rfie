@@ -39,9 +39,8 @@ class ScheduleGenome:
         """Compute canonical t_start_h (t_0 = 0.0) preserving exact end-to-start gaps."""
         n = self.n_active
         t = np.zeros(n, dtype=np.float64)
-        taus = self.doses / self.dose_rates
-        for i in range(1, n):
-            t[i] = t[i - 1] + float(taus[i - 1]) + float(self.gaps_h[i - 1])
+        if n > 1:
+            t[1:] = np.cumsum((self.doses[:-1] / self.dose_rates[:-1]) + self.gaps_h)
         return t
 
     def schedule_id(self) -> str:
@@ -298,14 +297,15 @@ def crossover_and_mutate(
 
 
 def pack_genomes_padded(
-    genomes: list[ScheduleGenome], max_n: int = 45
+    genomes: list[ScheduleGenome], max_n: int | None = None
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Pack ScheduleGenomes into [B, max_n] float64 arrays + boolean mask."""
+    """Pack ScheduleGenomes into [B, M] float64 arrays + boolean mask."""
     b = len(genomes)
-    d_pad = np.zeros((b, max_n), dtype=np.float64)
-    t_pad = np.zeros((b, max_n), dtype=np.float64)
-    dr_pad = np.full((b, max_n), 360.0, dtype=np.float64)
-    m_pad = np.zeros((b, max_n), dtype=bool)
+    m_n = max_n if max_n is not None else max((g.n_active for g in genomes), default=1)
+    d_pad = np.zeros((b, m_n), dtype=np.float64)
+    t_pad = np.zeros((b, m_n), dtype=np.float64)
+    dr_pad = np.full((b, m_n), 360.0, dtype=np.float64)
+    m_pad = np.zeros((b, m_n), dtype=bool)
     for i, g in enumerate(genomes):
         n = g.n_active
         d_pad[i, :n] = g.doses

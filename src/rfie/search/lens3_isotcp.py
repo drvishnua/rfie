@@ -70,15 +70,45 @@ def solve_dynamic_isotcp_schedule(
         )
         return (tcp_l - tcp_std) if match_mode == "tcp_eot" else (log10n_std - log10n_l)
 
-    lo, hi = 0.1, 3.0
-    f_lo, f_hi = _f(lo), _f(hi)
-    while f_lo > 0.0 and lo > 1e-4:
-        lo *= 0.5
-        f_lo = _f(lo)
-    while f_hi < 0.0 and hi < 20.0:
-        hi *= 1.5
-        f_hi = _f(hi)
-    lam_star = float(optimize.brentq(_f, lo, hi, xtol=1e-4, rtol=1e-4, maxiter=30))
+    # Single batched B=64 GPU coarse-grid evaluation to tightly bracket lambda* before brentq.
+    b_dev = torch.device("cuda:0") if torch.cuda.is_available() else dev
+    kin = load_site_kinetics_dict()[site_id]
+    lams = np.linspace(0.05, 5.0, 64, dtype=np.float64)
+    d_grid = torch.tensor(
+        lams[:, None] * g_cand.doses[None, :], dtype=torch.float64, device=b_dev
+    )
+    t_grid = torch.tensor(
+        np.stack([
+            _scale_genome_fixed_gaps(g_cand, float(lam)).to_start_times() for lam in lams
+        ]),
+        dtype=torch.float64, device=b_dev,
+    )
+    dr_grid = torch.tensor(
+        np.repeat(g_cand.dose_rates[None, :], 64, axis=0), dtype=torch.float64, device=b_dev
+    )
+    m_grid = torch.ones_like(d_grid, dtype=torch.bool)
+    res_grid = simulate_tumor_ode_cuda(
+        d_grid, t_grid, dr_grid, kin, mask=m_grid, dt_sub=0.25, n0_override=n0_override
+    )
+    if match_mode == "tcp_eot":
+        f_grid = res_grid.tcp_eot.cpu().numpy() - tcp_std
+    else:
+        f_grid = log10n_std - torch.log10(torch.clamp(res_grid.n_surv, min=1e-300)).cpu().numpy()
+
+    idx_pos = np.flatnonzero(f_grid >= 0.0)
+    if idx_pos.size > 0 and int(idx_pos[0]) > 0:
+        k = int(idx_pos[0])
+        lo, hi = float(lams[k - 1]), float(lams[k])
+    else:
+        lo, hi = 0.05, 5.0
+        f_lo, f_hi = _f(lo), _f(hi)
+        while f_lo > 0.0 and lo > 1e-4:
+            lo *= 0.5
+            f_lo = _f(lo)
+        while f_hi < 0.0 and hi < 20.0:
+            hi *= 1.5
+            f_hi = _f(hi)
+    lam_star = float(optimize.brentq(_f, lo, hi, xtol=1e-4, rtol=1e-4, maxiter=15))
     g_iso = _scale_genome_fixed_gaps(g_cand, lam_star)
     tcp_iso, log10n_iso = _eval_tcp_and_log10n(site_id, g_iso, dev, n0_override=n0_override)
 
