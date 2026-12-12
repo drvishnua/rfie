@@ -89,6 +89,9 @@ def build_pareto_summary_and_seeds(
     hnscc_feas_frac78: dict[str, np.ndarray],
     hnscc_feas_all78: dict[str, np.ndarray],
     hnscc_feas_cmean: dict[str, np.ndarray],
+    hnscc_feas_pt139: dict[str, np.ndarray],
+    hnscc_feas_frac47: dict[str, np.ndarray],
+    hnscc_pplus_n47: dict[str, np.ndarray],
     stratum_feas_counts: dict[str, dict[str, int]],
     seeds_out_path: Path,
 ) -> tuple[dict[str, Any], int]:
@@ -135,12 +138,23 @@ def build_pareto_summary_and_seeds(
                 "n_active": int(n_active[best_p_idx]),
                 "ott_days": round(float(ott_days[best_p_idx]), 4),
                 "max_dose_gy": float(max_dose_gy[best_p_idx]),
+                "dose_pattern_gy": list(base_json_all[best_p_idx]["d"]),
                 "tcp_eot": round(float(res_tcp[cid][best_p_idx]), 6),
                 "log10_n_surv": round(float(res_log10_n[cid][best_p_idx]), 6),
                 "p_plus_indep": round(float(res_pplus[cid][best_p_idx]), 6),
                 "max_oar_ntcp": round(float(res_maxntcp[cid][best_p_idx]), 6),
                 "feasible_frac_78": round(float(hnscc_feas_frac78[cid][best_p_idx]), 6)
                 if cid in hnscc_feas_frac78 else None,
+                "feasible_frac_47": round(float(hnscc_feas_frac47[cid][best_p_idx]), 6)
+                if cid in hnscc_feas_frac47 else None,
+                "p_plus_indep_n47_mean": round(float(hnscc_pplus_n47[cid][best_p_idx]), 6)
+                if cid in hnscc_pplus_n47 else None,
+                "benchmark_scope_note": (
+                    "Descriptive in-cohort Tier 1 benchmark on N=31 S_std-feasible OpenKBP subset "
+                    "(not external validation)"
+                    if cid in hnscc_feas_frac78
+                    else "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
+                ),
             }
         pareto_summary[cid] = {
             "total_evaluated": n_tot,
@@ -148,7 +162,10 @@ def build_pareto_summary_and_seeds(
             "feasible_total": int(f_all.size),
             "feasible_primary": int((res_feas[cid] & is_primary).sum()),
             "feasible_exploratory": int((res_feas[cid] & (~is_primary)).sum()),
-            "feasible_count_pt139": int(f_all.size) if cid in hnscc_feas_frac78 else None,
+            "feasible_count_n31_matched": int(f_all.size) if cid in hnscc_feas_frac78 else None,
+            "feasible_count_pt139": (
+                int(hnscc_feas_pt139[cid].sum()) if cid in hnscc_feas_pt139 else None
+            ),
             "feasible_count_all78": (
                 int(hnscc_feas_all78[cid].sum()) if cid in hnscc_feas_all78 else None
             ),

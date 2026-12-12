@@ -26,7 +26,11 @@ from rfie.physics import (
     markov_lea_catcheside_cuda,
     simulate_tumor_ode_cuda,
 )
-from rfie.search.arm0_and_lens2 import _OPENKBP_OARS, OpenKbpHnsccCohort
+from rfie.search.arm0_and_lens2 import (
+    _OPENKBP_OARS,
+    OpenKbpHnsccCohort,
+    compute_s_std_n31_n47_indices,
+)
 from rfie.search.pareto_utils import build_pareto_summary_and_seeds
 from rfie.search.tier1_lattice import Tier1ScheduleSet
 
@@ -118,6 +122,10 @@ def evaluate_tier1_to_vault(
     hnscc_feas_frac78 = {c: np.zeros(n_tot, dtype=np.float64) for c in _hn_cfgs}
     hnscc_feas_all78 = {c: np.zeros(n_tot, dtype=bool) for c in _hn_cfgs}
     hnscc_feas_cmean = {c: np.zeros(n_tot, dtype=bool) for c in _hn_cfgs}
+    hnscc_feas_pt139 = {c: np.zeros(n_tot, dtype=bool) for c in _hn_cfgs}
+    hnscc_feas_frac47 = {c: np.zeros(n_tot, dtype=np.float64) for c in _hn_cfgs}
+    hnscc_pplus_n47 = {c: np.zeros(n_tot, dtype=np.float64) for c in _hn_cfgs}
+    n31_idx, n47_idx = compute_s_std_n31_n47_indices(cohort, specs, dev)
     stratum_feas_counts: dict[str, dict[str, int]] = {
         c: {st: 0 for st in _STRATA}
         for c in ("2A_NSCLC_Belderbos_RT", "2B_NSCLC_Huang_CRT", "3_PROSTATE", "4_GBM")
@@ -165,39 +173,42 @@ def evaluate_tier1_to_vault(
             surv_kbp = torch.ones_like(feas_kbp, dtype=dt)
             for n_m in ntcp_kbp.values():
                 surv_kbp = surv_kbp * (1.0 - n_m)
-            oars_1a = torch.stack([ntcp_kbp[o].mean(dim=1) for o in _OPENKBP_OARS], dim=1)
-            tcp_hn = ode_site["HNSCC"].tcp_eot
-            l10_hn = log10_site["HNSCC"].cpu().numpy()
-
-            res_tcp["1A_HNSCC_Pure"][start:end] = tcp_hn.cpu().numpy()
-            res_log10_n["1A_HNSCC_Pure"][start:end] = l10_hn
-            p_1a = (tcp_hn.unsqueeze(1) * surv_kbp).mean(dim=1)
-            res_pplus["1A_HNSCC_Pure"][start:end] = p_1a.cpu().numpy()
-            res_maxntcp["1A_HNSCC_Pure"][start:end] = oars_1a.amax(dim=1).cpu().numpy()
-            res_oars["1A_HNSCC_Pure"][start:end] = oars_1a.cpu().numpy()
-            res_feas["1A_HNSCC_Pure"][start:end] = feas_kbp[:, pt139_idx].cpu().numpy()
-            f_frac_1a = feas_kbp.to(dtype=dt).mean(dim=1).cpu().numpy()
-            hnscc_feas_frac78["1A_HNSCC_Pure"][start:end] = f_frac_1a
-            hnscc_feas_all78["1A_HNSCC_Pure"][start:end] = feas_kbp.all(dim=1).cpu().numpy()
-            hnscc_feas_cmean["1A_HNSCC_Pure"][start:end] = feas_cmean_1a.cpu().numpy()
-
+            oars_1a_n31 = torch.stack(
+                [ntcp_kbp[o][:, n31_idx].mean(dim=1) for o in _OPENKBP_OARS], dim=1
+            )
+            tcp_hn, l10_hn = ode_site["HNSCC"].tcp_eot, log10_site["HNSCC"].cpu().numpy()
             dysph = eval_christianen_logistic_cuda(d_c, spcm_s, spcm_v, sgl_s, sgl_v, m_c)
             tau_dy = specs[("HNSCC", "swallowing_spcm_sgl")].tau
             feas_1b = feas_kbp & (dysph.unsqueeze(1) <= tau_dy)
-            oars_1b = torch.cat([oars_1a, dysph.unsqueeze(1)], dim=1)
-            res_tcp["1B_HNSCC_Hybrid"][start:end] = res_tcp["1A_HNSCC_Pure"][start:end]
-            res_log10_n["1B_HNSCC_Hybrid"][start:end] = l10_hn
-            res_pplus["1B_HNSCC_Hybrid"][start:end] = (
-                tcp_hn.unsqueeze(1) * surv_kbp * (1.0 - dysph.unsqueeze(1))
-            ).mean(dim=1).cpu().numpy()
-            res_maxntcp["1B_HNSCC_Hybrid"][start:end] = oars_1b.amax(dim=1).cpu().numpy()
-            res_oars["1B_HNSCC_Hybrid"][start:end] = oars_1b.cpu().numpy()
-            res_feas["1B_HNSCC_Hybrid"][start:end] = feas_1b[:, pt139_idx].cpu().numpy()
-            f_frac_1b = feas_1b.to(dtype=dt).mean(dim=1).cpu().numpy()
-            hnscc_feas_frac78["1B_HNSCC_Hybrid"][start:end] = f_frac_1b
-            hnscc_feas_all78["1B_HNSCC_Hybrid"][start:end] = feas_1b.all(dim=1).cpu().numpy()
-            f_cm_1b = (feas_cmean_1a & (dysph <= tau_dy)).cpu().numpy()
-            hnscc_feas_cmean["1B_HNSCC_Hybrid"][start:end] = f_cm_1b
+            oars_1b_n31 = torch.cat([oars_1a_n31, dysph.unsqueeze(1)], dim=1)
+            d_ones = torch.ones((end - start, 1), dtype=dt, device=dev)
+            for hcfg, f_mat, o_mat, d_mult, cm_ok in (
+                ("1A_HNSCC_Pure", feas_kbp, oars_1a_n31, d_ones, feas_cmean_1a),
+                (
+                    "1B_HNSCC_Hybrid", feas_1b, oars_1b_n31,
+                    (1.0 - dysph.unsqueeze(1)), feas_cmean_1a & (dysph <= tau_dy),
+                ),
+            ):
+                res_tcp[hcfg][start:end] = tcp_hn.cpu().numpy()
+                res_log10_n[hcfg][start:end] = l10_hn
+                res_pplus[hcfg][start:end] = (
+                    (tcp_hn.unsqueeze(1) * surv_kbp[:, n31_idx] * d_mult).mean(dim=1).cpu().numpy()
+                )
+                res_maxntcp[hcfg][start:end] = o_mat.amax(dim=1).cpu().numpy()
+                res_oars[hcfg][start:end] = o_mat.cpu().numpy()
+                res_feas[hcfg][start:end] = f_mat[:, n31_idx].all(dim=1).cpu().numpy()
+                hnscc_feas_pt139[hcfg][start:end] = f_mat[:, pt139_idx].cpu().numpy()
+                hnscc_feas_frac78[hcfg][start:end] = f_mat.to(dtype=dt).mean(dim=1).cpu().numpy()
+                hnscc_feas_all78[hcfg][start:end] = f_mat.all(dim=1).cpu().numpy()
+                hnscc_feas_cmean[hcfg][start:end] = cm_ok.cpu().numpy()
+                if n47_idx.numel() > 0:
+                    hnscc_feas_frac47[hcfg][start:end] = (
+                        f_mat[:, n47_idx].to(dtype=dt).mean(dim=1).cpu().numpy()
+                    )
+                    hnscc_pplus_n47[hcfg][start:end] = (
+                        (tcp_hn.unsqueeze(1) * surv_kbp[:, n47_idx] * d_mult)
+                        .mean(dim=1).cpu().numpy()
+                    )
 
             # --- Tier B configs across High / Moderate / Low_Sparing (Moderate -> Vault) ---
             for cid, site, oar_pairs in (
@@ -273,8 +284,11 @@ def evaluate_tier1_to_vault(
                     p_obj: dict[str, Any] = dict(base_obj)
                     p_obj["log10_n_surv"] = round(float(res_log10_n[cid][gi]), 6)
                     if cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
+                        p_obj["is_feasible_n31_matched"] = is_f
+                        p_obj["feasible_frac_47"] = round(float(hnscc_feas_frac47[cid][gi]), 6)
+                        p_obj["p_plus_indep_n47_mean"] = round(float(hnscc_pplus_n47[cid][gi]), 6)
                         p_obj["feasible_frac_78"] = round(float(hnscc_feas_frac78[cid][gi]), 6)
-                        p_obj["is_feasible_pt139"] = is_f
+                        p_obj["is_feasible_pt139"] = bool(hnscc_feas_pt139[cid][gi])
                         p_obj["is_feasible_all78"] = bool(hnscc_feas_all78[cid][gi])
                         p_obj["is_feasible_cohort_mean"] = bool(hnscc_feas_cmean[cid][gi])
                     vault.append(ScheduleRecord(
@@ -296,31 +310,27 @@ def evaluate_tier1_to_vault(
     )
 
     pareto_summary, n_seeds = build_pareto_summary_and_seeds(
-        configs=_ALL_CONFIGS,
-        n_active=t1_set.n_active,
-        ott_days=t1_set.ott_days,
-        max_dose_gy=t1_set.max_dose_gy,
-        is_primary=t1_set.is_primary,
-        sched_ids_all=sched_ids_all,
-        base_json_all=base_json_all,
-        res_tcp=res_tcp,
-        res_log10_n=res_log10_n,
-        res_pplus=res_pplus,
-        res_maxntcp=res_maxntcp,
-        res_oars=res_oars,
-        res_feas=res_feas,
-        hnscc_feas_frac78=hnscc_feas_frac78,
-        hnscc_feas_all78=hnscc_feas_all78,
-        hnscc_feas_cmean=hnscc_feas_cmean,
-        stratum_feas_counts=stratum_feas_counts,
-        seeds_out_path=s_path,
+        configs=_ALL_CONFIGS, n_active=t1_set.n_active, ott_days=t1_set.ott_days,
+        max_dose_gy=t1_set.max_dose_gy, is_primary=t1_set.is_primary, sched_ids_all=sched_ids_all,
+        base_json_all=base_json_all, res_tcp=res_tcp, res_log10_n=res_log10_n,
+        res_pplus=res_pplus, res_maxntcp=res_maxntcp, res_oars=res_oars, res_feas=res_feas,
+        hnscc_feas_frac78=hnscc_feas_frac78, hnscc_feas_all78=hnscc_feas_all78,
+        hnscc_feas_cmean=hnscc_feas_cmean, hnscc_feas_pt139=hnscc_feas_pt139,
+        hnscc_feas_frac47=hnscc_feas_frac47, hnscc_pplus_n47=hnscc_pplus_n47,
+        stratum_feas_counts=stratum_feas_counts, seeds_out_path=s_path,
     )
     return {
         "elapsed_sec": round(elapsed_sec, 3),
         "peak_vram_gb": round(peak_vram_gb, 6),
         "peak_rss_mb": round(peak_rss_mb, 2),
-        "vault_dir": str(v_dir),
-        "pareto_seeds_path": str(s_path),
+        "vault_dir": (
+            v_dir.relative_to(REPO_ROOT).as_posix()
+            if v_dir.is_relative_to(REPO_ROOT) else str(v_dir)
+        ),
+        "pareto_seeds_path": (
+            s_path.relative_to(REPO_ROOT).as_posix()
+            if s_path.is_relative_to(REPO_ROOT) else str(s_path)
+        ),
         "pareto_seeds_count": n_seeds,
         "vault_summary": vault_summary,
         "configs": pareto_summary,

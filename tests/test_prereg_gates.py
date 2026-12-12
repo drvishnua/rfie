@@ -42,11 +42,7 @@ LAYER_ORDER: dict[str, int] = {
 
 
 def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _load_verify_module(tmp_path: Path) -> ModuleType:
@@ -74,7 +70,9 @@ def test_manifest_byte_for_byte_parity() -> None:
         lock_path = lock_manifest_dir / fname
         if fname != "openkbp_release_manifest.json":
             assert _sha256_file(active_path) == _sha256_file(lock_path)
-            assert active_path.read_bytes() == lock_path.read_bytes()
+            assert active_path.read_bytes().replace(b"\r\n", b"\n") == (
+                lock_path.read_bytes().replace(b"\r\n", b"\n")
+            )
             continue
 
         assert _sha256_file(lock_path) == PREREG_OPENKBP_MANIFEST_SHA256

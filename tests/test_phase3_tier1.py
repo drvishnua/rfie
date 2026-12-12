@@ -204,6 +204,8 @@ def _run_isolated(arg: str) -> None:
         )
         assert res_std["configs"]["1A_HNSCC_Pure"]["n_pareto_objectives"] == 6
         assert res_std["configs"]["1B_HNSCC_Hybrid"]["n_pareto_objectives"] == 7
+        c1a_champ = res_std["configs"]["1A_HNSCC_Pure"]["top_p_plus_champion"]
+        assert c1a_champ is not None and len(c1a_champ["dose_pattern_gy"]) == 35
 
         con = duckdb.connect()
         pq_glob = str((tmp_dir / "vault_std" / "**" / "*.parquet").as_posix())
@@ -214,8 +216,22 @@ def _run_isolated(arg: str) -> None:
         con.close()
         assert row is not None
         payload = json.loads(row[1])
-        assert row[0] is False  # pt_139 larynx exceeds 0.25 at 70 Gy / 35 fx (W_95/5 = 0.5127)
+        assert row[0] is True  # S_std IS feasible under matched N=31 cohort rule
+        assert payload["is_feasible_n31_matched"] is True
+        assert payload["is_feasible_pt139"] is False
+        assert payload["feasible_frac_47"] == 0.0
+        assert "p_plus_indep_n47_mean" in payload
         assert abs(payload["feasible_frac_78"] - (31.0 / 78.0)) < 1e-6
+
+        from rfie.search.arm0_and_lens2 import run_arm0_baselines
+
+        arm0 = run_arm0_baselines(cohort)
+        a1a = arm0["configs"]["1A_HNSCC_Pure"]
+        assert a1a["w95_5_median_case"]["case_id"] == "pt_36"
+        assert a1a["w95_5_median_case"]["w95_5_ratio"] == 0.6841
+        assert a1a["legacy_parotid_median_pt139_infeasible_s_std"]["case_id"] == "pt_139"
+        assert a1a["s_std_n31_feasible_subset"]["n_cases"] == 31
+        assert a1a["s_std_n47_infeasible_subset"]["n_cases"] == 47
         return
 
     raise ValueError(f"Unknown test arg: {arg}")

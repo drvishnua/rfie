@@ -1,30 +1,39 @@
 {
   "protocol_version": "RFIE v3.4.9a",
   "checkpoint_scope": "Mid-Project Independent Checkpoint Audit (Phases 0, 1, 2, Phase 3 Step 1b)",
-  "generated_utc": "2026-12-11T23:12:00+00:00",
+  "generated_utc": "2026-12-12T06:50:00Z",
   "items": {
     "belderbos2005_nonconcurrent_n119": {
-      "status": "PENDING_PI_SIGNATURE",
-      "signed": false,
-      "signed_utc": null,
+      "status": "APPROVED_AND_SIGNED",
+      "signed": true,
+      "signed_utc": "2026-12-12T06:50:00Z",
       "signed_by": "Dr. Vishnu Alagarsamy (ORCID 0009-0006-1420-9042)",
       "co_investigator": "Dr. Yuvalakshmi Ilango",
       "audit_artifact_path": "audits/belderbos2005_provenance_audit.json",
-      "audit_artifact_sha256": "2c349994c91ee8a236cd85870d01289cc9fab2bc5db2ab1416a6f8e6bed49b3d",
-      "verified_provenance_summary": "Total N=156 (74 RT-alone, 45 seq CRT, 37 conc CRT); LKB fitted to non-concurrent subgroup n=119 (7x17 bins, zero exclusions); TD50=47 Gy [41-60], m=0.36 [0.25-0.55], n=0.69 [0.18-6.3]; clinical_ntcp_registry.csv untouched.",
-      "action_required": "Principal Investigator reviews audits/belderbos2005_provenance_audit.json, verifies full-text extraction, and sets signed=true with status='SIGNED_BY_PI' prior to final manuscript submission."
+      "audit_artifact_sha256": "b29f2299b1c846bb7929d58ffba5575d47603aee4c5558591b57fa4a23430a1d",
+      "full_text_locators": "Belderbos et al. 2005 (Radiother Oncol 75:157-164; PMID:15890421) — Abstract; Table 2 (N=156: 74 RT-alone + 45 sequential CRT = 119 non-concurrent, 37 concurrent CRT excluded); p. 159 LKB fit description; Fig. 2 (7 x 17-patient bins)",
+      "verified_provenance_summary": "Total N=156 (74 RT-alone, 45 seq CRT, 37 conc CRT); LKB fitted to non-concurrent subgroup n=119 (7x17 bins, zero exclusions); TD50=47 Gy [41-60], m=0.36 [0.25-0.55], n=0.69 [0.18-6.3]; clinical_ntcp_registry.csv untouched."
     },
     "osf_deviation_001_openkbp_nmin": {
-      "status": "PENDING_OSF_TIMESTAMP",
-      "osf_registration_url": "https://osf.io/b7nwa/",
-      "osf_addendum_url": null,
-      "osf_timestamp_utc": null,
+      "status": "TIMESTAMPED_ON_OSF",
+      "signed": true,
+      "signed_by": "Dr. Vishnu Alagarsamy (ORCID 0009-0006-1420-9042)",
+      "osf_registration_url": "https://osf.io/b7nwa/overview",
+      "osf_canonical_url": "https://osf.io/b7nwa",
+      "original_registered_date_utc": "2026-12-11",
+      "osf_update_timestamp_date_utc": "2026-12-12",
+      "osf_snapshot_captured_utc": "2026-12-12T06:34:53Z",
+      "embargo_note": "Embargoed until 2027-12-01; external auditors verify via PI-provided OSF view-only link or archived timestamped MHTML snapshot.",
       "addendum_path": "audits/OSF_Deviation_001_OpenKBP_Nmin.md",
-      "addendum_sha256": "7591e0f131122b7b20f25716b0aa2e8bc5c861a2d4ca40cb93997f0ac76d456f",
+      "addendum_sha256": "ae66d08d87d4614a04ee4474e772b90d56d9406edd8a3679a4549585020d7814",
       "amended_manifest_path": "manifests/openkbp_release_manifest.json",
       "amended_manifest_sha256": "3571a1eba237605fab99284b320e23154d32978357c3c0eac9dede6fdc67a951",
-      "summary": "Post-registration deviation lowering OpenKBP Gate 10 effective min_eligible_required from 100 to 78 (observed complete-contour N=78/200) while isolating N=167 3-OAR cohort for Phase 5 selection-bias sensitivity.",
-      "action_required": "Principal Investigator uploads audits/OSF_Deviation_001_OpenKBP_Nmin.md to OSF registration https://osf.io/b7nwa/, pastes the live osf_addendum_url + osf_timestamp_utc, and updates status='TIMESTAMPED_ON_OSF'."
+      "manifest_sha256_reconciliation": {
+        "openkbp_release_manifest_active_raw_and_lf_sha256": "3571a1eba237605fab99284b320e23154d32978357c3c0eac9dede6fdc67a951",
+        "openkbp_release_manifest_locked_raw_and_lf_sha256": "fce4d181c1234d9737e09e04b3389cea074ad30dc2f86d6508326a05d800f793",
+        "note": "openkbp_release_manifest.json is stored with LF line endings on both Windows working tree and git archive; CSV manifests (site_tumor_provenance.csv, tumor_kinetics_priors.csv) differ only by CRLF vs LF line endings across platforms."
+      },
+      "summary": "Post-registration deviation lowering OpenKBP Gate 10 effective min_eligible_required from 100 to 78 (observed complete-contour N=78/200) while isolating N=167 3-OAR cohort for Phase 5 selection-bias sensitivity."
     }
   }
 }

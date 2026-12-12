@@ -29,7 +29,7 @@ AMENDED_OPENKBP_SHA256 = "3571a1eba237605fab99284b320e23154d32978357c3c0eac9dede
 
 
 def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _load_json(name: str) -> dict[str, Any]:
@@ -58,7 +58,15 @@ def _check_manifests() -> dict[str, Any]:
         else:
             assert h_act == _sha256(p_lck), f"Manifest parity mismatch: {fname}"
         hashes[fname] = h_act
-    return {"pass": True, "manifest_sha256": hashes}
+    return {
+        "pass": True,
+        "normalization": "canonical_lf (\\r\\n -> \\n)",
+        "crlf_to_lf_reconciliation": (
+            "site_tumor_provenance.csv and tumor_kinetics_priors.csv use CRLF on Windows "
+            "and LF in git archive; canonical LF hashes match identically across platforms."
+        ),
+        "manifest_sha256": hashes,
+    }
 
 
 def _check_ast_and_line_limits() -> dict[str, Any]:
@@ -112,6 +120,8 @@ def _check_audits() -> dict[str, Any]:
         iv["exact_content_duplicates_removed"] + iv["unique_records"]
         == iv["total_validated_rows"]
     )
+    assert iv["strict_photon_confirmed_unique_records"] == 3133
+    assert iv["unresolved_modality_sensitivity_records"] == 159
 
     p1_bel = _load_json("belderbos2005_provenance_audit.json")
     assert p1_bel["status"] == "VERIFIED_FULL_TEXT_ZERO_EXCLUSIONS_N119"
@@ -141,10 +151,12 @@ def _check_audits() -> dict[str, Any]:
     assert "esophagus_acute_rt_alone_belderbos2005" not in oars_2b
 
     p3_1b = _load_json("phase3_step1b_remediation_audit.json")
-    assert p3_1b["pareto_seeds_count"] == 46_286
+    assert p3_1b["pareto_seeds_count"] == 57_855
     af = p3_1b["after_step1b"]
     assert af["1A_HNSCC_Pure"]["n_pareto_objectives"] == 6
     assert af["1B_HNSCC_Hybrid"]["n_pareto_objectives"] == 7
+    assert af["1A_HNSCC_Pure"]["feasible_count_n31_matched"] == 78_274
+    assert af["1B_HNSCC_Hybrid"]["feasible_count_n31_matched"] == 78_274
     for cid, cinfo in af.items():
         ch = cinfo["top_p_plus_champion"]
         tcp_est = math.exp(-(10.0 ** float(ch["log10_n_surv"])))
@@ -158,10 +170,14 @@ def _check_audits() -> dict[str, Any]:
 
     ledger = _load_json("investigator_signoff_ledger.json")
     items = ledger["items"]
-    assert items["belderbos2005_nonconcurrent_n119"]["audit_artifact_sha256"] == _sha256(
+    bel_item = items["belderbos2005_nonconcurrent_n119"]
+    assert bel_item["status"] == "APPROVED_AND_SIGNED" and bel_item["signed"] is True
+    assert bel_item["audit_artifact_sha256"] == _sha256(
         AUDIT_DIR / "belderbos2005_provenance_audit.json"
     )
     osf_item = items["osf_deviation_001_openkbp_nmin"]
+    assert osf_item["status"] == "TIMESTAMPED_ON_OSF" and osf_item["signed"] is True
+    assert osf_item["osf_registration_url"] == "https://osf.io/b7nwa/overview"
     assert osf_item["addendum_sha256"] == _sha256(
         AUDIT_DIR / "OSF_Deviation_001_OpenKBP_Nmin.md"
     )
@@ -174,7 +190,7 @@ def _check_audits() -> dict[str, Any]:
         raw = (AUDIT_DIR / rel_name).read_text(encoding="utf-8")
         assert "C:\\Users" not in raw and "C:/Users" not in raw, f"Absolute path in {rel_name}"
 
-    return {"pass": True, "pareto_seeds_count": 46_286, "vault_rows_verified": 1_693_920}
+    return {"pass": True, "pareto_seeds_count": 57_855, "vault_rows_verified": 1_693_920}
 
 
 def main() -> int:

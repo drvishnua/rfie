@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import platform
+import shutil
 import subprocess
 import sys
 import time
@@ -56,20 +57,33 @@ def main() -> int:
     lens2_res = run_lens2_h2b_surface()
     dt_lens2 = time.perf_counter() - t2
 
-    eval_res = evaluate_tier1_to_vault(t1_set, cohort, device=dev)
+    v_dir = REPO_ROOT / "data" / "vault" / "phase3_tier1"
+    if v_dir.exists():
+        shutil.rmtree(v_dir)
+    eval_res = evaluate_tier1_to_vault(t1_set, cohort, vault_dir=v_dir, device=dev)
     total_sec = time.perf_counter() - t_all
 
-    # Champion vs S_std comparison per config.
+    # Champion vs S_std comparison per config (matched N=31 for 1A/1B, Moderate_Sparing for Tier B).
     champ_vs_std: dict[str, Any] = {}
     for cid, cinfo in eval_res["configs"].items():
         champ = cinfo["top_p_plus_champion"]
         if cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
-            std_p = arm0_res["configs"][cid]["s_std_p_plus_mean"]
-            std_t = arm0_res["configs"][cid]["s_std_tcp_mean"]
+            n31_s = arm0_res["configs"][cid]["s_std_n31_feasible_subset"]
+            n47_s = arm0_res["configs"][cid]["s_std_n47_infeasible_subset"]
+            std_p, std_t = n31_s["s_std_p_plus_mean"], n31_s["s_std_tcp_mean"]
+            extra_cmp = {
+                "basis": "matched_N31_s_std_feasible_subset",
+                "s_std_n47_p_plus_mean": n47_s["s_std_p_plus_mean"],
+                "tier1_champion_n47_p_plus_mean": (
+                    champ["p_plus_indep_n47_mean"] if champ else None
+                ),
+            }
         else:
             mod_s = arm0_res["configs"][cid]["strata"]["Moderate_Sparing"]
             std_p, std_t = mod_s["s_std_p_plus"], mod_s["s_std_tcp"]
+            extra_cmp = {"basis": "tier_b_moderate_sparing"}
         champ_vs_std[cid] = {
+            **extra_cmp,
             "s_std_tcp_eot": std_t,
             "s_std_p_plus_indep": std_p,
             "tier1_champion_tcp_eot": champ["tcp_eot"] if champ else None,
@@ -140,6 +154,7 @@ def main() -> int:
             cid: {
                 "n_pareto_objectives": v.get("n_pareto_objectives"),
                 "feasible_total": v.get("feasible_total"),
+                "feasible_count_n31_matched": v.get("feasible_count_n31_matched"),
                 "feasible_count_pt139": v.get("feasible_count_pt139"),
                 "feasible_count_all78": v.get("feasible_count_all78"),
                 "feasible_count_cohort_mean": v.get("feasible_count_cohort_mean"),
@@ -173,7 +188,7 @@ def main() -> int:
         "vault_total_rows": eval_res["vault_summary"]["total_rows"],
         "pareto_seeds_path": eval_res["pareto_seeds_path"],
         "pareto_seeds_count": eval_res["pareto_seeds_count"],
-        "audit_path": str(audit_path),
+        "audit_path": "audits/phase3_step1_tier1_audit.json",
     }
     p3_dir = REPO_ROOT / "results" / "phase3"
     p3_dir.mkdir(parents=True, exist_ok=True)

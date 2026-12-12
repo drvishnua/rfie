@@ -97,6 +97,22 @@ def _std_schedule(site: str, dev: torch.device) -> tuple[Tensor, Tensor, Tensor,
     return d_1d, t_1d, dr_1d, gaps
 
 
+def compute_s_std_n31_n47_indices(
+    cohort: OpenKbpHnsccCohort, specs: dict[tuple[str, str], Any], dev: torch.device,
+) -> tuple[Tensor, Tensor]:
+    """Return (n31_s_std_feasible_idx, n47_s_std_infeasible_idx) on dev."""
+    d_s, t_s, dr_s, _ = _std_schedule("HNSCC", dev)
+    s_feas = torch.ones((cohort.s_by_oar["spinal_cord"].shape[0],), dtype=torch.bool, device=dev)
+    for idx in range(len(cohort.case_ids)):
+        cdvh = {o: (cohort.s_by_oar[o][idx], cohort.v_by_oar[o][idx]) for o in _OPENKBP_OARS}
+        res = evaluate_config_cuda("1A_HNSCC_Pure", d_s, t_s, dr_s, custom_dvhs=cdvh)
+        s_feas[idx] = bool(res.is_feasible[0].item())
+    return (
+        torch.nonzero(s_feas, as_tuple=False).squeeze(-1),
+        torch.nonzero(~s_feas, as_tuple=False).squeeze(-1),
+    )
+
+
 def run_arm0_baselines(
     cohort: OpenKbpHnsccCohort,
     *,
@@ -121,12 +137,14 @@ def run_arm0_baselines(
             for op in ops
         ]
 
-    # 1A & 1B across all N=78 OpenKBP cases + representative median-case W_95/5.
+    # 1A & 1B across all N=78 OpenKBP cases, split into N=31 S_std-feasible & N=47 infeasible.
     d_hn, t_hn, dr_hn, g_hn = _std_schedule("HNSCC", dev)
-    med = cohort.median_case_idx
-    rep_dvhs = {o: (cohort.s_by_oar[o][med], cohort.v_by_oar[o][med]) for o in _OPENKBP_OARS}
+    med_parotid = cohort.median_case_idx
+    par_dvhs = {
+        o: (cohort.s_by_oar[o][med_parotid], cohort.v_by_oar[o][med_parotid]) for o in _OPENKBP_OARS
+    }
     for cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
-        tcp_v, pplus_v, feas_v = [], [], []
+        tcp_v, pplus_v, feas_v, max_oar_v = [], [], [], []
         oar_means: dict[str, list[float]] = {}
         dysph_eqd2_v: list[float] = []
         for idx in range(len(cohort.case_ids)):
@@ -135,26 +153,62 @@ def run_arm0_baselines(
             tcp_v.append(float(res.tcp_eot[0].item()))
             pplus_v.append(float(res.p_plus_indep[0].item()))
             feas_v.append(bool(res.is_feasible[0].item()))
-            for o, nv in res.ntcp_by_organ.items():
-                oar_means.setdefault(o, []).append(float(nv[0].item()))
+            ntcp_map = {o: float(nv[0].item()) for o, nv in res.ntcp_by_organ.items()}
+            max_oar_v.append(max(ntcp_map.values()))
+            for o, val in ntcp_map.items():
+                oar_means.setdefault(o, []).append(val)
             if res.dysphagia_eqd2_ntcp is not None:
                 dysph_eqd2_v.append(float(res.dysphagia_eqd2_ntcp[0].item()))
-        w_rep = solve_w95_5_window_cuda(cid, d_hn, g_hn, dr_hn, custom_dvhs=rep_dvhs)
+
+        n31_idx = [i for i, f in enumerate(feas_v) if f]
+        n47_idx = [i for i, f in enumerate(feas_v) if not f]
+        n31_sorted = sorted(n31_idx, key=lambda i: max_oar_v[i])
+        bf_med_idx = n31_sorted[len(n31_sorted) // 2]
+        bf_dvhs = {
+            o: (cohort.s_by_oar[o][bf_med_idx], cohort.v_by_oar[o][bf_med_idx])
+            for o in _OPENKBP_OARS
+        }
+        w_bf = solve_w95_5_window_cuda(cid, d_hn, g_hn, dr_hn, custom_dvhs=bf_dvhs)
+        w_legacy = solve_w95_5_window_cuda(cid, d_hn, g_hn, dr_hn, custom_dvhs=par_dvhs)
+
+        def _sub_stats(
+            idxs: list[int],
+            tv: list[float] = tcp_v,
+            pv: list[float] = pplus_v,
+            fv: list[bool] = feas_v,
+            om: dict[str, list[float]] = oar_means,
+        ) -> dict[str, Any]:
+            n_s = len(idxs)
+            return {
+                "n_cases": n_s,
+                "s_std_tcp_mean": round(sum(tv[i] for i in idxs) / n_s, 6),
+                "s_std_p_plus_mean": round(sum(pv[i] for i in idxs) / n_s, 6),
+                "s_std_feasible_count": sum(1 for i in idxs if fv[i]),
+                "s_std_feasible_frac": round(sum(1 for i in idxs if fv[i]) / n_s, 4),
+                "s_std_oar_mean_ntcp": {
+                    o: round(sum(vs[i] for i in idxs) / n_s, 6) for o, vs in om.items()
+                },
+            }
+
         entry: dict[str, Any] = {
             "cohort": f"OpenKBP_N{len(cohort.case_ids)}",
-            "s_std_tcp_mean": round(sum(tcp_v) / len(tcp_v), 6),
-            "s_std_p_plus_mean": round(sum(pplus_v) / len(pplus_v), 6),
-            "s_std_feasible_count": sum(feas_v),
-            "s_std_feasible_frac": round(sum(feas_v) / len(feas_v), 4),
-            "s_std_oar_mean_ntcp": {
-                o: round(sum(vs) / len(vs), 6) for o, vs in oar_means.items()
-            },
+            **_sub_stats(list(range(len(cohort.case_ids)))),
+            "s_std_n31_feasible_subset": _sub_stats(n31_idx),
+            "s_std_n47_infeasible_subset": _sub_stats(n47_idx),
             "w95_5_median_case": {
-                "case_id": cohort.case_ids[med],
-                "attainable": w_rep.attainable,
-                "w95_5_ratio": round(w_rep.w95_5_ratio, 4) if w_rep.w95_5_ratio else None,
-                "zero_dose_ntcp": round(w_rep.zero_dose_ntcp, 6),
-                "limiting_oar": w_rep.limiting_oar_at_ntcp05,
+                "case_id": cohort.case_ids[bf_med_idx],
+                "selection_basis": "median_max_oar_ntcp_within_n31_s_std_feasible",
+                "attainable": w_bf.attainable,
+                "w95_5_ratio": round(w_bf.w95_5_ratio, 4) if w_bf.w95_5_ratio else None,
+                "zero_dose_ntcp": round(w_bf.zero_dose_ntcp, 6),
+                "limiting_oar": w_bf.limiting_oar_at_ntcp05,
+            },
+            "legacy_parotid_median_pt139_infeasible_s_std": {
+                "case_id": cohort.case_ids[med_parotid],
+                "larynx_ntcp_s_std": round(oar_means["larynx"][med_parotid], 6),
+                "attainable": w_legacy.attainable,
+                "w95_5_ratio": round(w_legacy.w95_5_ratio, 4) if w_legacy.w95_5_ratio else None,
+                "limiting_oar": w_legacy.limiting_oar_at_ntcp05,
             },
         }
         if dysph_eqd2_v:

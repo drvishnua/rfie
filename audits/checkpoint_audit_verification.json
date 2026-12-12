@@ -1,16 +1,18 @@
 {
-  "generated_utc": "2026-12-12T06:48:30.919328+00:00",
-  "elapsed_sec": 0.071,
+  "generated_utc": "2026-12-12T07:29:19.318157+00:00",
+  "elapsed_sec": 0.064,
   "checkpoint_scope": "Phases 0, 1, 2, and Phase 3 Step 1b",
   "manifests_check": {
     "pass": true,
+    "normalization": "canonical_lf (\\r\\n -> \\n)",
+    "crlf_to_lf_reconciliation": "site_tumor_provenance.csv and tumor_kinetics_priors.csv use CRLF on Windows and LF in git archive; canonical LF hashes match identically across platforms.",
     "manifest_sha256": {
       "clinical_ntcp_registry.csv": "02bfdda024d17ebf14f7e9b9867daf86f337b102f44acf4a13a4abdda8c55d96",
       "fu2026_benchmark_freeze.json": "416468a59023e3efaf4ea15a98e935ddedd5e23975e1563d97f3c30e185599ff",
       "openkbp_release_manifest.json": "3571a1eba237605fab99284b320e23154d32978357c3c0eac9dede6fdc67a951",
-      "site_tumor_provenance.csv": "b998eef1843c4762e55d95b91894af50fb7d121a8788f8b392a5d715513b4e49",
+      "site_tumor_provenance.csv": "02b9b28027691749f29a54bd4973b7e2aa79cedf6d3074c71de1a4e60d56f06a",
       "tier_b_synthetic_dvhs.json": "818362604edd8f8689e9be1be1aac3eba86cc7bae111ce993d7c2bd4092e85a5",
-      "tumor_kinetics_priors.csv": "47bb61cba64ab3e113ca7c68b507dd378810de4359ce394a83ba564e7a508152"
+      "tumor_kinetics_priors.csv": "24cf11aec2e6dc0f3ef69926064fcddbd31ffdec3111e1c3d603298da811b362"
     }
   },
   "ast_and_line_limits_check": {
@@ -25,30 +27,30 @@
       "src/rfie/physics/tumor_ode_cuda.py": 349,
       "src/rfie/physics/windows_cuda.py": 348,
       "src/rfie/search/__init__.py": 1,
-      "src/rfie/search/arm0_and_lens2.py": 274,
-      "src/rfie/search/pareto_utils.py": 165,
-      "src/rfie/search/tier1_evaluator.py": 328,
+      "src/rfie/search/arm0_and_lens2.py": 328,
+      "src/rfie/search/pareto_utils.py": 182,
+      "src/rfie/search/tier1_evaluator.py": 338,
       "src/rfie/search/tier1_lattice.py": 271
     }
   },
   "audits_arithmetic_and_isolation_check": {
     "pass": true,
-    "pareto_seeds_count": 46286,
+    "pareto_seeds_count": 57855,
     "vault_rows_verified": 1693920
   },
   "verified_audit_files": {
-    "audits/OSF_Deviation_001_OpenKBP_Nmin.md": "7591e0f131122b7b20f25716b0aa2e8bc5c861a2d4ca40cb93997f0ac76d456f",
-    "audits/belderbos2005_provenance_audit.json": "2c349994c91ee8a236cd85870d01289cc9fab2bc5db2ab1416a6f8e6bed49b3d",
-    "audits/investigator_signoff_ledger.json": "c55a81247468c8b5382c134a423bd0f5ab85ed48d2fae4a8bab06fc012445a83",
-    "audits/openkbp_ingestion_audit.json": "a94990aa472979270fe210893dd6f7aaf11d55e21eb2999bbe46a05ee78f9816",
-    "audits/phase0_env_manifest.json": "91fa9036e86ad8e1181b000428c2b406cdc5c14b98f8ea4fdda074c88eba6b40",
-    "audits/phase0_gate9_fu2026_audit.json": "7700b109a4b2154d519d189a5967f796105880da1fa0d20966da51e836e5b55d",
-    "audits/phase0_schedule_vault_bench.json": "b812f296efd6b033be8fb006f2bf610a4ba37b1b00c6abcfa84df9d37d802c70",
-    "audits/phase2_gate8_gpu_parity.json": "173674c9e8e2d2d1d305282279edb3cf03f37ffebad654350b7f8480e7bce443",
-    "audits/phase3_hnscc_apples_to_apples_addendum.json": "830db7904a44e6b7dcfa7458ccd1031fa21f4e56226b34726f247ea5a3468c21",
-    "audits/phase3_step1_tier1_audit.json": "a2e4fa79dff754e851fd5b7730edf590c95c089e9a26e0cfba0a5a4f61a91c1f",
-    "audits/phase3_step1b_remediation_audit.json": "685a82acfecb06a22283745dae9142e387a9946e907531f68a61f3ff2322c901",
-    "audits/radiobio_registry_audit.json": "dcdd3dd349611f6c5967381063fc9ea9ce8afafb8aec25a6ef921c57fd8b2fd5"
+    "audits/OSF_Deviation_001_OpenKBP_Nmin.md": "ae66d08d87d4614a04ee4474e772b90d56d9406edd8a3679a4549585020d7814",
+    "audits/belderbos2005_provenance_audit.json": "b29f2299b1c846bb7929d58ffba5575d47603aee4c5558591b57fa4a23430a1d",
+    "audits/investigator_signoff_ledger.json": "6d65d785dd8e0d7a915db878daabb19931969b9e346557053e2da05d4e7d9de0",
+    "audits/openkbp_ingestion_audit.json": "c492be4bb2fb56e234457a5ce3afe41cd4e18f928825908d7a4d0af97eb6efd4",
+    "audits/phase0_env_manifest.json": "c38b09d5119771400362fe1bc4a781f095a44749c05313ce7509ec718e2c12a9",
+    "audits/phase0_gate9_fu2026_audit.json": "aa280c3f97a8c11741a703c3503e9cf7d2d7ee471c0ecf356b3a71ca04dbb150",
+    "audits/phase0_schedule_vault_bench.json": "ef98f8c746527f6f21a7f52817f41e230468c9eeec125727c82c62baaa61c7ba",
+    "audits/phase2_gate8_gpu_parity.json": "9ef5b2e4680abb7846619f2f313cea9161c0b4b38f8b2ab47d12adb250784ffd",
+    "audits/phase3_hnscc_apples_to_apples_addendum.json": "9fc96a7efa59f9f6a67270629bf2dc7d55aa00e72f862e815d6f1ca668e60527",
+    "audits/phase3_step1_tier1_audit.json": "d240d50866f875fb978bb5406e4d903d628bdf6bfeb5dcb371c2fa43545da7dd",
+    "audits/phase3_step1b_remediation_audit.json": "53bc6d9760e56df60d017256a969bfdf982a0a9fc64b429efaf4929bfc8d4550",
+    "audits/radiobio_registry_audit.json": "2891429b9a0a71a6cc5f7ad6900b0a2b922b7caaecf7ee2c1c2bb8e814bbd1c3"
   },
   "all_checks_pass": true
 }

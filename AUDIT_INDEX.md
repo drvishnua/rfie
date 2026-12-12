@@ -7,27 +7,31 @@
 
 ---
 
-## 1. Checkpoint Audit Artifacts & Commit Lineage
+## 1. Checkpoint Audit Artifacts & Commit Lineage (Canonical LF SHA-256)
 
-| Audit Artifact | What It Verifies | SHA-256 Hash | Git Commit Lineage |
+| Audit Artifact | What It Verifies | Canonical LF SHA-256 | Git Commit Lineage |
 | :--- | :--- | :--- | :--- |
-| [phase0_env_manifest.json](audits/phase0_env_manifest.json) | Python 3.14.3, RTX 4060 GPU + CUDA 12.6, PyTorch 2.14.1+cu126 | `91fa9036e86ad8e1181b000428c2b406cdc5c14b98f8ea4fdda074c88eba6b40` | `43c6ebc` |
-| [phase0_schedule_vault_bench.json](audits/phase0_schedule_vault_bench.json) | 250k DuckDB/Parquet ScheduleVault streaming (`232.67 MB < 400 MB` RSS) | `b812f296efd6b033be8fb006f2bf610a4ba37b1b00c6abcfa84df9d37d802c70` | `43c6ebc` |
-| [phase0_gate9_fu2026_audit.json](audits/phase0_gate9_fu2026_audit.json) | Out-of-tree GPL-3.0 `opt_frac@2798c60` Fig. 1(c) match (`0.0%` rel err + indep git check) | `7700b109a4b2154d519d189a5967f796105880da1fa0d20966da51e836e5b55d` | `43c6ebc` -> Session A |
-| [OSF_Deviation_001_OpenKBP_Nmin.md](audits/OSF_Deviation_001_OpenKBP_Nmin.md) | Post-reg addendum: OpenKBP `N_min` `100 -> 78`; isolated `N=167` 3-OAR | `7591e0f131122b7b20f25716b0aa2e8bc5c861a2d4ca40cb93997f0ac76d456f` | `43c6ebc` |
-| [openkbp_ingestion_audit.json](audits/openkbp_ingestion_audit.json) | Gate 10 OpenKBP (`N=78` primary + `N=167` Phase 5 SHA continuity) | `a94990aa472979270fe210893dd6f7aaf11d55e21eb2999bbe46a05ee78f9816` | `43c6ebc` |
-| [radiobio_registry_audit.json](audits/radiobio_registry_audit.json) | PIDE (photon + unresolved sensitivity), STOREDB, CLARIFi, Matsui 2019 (`3,133` strict + `159` unresolved) | `dcdd3dd349611f6c5967381063fc9ea9ce8afafb8aec25a6ef921c57fd8b2fd5` | `43c6ebc` -> Session A |
-| [belderbos2005_provenance_audit.json](audits/belderbos2005_provenance_audit.json) | Full-text confirmation: Belderbos (2005) `N=156`, LKB `n=119` (`7x17` bins) | `2c349994c91ee8a236cd85870d01289cc9fab2bc5db2ab1416a6f8e6bed49b3d` | `43c6ebc` |
-| [phase2_gate8_gpu_parity.json](audits/phase2_gate8_gpu_parity.json) | Post-hotfix CUDA vs CPU `float64` parity (`0.3846 GB` VRAM, `0` warnings) | `173674c9e8e2d2d1d305282279edb3cf03f37ffebad654350b7f8480e7bce443` | `d513eea` -> `fabdfca` -> checkpoint `HEAD` |
-| [phase3_step1_tier1_audit.json](audits/phase3_step1_tier1_audit.json) | Arm 0 baselines, Lens 2 H2b 108-row surface, `1,693,920`-row vault over restricted finite template benchmark set, exhaustively enumerated within the three predefined families (`282,320` schedules) | `a2e4fa79dff754e851fd5b7730edf590c95c089e9a26e0cfba0a5a4f61a91c1f` | `6e0e61f` -> `af07b2e` |
-| [phase3_step1b_remediation_audit.json](audits/phase3_step1b_remediation_audit.json) | `log10(N_surv)` Pareto tie-breaking & `46,286` Pareto seed export | `685a82acfecb06a22283745dae9142e387a9946e907531f68a61f3ff2322c901` | `af07b2e` |
-| [phase3_hnscc_apples_to_apples_addendum.json](audits/phase3_hnscc_apples_to_apples_addendum.json) | `pt_139` larynx finding + matched `N=31` baseline-feasible HNSCC parity | `830db7904a44e6b7dcfa7458ccd1031fa21f4e56226b34726f247ea5a3468c21` | checkpoint `HEAD` |
-| [investigator_signoff_ledger.json](audits/investigator_signoff_ledger.json) | Formal PI signature & OSF upload status tracker | `c55a81247468c8b5382c134a423bd0f5ab85ed48d2fae4a8bab06fc012445a83` | checkpoint `HEAD` |
-| [checkpoint_audit_verification.json](audits/checkpoint_audit_verification.json) | Automated CPU verifier output (`all_checks_pass: true`, `< 0.5s`) | Self-verifying summary | checkpoint `HEAD` |
+| [phase0_env_manifest.json](audits/phase0_env_manifest.json) | Python 3.14.3, RTX 4060 GPU + CUDA 12.6, PyTorch 2.14.1+cu126 | `c38b09d5119771400362fe1bc4a781f095a44749c05313ce7509ec718e2c12a9` | `43c6ebc` |
+| [phase0_schedule_vault_bench.json](audits/phase0_schedule_vault_bench.json) | 250k DuckDB/Parquet ScheduleVault streaming (`232.67 MB < 400 MB` RSS) | `ef98c746527f6f21a7f52817f41e230468c9eeec125727c82c62baaa61c7ba` | `43c6ebc` |
+| [phase0_gate9_fu2026_audit.json](audits/phase0_gate9_fu2026_audit.json) | Out-of-tree GPL-3.0 `opt_frac@2798c60` Fig. 1(c) match (`0.0%` rel err + indep git check) | `aa280c3f97a8c11741a703c3503e9cf7d2d7ee471c0ecf356b3a71ca04dbb150` | `43c6ebc` -> `443b4ca` |
+| [OSF_Deviation_001_OpenKBP_Nmin.md](audits/OSF_Deviation_001_OpenKBP_Nmin.md) | Post-reg addendum: OpenKBP `N_min` `100 -> 78`; isolated `N=167` 3-OAR | `ae66d08d87d4614a04ee4474e772b90d56d9406edd8a3679a4549585020d7814` | `43c6ebc` |
+| [openkbp_ingestion_audit.json](audits/openkbp_ingestion_audit.json) | Gate 10 OpenKBP (`N=78` primary + `N=167` Phase 5 SHA continuity) | `c492be4bb2fb56e234457a5ce3afe41cd4e18f928825908d7a4d0af97eb6efd4` | `43c6ebc` |
+| [radiobio_registry_audit.json](audits/radiobio_registry_audit.json) | PIDE (`3,133` strict + `159` unresolved), STOREDB, CLARIFi, Matsui 2019 | `2891429b9a0a71a6cc5f7ad6900b0a2b922b7caaecf7ee2c1c2bb8e814bbd1c3` | `43c6ebc` -> `443b4ca` |
+| [belderbos2005_provenance_audit.json](audits/belderbos2005_provenance_audit.json) | Full-text confirmation: Belderbos (2005) `N=156`, LKB `n=119` (`7x17` bins) | `b29f2299b1c846bb7929d58ffba5575d47603aee4c5558591b57fa4a23430a1d` | `43c6ebc` |
+| [phase2_gate8_gpu_parity.json](audits/phase2_gate8_gpu_parity.json) | Post-Session-A single-owner LKB CUDA vs CPU `float64` parity (`0.3846 GB` VRAM, `0` warnings) | `9ef5b2e4680abb7846619f2f313cea9161c0b4b38f8b2ab47d12adb250784ffd` | `d513eea` -> `66634cb` -> Session B `HEAD` |
+| [phase3_step1_tier1_audit.json](audits/phase3_step1_tier1_audit.json) | Arm 0 baselines (`pt_36` `W_95/5=0.6841`), Lens 2 H2b, `1,693,920`-row vault over restricted finite template benchmark set, exhaustively enumerated within the three predefined families (`282,320` schedules) | `d240d50866f875fb978bb5406e4d903d628bdf6bfeb5dcb371c2fa43545da7dd` | `6e0e61f` -> `af07b2e` -> Session B `HEAD` |
+| [phase3_step1b_remediation_audit.json](audits/phase3_step1b_remediation_audit.json) | `log10(N_surv)` Pareto tie-breaking, matched `N=31` HNSCC rule, & `57,855` Pareto seed export | `53bc6d9760e56df60d017256a969bfdf982a0a9fc64b429efaf4929bfc8d4550` | `af07b2e` -> Session B `HEAD` |
+| [phase3_hnscc_apples_to_apples_addendum.json](audits/phase3_hnscc_apples_to_apples_addendum.json) | `pt_139` larynx finding + matched `N=31` baseline-feasible HNSCC parity | `9fc96a7efa59f9f6a67270629bf2dc7d55aa00e72f862e815d6f1ca668e60527` | `66634cb` |
+| [investigator_signoff_ledger.json](audits/investigator_signoff_ledger.json) | Closed PI sign-off ledger (`APPROVED_AND_SIGNED` + `TIMESTAMPED_ON_OSF`) | `6d65d785dd8e0d7a915db878daabb19931969b9e346557053e2da05d4e7d9de0` | `66634cb` -> Session B `HEAD` |
+| [checkpoint_audit_verification.json](audits/checkpoint_audit_verification.json) | Automated CPU verifier output (`all_checks_pass: true`, `< 0.5s`) | Self-verifying summary | `66634cb` -> Session B `HEAD` |
 
-> **Manifest Lock vs. Amendment Note:** Five of six manifests in `manifests/` are byte-identical to `preregistration_lock/manifests/`. Only `manifests/openkbp_release_manifest.json` (`3571a1eb...`) carries the `OSF_Deviation_001` post-registration amendment (preserving `preregistered_min_eligible_required = 100` alongside `effective_min_eligible_required = 78`), while `preregistration_lock/manifests/openkbp_release_manifest.json` remains frozen at `fce4d181...`.
->
-> **Pre-Commit `git_sha` Stamp Note:** Generation scripts (`scripts/run_phase3_step1_tier1.py`, etc.) invoke `git rev-parse HEAD` while writing JSONs immediately *before* committing. Consequently, files committed in `af07b2e` internally carry `"git_sha": "6e0e61f184242a6dbd6d59323b2afcf9c3f16bc4"` (their parent commit at execution time). Verification hashes above reflect the exact committed bytes.
+> **CRLF vs. LF Manifest Reconciliation:** Five of six manifests in `manifests/` are byte-identical (after `\r\n -> \n` canonical LF normalization) to `preregistration_lock/manifests/`:
+> - `clinical_ntcp_registry.csv`: `02bfdda024d17ebf14f7e9b9867daf86f337b102f44acf4a13a4abdda8c55d96` (LF)
+> - `fu2026_benchmark_freeze.json`: `416468a59023e3efaf4ea15a98e935ddedd5e23975e1563d97f3c30e185599ff` (LF)
+> - `site_tumor_provenance.csv`: `02b9b28027691749f29a54bd4973b7e2aa79cedf6d3074c71de1a4e60d56f06a` (LF) / `b998eef1843c4762e55d95b91894af50fb7d121a8788f8b392a5d715513b4e49` (Windows CRLF)
+> - `tier_b_synthetic_dvhs.json`: `818362604edd8f8689e9be1be1aac3eba86cc7bae111ce993d7c2bd4092e85a5` (LF)
+> - `tumor_kinetics_priors.csv`: `24cf11aec2e6dc0f3ef69926064fcddbd31ffdec3111e1c3d603298da811b362` (LF) / `47bb61cba64ab3e113ca7c68b507dd378810de4359ce394a83ba564e7a508152` (Windows CRLF)
+> - `openkbp_release_manifest.json`: active `OSF_Deviation_001` = `3571a1eba237605fab99284b320e23154d32978357c3c0eac9dede6fdc67a951` (LF) vs. locked pre-deviation = `fce4d181c1234d9737e09e04b3389cea074ad30dc2f86d6508326a05d800f793` (LF).
 
 ---
 
@@ -47,11 +51,12 @@ python scripts/verify_checkpoint_audit.py
 
 ---
 
-## 3. Open Investigator Sign-Off Items & HNSCC Feasibility Addendum
+## 3. Closed Investigator Sign-Offs & Matched `N = 31` HNSCC Summary
 
-1. **Open PI Sign-Off Items** (`audits/investigator_signoff_ledger.json`):
-   - `belderbos2005_nonconcurrent_n119`: **`PENDING_PI_SIGNATURE`** — automated full-text verification confirmed `N=156` (`74 + 45 = 119` non-concurrent, `7 x 17` bins, zero exclusions) without mutating `manifests/clinical_ntcp_registry.csv`; awaiting PI review and `signed: true`.
-   - `osf_deviation_001_openkbp_nmin`: **`PENDING_OSF_TIMESTAMP`** — `audits/OSF_Deviation_001_OpenKBP_Nmin.md` awaits live upload + timestamp link on `https://osf.io/b7nwa/`.
-2. **HNSCC `pt_139` Feasibility Addendum** (`audits/phase3_hnscc_apples_to_apples_addendum.json`):
-   - `pt_139` was deterministically chosen in `src/rfie/search/arm0_and_lens2.py` by median contralateral parotid mean dose alone (`parotid NTCP = 0.209832 <= 0.25`), but its `S_std` (`70 Gy/35 fx`) larynx NTCP is **`0.90976 > 0.25`** (top quartile across `N=78`), making `S_std` infeasible on `pt_139` (`W_95/5 = 0.5127`) and on cohort-mean (`larynx = 0.379227`).
-   - Across the true **`N = 31`** `S_std`-feasible OpenKBP subset (median case **`pt_36`**, `W_95/5 = 0.6841`), Tier 1's `31/31`-feasible champion (`20 x 4.0 Gy`, `OTT=25.0 d`) achieves `P+_indep = 0.742591` (`1A`) and `0.697775` (`1B`) vs. `S_std`'s `0.438355` (`1A`) and `0.39415` (`1B`).
+1. **Closed PI Sign-Off Items** (`audits/investigator_signoff_ledger.json`):
+   - `belderbos2005_nonconcurrent_n119`: **`APPROVED_AND_SIGNED`** (`signed: true`, `2026-12-12T06:50:00Z`) by Dr. Vishnu Alagarsamy (ORCID `0009-0006-1420-9042`); full-text locators confirmed (`N=156`: `74` RT-alone + `45` seq CRT = `119` non-concurrent, `7 x 17` bins, `37` conc CRT excluded).
+   - `osf_deviation_001_openkbp_nmin`: **`TIMESTAMPED_ON_OSF`** (`signed: true`, live URL `https://osf.io/b7nwa/overview`, update date `2026-12-12`, snapshot `2026-12-12T06:34:53Z`; embargoed until `2027-12-01`).
+2. **Matched `N = 31` vs. `N = 47` HNSCC Tier 1 Summary** (descriptive in-cohort Tier 1 benchmark, not external validation):
+   - Arm 0 `w95_5_median_case` is **`pt_36`** (`W_95/5 = 0.6841`, `parotid_contralateral`-limited), while `pt_139` (`larynx NTCP = 0.90976 > 0.25`) is preserved under `legacy_parotid_median_pt139_infeasible_s_std`.
+   - On the matched **`N = 31`** `S_std`-feasible OpenKBP subset (`78,274` feasible schedules), the Tier 1 champion (`[2.0, 3.0, 3.0, 3.0, 4.0] x 4 = 60.0 Gy / 20 fx`, `OTT = 25.0005 d`) achieves `P+_indep = 0.742591` (`1A`) / `0.697775` (`1B`) vs. `S_std`'s `0.438355` (`1A`) / `0.39415` (`1B`).
+   - Separately on the **`N = 47`** `S_std`-infeasible subset, the same champion yields `P+_indep_n47_mean = 0.223906` (`1A`) / `0.210393` (`1B`).

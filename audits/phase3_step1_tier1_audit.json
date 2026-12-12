@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-11T22:53:48.450274+00:00",
-  "git_sha": "6e0e61f184242a6dbd6d59323b2afcf9c3f16bc4",
+  "generated_utc": "2026-12-12T07:14:32.385904+00:00",
+  "git_sha": "443b4cae149631d2baebe5c1145a425bb68be4ac",
   "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
   "tier1_lattice": {
     "raw_counts_by_family": {
@@ -28,6 +28,7 @@
     "configs": {
       "1A_HNSCC_Pure": {
         "cohort": "OpenKBP_N78",
+        "n_cases": 78,
         "s_std_tcp_mean": 0.502077,
         "s_std_p_plus_mean": 0.26096,
         "s_std_feasible_count": 31,
@@ -38,16 +39,51 @@
           "parotid_contralateral": 0.214424,
           "larynx": 0.379227
         },
+        "s_std_n31_feasible_subset": {
+          "n_cases": 31,
+          "s_std_tcp_mean": 0.502077,
+          "s_std_p_plus_mean": 0.438355,
+          "s_std_feasible_count": 31,
+          "s_std_feasible_frac": 1.0,
+          "s_std_oar_mean_ntcp": {
+            "spinal_cord": 7.3e-05,
+            "brainstem": 0.0,
+            "parotid_contralateral": 0.077071,
+            "larynx": 0.054317
+          }
+        },
+        "s_std_n47_infeasible_subset": {
+          "n_cases": 47,
+          "s_std_tcp_mean": 0.502077,
+          "s_std_p_plus_mean": 0.143955,
+          "s_std_feasible_count": 0,
+          "s_std_feasible_frac": 0.0,
+          "s_std_oar_mean_ntcp": {
+            "spinal_cord": 0.000388,
+            "brainstem": 1e-06,
+            "parotid_contralateral": 0.305019,
+            "larynx": 0.59353
+          }
+        },
         "w95_5_median_case": {
+          "case_id": "pt_36",
+          "selection_basis": "median_max_oar_ntcp_within_n31_s_std_feasible",
+          "attainable": true,
+          "w95_5_ratio": 0.6841,
+          "zero_dose_ntcp": 0.00621,
+          "limiting_oar": "parotid_contralateral"
+        },
+        "legacy_parotid_median_pt139_infeasible_s_std": {
           "case_id": "pt_139",
+          "larynx_ntcp_s_std": 0.90976,
           "attainable": true,
           "w95_5_ratio": 0.5127,
-          "zero_dose_ntcp": 0.00621,
           "limiting_oar": "parotid_contralateral"
         }
       },
       "1B_HNSCC_Hybrid": {
         "cohort": "OpenKBP_N78",
+        "n_cases": 78,
         "s_std_tcp_mean": 0.502077,
         "s_std_p_plus_mean": 0.234644,
         "s_std_feasible_count": 31,
@@ -59,11 +95,47 @@
           "larynx": 0.379227,
           "swallowing_spcm_sgl": 0.100843
         },
+        "s_std_n31_feasible_subset": {
+          "n_cases": 31,
+          "s_std_tcp_mean": 0.502077,
+          "s_std_p_plus_mean": 0.39415,
+          "s_std_feasible_count": 31,
+          "s_std_feasible_frac": 1.0,
+          "s_std_oar_mean_ntcp": {
+            "spinal_cord": 7.3e-05,
+            "brainstem": 0.0,
+            "parotid_contralateral": 0.077071,
+            "larynx": 0.054317,
+            "swallowing_spcm_sgl": 0.100843
+          }
+        },
+        "s_std_n47_infeasible_subset": {
+          "n_cases": 47,
+          "s_std_tcp_mean": 0.502077,
+          "s_std_p_plus_mean": 0.129438,
+          "s_std_feasible_count": 0,
+          "s_std_feasible_frac": 0.0,
+          "s_std_oar_mean_ntcp": {
+            "spinal_cord": 0.000388,
+            "brainstem": 1e-06,
+            "parotid_contralateral": 0.305019,
+            "larynx": 0.59353,
+            "swallowing_spcm_sgl": 0.100843
+          }
+        },
         "w95_5_median_case": {
+          "case_id": "pt_170",
+          "selection_basis": "median_max_oar_ntcp_within_n31_s_std_feasible",
+          "attainable": true,
+          "w95_5_ratio": 0.7185,
+          "zero_dose_ntcp": 0.00621,
+          "limiting_oar": "swallowing_spcm_sgl"
+        },
+        "legacy_parotid_median_pt139_infeasible_s_std": {
           "case_id": "pt_139",
+          "larynx_ntcp_s_std": 0.90976,
           "attainable": true,
           "w95_5_ratio": 0.5127,
-          "zero_dose_ntcp": 0.00621,
           "limiting_oar": "parotid_contralateral"
         },
         "s_std_dysphagia_eqd2_mean_extrapolative": 0.061496
@@ -566,63 +638,115 @@
     "surface_rows": 108
   },
   "tier1_evaluation": {
-    "elapsed_sec": 332.835,
-    "peak_vram_gb": 0.873108,
-    "peak_rss_mb": 2315.17,
+    "elapsed_sec": 312.22,
+    "peak_vram_gb": 0.873493,
+    "peak_rss_mb": 2693.55,
     "vault_summary": {
       "total_rows": 1693920,
-      "feasible_rows": 435905,
-      "rejected_rows": 1258015,
+      "feasible_rows": 537765,
+      "rejected_rows": 1156155,
       "unique_schedule_ids": 282320
     },
     "configs": {
       "1A_HNSCC_Pure": {
         "total_evaluated": 282320,
         "n_pareto_objectives": 6,
-        "feasible_total": 27344,
-        "feasible_primary": 23251,
-        "feasible_exploratory": 4093,
+        "feasible_total": 78274,
+        "feasible_primary": 56583,
+        "feasible_exploratory": 21691,
+        "feasible_count_n31_matched": 78274,
         "feasible_count_pt139": 27344,
         "feasible_count_all78": 12258,
         "feasible_count_cohort_mean": 48646,
-        "pareto_front_primary_count": 3585,
-        "pareto_front_exploratory_count": 709,
+        "pareto_front_primary_count": 5786,
+        "pareto_front_exploratory_count": 2233,
         "top_p_plus_champion": {
-          "schedule_id": "31f01011280c072b8971c9297c2a64b51ac595ffe4671547e9bcf81f5c052217",
+          "schedule_id": "d022e20f19f71b916e96f9f874590079ef4491433d8f5ba74b9551b064b6c849",
           "domain": "primary_le_8Gy",
-          "n_active": 25,
-          "ott_days": 32.0003,
-          "max_dose_gy": 3.0,
-          "tcp_eot": 7e-06,
-          "log10_n_surv": 1.073234,
-          "p_plus_indep": 6e-06,
-          "max_oar_ntcp": 0.114336,
-          "feasible_frac_78": 0.820513
+          "n_active": 20,
+          "ott_days": 25.0005,
+          "max_dose_gy": 4.0,
+          "dose_pattern_gy": [
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0
+          ],
+          "tcp_eot": 0.849785,
+          "log10_n_surv": -0.78842,
+          "p_plus_indep": 0.742591,
+          "max_oar_ntcp": 0.074442,
+          "feasible_frac_78": 0.397436,
+          "feasible_frac_47": 0.0,
+          "p_plus_indep_n47_mean": 0.223906,
+          "benchmark_scope_note": "Descriptive in-cohort Tier 1 benchmark on N=31 S_std-feasible OpenKBP subset (not external validation)"
         },
         "strata_feasible_counts": null
       },
       "1B_HNSCC_Hybrid": {
         "total_evaluated": 282320,
         "n_pareto_objectives": 7,
-        "feasible_total": 27344,
-        "feasible_primary": 23251,
-        "feasible_exploratory": 4093,
+        "feasible_total": 78274,
+        "feasible_primary": 56583,
+        "feasible_exploratory": 21691,
+        "feasible_count_n31_matched": 78274,
         "feasible_count_pt139": 27344,
         "feasible_count_all78": 12258,
         "feasible_count_cohort_mean": 48646,
-        "pareto_front_primary_count": 5897,
-        "pareto_front_exploratory_count": 775,
+        "pareto_front_primary_count": 11299,
+        "pareto_front_exploratory_count": 3217,
         "top_p_plus_champion": {
-          "schedule_id": "31f01011280c072b8971c9297c2a64b51ac595ffe4671547e9bcf81f5c052217",
+          "schedule_id": "d022e20f19f71b916e96f9f874590079ef4491433d8f5ba74b9551b064b6c849",
           "domain": "primary_le_8Gy",
-          "n_active": 25,
-          "ott_days": 32.0003,
-          "max_dose_gy": 3.0,
-          "tcp_eot": 7e-06,
-          "log10_n_surv": 1.073234,
-          "p_plus_indep": 6e-06,
-          "max_oar_ntcp": 0.114336,
-          "feasible_frac_78": 0.820513
+          "n_active": 20,
+          "ott_days": 25.0005,
+          "max_dose_gy": 4.0,
+          "dose_pattern_gy": [
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0
+          ],
+          "tcp_eot": 0.849785,
+          "log10_n_surv": -0.78842,
+          "p_plus_indep": 0.697775,
+          "max_oar_ntcp": 0.074442,
+          "feasible_frac_78": 0.397436,
+          "feasible_frac_47": 0.0,
+          "p_plus_indep_n47_mean": 0.210393,
+          "benchmark_scope_note": "Descriptive in-cohort Tier 1 benchmark on N=31 S_std-feasible OpenKBP subset (not external validation)"
         },
         "strata_feasible_counts": null
       },
@@ -632,6 +756,7 @@
         "feasible_total": 85366,
         "feasible_primary": 65382,
         "feasible_exploratory": 19984,
+        "feasible_count_n31_matched": null,
         "feasible_count_pt139": null,
         "feasible_count_all78": null,
         "feasible_count_cohort_mean": null,
@@ -643,11 +768,41 @@
           "n_active": 25,
           "ott_days": 32.0005,
           "max_dose_gy": 4.0,
+          "dose_pattern_gy": [
+            2.0,
+            2.5,
+            2.5,
+            2.5,
+            4.0,
+            2.0,
+            2.5,
+            2.5,
+            2.5,
+            4.0,
+            2.0,
+            2.5,
+            2.5,
+            2.5,
+            4.0,
+            2.0,
+            2.5,
+            2.5,
+            2.5,
+            4.0,
+            2.0,
+            2.5,
+            2.5,
+            2.5,
+            4.0
+          ],
           "tcp_eot": 0.064823,
           "log10_n_surv": 0.437132,
           "p_plus_indep": 0.051051,
           "max_oar_ntcp": 0.124148,
-          "feasible_frac_78": null
+          "feasible_frac_78": null,
+          "feasible_frac_47": null,
+          "p_plus_indep_n47_mean": null,
+          "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
         },
         "strata_feasible_counts": {
           "High_Sparing": 164481,
@@ -661,6 +816,7 @@
         "feasible_total": 83830,
         "feasible_primary": 63846,
         "feasible_exploratory": 19984,
+        "feasible_count_n31_matched": null,
         "feasible_count_pt139": null,
         "feasible_count_all78": null,
         "feasible_count_cohort_mean": null,
@@ -672,11 +828,36 @@
           "n_active": 20,
           "ott_days": 25.0005,
           "max_dose_gy": 4.0,
+          "dose_pattern_gy": [
+            1.5,
+            3.0,
+            3.0,
+            4.0,
+            4.0,
+            1.5,
+            3.0,
+            3.0,
+            4.0,
+            4.0,
+            1.5,
+            3.0,
+            3.0,
+            4.0,
+            4.0,
+            1.5,
+            3.0,
+            3.0,
+            4.0,
+            4.0
+          ],
           "tcp_eot": 0.059589,
           "log10_n_surv": 0.450293,
           "p_plus_indep": 0.02602,
           "max_oar_ntcp": 0.518774,
-          "feasible_frac_78": null
+          "feasible_frac_78": null,
+          "feasible_frac_47": null,
+          "p_plus_indep_n47_mean": null,
+          "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
         },
         "strata_feasible_counts": {
           "High_Sparing": 164481,
@@ -690,6 +871,7 @@
         "feasible_total": 125678,
         "feasible_primary": 93464,
         "feasible_exploratory": 32214,
+        "feasible_count_n31_matched": null,
         "feasible_count_pt139": null,
         "feasible_count_all78": null,
         "feasible_count_cohort_mean": null,
@@ -701,11 +883,30 @@
           "n_active": 14,
           "ott_days": 46.0007,
           "max_dose_gy": 6.0,
+          "dose_pattern_gy": [
+            2.5,
+            6.0,
+            2.5,
+            6.0,
+            2.5,
+            6.0,
+            2.5,
+            6.0,
+            2.5,
+            6.0,
+            2.5,
+            6.0,
+            2.5,
+            6.0
+          ],
           "tcp_eot": 0.81114,
           "log10_n_surv": -0.679202,
           "p_plus_indep": 0.693471,
           "max_oar_ntcp": 0.145067,
-          "feasible_frac_78": null
+          "feasible_frac_78": null,
+          "feasible_frac_47": null,
+          "p_plus_indep_n47_mean": null,
+          "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
         },
         "strata_feasible_counts": {
           "High_Sparing": 165329,
@@ -719,6 +920,7 @@
         "feasible_total": 86343,
         "feasible_primary": 67332,
         "feasible_exploratory": 19011,
+        "feasible_count_n31_matched": null,
         "feasible_count_pt139": null,
         "feasible_count_all78": null,
         "feasible_count_cohort_mean": null,
@@ -730,11 +932,36 @@
           "n_active": 20,
           "ott_days": 25.0005,
           "max_dose_gy": 4.0,
+          "dose_pattern_gy": [
+            3.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            3.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            3.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            3.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0
+          ],
           "tcp_eot": 0.0,
           "log10_n_surv": 1.267761,
           "p_plus_indep": 0.0,
           "max_oar_ntcp": 0.001083,
-          "feasible_frac_78": null
+          "feasible_frac_78": null,
+          "feasible_frac_47": null,
+          "p_plus_indep_n47_mean": null,
+          "benchmark_scope_note": "Descriptive Tier 1 benchmark on Tier B Moderate_Sparing archetype"
         },
         "strata_feasible_counts": {
           "High_Sparing": 163474,
@@ -745,20 +972,27 @@
     },
     "champion_vs_s_std": {
       "1A_HNSCC_Pure": {
+        "basis": "matched_N31_s_std_feasible_subset",
+        "s_std_n47_p_plus_mean": 0.143955,
+        "tier1_champion_n47_p_plus_mean": 0.223906,
         "s_std_tcp_eot": 0.502077,
-        "s_std_p_plus_indep": 0.26096,
-        "tier1_champion_tcp_eot": 7e-06,
-        "tier1_champion_p_plus_indep": 6e-06,
-        "delta_p_plus_indep": -0.260954
+        "s_std_p_plus_indep": 0.438355,
+        "tier1_champion_tcp_eot": 0.849785,
+        "tier1_champion_p_plus_indep": 0.742591,
+        "delta_p_plus_indep": 0.304236
       },
       "1B_HNSCC_Hybrid": {
+        "basis": "matched_N31_s_std_feasible_subset",
+        "s_std_n47_p_plus_mean": 0.129438,
+        "tier1_champion_n47_p_plus_mean": 0.210393,
         "s_std_tcp_eot": 0.502077,
-        "s_std_p_plus_indep": 0.234644,
-        "tier1_champion_tcp_eot": 7e-06,
-        "tier1_champion_p_plus_indep": 6e-06,
-        "delta_p_plus_indep": -0.234638
+        "s_std_p_plus_indep": 0.39415,
+        "tier1_champion_tcp_eot": 0.849785,
+        "tier1_champion_p_plus_indep": 0.697775,
+        "delta_p_plus_indep": 0.303625
       },
       "2A_NSCLC_Belderbos_RT": {
+        "basis": "tier_b_moderate_sparing",
         "s_std_tcp_eot": 0.0,
         "s_std_p_plus_indep": 0.0,
         "tier1_champion_tcp_eot": 0.064823,
@@ -766,6 +1000,7 @@
         "delta_p_plus_indep": 0.051051
       },
       "2B_NSCLC_Huang_CRT": {
+        "basis": "tier_b_moderate_sparing",
         "s_std_tcp_eot": 0.0,
         "s_std_p_plus_indep": 0.0,
         "tier1_champion_tcp_eot": 0.059589,
@@ -773,6 +1008,7 @@
         "delta_p_plus_indep": 0.02602
       },
       "3_PROSTATE": {
+        "basis": "tier_b_moderate_sparing",
         "s_std_tcp_eot": 0.000439,
         "s_std_p_plus_indep": 0.000432,
         "tier1_champion_tcp_eot": 0.81114,
@@ -780,6 +1016,7 @@
         "delta_p_plus_indep": 0.693039
       },
       "4_GBM": {
+        "basis": "tier_b_moderate_sparing",
         "s_std_tcp_eot": 0.0,
         "s_std_p_plus_indep": 0.0,
         "tier1_champion_tcp_eot": 0.0,
