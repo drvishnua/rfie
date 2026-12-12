@@ -92,16 +92,17 @@ python scripts/verify_checkpoint_audit.py
 
 ---
 
-## 6. Phase 4A (`PHASE4A_CODE_SHA = 62a8289` -> `PHASE4A_RESULT_SHA`)
+## 6. Phase 4A (`PHASE4A_CODE_SHA_v3 = 641f347` -> `PHASE4A_RESULT_SHA_v3`)
 
-- **Producing Clean-Tree Commit (`PHASE4A_CODE_SHA`):** `62a82898fdfc6247f7280781642c319879fb2c6b` (`62a8289`, `source_tree_clean: true`, zero diff against `62a8289` on `src/`, `manifests/`, `scripts/`)
+- **Producing Clean-Tree Commit (`PHASE4A_CODE_SHA_v3`):** `641f347e6c2ddced163f85f19de30a044b1154b2` (`641f347`, `source_tree_clean: true`, zero diff against `641f347` on `src/`, `manifests/`, `scripts/`)
 - **Consumed Inputs:** `data/processed/radiobio/in_vitro_registry.parquet` (`3,133` `strict_photon_confirmed` rows, SHA-256 `49046af83a46bec87dfa4d767b9753f65312852c541d331217656bf546f2bf8d`) + Phase 3 candidate pools (`d55358fe...`, `c971771c...`, `66188066...`).
 - **Tracked Phase 4A Audit & Result Artifacts (Canonical LF SHA-256):**
-  - [phase4a_calibration_h1_audit.json](audits/phase4a_calibration_h1_audit.json): `3007cb9b454ae214becd2774ef85c90a893ea8c9da8694b5a8c136289fe4b859`
-  - [phase4a_input_lock.json](results/phase4/phase4a_input_lock.json): `fca99f8e57f93ce78dd8a8d167fd28b271bbf031ca403855d13340b2da588788`
-  - [phase4a_handover_artifact_manifest.json](results/phase4/phase4a_handover_artifact_manifest.json): `113da39bd6ca468d8e37082b7daa46305dd7ad46a195d35125ce796f419206a5`
-  - [phase4a_stacking_and_cv_summary.json](results/phase4/phase4a_stacking_and_cv_summary.json): `8520d2c77d2d26a729f62748a8e39153e57079f1e3e1adb02fce3a1f1cf47aa6`
-  - [phase4a_locked_setA_candidates.json](results/phase4/phase4a_locked_setA_candidates.json): `15853d1ee4e3595c77a7f72ca26ca3f37a0fe2f91352136f3dd230a4e80203ec`
-  - [phase4a_h1b_h1a_setB_results.json](results/phase4/phase4a_h1b_h1a_setB_results.json): `063db4498266e5d82876e8ebd6453523b703fb297744b40a28fa88872c401012`
-  - [phase4a_operating_point_sensitivity.csv](results/phase4/phase4a_operating_point_sensitivity.csv): `89eedcb6f976af52f5364b758b0db8feee3f529823a08140bf09df8120eba5ab`
-- **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `46.099 s` wall time, `0.022136 GB` peak VRAM, `1,362.98 MB` peak RSS.
+  - [phase4a_calibration_h1_audit.json](audits/phase4a_calibration_h1_audit.json): `1d7d81554e64c729a26a92026c663183d99c8e2422c6fb93eb792d62ec2817a9`
+  - [phase4a_input_lock.json](results/phase4/phase4a_input_lock.json): `e7c550907db9a80575bea1650684a40e9858399d0e4a6555eb07276d8a4678df`
+  - [phase4a_handover_artifact_manifest.json](results/phase4/phase4a_handover_artifact_manifest.json): `af6b593fa4cabfb66f55a22354be106a0fba8458a8c49091c72fbad038b75f01`
+  - [phase4a_stacking_and_cv_summary.json](results/phase4/phase4a_stacking_and_cv_summary.json): `29ed90a84730bd48ab80f018cfa06b567c04f98446a4168ca3b67f1a29a5efdb`
+  - [phase4a_locked_setA_candidates.json](results/phase4/phase4a_locked_setA_candidates.json): `768c0c5186e5568b9b20f776d6cd09d27c6a0169ceae62a4b15e11794ddbab39`
+  - [phase4a_h1b_h1a_setB_results.json](results/phase4/phase4a_h1b_h1a_setB_results.json): `394ccc7e8a69e066e9a113215841740eeb4a17c951349dbb17d36212b39ee2de`
+  - [phase4a_level1_ntcp_sensitivity.json](results/phase4/phase4a_level1_ntcp_sensitivity.json): `631234d0ae0d0c8b403962eb7edff896263d768f3a68f05ce355d2e68785ceb4`
+  - [phase4a_operating_point_sensitivity.csv](results/phase4/phase4a_operating_point_sensitivity.csv): `30c45e2d121d388c53b83a61074168edbded84d1d5f8111f3c681da1d9e924b7`
+- **Hardware & Runtime:** `NVIDIA GeForce RTX 4060 Laptop GPU`, `240.936 s` wall time, `1.195195 GB` peak VRAM, `1,434.27 MB` peak RSS.

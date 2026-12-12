@@ -1,15 +1,17 @@
 {
-  "generated_utc": "2026-12-12T17:48:47.859636+00:00",
-  "producing_git_sha": "62a82898fdfc6247f7280781642c319879fb2c6b",
-  "producing_git_tree_sha": "9f6d3f6d82bb3effa2ae25d8e160182e59385a1f",
+  "generated_utc": "2026-12-12T19:19:50.931982+00:00",
+  "producing_git_sha": "641f347e6c2ddced163f85f19de30a044b1154b2",
+  "producing_git_tree_sha": "971f34ebc0d031e64c80f1d33256bd6718831bd4",
   "source_tree_clean": true,
   "source_files_sha256": {
-    "scripts/run_phase4a_calibration_and_h1.py": "5b31a631b5d05c2deb49e3e349458c568b58306beee730b0e808541ed1249839",
+    "scripts/run_phase4a_calibration_and_h1.py": "17bda6e133447c6f5392c1265991b36f3434e356966d50274d0830cff1ba28a8",
     "src/rfie/calibration/__init__.py": "52af81995576fc2b95c59769be7593b90d2083ad1f4d423727b5d3bfc9708637",
-    "src/rfie/calibration/bayesian_models.py": "a0f8e625bd4e6ffea56c0f033f0f4935590d9d7baf8e3f7098e7bb2a360b2739",
-    "src/rfie/calibration/calibration_data.py": "ab7339abd31a7fc2164157a26345ea7fde80fc24df3f86a2332b7077fc18dc7f",
-    "src/rfie/calibration/h1_decisions_and_op_points.py": "39264c7d407558aaf205abd284054d853af8c53bc95da345e490e1604b91e707",
-    "src/rfie/calibration/posterior_eval_cuda.py": "a1cbd6942cd1f26a5bdc71607ed2d684e4be10d3e5418116edc36cafa589d1cc",
+    "src/rfie/calibration/bayesian_models.py": "407439af0b5d9f996a201d86e1c188ee2bca67259f9168a22652ac3123b7e0b6",
+    "src/rfie/calibration/calibration_data.py": "4794e8c8bcd72ba6424b0710eb766ef048434bb0e43cdc0bf2c32b96767faa9f",
+    "src/rfie/calibration/candidate_pool.py": "b036c6c9f4fb4a5672532ece3c51f94338fb47f05154f945c8d002a3ae69f70d",
+    "src/rfie/calibration/h1_decisions_and_op_points.py": "210b5520726f66a9a23a5344b4ae2bd4b41ccb8144e988b84d27b3e13be1c1bd",
+    "src/rfie/calibration/hmc_sampler.py": "399eb4d7d108669a6ef52ca6e0f92c087ad14041431a0fad6eff92e09a9e08b8",
+    "src/rfie/calibration/posterior_eval_cuda.py": "31172d075f603910d0d4914fa511c3c54a71bcfdfe2f1ae8ea0b8a8cd0fbfdc7",
     "src/rfie/physics/__init__.py": "cd968633120e7c124e9b9573e65531520aaf4689a49a703ab6da33f8e0378c57",
     "src/rfie/physics/ntcp_cuda.py": "154e9615ad6ea72fe8ea36e21dac10981eae83bbe181616788ceda2da733d4ba",
     "src/rfie/physics/objectives_cuda.py": "fa6c25431eaecb83ffbfe3b46292f5ed79b0df16ca00a8d97762d06be57be0e4",
@@ -21,10 +23,11 @@
     "src/rfie/physics/windows_cuda.py": "47b77e9caec21bfde85288ca89a52254fcbc21248ab26a4b7ba3ad7987494d20"
   },
   "artifacts": {
-    "phase4a_calibration_h1_audit_json": "3007cb9b454ae214becd2774ef85c90a893ea8c9da8694b5a8c136289fe4b859",
-    "phase4a_stacking_and_cv_summary_json": "8520d2c77d2d26a729f62748a8e39153e57079f1e3e1adb02fce3a1f1cf47aa6",
-    "phase4a_locked_setA_candidates_json": "15853d1ee4e3595c77a7f72ca26ca3f37a0fe2f91352136f3dd230a4e80203ec",
-    "phase4a_h1b_h1a_setB_results_json": "063db4498266e5d82876e8ebd6453523b703fb297744b40a28fa88872c401012",
-    "phase4a_operating_point_sensitivity_csv": "89eedcb6f976af52f5364b758b0db8feee3f529823a08140bf09df8120eba5ab"
+    "phase4a_calibration_h1_audit_json": "1d7d81554e64c729a26a92026c663183d99c8e2422c6fb93eb792d62ec2817a9",
+    "phase4a_stacking_and_cv_summary_json": "29ed90a84730bd48ab80f018cfa06b567c04f98446a4168ca3b67f1a29a5efdb",
+    "phase4a_locked_setA_candidates_json": "768c0c5186e5568b9b20f776d6cd09d27c6a0169ceae62a4b15e11794ddbab39",
+    "phase4a_h1b_h1a_setB_results_json": "394ccc7e8a69e066e9a113215841740eeb4a17c951349dbb17d36212b39ee2de",
+    "phase4a_level1_ntcp_sensitivity_json": "631234d0ae0d0c8b403962eb7edff896263d768f3a68f05ce355d2e68785ceb4",
+    "phase4a_operating_point_sensitivity_csv": "30c45e2d121d388c53b83a61074168edbded84d1d5f8111f3c681da1d9e924b7"
   }
 }

@@ -1,9 +1,38 @@
 {
   "protocol_a": {
     "protocol": "Protocol_A_Chronological",
-    "n_records": 3133,
-    "records_with_pub_year": 0,
-    "n_splits": 3
+    "n_records_total": 3133,
+    "records_with_pub_year": 643,
+    "records_excluded_no_pub_year": 2490,
+    "year_min": 1972,
+    "year_max": 2022,
+    "n_splits": 3,
+    "split_cutoff_years": [
+      {
+        "split": 1,
+        "train_max_year": 2003,
+        "val_min_year": 2003,
+        "val_max_year": 2011,
+        "n_train": 160,
+        "n_val": 161
+      },
+      {
+        "split": 2,
+        "train_max_year": 2011,
+        "val_min_year": 2011,
+        "val_max_year": 2013,
+        "n_train": 321,
+        "n_val": 161
+      },
+      {
+        "split": 3,
+        "train_max_year": 2013,
+        "val_min_year": 2013,
+        "val_max_year": 2022,
+        "n_train": 482,
+        "n_val": 161
+      }
+    ]
   },
   "protocol_c": {
     "protocol": "Protocol_C_Tripartite_Grouped",
@@ -16,42 +45,98 @@
     "effective_largest_component_frac": 0.090967
   },
   "bayesian_models": {
-    "sampler_engine": "rfie_torch_adaptive_hmc_v1 (torch==2.14.1+cu126)",
+    "sampler_engine": "rfie_torch_adaptive_hmc_v3 (torch==2.14.1+cu126)",
     "n_calibration_points": 3133,
     "models": {
       "LQ": {
         "uses_geff_approximation": false,
-        "elpd_proto_a": -1.0102,
-        "elpd_proto_c": -0.901,
+        "elpd_proto_a": -0.916,
+        "elpd_proto_c": -0.9005,
         "stacking_weight": 0.0
       },
       "LQL": {
         "uses_geff_approximation": true,
-        "elpd_proto_a": -1.0108,
-        "elpd_proto_c": -0.9038,
+        "elpd_proto_a": -0.8884,
+        "elpd_proto_c": -0.9019,
         "stacking_weight": 0.0
       },
       "USC": {
         "uses_geff_approximation": true,
-        "elpd_proto_a": -1.0104,
-        "elpd_proto_c": -0.9011,
+        "elpd_proto_a": -0.9129,
+        "elpd_proto_c": -0.9018,
         "stacking_weight": 0.0
       },
       "IndRep": {
         "uses_geff_approximation": true,
-        "elpd_proto_a": -1.0108,
-        "elpd_proto_c": -0.8975,
+        "elpd_proto_a": -0.9076,
+        "elpd_proto_c": -0.8976,
         "stacking_weight": 1.0
       }
     },
     "mcmc_diagnostics": {
       "set_a": {
-        "split_rhat_max": 1.033,
-        "ess_min": 159.0
+        "split_rhat_max": 1.003,
+        "ess_min": 1825.2,
+        "accept_rate": 0.9589
       },
       "set_b": {
-        "split_rhat_max": 1.0318,
-        "ess_min": 244.6
+        "split_rhat_max": 1.0013,
+        "ess_min": 1947.8,
+        "accept_rate": 0.9593
+      },
+      "per_model": {
+        "LQ": {
+          "set_a": {
+            "split_rhat_max": 1.003,
+            "ess_min": 1825.2,
+            "accept_rate": 0.9589
+          },
+          "set_b": {
+            "split_rhat_max": 1.0013,
+            "ess_min": 1947.8,
+            "accept_rate": 0.9593
+          }
+        },
+        "IndRep": {
+          "set_a": {
+            "split_rhat_max": 1.003,
+            "ess_min": 1825.2,
+            "accept_rate": 0.9582
+          },
+          "set_b": {
+            "split_rhat_max": 1.001,
+            "ess_min": 1947.8,
+            "accept_rate": 0.955
+          }
+        }
+      }
+    },
+    "lq_posterior_summary": {
+      "alpha": {
+        "mean": 0.302182,
+        "sd": 0.007792,
+        "q05": 0.289456,
+        "q95": 0.314667
+      },
+      "beta": {
+        "mean": 0.009834,
+        "sd": 0.001223,
+        "q05": 0.0079,
+        "q95": 0.011867
+      }
+    },
+    "stacked_posterior_summary": {
+      "alpha": {
+        "mean": 0.293454,
+        "sd": 0.007796,
+        "q05": 0.280856,
+        "q95": 0.306465
+      },
+      "beta": {
+        "mean": 0.011092,
+        "sd": 0.001257,
+        "q05": 0.009097,
+        "q95": 0.013125
       }
     }
   },
@@ -62,5 +147,43 @@
     "2B_NSCLC_Huang_CRT": 5510,
     "3_PROSTATE": 6590,
     "4_GBM": 4330
+  },
+  "candidate_pool_stats": {
+    "1A_HNSCC_Pure": {
+      "full_dedup": 8342,
+      "strict_nw_full": 7273,
+      "selected_nw": 128,
+      "selected_total": 183
+    },
+    "1B_HNSCC_Hybrid": {
+      "full_dedup": 13854,
+      "strict_nw_full": 12662,
+      "selected_nw": 128,
+      "selected_total": 256
+    },
+    "2A_NSCLC_Belderbos_RT": {
+      "full_dedup": 9903,
+      "strict_nw_full": 6368,
+      "selected_nw": 128,
+      "selected_total": 256
+    },
+    "2B_NSCLC_Huang_CRT": {
+      "full_dedup": 9836,
+      "strict_nw_full": 6291,
+      "selected_nw": 128,
+      "selected_total": 256
+    },
+    "3_PROSTATE": {
+      "full_dedup": 7270,
+      "strict_nw_full": 4515,
+      "selected_nw": 128,
+      "selected_total": 256
+    },
+    "4_GBM": {
+      "full_dedup": 6956,
+      "strict_nw_full": 3794,
+      "selected_nw": 128,
+      "selected_total": 256
+    }
   }
 }
