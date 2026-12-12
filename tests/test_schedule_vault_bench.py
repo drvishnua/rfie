@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,7 +39,21 @@ def test_canonical_schedule_id_invariants() -> None:
 
 
 def test_schedule_vault_250k_streaming_benchmark(tmp_path: Path) -> None:
-    """Stream 250,000 schedules with flush_every=50,000 and verify < 400 MB peak RSS."""
+    """Stream 250,000 schedules in an isolated process and verify < 400 MB peak RSS."""
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise AssertionError(
+            f"ScheduleVault 250k benchmark failed (rc={proc.returncode}):\n"
+            f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+        )
+
+
+def _run_250k_bench(tmp_path: Path) -> None:
     n_rows = 250_000
     flush_every = 50_000
     proc = psutil.Process(os.getpid())
@@ -139,3 +155,7 @@ def test_schedule_vault_250k_streaming_benchmark(tmp_path: Path) -> None:
     else:
         out_path = tmp_path / "phase0_schedule_vault_bench.json"
     out_path.write_text(json.dumps(bench_payload, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    _run_250k_bench(Path(sys.argv[1]))

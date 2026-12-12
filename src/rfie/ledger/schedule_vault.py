@@ -5,8 +5,11 @@ from __future__ import annotations
 import gc
 import hashlib
 import json
+import os
+import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +35,9 @@ ARROW_SCHEDULE_SCHEMA: pa.Schema = pa.schema(
         pa.field("max_oar_ntcp", pa.float64()),
         pa.field("payload_json", pa.string()),
     ]
+)
+_ARROW_DATA_SCHEMA: pa.Schema = pa.schema(
+    [f for f in ARROW_SCHEDULE_SCHEMA if f.name not in ("site_config", "lens")]
 )
 
 
@@ -175,6 +181,8 @@ class ScheduleVault:
         self._buffers: dict[str, list[Any]] = {col: [] for col in SCHEDULE_VAULT_COLUMN_NAMES}
         self._buffer_len = 0
         self._chunk_idx = 0
+        ts_utc = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        self._run_id = f"{ts_utc}_{uuid.uuid4().hex[:8]}"
         self._total_appended = 0
         self._flushed_rows = 0
 
@@ -222,27 +230,42 @@ class ScheduleVault:
             self.append(rec)
 
     def flush(self) -> int:
-        """Flush buffered rows to partitioned Parquet chunks and free RAM immediately."""
+        """Flush buffered rows atomically to partitioned Parquet chunks and free RAM."""
         if self._buffer_len == 0:
             return 0
         rows_to_flush = self._buffer_len
-        table = pa.Table.from_pydict(self._buffers, schema=ARROW_SCHEDULE_SCHEMA)
+        buf = self._buffers
+        groups: dict[tuple[str, str], list[int]] = {}
+        for idx, (sc, ln) in enumerate(zip(buf["site_config"], buf["lens"], strict=True)):
+            groups.setdefault((str(sc), str(ln)), []).append(idx)
+
+        staged: list[tuple[Path, Path]] = []
+        data_cols = _ARROW_DATA_SCHEMA.names
+        try:
+            for (sc, ln), idxs in groups.items():
+                pdir = self.parquet_dir / f"site_config={sc}" / f"lens={ln}"
+                pdir.mkdir(parents=True, exist_ok=True)
+                fname = f"part_{self._run_id}_{self._chunk_idx:06d}.parquet"
+                tmp_path = pdir / f"{fname}.tmp"
+                sub_dict = {col: [buf[col][i] for i in idxs] for col in data_cols}
+                sub_table = pa.Table.from_pydict(sub_dict, schema=_ARROW_DATA_SCHEMA)
+                pq.write_table(sub_table, str(tmp_path), compression=self.compression)
+                staged.append((tmp_path, pdir / fname))
+                del sub_table, sub_dict
+            for tmp_path, final_path in staged:
+                os.replace(tmp_path, final_path)
+        except Exception:
+            for tmp_path, _ in staged:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            raise
 
         for col_buf in self._buffers.values():
             col_buf.clear()
         self._buffer_len = 0
-
-        pq.write_to_dataset(
-            table,
-            root_path=str(self.parquet_dir),
-            partition_cols=["site_config", "lens"],
-            basename_template=f"chunk_{self._chunk_idx:05d}_{{i}}.parquet",
-            compression=self.compression,
-        )
         self._chunk_idx += 1
         self._flushed_rows += rows_to_flush
 
-        del table
         pa.default_memory_pool().release_unused()
         gc.collect()
         return rows_to_flush
@@ -261,8 +284,11 @@ class ScheduleVault:
         con.execute("PRAGMA threads=2")
         return con
 
+    def _has_parquet_files(self) -> bool:
+        return self._flushed_rows > 0 or any(self.parquet_dir.rglob("*.parquet"))
+
     def _register_duckdb_view(self) -> None:
-        if self._flushed_rows == 0:
+        if not self._has_parquet_files():
             return
         glob_path = self._parquet_glob()
         cols_sql = ", ".join(SCHEDULE_VAULT_COLUMN_NAMES)
@@ -275,7 +301,7 @@ class ScheduleVault:
     def query_summary(self) -> dict[str, int]:
         """Query exact total, feasible, rejected, and deduplicated schedule_id counts."""
         self.flush()
-        if self._flushed_rows == 0:
+        if not self._has_parquet_files():
             return {
                 "total_rows": 0,
                 "feasible_rows": 0,

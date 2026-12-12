@@ -20,14 +20,8 @@ VALID_EVIDENCE_DOMAINS: Final[frozenset[str]] = frozenset(
 
 CANONICAL_PHOTON_MODALITIES: Final[frozenset[str]] = frozenset(
     {
-        "x-ray",
-        "gamma",
-        "co-60",
-        "cs-137",
-        "co-60/cs-137",
-        "photon",
-        "linac",
-        "photon_unspecified_reference",
+        "x-ray", "gamma", "co-60", "cs-137", "co-60/cs-137",
+        "photon", "linac", "unresolved_photon_reference",
     }
 )
 
@@ -56,8 +50,10 @@ _PHOTON_ALIAS_MAP: Final[dict[str, str]] = {
     "photon": "photon",
     "photons": "photon",
     "linac": "linac",
-    "photon-unspecified-reference": "photon_unspecified_reference",
-    "photon_unspecified_reference": "photon_unspecified_reference",
+    "photon-unspecified-reference": "unresolved_photon_reference",
+    "photon_unspecified_reference": "unresolved_photon_reference",
+    "unresolved-photon-reference": "unresolved_photon_reference",
+    "unresolved_photon_reference": "unresolved_photon_reference",
 }
 
 _NON_PHOTON_PATTERN = re.compile(
@@ -68,20 +64,10 @@ _NON_PHOTON_PATTERN = re.compile(
 _ENERGY_XRAY_PATTERN = re.compile(r"\b\d+(?:\.\d+)?\s*(?:kvp?|mv)\b")
 
 PARQUET_COLUMNS: Final[tuple[str, ...]] = (
-    "record_content_hash",
-    "experiment_identity_key",
-    "evidence_domain",
-    "source_registry",
-    "source_doi_or_id",
-    "cell_line_or_cohort",
-    "radiation_modality",
-    "endpoint_type",
-    "dose_gy",
-    "time_hours",
-    "alpha_gy_inv",
-    "beta_gy_inv2",
-    "surviving_fraction",
-    "dose_rate_gy_min",
+    "record_content_hash", "experiment_identity_key", "evidence_domain", "source_registry",
+    "source_doi_or_id", "cell_line_or_cohort", "radiation_modality", "endpoint_type",
+    "dose_gy", "time_hours", "alpha_gy_inv", "beta_gy_inv2", "surviving_fraction",
+    "dose_rate_gy_min", "strict_photon_confirmed", "modality_uncertainty_sensitivity",
     "raw_metadata_json",
 )
 
@@ -221,6 +207,17 @@ def validate_radiobio_record(
 
     raw_meta = raw.get("raw_metadata_json")
     meta_str = raw_meta if isinstance(raw_meta, str) else json.dumps(raw_meta or {}, sort_keys=True)
+    is_unresolved = radiation_modality == "unresolved_photon_reference"
+    strict_confirmed = (
+        bool(raw["strict_photon_confirmed"])
+        if "strict_photon_confirmed" in raw
+        else (not is_unresolved)
+    )
+    mod_uncert = (
+        bool(raw["modality_uncertainty_sensitivity"])
+        if "modality_uncertainty_sensitivity" in raw
+        else is_unresolved
+    )
     normalized: dict[str, Any] = {
         "evidence_domain": domain,
         "source_registry": source_registry,
@@ -234,6 +231,8 @@ def validate_radiobio_record(
         "beta_gy_inv2": beta,
         "surviving_fraction": sf,
         "dose_rate_gy_min": dose_rate,
+        "strict_photon_confirmed": strict_confirmed,
+        "modality_uncertainty_sensitivity": mod_uncert,
         "raw_metadata_json": meta_str,
     }
     normalized["record_content_hash"] = compute_record_content_hash(normalized)
@@ -288,6 +287,8 @@ def write_domain_parquet(records: Sequence[Mapping[str, Any]], output_path: Path
             ("beta_gy_inv2", pa.float64()),
             ("surviving_fraction", pa.float64()),
             ("dose_rate_gy_min", pa.float64()),
+            ("strict_photon_confirmed", pa.bool_()),
+            ("modality_uncertainty_sensitivity", pa.bool_()),
             ("raw_metadata_json", pa.string()),
         ]
     )
@@ -325,6 +326,15 @@ def dedup_and_write_domains(
             "exact_content_duplicates_removed": dups,
             "unique_records": len(unique),
             "unique_experiment_identity_keys": len(id_keys),
+            "strict_photon_confirmed_unique_records": sum(
+                1 for r in unique if r["strict_photon_confirmed"]
+            ),
+            "unresolved_modality_sensitivity_records": sum(
+                1 for r in dom_recs if r["modality_uncertainty_sensitivity"]
+            ),
+            "unresolved_modality_sensitivity_unique_records": sum(
+                1 for r in unique if r["modality_uncertainty_sensitivity"]
+            ),
             "parquet_path": pq_path.as_posix() if pq_sha else None,
             "parquet_sha256": pq_sha,
         }

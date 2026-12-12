@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-11T17:12:40.542246+00:00",
+  "generated_utc": "2026-12-12T06:35:35.816755+00:00",
   "gate": "Phase_0_Gate_9_Fu2026_External_Subprocess",
   "gate9_pass": true,
   "license_isolation": {
@@ -10,6 +10,9 @@
     "zero_gpl_imports_in_rfie": true
   },
   "upstream_commit_sha": "2798c601b7ab8bc45c4401ea674055fe5bce12ff",
+  "independent_git_head_sha": "2798c601b7ab8bc45c4401ea674055fe5bce12ff",
+  "independent_git_tree_sha": "95abf6828248eb3c8635751ba5a155852a6ce11f",
+  "external_repo_clean": true,
   "pinned_commit_prefix_verified": "2798c60",
   "nonzero_days_1indexed": [
     1,

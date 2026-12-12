@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 import os
 import time
 from pathlib import Path
@@ -20,6 +19,7 @@ from rfie.physics import (
     OarModelSpec,
     eval_christianen_logistic_cuda,
     eval_huang_logistic_cuda,
+    eval_lkb_from_qeff_cuda,
     load_ntcp_registry_specs,
     load_site_kinetics_dict,
     load_tier_b_dvhs,
@@ -44,27 +44,24 @@ _CONFIG_NOARS: dict[str, int] = {
 def _lkb_cohort_ntcp(
     d_tot: Tensor, q_eff: Tensor, s_mat: Tensor, v_mat: Tensor, sp: OarModelSpec,
 ) -> tuple[Tensor, Tensor]:
-    """Compute [B_c, M] LKB NTCP and [B_c, M, K] EQD2 for M geometries."""
+    """Delegate [B_c, M] LKB NTCP and [B_c, M, K] EQD2 to single-owner ntcp_cuda."""
     assert sp.td50_gy and sp.m_val and sp.n_val
-    s = s_mat.unsqueeze(0)
-    v = v_mat.unsqueeze(0)
-    bed = s * d_tot.unsqueeze(-1) + (s**2) * q_eff[:, None, None] / sp.rho_o_gy
-    eqd2 = bed / (1.0 + 2.0 / sp.rho_o_gy)
-    x_pos = torch.clamp(eqd2, min=0.0)
-    x_max = x_pos.amax(dim=-1, keepdim=True)
-    ratio = torch.where(x_max > 0.0, x_pos / torch.clamp(x_max, min=1e-30), 0.0)
-    geud = x_max.squeeze(-1) * torch.pow(
-        torch.sum(v * torch.pow(ratio, 1.0 / sp.n_val), dim=-1), sp.n_val
+    ntcp, _, eqd2 = eval_lkb_from_qeff_cuda(
+        d_tot.unsqueeze(-1), q_eff.unsqueeze(-1),
+        s_mat.unsqueeze(0), v_mat.unsqueeze(0),
+        sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy,
     )
-    z = (geud - sp.td50_gy) / (sp.m_val * sp.td50_gy)
-    return 0.5 * (1.0 + torch.erf(z / math.sqrt(2.0))), eqd2
+    return ntcp, eqd2
 
 
 def _lkb_single_geom(
     d_tot: Tensor, q_eff: Tensor, s_1d: Tensor, v_1d: Tensor, sp: OarModelSpec,
 ) -> tuple[Tensor, Tensor]:
-    ntcp_2d, eqd2_3d = _lkb_cohort_ntcp(d_tot, q_eff, s_1d.unsqueeze(0), v_1d.unsqueeze(0), sp)
-    return ntcp_2d[:, 0], eqd2_3d[:, 0, :]
+    assert sp.td50_gy and sp.m_val and sp.n_val
+    ntcp, _, eqd2 = eval_lkb_from_qeff_cuda(
+        d_tot, q_eff, s_1d, v_1d, sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy
+    )
+    return ntcp, eqd2
 
 
 def evaluate_tier1_to_vault(

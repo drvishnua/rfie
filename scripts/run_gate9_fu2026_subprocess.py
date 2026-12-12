@@ -24,8 +24,24 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 HARNESS_DIR = REPO_ROOT.parent / "rfie_external_gpl_harness"
 HARNESS_PYTHON = HARNESS_DIR / ".venv" / "Scripts" / "python.exe"
 HARNESS_SCRIPT = HARNESS_DIR / "run_fu_reference.py"
+HARNESS_REPO = HARNESS_DIR / "opt_frac"
 MANIFEST_PATH = REPO_ROOT / "manifests" / "fu2026_benchmark_freeze.json"
 AUDIT_PATH = REPO_ROOT / "audits" / "phase0_gate9_fu2026_audit.json"
+
+
+def _verify_external_git(repo_dir: Path, pinned_sha: str) -> tuple[str, str, bool]:
+    head = subprocess.check_output(
+        ["git", "-C", str(repo_dir), "rev-parse", "HEAD"], text=True
+    ).strip()
+    tree = subprocess.check_output(
+        ["git", "-C", str(repo_dir), "rev-parse", "HEAD^{tree}"], text=True
+    ).strip()
+    porcelain = subprocess.check_output(
+        ["git", "-C", str(repo_dir), "status", "--porcelain"], text=True
+    ).strip()
+    if not head.startswith(pinned_sha):
+        raise AssertionError(f"Independent git HEAD mismatch: expected {pinned_sha}*, got {head}")
+    return head, tree, (porcelain == "")
 
 
 def _transfer_pool(
@@ -240,6 +256,7 @@ def main() -> int:
 
     freeze_manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     pinned_sha = str(freeze_manifest["pinned_repository_commit_sha"])
+    indep_head, indep_tree, ext_clean = _verify_external_git(HARNESS_REPO, pinned_sha)
 
     proc = subprocess.run(
         [str(HARNESS_PYTHON), str(HARNESS_SCRIPT)],
@@ -251,24 +268,23 @@ def main() -> int:
     ext = json.loads(proc.stdout)
 
     commit_sha = str(ext["upstream_commit_sha"])
-    if not commit_sha.startswith(pinned_sha):
-        raise AssertionError(f"Commit mismatch: expected {pinned_sha}*, got {commit_sha}")
+    if not commit_sha.startswith(pinned_sha) or commit_sha != indep_head:
+        raise AssertionError(f"Commit mismatch: indep={indep_head}, ext={commit_sha}")
+    if not ext_clean:
+        raise AssertionError(f"External GPL harness repo is not clean: {HARNESS_REPO}")
 
     nonzero_days = [int(d) for d in ext["nonzero_days_1indexed"]]
     expected_days = [1, 8, 9, 10, 11, 12, 15, 16]
     if nonzero_days != expected_days:
         raise AssertionError(f"Nonzero days mismatch: {nonzero_days} != {expected_days}")
-
     daily_vec = np.asarray(ext["exact_dose_vector_Gy"], dtype=np.float64)
     bed3_recomputed = float(np.sum(daily_vec) + np.sum(np.square(daily_vec)) / 3.0)
     bed3_reported = float(ext["BED3_Gy"])
     if abs(bed3_reported - 210.0) >= 1e-6 or abs(bed3_recomputed - 210.0) >= 1e-6:
         raise AssertionError(f"BED3 check failed: {bed3_reported}, recomputed={bed3_recomputed}")
-
     nonzero_doses = [float(daily_vec[d - 1]) for d in nonzero_days]
     cr_s_nonunif = _cleanroom_simulate_schedule(nonzero_doses, nonzero_days)
     cr_eqd2_nonunif, cr_tcp_nonunif = _cleanroom_eqd2_and_tcp(cr_s_nonunif)
-
     unif_days = [1, 2, 3, 4, 5, 8, 9, 10]
     unif_doses = [7.5] * len(unif_days)
     cr_s_unif = _cleanroom_simulate_schedule(unif_doses, unif_days)
@@ -280,27 +296,21 @@ def main() -> int:
     err_tcp_nonunif = _rel_err_pct(cr_tcp_nonunif, float(ext["tcp_nonuniform"]))
     err_tcp_unif = _rel_err_pct(cr_tcp_unif, float(ext["tcp_uniform"]))
     err_gain = _rel_err_pct(cr_gain_pct, float(ext["relative_tcp_gain_pct"]))
-
     max_err_pct = max(err_s_nonunif, err_s_unif, err_tcp_nonunif, err_tcp_unif)
     if max_err_pct >= 1.0:
         raise AssertionError(f"Clean-room discrepancy >= 1.0%: {max_err_pct:.4f}%")
-
     audit: dict[str, Any] = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "gate": "Phase_0_Gate_9_Fu2026_External_Subprocess",
-        "gate9_pass": True,
+        "gate": "Phase_0_Gate_9_Fu2026_External_Subprocess", "gate9_pass": True,
         "license_isolation": {
-            "core_repo_license": "MIT",
-            "external_harness_license": "GPL-3.0",
+            "core_repo_license": "MIT", "external_harness_license": "GPL-3.0",
             "external_repo_path": "../rfie_external_gpl_harness/opt_frac",
-            "subprocess_boundary": "JSON_over_stdout",
-            "zero_gpl_imports_in_rfie": True,
+            "subprocess_boundary": "JSON_over_stdout", "zero_gpl_imports_in_rfie": True,
         },
-        "upstream_commit_sha": commit_sha,
-        "pinned_commit_prefix_verified": pinned_sha,
-        "nonzero_days_1indexed": nonzero_days,
-        "BED3_Gy": bed3_recomputed,
-        "exact_dose_vector_Gy": [float(x) for x in daily_vec],
+        "upstream_commit_sha": commit_sha, "independent_git_head_sha": indep_head,
+        "independent_git_tree_sha": indep_tree, "external_repo_clean": ext_clean,
+        "pinned_commit_prefix_verified": pinned_sha, "nonzero_days_1indexed": nonzero_days,
+        "BED3_Gy": bed3_recomputed, "exact_dose_vector_Gy": [float(x) for x in daily_vec],
         "exact_nonzero_doses_Gy": nonzero_doses,
         "upstream_opt_frac_results": {
             "surviving_cells_nonuniform": float(ext["surviving_cells_nonuniform"]),
@@ -312,12 +322,9 @@ def main() -> int:
             "relative_tcp_gain_pct": float(ext["relative_tcp_gain_pct"]),
         },
         "cleanroom_reference_results": {
-            "surviving_cells_nonuniform": cr_s_nonunif,
-            "surviving_cells_uniform": cr_s_unif,
-            "eqd2_nonuniform_Gy": cr_eqd2_nonunif,
-            "eqd2_uniform_Gy": cr_eqd2_unif,
-            "tcp_nonuniform": cr_tcp_nonunif,
-            "tcp_uniform": cr_tcp_unif,
+            "surviving_cells_nonuniform": cr_s_nonunif, "surviving_cells_uniform": cr_s_unif,
+            "eqd2_nonuniform_Gy": cr_eqd2_nonunif, "eqd2_uniform_Gy": cr_eqd2_unif,
+            "tcp_nonuniform": cr_tcp_nonunif, "tcp_uniform": cr_tcp_unif,
             "relative_tcp_gain_pct": cr_gain_pct,
         },
         "discrepancy_audit": {
@@ -331,7 +338,6 @@ def main() -> int:
         },
         "upstream_parameters": ext["upstream_parameters"],
     }
-
     AUDIT_PATH.parent.mkdir(parents=True, exist_ok=True)
     AUDIT_PATH.write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
     print(f"Gate 9 PASSED | max_rel_err={max_err_pct:.6e}% | wrote {AUDIT_PATH}")

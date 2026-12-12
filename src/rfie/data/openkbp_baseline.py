@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import csv
+import importlib
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import torch
 from numpy.typing import NDArray
-from scipy import stats
 
 from rfie.config import MANIFEST_DIR
 
@@ -70,21 +71,16 @@ def eval_s_std_lkb_ntcp(
     v_bins: Sequence[float],
     spec: HnsccOarSpec,
 ) -> tuple[float, float]:
-    """Evaluate baseline S_std (70 Gy / 35 fx): per-bin BED -> EQD2 -> gEUD -> LKB NTCP."""
-    s_arr = np.asarray(s_bins, dtype=np.float64)
-    v_arr = np.asarray(v_bins, dtype=np.float64)
-    d_ref = S_STD_TOTAL_DOSE_GY
-    q_ref = float(S_STD_FRACTIONS) * (S_STD_DOSE_PER_FX_GY**2)
-    bed_bins = s_arr * d_ref + (s_arr**2) * (q_ref / spec.rho_gy)
-    eqd2_bins = bed_bins / (1.0 + 2.0 / spec.rho_gy)
-    geud = float(
-        np.power(
-            np.sum(v_arr * np.power(np.maximum(0.0, eqd2_bins), 1.0 / spec.n_val)),
-            spec.n_val,
-        )
+    """Delegate baseline S_std (70 Gy / 35 fx) LKB NTCP to single-owner ntcp_cuda."""
+    ntcp_mod = importlib.import_module("rfie.physics.ntcp_cuda")
+    s_t = torch.tensor(s_bins, dtype=torch.float64)
+    v_t = torch.tensor(v_bins, dtype=torch.float64)
+    d_tot = torch.tensor([[S_STD_TOTAL_DOSE_GY]], dtype=torch.float64)
+    q_eff = torch.tensor([float(S_STD_FRACTIONS) * (S_STD_DOSE_PER_FX_GY**2)], dtype=torch.float64)
+    ntcp_t, geud_t, _ = ntcp_mod.eval_lkb_from_qeff_cuda(
+        d_tot, q_eff, s_t, v_t, spec.td50_gy, spec.m_val, spec.n_val, spec.rho_gy
     )
-    z = (geud - spec.td50_gy) / (spec.m_val * spec.td50_gy)
-    return float(stats.norm.cdf(z)), geud
+    return float(ntcp_t[0].item()), float(geud_t[0].item())
 
 
 def eval_s_std_d003cc_eqd2(s_003cc: float, rho_gy: float) -> float:

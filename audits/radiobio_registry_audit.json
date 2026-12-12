@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-11T19:27:21.209115+00:00",
+  "generated_utc": "2026-12-12T06:37:36.362387+00:00",
   "overall_status": "COMPLETE",
   "sources": {
     "pide": {
@@ -11,9 +11,9 @@
       "non_photon_excluded": 0,
       "invalid_rows_rejected": 0,
       "non_photon_columns_discarded": true,
-      "ion_rows_discarded": 1219,
-      "unspecified_photon_reference_rows": 159,
-      "unspecified_photon_reference_unique_experiments": 16,
+      "rows_with_ion_columns_stripped": 1219,
+      "unresolved_photon_reference_rows": 159,
+      "unresolved_photon_reference_unique_experiments": 16,
       "accepted_rows": 1219
     },
     "storedb_hrs_irr": {
@@ -57,6 +57,9 @@
       "exact_content_duplicates_removed": 0,
       "unique_records": 0,
       "unique_experiment_identity_keys": 0,
+      "strict_photon_confirmed_unique_records": 0,
+      "unresolved_modality_sensitivity_records": 0,
+      "unresolved_modality_sensitivity_unique_records": 0,
       "parquet_path": null,
       "parquet_sha256": null
     },
@@ -65,14 +68,20 @@
       "exact_content_duplicates_removed": 928,
       "unique_records": 3149,
       "unique_experiment_identity_keys": 1164,
+      "strict_photon_confirmed_unique_records": 3133,
+      "unresolved_modality_sensitivity_records": 159,
+      "unresolved_modality_sensitivity_unique_records": 16,
       "parquet_path": "C:/Users/VISHNU A/Documents/VCR/RadOnc/Post MD/rfie/data/processed/radiobio/in_vitro_registry.parquet",
-      "parquet_sha256": "3964abcac554a6ddb5c2cfa191cad8c3501219e65c48dadf8deb94cbb55e7aca"
+      "parquet_sha256": "49046af83a46bec87dfa4d767b9753f65312852c541d331217656bf546f2bf8d"
     },
     "in_vivo": {
       "total_validated_rows": 0,
       "exact_content_duplicates_removed": 0,
       "unique_records": 0,
       "unique_experiment_identity_keys": 0,
+      "strict_photon_confirmed_unique_records": 0,
+      "unresolved_modality_sensitivity_records": 0,
+      "unresolved_modality_sensitivity_unique_records": 0,
       "parquet_path": null,
       "parquet_sha256": null
     }

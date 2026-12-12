@@ -6,9 +6,10 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
+import torch
 from numpy.typing import NDArray
-from scipy import stats
 
+from rfie.physics.ntcp_cuda import eval_lkb_from_qeff_cuda
 from rfie.simulation.h4_oc_suite import (
     LN10,
     TIER_B_STRATA_N,
@@ -70,19 +71,18 @@ def run_hierarchical_coupled_vp_smoke_test(
         breach = np.zeros(v_tot, dtype=bool)
         for sp in organ_specs:
             nm = sp["name"]
-            s_m = s_mats[nm]
-            d_ref = (78.0 * scale_vec)[:, None]
-            q_ref = (39.0 * (2.0 * scale_vec) ** 2)[:, None]
-            bed_m = s_m * d_ref + (s_m**2) * (q_ref / sp["rho_O"])
-            eqd2_m = bed_m / (1.0 + 2.0 / sp["rho_O"])
-            n_pop = pop_params[nm]["n_pop"]
-            m_pop = pop_params[nm]["m_pop"]
-            td50_v = pop_params[nm]["TD50_pop"] * inner_re[nm]["td50_mult"]
-            geud = np.power(np.mean(np.power(np.maximum(0.0, eqd2_m), 1.0 / n_pop), axis=1), n_pop)
-            ntcp = np.asarray(
-                stats.norm.cdf((geud - td50_v) / (m_pop * td50_v)), dtype=np.float64
+            s_t = torch.tensor(s_mats[nm], dtype=torch.float64)
+            v_t = torch.full_like(s_t, 1.0 / float(s_t.shape[1]))
+            d_t = torch.tensor(78.0 * scale_vec, dtype=torch.float64).unsqueeze(-1)
+            q_t = torch.tensor(39.0 * (2.0 * scale_vec) ** 2, dtype=torch.float64)
+            td50_t = torch.tensor(
+                pop_params[nm]["TD50_pop"] * inner_re[nm]["td50_mult"], dtype=torch.float64
             )
-            breach |= ntcp > sp["tau"]
+            ntcp_t, _, _ = eval_lkb_from_qeff_cuda(
+                d_t, q_t, s_t, v_t, td50_t,
+                float(pop_params[nm]["m_pop"]), float(pop_params[nm]["n_pop"]), float(sp["rho_O"]),
+            )
+            breach |= ntcp_t.numpy() > sp["tau"]
         return breach
 
     def summarize_iut(

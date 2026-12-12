@@ -269,13 +269,22 @@ def test_pide_paired_columns_and_two_tier_dedup(tmp_path: Path) -> None:
     )
     pide_s = audit["sources"]["pide"]
     assert pide_s["non_photon_columns_discarded"] is True
-    assert pide_s["ion_rows_discarded"] == 4
-    assert pide_s["unspecified_photon_reference_rows"] == 1
-    assert audit["domains"]["in_vitro"]["exact_content_duplicates_removed"] == 1
-    assert audit["domains"]["in_vitro"]["unique_records"] == 3
-    assert audit["domains"]["in_vitro"]["unique_experiment_identity_keys"] == 2
+    assert pide_s["rows_with_ion_columns_stripped"] == 4
+    assert pide_s["unresolved_photon_reference_rows"] == 1
+    iv = audit["domains"]["in_vitro"]
+    assert iv["exact_content_duplicates_removed"] == 1
+    assert iv["unique_records"] == 3
+    assert iv["unique_experiment_identity_keys"] == 2
+    assert iv["strict_photon_confirmed_unique_records"] == 2
+    assert iv["unresolved_modality_sensitivity_records"] == 1
     rows = pq.read_table(tmp_path / "proc" / "in_vitro_registry.parquet").to_pylist()
-    assert any(r["radiation_modality"] == "photon_unspecified_reference" for r in rows)
+    unres = [r for r in rows if r["radiation_modality"] == "unresolved_photon_reference"]
+    conf = [r for r in rows if r["radiation_modality"] != "unresolved_photon_reference"]
+    assert len(unres) == 1
+    assert unres[0]["strict_photon_confirmed"] is False
+    assert unres[0]["modality_uncertainty_sensitivity"] is True
+    assert all(r["strict_photon_confirmed"] is True for r in conf)
+    assert all(r["modality_uncertainty_sensitivity"] is False for r in conf)
     for r in rows:
         meta = json.loads(r["raw_metadata_json"])
         assert not any(k in meta for k in ("ai_paper", "bi_paper", "LET", "Ion"))

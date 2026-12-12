@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -13,6 +12,7 @@ from rfie.physics.ntcp_cuda import (
     OarModelSpec,
     eval_christianen_logistic_cuda,
     eval_huang_logistic_cuda,
+    eval_lkb_from_qeff_cuda,
     eval_p_plus_indep_cuda,
     load_ntcp_registry_specs,
     load_tier_b_dvhs,
@@ -83,18 +83,9 @@ def _lkb_from_qeff(
     d_tot: Tensor, q_eff: Tensor, s_o: Tensor, v_o: Tensor, sp: OarModelSpec,
 ) -> tuple[Tensor, Tensor]:
     assert sp.td50_gy and sp.m_val and sp.n_val
-    s = s_o.unsqueeze(0) if s_o.ndim == 1 else s_o
-    v = v_o.unsqueeze(0) if v_o.ndim == 1 else v_o
-    bed = s * d_tot + scale_q_eff_bins(s, q_eff) / sp.rho_o_gy
-    eqd2 = bed / (1.0 + 2.0 / sp.rho_o_gy)
-    x_pos = torch.clamp(eqd2, min=0.0)
-    x_max = x_pos.amax(dim=-1, keepdim=True)
-    ratio = torch.where(x_max > 0.0, x_pos / torch.clamp(x_max, min=1e-30), 0.0)
-    geud = x_max.squeeze(-1) * torch.pow(
-        torch.sum(v * torch.pow(ratio, 1.0 / sp.n_val), dim=-1), sp.n_val
+    ntcp, _, eqd2 = eval_lkb_from_qeff_cuda(
+        d_tot, q_eff, s_o, v_o, sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy
     )
-    z = (geud - sp.td50_gy) / (sp.m_val * sp.td50_gy)
-    ntcp = 0.5 * (1.0 + torch.erf(z / math.sqrt(2.0)))
     return ntcp, eqd2
 
 

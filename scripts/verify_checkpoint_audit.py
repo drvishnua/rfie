@@ -6,12 +6,17 @@ import ast
 import hashlib
 import json
 import math
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from rfie.config import (
+_SRC_DIR = str(Path(__file__).resolve().parents[1] / "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
+from rfie.config import (  # noqa: E402
     AUDIT_DIR,
     FROZEN_MANIFEST_FILENAMES,
     MANIFEST_DIR,
@@ -19,6 +24,7 @@ from rfie.config import (
     REPO_ROOT,
 )
 
+PREREG_OPENKBP_SHA256 = "fce4d181c1234d9737e09e04b3389cea074ad30dc2f86d6508326a05d800f793"
 AMENDED_OPENKBP_SHA256 = "3571a1eba237605fab99284b320e23154d32978357c3c0eac9dede6fdc67a951"
 
 
@@ -41,7 +47,14 @@ def _check_manifests() -> dict[str, Any]:
         assert p_act.is_file() and p_lck.is_file(), f"Missing manifest: {fname}"
         h_act = _sha256(p_act)
         if fname == "openkbp_release_manifest.json":
-            assert h_act == AMENDED_OPENKBP_SHA256, f"Unexpected OpenKBP manifest hash: {h_act}"
+            h_lck = _sha256(p_lck)
+            assert h_lck == PREREG_OPENKBP_SHA256, f"Unexpected locked OpenKBP hash: {h_lck}"
+            assert h_act == AMENDED_OPENKBP_SHA256, f"Unexpected active OpenKBP hash: {h_act}"
+            act_data = json.loads(p_act.read_text(encoding="utf-8"))
+            assert act_data["preregistered_min_eligible_required"] == 100
+            dev = act_data["post_registration_deviation"]
+            assert dev["deviation_addendum_id"] == "OSF_Deviation_001"
+            assert dev["effective_min_eligible_required"] == 78
         else:
             assert h_act == _sha256(p_lck), f"Manifest parity mismatch: {fname}"
         hashes[fname] = h_act

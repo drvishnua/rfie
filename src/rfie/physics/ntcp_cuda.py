@@ -140,6 +140,48 @@ def _broadcast_ntcp_param(
     return t
 
 
+def eval_lkb_from_qeff_cuda(
+    d_tot: Tensor,
+    q_eff: Tensor,
+    s_bins: Tensor,
+    v_bins: Tensor,
+    td50_gy: Tensor | float,
+    m_val: Tensor | float,
+    n_val: Tensor | float,
+    rho_o_gy: Tensor | float,
+) -> tuple[Tensor, Tensor, Tensor]:
+    """Single-owner LKB NTCP from precomputed (d_tot, q_eff): returns (ntcp, geud, eqd2_bins)."""
+    with torch.inference_mode():
+        b_sz = d_tot.shape[0]
+        s = s_bins.to(dtype=d_tot.dtype, device=d_tot.device)
+        v = v_bins.to(dtype=d_tot.dtype, device=d_tot.device)
+        if s.ndim == 1:
+            s, v = s.unsqueeze(0), v.unsqueeze(0)
+        td50_b = _broadcast_ntcp_param(
+            td50_gy, b_sz, d_tot.dtype, d_tot.device, "td50_gy", positive=True
+        )
+        m_b = _broadcast_ntcp_param(m_val, b_sz, d_tot.dtype, d_tot.device, "m_val", positive=True)
+        n_b = _broadcast_ntcp_param(n_val, b_sz, d_tot.dtype, d_tot.device, "n_val", positive=True)
+        rho_b = _broadcast_ntcp_param(
+            rho_o_gy, b_sz, d_tot.dtype, d_tot.device, "rho_o_gy", positive=True
+        )
+        while td50_b.ndim < s.ndim - 1:
+            td50_b, m_b = td50_b.unsqueeze(-1), m_b.unsqueeze(-1)
+            n_b, rho_b = n_b.unsqueeze(-1), rho_b.unsqueeze(-1)
+
+        bed_bins = s * d_tot + (s**2) * q_eff.unsqueeze(-1) / rho_b.unsqueeze(-1)
+        eqd2_bins = bed_bins / (1.0 + 2.0 / rho_b.unsqueeze(-1))
+        x_pos = torch.clamp(eqd2_bins, min=0.0)
+        x_max = x_pos.amax(dim=-1, keepdim=True)
+        ratio = torch.where(x_max > 0.0, x_pos / torch.clamp(x_max, min=1e-30), 0.0)
+        geud = x_max.squeeze(-1) * torch.pow(
+            torch.sum(v * torch.pow(ratio, (1.0 / n_b).unsqueeze(-1)), dim=-1), n_b
+        )
+        z = (geud - td50_b) / (m_b * td50_b)
+        ntcp = 0.5 * (1.0 + torch.erf(z / math.sqrt(2.0)))
+        return ntcp, geud, eqd2_bins
+
+
 def eval_lkb_ntcp_cuda(
     d_gy: Tensor,
     t_start_h: Tensor,
@@ -156,34 +198,11 @@ def eval_lkb_ntcp_cuda(
     """Exact nonlinear LKB NTCP order: per-bin BED_Ok -> EQD2_Ok -> gEUD_O -> Phi."""
     with torch.inference_mode():
         d, t, dr, m, _ = validate_schedule_tensors(d_gy, t_start_h, dose_rate_gy_h, mask)
-        b_sz = d.shape[0]
-        td50_b = _broadcast_ntcp_param(td50_gy, b_sz, d.dtype, d.device, "td50_gy", positive=True)
-        m_b = _broadcast_ntcp_param(m_val, b_sz, d.dtype, d.device, "m_val", positive=True)
-        n_b = _broadcast_ntcp_param(n_val, b_sz, d.dtype, d.device, "n_val", positive=True)
-        rho_b = _broadcast_ntcp_param(rho_o_gy, b_sz, d.dtype, d.device, "rho_o_gy", positive=True)
-
-        s = s_bins.to(dtype=d.dtype, device=d.device)
-        v = v_bins.to(dtype=d.dtype, device=d.device)
-        if s.ndim == 1:
-            s = s.unsqueeze(0)
-            v = v.unsqueeze(0)
-
         rep = markov_lea_catcheside_cuda(d, t, dr, t_half_o_h, m, _validated=True)
         d_tot = torch.sum(torch.where(m, d, torch.zeros_like(d)), dim=1, keepdim=True)
-        rho_col = rho_b.unsqueeze(-1)
-        bed_bins = s * d_tot + scale_q_eff_bins(s, rep.q_eff_total) / rho_col
-        eqd2_bins = bed_bins / (1.0 + 2.0 / rho_col)
-
-        a_exp = (1.0 / n_b).unsqueeze(-1)
-        x_pos = torch.clamp(eqd2_bins, min=0.0)
-        x_max = x_pos.amax(dim=-1, keepdim=True)
-        ratio = torch.where(x_max > 0.0, x_pos / torch.clamp(x_max, min=1e-30), 0.0)
-        geud = x_max.squeeze(-1) * torch.pow(
-            torch.sum(v * torch.pow(ratio, a_exp), dim=-1),
-            n_b,
+        ntcp, geud, _ = eval_lkb_from_qeff_cuda(
+            d_tot, rep.q_eff_total, s_bins, v_bins, td50_gy, m_val, n_val, rho_o_gy
         )
-        z = (geud - td50_b) / (m_b * td50_b)
-        ntcp = 0.5 * (1.0 + torch.erf(z / math.sqrt(2.0)))
         return ntcp, geud
 
 

@@ -24,9 +24,8 @@ from rfie.data.radiobio_schema import (
 )
 
 POLGAR_RED_FLAG_IDS: frozenset[int] = frozenset({51, 65, 70, 87})
-
-
 _STOREDB_FALLBACK = "10.1038/s41597-022-01653-3"
+_ParseOut = tuple[list[dict[str, Any]], dict[str, Any]]
 
 
 @dataclass(frozen=True)
@@ -44,8 +43,8 @@ class RadiobioSourceSpec:
 SOURCE_SPECS: tuple[RadiobioSourceSpec, ...] = (
     RadiobioSourceSpec(
         "pide", "PIDE (GSI)",
-        "https://www.gsi.de/work/research/biophysics/rad_effect_models/pide_project", "GSI_PIDE",
-        (), "CSV: PIDE database.csv.",
+        "https://www.gsi.de/work/research/biophysics/rad_effect_models/pide_project",
+        "GSI_PIDE", (), "CSV: PIDE database.csv.",
     ),
     RadiobioSourceSpec(
         "storedb_hrs_irr", "STOREDB HRS/IRR Collection", "https://www.storedb.org/store_v3/",
@@ -55,7 +54,7 @@ SOURCE_SPECS: tuple[RadiobioSourceSpec, ...] = (
         "clarifi", "CLARIFi mSF2 Database", "https://zenodo.org/records/20710748",
         "10.5281/zenodo.20710748",
         (("CLARIFi.csv", "https://zenodo.org/api/records/20710748/files/CLARIFi.csv/content"),),
-        "CSV: CCLE Name, Depmap ID, mSF2.",
+        "CSV: mSF2.",
     ),
     RadiobioSourceSpec(
         "matsui_2019", "Matsui et al. (2019) DB", "https://doi.org/10.3390/ijms20174148",
@@ -84,9 +83,9 @@ def _read_xlsx_rows(xlsx_path: Path) -> list[list[str]]:
             sr = ET.fromstring(zf.read("xl/sharedStrings.xml"))
             sst = ["".join(t.text or "" for t in s.findall(".//m:t", ns)) for s in sr]
         sheets = sorted(n for n in zf.namelist() if n.startswith("xl/worksheets/sheet"))
-        rows: list[list[str]] = []
         if not sheets:
-            return rows
+            return []
+        rows: list[list[str]] = []
         for row_el in ET.fromstring(zf.read(sheets[0])).findall(".//m:row", ns):
             cells: dict[int, str] = {}
             for c_el in row_el.findall("m:c", ns):
@@ -96,9 +95,10 @@ def _read_xlsx_rows(xlsx_path: Path) -> list[list[str]]:
                         break
                     col = col * 26 + (ord(ch.upper()) - ord("A") + 1)
                 v_el, is_el = c_el.find("m:v", ns), c_el.find("m:is/m:t", ns)
-                txt = (sst[int(v_el.text)] if c_el.attrib.get("t") == "s" else v_el.text) if (
-                    v_el is not None and v_el.text is not None
-                ) else (is_el.text or "" if is_el is not None else "")
+                if v_el is not None and v_el.text is not None:
+                    txt = sst[int(v_el.text)] if c_el.attrib.get("t") == "s" else v_el.text
+                else:
+                    txt = is_el.text or "" if is_el is not None else ""
                 cells[max(0, col - 1)] = txt.strip()
             rows.append([cells.get(i, "") for i in range(max(cells) + 1)] if cells else [])
         return rows
@@ -113,10 +113,7 @@ def _read_csv_dicts(path: Path) -> list[dict[str, str]]:
 
 def _pick(row: Mapping[str, str], *keys: str) -> str | None:
     lmap = {k.lower(): v for k, v in row.items()}
-    for key in keys:
-        if lmap.get(key.lower()):
-            return lmap[key.lower()].strip()
-    return None
+    return next((lmap[k.lower()].strip() for k in keys if lmap.get(k.lower())), None)
 
 
 def _try_finite(val: str | None) -> float | None:
@@ -145,18 +142,22 @@ def _try_append(
 
 
 def _generic_raw(row: Mapping[str, str], spec: RadiobioSourceSpec) -> dict[str, Any]:
-    msf2 = _pick(row, "msf2")
-    is_clar = spec.source_id == "clarifi"
+    msf2, is_clar = _pick(row, "msf2"), spec.source_id == "clarifi"
     return {
         "evidence_domain": _pick(row, "evidence_domain", "domain") or "in_vitro",
         "source_registry": spec.source_id,
-        "source_doi_or_id": _pick(row, "source_doi_or_id", "doi", "publication_id")
-        or (spec.doi_or_id if is_clar else None),
+        "source_doi_or_id": (
+            _pick(row, "source_doi_or_id", "doi", "publication_id")
+            or (spec.doi_or_id if is_clar else None)
+        ),
         "cell_line_or_cohort": _pick(row, "ccle name", "cell_line_or_cohort", "cell_line", "cell"),
-        "radiation_modality": _pick(row, "radiation_modality", "modality", "radiation", "ion")
-        or ("x-ray" if is_clar else None),
-        "endpoint_type": _pick(row, "endpoint_type")
-        or ("clonogenic_msf2" if is_clar else "clonogenic_survival"),
+        "radiation_modality": (
+            _pick(row, "radiation_modality", "modality", "radiation", "ion")
+            or ("x-ray" if is_clar else None)
+        ),
+        "endpoint_type": _pick(row, "endpoint_type") or (
+            "clonogenic_msf2" if is_clar else "clonogenic_survival"
+        ),
         "dose_gy": _pick(row, "dose_gy", "dose") or (2.0 if (is_clar and msf2) else None),
         "alpha_gy_inv": _pick(row, "alpha_gy_inv", "alpha"),
         "beta_gy_inv2": _pick(row, "beta_gy_inv2", "beta"),
@@ -165,14 +166,12 @@ def _generic_raw(row: Mapping[str, str], spec: RadiobioSourceSpec) -> dict[str, 
     }
 
 
-def _parse_pide(
-    files: Sequence[Path], spec: RadiobioSourceSpec
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def _parse_pide(files: Sequence[Path], spec: RadiobioSourceSpec) -> _ParseOut:
     cnt: dict[str, Any] = {
         "raw_rows": 0, "non_photon_excluded": 0, "invalid_rows_rejected": 0,
-        "non_photon_columns_discarded": False, "ion_rows_discarded": 0,
-        "unspecified_photon_reference_rows": 0,
-        "unspecified_photon_reference_unique_experiments": 0,
+        "non_photon_columns_discarded": False, "rows_with_ion_columns_stripped": 0,
+        "unresolved_photon_reference_rows": 0,
+        "unresolved_photon_reference_unique_experiments": 0,
     }
     recs: list[dict[str, Any]] = []
     unspec: set[str] = set()
@@ -182,17 +181,17 @@ def _parse_pide(
                 _try_append(_generic_raw(row, spec), photon_only=True, out=recs, cnt=cnt)
                 continue
             cnt["non_photon_columns_discarded"] = True
-            cnt["ion_rows_discarded"] += 1
+            cnt["rows_with_ion_columns_stripped"] += 1
             ax_f, bx_f = _try_finite(row.get("ax_fit")), _try_finite(row.get("bx_fit"))
             ax_p, bx_p = _try_finite(row.get("ax_paper")), _try_finite(row.get("bx_paper"))
             use_fit = ax_f is not None and bx_f is not None
-            alpha: float | None = ax_f if use_fit else ax_p
-            beta: float | None = bx_f if use_fit else bx_p
+            alpha, beta = (ax_f, bx_f) if use_fit else (ax_p, bx_p)
             pub_id, pub_name = row.get("#Publication", ""), row.get("PublicationName", "")
             pexp, prad = row.get("#PhotonExp", ""), row.get("PhotonRadiation", "")
-            if not prad or prad.lower() in {"na", "n/a"}:
-                prad = "photon_unspecified_reference"
-                cnt["unspecified_photon_reference_rows"] += 1
+            is_unresolved = not prad or prad.lower() in {"na", "n/a"}
+            if is_unresolved:
+                prad = "unresolved_photon_reference"
+                cnt["unresolved_photon_reference_rows"] += 1
                 unspec.add(f"{pub_id}:{pexp}:{row.get('Cells', '')}")
             meta = {
                 "photon_exp": pexp, "param_source": "pide_fit" if use_fit else "pide_paper",
@@ -203,15 +202,15 @@ def _parse_pide(
                 "source_doi_or_id": f"pide_pub:{pub_id}:{pub_name}".strip(":"),
                 "cell_line_or_cohort": row.get("Cells"), "radiation_modality": prad,
                 "endpoint_type": "clonogenic_survival", "alpha_gy_inv": alpha,
-                "beta_gy_inv2": beta, "raw_metadata_json": json.dumps(meta, sort_keys=True),
+                "beta_gy_inv2": beta, "strict_photon_confirmed": not is_unresolved,
+                "modality_uncertainty_sensitivity": is_unresolved,
+                "raw_metadata_json": json.dumps(meta, sort_keys=True),
             }, photon_only=True, out=recs, cnt=cnt)
-    cnt["unspecified_photon_reference_unique_experiments"] = len(unspec)
+    cnt["unresolved_photon_reference_unique_experiments"] = len(unspec)
     return recs, cnt
 
 
-def _parse_storedb(
-    files: Sequence[Path], spec: RadiobioSourceSpec
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def _parse_storedb(files: Sequence[Path], spec: RadiobioSourceSpec) -> _ParseOut:
     cnt: dict[str, Any] = {
         "raw_rows": 0, "non_photon_excluded": 0, "invalid_rows_rejected": 0,
         "datasets_total": 0, "datasets_photon": 0, "datasets_non_photon_excluded": 0,
@@ -237,9 +236,8 @@ def _parse_storedb(
                 "dataset_id": ds_id, "radiation_raw": rad_raw,
                 "polgar_red_flag": ds_id in POLGAR_RED_FLAG_IDS,
             }, sort_keys=True)
-            skip = {"", "x", "na"}
             for r in (x for x in blk if len(x) > 2):
-                if r[1].lower() not in skip and r[2].lower() not in skip:
+                if r[1].lower() not in {"", "x", "na"} and r[2].lower() not in {"", "x", "na"}:
                     _try_append({
                         "evidence_domain": "in_vitro", "source_registry": spec.source_id,
                         "source_doi_or_id": doi, "cell_line_or_cohort": cell,
@@ -250,9 +248,7 @@ def _parse_storedb(
     return recs, cnt
 
 
-def _parse_matsui(
-    files: Sequence[Path], spec: RadiobioSourceSpec
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def _parse_matsui(files: Sequence[Path], spec: RadiobioSourceSpec) -> _ParseOut:
     cnt: dict[str, Any] = {"raw_rows": 0, "non_photon_excluded": 0, "invalid_rows_rejected": 0}
     recs: list[dict[str, Any]] = []
     for path in (p for p in files if p.suffix.lower() in {".xlsx", ".csv", ".tsv"}):
@@ -272,22 +268,38 @@ def _parse_matsui(
             emitted = False
             for col in ("SF2", "SF4", "SF6", "SF8"):
                 sf_v = (row.get(col) or "").strip()
-                if col not in row or not sf_v or sf_v.lower() in {"na", "nan", "none"}:
-                    continue
-                emitted = True
-                _try_append({
-                    "evidence_domain": "in_vitro", "source_registry": spec.source_id,
-                    "source_doi_or_id": cit, "endpoint_type": "clonogenic_survival",
-                    "cell_line_or_cohort": _pick(row, "cell line", "cell_line"),
-                    "radiation_modality": _pick(row, "radiation type", "radiation_modality"),
-                    "dose_gy": float(col[2:]), "surviving_fraction": sf_v,
-                    "raw_metadata_json": json.dumps({"data_source": row.get("Data Source", "")}),
-                    "dose_rate_gy_min": _pick(row, "dose rate (gy/min)", "dose_rate_gy_min"),
-                }, photon_only=True, out=recs, cnt=cnt)
+                if col in row and sf_v and sf_v.lower() not in {"na", "nan", "none"}:
+                    emitted = True
+                    _try_append({
+                        "evidence_domain": "in_vitro", "source_registry": spec.source_id,
+                        "source_doi_or_id": cit, "endpoint_type": "clonogenic_survival",
+                        "cell_line_or_cohort": _pick(row, "cell line", "cell_line"),
+                        "radiation_modality": _pick(row, "radiation type", "radiation_modality"),
+                        "dose_gy": float(col[2:]), "surviving_fraction": sf_v,
+                        "raw_metadata_json": json.dumps(
+                            {"data_source": row.get("Data Source", "")}
+                        ),
+                        "dose_rate_gy_min": _pick(row, "dose rate (gy/min)", "dose_rate_gy_min"),
+                    }, photon_only=True, out=recs, cnt=cnt)
             if not emitted:
                 cnt["raw_rows"] += 1
                 cnt["invalid_rows_rejected"] += 1
     return recs, cnt
+
+
+def _parse_clarifi(files: Sequence[Path], spec: RadiobioSourceSpec) -> _ParseOut:
+    cnt: dict[str, Any] = {"raw_rows": 0, "non_photon_excluded": 0, "invalid_rows_rejected": 0}
+    recs: list[dict[str, Any]] = []
+    for path in (x for x in files if x.suffix.lower() in {".csv", ".tsv"}):
+        for row in _read_csv_dicts(path):
+            _try_append(_generic_raw(row, spec), photon_only=False, out=recs, cnt=cnt)
+    return recs, cnt
+
+
+_PARSERS = {
+    "pide": _parse_pide, "storedb_hrs_irr": _parse_storedb,
+    "matsui_2019": _parse_matsui, "clarifi": _parse_clarifi,
+}
 
 
 def ingest_radiobio_registries(
@@ -322,21 +334,9 @@ def ingest_radiobio_registries(
                 "expected_format": spec.expected_format,
             })
             continue
-        p = spec.source_id
-        if p == "pide":
-            recs, cnt = _parse_pide(local, spec)
-        elif p == "storedb_hrs_irr":
-            recs, cnt = _parse_storedb(local, spec)
-        elif p == "matsui_2019":
-            recs, cnt = _parse_matsui(local, spec)
-        else:
-            cnt = {"raw_rows": 0, "non_photon_excluded": 0, "invalid_rows_rejected": 0}
-            recs = []
-            for path in (x for x in local if x.suffix.lower() in {".csv", ".tsv"}):
-                for row in _read_csv_dicts(path):
-                    _try_append(_generic_raw(row, spec), photon_only=False, out=recs, cnt=cnt)
+        recs, cnt = _PARSERS[spec.source_id](local, spec)
         all_records.extend(recs)
-        source_audits[p] = {
+        source_audits[spec.source_id] = {
             "status": "INGESTED" if recs else "MANUAL_DOWNLOAD_REQUIRED",
             "files": [x.name for x in local], **cnt, "accepted_rows": len(recs),
         }
