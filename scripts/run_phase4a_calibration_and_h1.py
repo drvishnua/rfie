@@ -26,6 +26,7 @@ from rfie.calibration.calibration_data import (
     load_in_vitro_calibration_records,
     protocol_a_chronological_splits,
     protocol_c_grouped_folds,
+    split_direct_vs_derived_records,
 )
 from rfie.calibration.h1_decisions_and_op_points import (
     evaluate_6_operating_points_config,
@@ -95,7 +96,9 @@ def run_phase4a(*, smoke: bool = False) -> int:
     if kbp_path.is_file():
         cohort = load_openkbp_hnscc_cohort(kbp_path, device=dev)
 
-    lock, recs = load_in_vitro_calibration_records()
+    lock, recs_all = load_in_vitro_calibration_records()
+    direct_recs, derived_recs = split_direct_vs_derived_records(recs_all)
+    recs = direct_recs
     pool_stats: dict[str, dict[str, int]] = {}
     _, pools, exp_counts = load_locked_candidate_pools(
         cohort=cohort, device=dev, pool_stats_out=pool_stats
@@ -113,6 +116,8 @@ def run_phase4a(*, smoke: bool = False) -> int:
         set_b_seed=int(lock["mcmc"]["set_b_seed"]),
         n_draws=n_draws, n_draws_b_max=n_draws_b_max,
     )
+    bayes_res["n_total_strict_photon_records"] = len(recs_all)
+    bayes_res["n_derived_ab_records"] = len(derived_recs)
     t_bayes = time.perf_counter() - t_a
     print(
         f"[Phase4A] Calibration+Stacking={t_bayes:.2f}s | "

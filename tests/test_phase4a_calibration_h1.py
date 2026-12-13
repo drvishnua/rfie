@@ -159,8 +159,8 @@ def test_convergence_gates_enforce_rhat_ess_mcse() -> None:
 
 
 def test_protocol_a_year_extraction_pide_storedb_excludes_pmid() -> None:
-    """Parse real PIDE 2-digit and STOREDB DOI 4-digit years while ignoring PMIDs."""
-    assert _extract_year("{}", "pide", "pide_pub:1:chapman77") == 1977
-    assert _extract_year("{}", "pide", "pide_pub:125:mein19") == 2019
-    assert _extract_year("{}", "storedb_hrs_irr", "https://doi.org/10.1016/j.ijrobp.2009.04.088") == 2009  # noqa: E501
-    assert _extract_year("{}", "matsui_2019", "pmid:19745602") is None
+    """Use ONLY explicit structured pub_year JSON fields (zero regex scraping on IDs/DOIs)."""
+    assert _extract_year('{"pub_year": 1977}') == 1977
+    assert _extract_year('{"year": "2019"}') == 2019
+    assert _extract_year("{}") is None
+    assert _extract_year("invalid_json") is None

@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from rfie.calibration.bayesian_models import compute_binary_mcse
+from rfie.calibration.bayesian_models import compute_chain_binary_mcse
 from rfie.calibration.posterior_eval_cuda import (
     CandidateSchedule,
     evaluate_candidates_posterior_cuda,
@@ -173,9 +173,11 @@ def evaluate_set_b_h1_decisions(
     cands: list[CandidateSchedule] = [locked_a["s_std"], *locked_a["h1a_candidates"]]
     genomes = [c.genome for c in cands]
 
-    n_total_b = int(draws_set_b_full["alpha_s"].shape[0])
+    n_total_b = (int(draws_set_b_full["alpha_s"].shape[0]) // 4) * 4
     steps_b = list(dict.fromkeys([
-        min(initial_draws, n_total_b), min(2000, n_total_b), n_total_b
+        max(4, (min(initial_draws, n_total_b) // 4) * 4),
+        max(4, (min(2000, n_total_b) // 4) * 4),
+        n_total_b,
     ]))
     for n_use in steps_b:
         sub_draws = {k: v[:n_use] for k, v in draws_set_b_full.items()}
@@ -186,25 +188,35 @@ def evaluate_set_b_h1_decisions(
             oid: specs[(site_id, oid)].tau for oid in mat_b.oar_ntcps
         }
         h1b_vec, h1b_tau_vec, _ = _h1_indicators(1, mat_b, 0, tau_map)
-        p_h1b = float(np.mean(h1b_vec))
-        mcse_h1b = compute_binary_mcse(h1b_vec)
-        p_h1b_tau = float(np.mean(h1b_tau_vec))
-        mcse_h1b_tau = compute_binary_mcse(h1b_tau_vec)
+        st_h1b = compute_chain_binary_mcse(h1b_vec.reshape(-1, 4).T)
+        st_tau = compute_chain_binary_mcse(h1b_tau_vec.reshape(-1, 4).T)
 
         ind_h1a_probs: list[dict[str, Any]] = []
         union_vec = np.zeros(n_use, dtype=bool)
         for j in range(1, len(cands)):
             _, _, dj = _h1_indicators(j, mat_b, 0, tau_map)
             union_vec |= dj
+            st_dj = compute_chain_binary_mcse(dj.reshape(-1, 4).T)
             ind_h1a_probs.append({
                 "schedule_id": cands[j].schedule_id,
-                "p_setB_Dj": round(float(np.mean(dj)), 6),
-                "mcse_Dj": round(compute_binary_mcse(dj), 6),
+                "k_success": int(st_dj["k_success"]),
+                "n_draws": int(st_dj["n_draws"]),
+                "p_setB_Dj": st_dj["p_hat"],
+                "ess_binary": st_dj["ess_binary"],
+                "mcse_Dj": st_dj["mcse_ess"],
+                "ci95_low": st_dj["ci95_low"],
+                "ci95_high": st_dj["ci95_high"],
+                "mcse_effective": st_dj["mcse_effective"],
             })
-        p_h1a_union = float(np.mean(union_vec))
-        mcse_h1a = compute_binary_mcse(union_vec)
-
-        if mcse_h1b <= max_mcse and mcse_h1a <= max_mcse:
+        st_h1a = compute_chain_binary_mcse(union_vec.reshape(-1, 4).T)
+        p_h1b, mcse_h1b = st_h1b["p_hat"], st_h1b["mcse_ess"]
+        p_h1b_tau, mcse_h1b_tau = st_tau["p_hat"], st_tau["mcse_ess"]
+        p_h1a_union, mcse_h1a = st_h1a["p_hat"], st_h1a["mcse_ess"]
+        ess_ok = (
+            (p_h1a_union in (0.0, 1.0) or st_h1a["ess_binary"] >= 400.0)
+            and (p_h1b in (0.0, 1.0) or st_h1b["ess_binary"] >= 400.0)
+        )
+        if mcse_h1b <= max_mcse and mcse_h1a <= max_mcse and ess_ok:
             break
 
     h1b_ok = (not is_gbm) and (p_h1b > confirm_prob) and (mcse_h1b <= max_mcse)
@@ -212,15 +224,24 @@ def evaluate_set_b_h1_decisions(
     return {
         "config_id": cid, "stratum": stratum,
         "role": "EXPLORATORY_ONLY" if is_gbm else "CONFIRMATORY",
+        "h1a_estimand": (
+            "EXISTENTIAL_PORTFOLIO_UNION_AT_LEAST_ONE_OF_K_SCHEDULES_NOT_SINGLE_VALIDATED_SCHEDULE"
+        ),
         "n_setB_draws_used": n_use,
         "h1b_champion_id": locked_a["h1b_champion"].schedule_id,
         "champion_schedule": locked_a.get("champion_schedule"),
-        "p_setB_h1b": round(p_h1b, 6), "mcse_h1b": round(mcse_h1b, 6),
+        "p_setB_h1b": p_h1b, "mcse_h1b": mcse_h1b,
+        "h1b_ess_binary": st_h1b["ess_binary"],
+        "h1b_ci95": [st_h1b["ci95_low"], st_h1b["ci95_high"]],
+        "h1b_mcse_effective": st_h1b["mcse_effective"],
         "h1b_confirmed": h1b_ok,
-        "secondary_p_h1b_tau_only": round(p_h1b_tau, 6),
-        "secondary_mcse_h1b_tau_only": round(mcse_h1b_tau, 6),
+        "secondary_p_h1b_tau_only": p_h1b_tau,
+        "secondary_mcse_h1b_tau_only": mcse_h1b_tau,
         "h1a_k_eff": len(cands) - 1,
-        "p_setB_h1a_union": round(p_h1a_union, 6), "mcse_h1a_union": round(mcse_h1a, 6),
+        "p_setB_h1a_union": p_h1a_union, "mcse_h1a_union": mcse_h1a,
+        "h1a_ess_binary": st_h1a["ess_binary"],
+        "h1a_ci95": [st_h1a["ci95_low"], st_h1a["ci95_high"]],
+        "h1a_mcse_effective": st_h1a["mcse_effective"],
         "h1a_confirmed": h1a_ok,
         "h1a_individual_Dj": ind_h1a_probs,
         "e_setB_delta_p_plus": round(float(np.mean(mat_b.p_plus_indep[1] - mat_b.p_plus_indep[0])), 6),  # noqa: E501

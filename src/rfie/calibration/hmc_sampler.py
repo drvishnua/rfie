@@ -1,4 +1,4 @@
-"""Dense-Laplace-preconditioned Adaptive HMC sampler & MCMC convergence diagnostics."""
+"""Dense-Laplace-preconditioned Adaptive HMC sampler with Vehtari (2021) diagnostics."""
 
 from __future__ import annotations
 
@@ -10,63 +10,36 @@ import numpy as np
 import torch
 from scipy import optimize
 
+from rfie.calibration.hmc_diagnostics import (
+    check_convergence_gates,
+    compute_chain_binary_mcse,
+    compute_e_bfmi,
+    compute_vehtari_split_rhat_ess,
+)
 
-def check_convergence_gates(
-    mcmc_diagnostics: dict[str, dict[str, Any]],
-    set_b_results: dict[str, dict[str, Any]],
-    *,
-    max_rhat: float = 1.01,
-    min_ess: float = 1000.0,
-    max_mcse: float = 0.010,
-) -> bool:
-    """Enforce preregistered R-hat <= 1.01, ESS >= 1000, and Set B MCSE <= 0.010 gates."""
-    for key in ("set_a", "set_b"):
-        diag = mcmc_diagnostics.get(key)
-        if not diag:
-            return False
-        if float(diag.get("split_rhat_max", 99.0)) > max_rhat:
-            return False
-        if float(diag.get("ess_min", 0.0)) < min_ess:
-            return False
-    for res in set_b_results.values():
-        for mk in ("mcse_h1b", "mcse_h1a_union"):
-            val = res.get(mk)
-            if val is not None and float(val) > max_mcse:
-                return False
-    return True
+__all__ = [
+    "check_convergence_gates",
+    "compute_binary_mcse",
+    "compute_chain_binary_mcse",
+    "compute_split_rhat_ess",
+    "run_adaptive_hmc",
+    "summarize_ab",
+]
 
 
 def compute_split_rhat_ess(chains: np.ndarray) -> tuple[float, float]:
-    """Compute Gelman-Rubin split R-hat and effective sample size across [C, N] chains."""
-    c, n = chains.shape
-    half = n // 2
-    if half < 4:
-        return 1.0, float(c * n)
-    split = np.concatenate([chains[:, :half], chains[:, half : 2 * half]], axis=0)
-    m, s_n = split.shape
-    chain_means = np.mean(split, axis=1)
-    w_var = float(np.mean(np.var(split, axis=1, ddof=1)))
-    b_var = float(s_n * np.var(chain_means, ddof=1))
-    var_hat = ((s_n - 1.0) / s_n) * w_var + (1.0 / s_n) * b_var
-    rhat = math.sqrt(max(var_hat / max(w_var, 1e-18), 1.0))
-
-    centered = split - chain_means[:, None]
-    v_c = np.maximum(np.var(split, axis=1, ddof=0), 1e-18)
-    max_lag = min(50, s_n // 2)
-    rho_sum = 0.0
-    for lag in range(1, max_lag):
-        ac = float(np.mean(centered[:, :-lag] * centered[:, lag:] / v_c[:, None]))
-        if ac <= 0.0:
-            break
-        rho_sum += 2.0 * ac
-    ess = float((m * s_n) / max(1.0 + rho_sum, 1.0))
-    return rhat, ess
+    """Backward-compatible wrapper returning (rank_split_rhat, bulk_ess)."""
+    rhat, bulk_ess, _ = compute_vehtari_split_rhat_ess(chains)
+    return rhat, bulk_ess
 
 
 def compute_binary_mcse(indicators: np.ndarray, ess: float | None = None) -> float:
-    """Compute Monte Carlo standard error for binary decision indicators."""
-    p = float(np.mean(indicators))
-    n_eff = float(ess) if ess is not None else float(indicators.size)
+    """Compute binary MCSE (preferring chain-aware compute_chain_binary_mcse for 2D chains)."""
+    arr = np.asarray(indicators, dtype=np.float64)
+    if arr.ndim == 2:
+        return float(compute_chain_binary_mcse(arr)["mcse_ess"])
+    p = float(np.mean(arr))
+    n_eff = float(ess) if ess is not None else float(arr.size)
     return math.sqrt(max(p * (1.0 - p), 0.0) / max(n_eff, 1.0))
 
 
@@ -79,12 +52,21 @@ def run_adaptive_hmc(
     seed: int,
     n_draws: int,
     n_chains: int = 4,
-    warmup: int = 140,
+    warmup: int = 160,
     n_leapfrog: int = 8,
+    x0: np.ndarray | None = None,
+    bounds: list[tuple[float, float]] | None = None,
+    active_dims: tuple[int, ...] | None = None,
 ) -> tuple[np.ndarray, dict[str, Any]]:
-    """Dense-Laplace + empirical-rewhitened Adaptive HMC sampler (v3)."""
+    """Dense-Laplace + Nesterov dual-averaging HMC with balanced 4-chain interleaving."""
     d_t = torch.tensor(d_np, dtype=torch.float64)
     y_t = torch.tensor(y_np, dtype=torch.float64)
+    x_init = (
+        np.array([math.log(0.30), math.log(0.035), 0.0, -0.5, -1.0], dtype=np.float64)
+        if x0 is None else np.asarray(x0, dtype=np.float64)
+    )
+    dim = int(x_init.shape[0])
+    bnds = bounds or [(-5.0, 1.0), (-7.0, 0.0), (-5.0, 5.0), (-5.0, 2.5), (-6.0, 2.0)][:dim]
 
     def _neg_lp_and_grad(x_np: np.ndarray) -> tuple[float, np.ndarray]:
         xv = torch.tensor(x_np, dtype=torch.float64, requires_grad=True)
@@ -92,41 +74,56 @@ def run_adaptive_hmc(
         gx = torch.autograd.grad(nll, xv)[0]
         return float(nll.item()), gx.detach().numpy()
 
-    x0 = np.array([math.log(0.30), math.log(0.035), 0.0, 0.0], dtype=np.float64)
-    res_map = optimize.minimize(
-        _neg_lp_and_grad, x0, jac=True, method="L-BFGS-B",
-        bounds=[(-5.0, 1.0), (-7.0, 0.0), (-5.0, 5.0), (-4.0, 2.5)],
-    )
-    center = torch.tensor(res_map.x, dtype=torch.float64)
+    res_map = optimize.minimize(_neg_lp_and_grad, x_init, jac=True, method="L-BFGS-B", bounds=bnds)
+    map_ok = bool(res_map.success)
+    map_x = np.asarray(res_map.x, dtype=np.float64)
+    if not map_ok:
+        res_nm = optimize.minimize(
+            lambda x: _neg_lp_and_grad(x)[0], map_x, method="Nelder-Mead",
+            options={"maxiter": 400},
+        )
+        if bool(res_nm.success) and np.all(np.isfinite(res_nm.x)):
+            map_x = np.asarray(res_nm.x, dtype=np.float64)
+            map_ok = True
+    if not np.all(np.isfinite(map_x)):
+        raise RuntimeError(f"MAP optimization produced non-finite parameters for {model}")
+
+    center = torch.tensor(map_x, dtype=torch.float64)
     xc = center.clone().requires_grad_(True)
     lp_c = -log_post_fn(model, xc, d_t, y_t)
     g_c = torch.autograd.grad(lp_c, xc, create_graph=True)[0]
-    hess = torch.stack([torch.autograd.grad(g_c[j], xc, retain_graph=(j < 3))[0] for j in range(4)])
-    hess_sym = 0.5 * (hess.detach() + hess.detach().T) + 1e-3 * torch.eye(4, dtype=torch.float64)
+    hess = torch.stack([
+        torch.autograd.grad(g_c[j], xc, retain_graph=(j < dim - 1))[0] for j in range(dim)
+    ])
+    jitter = 1e-3
+    hess_sym = 0.5 * (hess.detach() + hess.detach().T) + jitter * torch.eye(dim, dtype=torch.float64)  # noqa: E501
     eigvals, eigvecs = torch.linalg.eigh(hess_sym)
+    min_eig = float(eigvals.min().item())
+    max_eig = float(eigvals.max().item())
+    h_cond = max_eig / max(min_eig, 1e-12)
     cov_lap = eigvecs @ torch.diag(1.0 / torch.clamp(eigvals, min=0.25, max=2500.0)) @ eigvecs.T
     l_chol = torch.linalg.cholesky(
-        0.5 * (cov_lap + cov_lap.T) + 1e-8 * torch.eye(4, dtype=torch.float64)
+        0.5 * (cov_lap + cov_lap.T) + 1e-8 * torch.eye(dim, dtype=torch.float64)
     )
 
     thin = 2 if n_draws >= 250 else 1
     target_total = max(n_draws, 4800) if n_draws >= 250 else n_draws
-    per_chain = max(16, math.ceil((target_total * thin) / n_chains))
+    per_chain_kept = max(16, math.ceil(target_total / n_chains))
+    per_chain_raw = per_chain_kept * thin
     rng = np.random.default_rng(seed)
-    chains = np.zeros((n_chains, per_chain, 4), dtype=np.float64)
-
-    zs = [torch.tensor(rng.normal(0.0, 0.25, size=4), dtype=torch.float64) for _ in range(n_chains)]
-    steps = [0.20] * n_chains
+    chains = np.zeros((n_chains, per_chain_raw, dim), dtype=np.float64)
+    energies = np.zeros((n_chains, per_chain_kept), dtype=np.float64)
+    zs = [torch.tensor(rng.normal(0.0, 0.25, size=dim), dtype=torch.float64) for _ in range(n_chains)]  # noqa: E501
 
     def _hmc_step(
-        z_in: torch.Tensor, step: float, l_mat: torch.Tensor
-    ) -> tuple[torch.Tensor, float, bool]:
-        p_cur = torch.tensor(rng.normal(0.0, 1.0, size=4), dtype=torch.float64)
+        z_in: torch.Tensor, step: float
+    ) -> tuple[torch.Tensor, float, bool, float, bool]:
+        p_cur = torch.tensor(rng.normal(0.0, 1.0, size=dim), dtype=torch.float64)
         z_cur = z_in.clone()
 
         def _grad_z(zv: torch.Tensor) -> tuple[float, torch.Tensor]:
             z_req = zv.detach().clone().requires_grad_(True)
-            lp = log_post_fn(model, center + l_mat @ z_req, d_t, y_t)
+            lp = log_post_fn(model, center + l_chol @ z_req, d_t, y_t)
             g_z = torch.autograd.grad(lp, z_req)[0]
             return float(lp.item()), g_z.detach()
 
@@ -142,29 +139,69 @@ def run_adaptive_hmc(
         p_next = p_next + 0.5 * step * g
         h_cur = -lp_cur + 0.5 * float(torch.sum(p_cur**2))
         h_new = -lp_new + 0.5 * float(torch.sum(p_next**2))
-        acc_prob = min(1.0, math.exp(min(0.0, h_cur - h_new))) if math.isfinite(h_new) else 0.0
-        accepted = math.isfinite(h_new) and math.log(max(float(rng.random()), 1e-12)) < (h_cur - h_new)  # noqa: E501
-        return (z_next if accepted else z_cur), acc_prob, accepted
+        div = (not math.isfinite(h_new)) or ((h_new - h_cur) > 1000.0)
+        acc_prob = 0.0 if div else min(1.0, math.exp(min(0.0, h_cur - h_new)))
+        accepted = (not div) and math.log(max(float(rng.random()), 1e-12)) < (h_cur - h_new)
+        z_out = z_next if accepted else z_cur
+        e_out = h_new if accepted else h_cur
+        return z_out, acc_prob, accepted, e_out, div
 
     acc_total = 0
+    n_div = 0
+    step_finals: list[float] = []
     for c_i in range(n_chains):
-        for _ in range(warmup):
-            zs[c_i], ap, _ = _hmc_step(zs[c_i], steps[c_i], l_chol)
-            steps[c_i] = float(np.clip(steps[c_i] * math.exp(0.08 * (ap - 0.80)), 1e-3, 0.34))
-        for s_i in range(per_chain):
-            zs[c_i], _, ok = _hmc_step(zs[c_i], steps[c_i], l_chol)
+        # Nesterov dual averaging targeting delta = 0.80
+        step0 = 0.20
+        mu = math.log(10.0 * step0)
+        log_step_bar = math.log(step0)
+        h_bar = 0.0
+        gamma, t0_da, kappa = 0.05, 10.0, 0.75
+        step = step0
+        for m_i in range(1, warmup + 1):
+            zs[c_i], ap, _, _, _ = _hmc_step(zs[c_i], step)
+            w_m = 1.0 / (m_i + t0_da)
+            h_bar = (1.0 - w_m) * h_bar + w_m * (0.80 - ap)
+            log_step = mu - (math.sqrt(m_i) / gamma) * h_bar
+            m_pow = m_i ** (-kappa)
+            log_step_bar = m_pow * log_step + (1.0 - m_pow) * log_step_bar
+            step = float(np.clip(math.exp(log_step), 1e-3, 0.50))
+        step_final = float(np.clip(math.exp(log_step_bar), 1e-3, 0.50))
+        step_finals.append(step_final)
+        for s_i in range(per_chain_raw):
+            zs[c_i], _, ok, e_out, div = _hmc_step(zs[c_i], step_final)
             acc_total += int(ok)
+            n_div += int(div)
             chains[c_i, s_i] = (center + l_chol @ zs[c_i]).numpy()
+            if s_i % thin == 0 and (s_i // thin) < per_chain_kept:
+                energies[c_i, s_i // thin] = e_out
 
     thinned = chains[:, ::thin, :]
-    active_dims = (0, 1, 3) if model == "LQ" else (0, 1, 2, 3)
-    rhat_max = max(compute_split_rhat_ess(thinned[:, :, j])[0] for j in active_dims)
-    ess_min = min(compute_split_rhat_ess(thinned[:, :, j])[1] for j in active_dims)
-    flat = thinned.reshape(-1, 4)[:n_draws]
+    n_take_c = min(per_chain_kept, max(1, math.ceil(n_draws / n_chains)))
+    used_chains = thinned[:, -n_take_c:, :]
+    dims = active_dims or ((0, 1, 3, 4) if (model == "LQ" and dim >= 5) else tuple(range(dim)))
+    vehtari = [compute_vehtari_split_rhat_ess(used_chains[:, :, j]) for j in dims]
+    rhat_max = max(v[0] for v in vehtari)
+    bulk_ess_min = min(v[1] for v in vehtari)
+    tail_ess_min = min(v[2] for v in vehtari)
+    e_bfmi_min = compute_e_bfmi(energies[:, -n_take_c:])
+
+    flat = used_chains.transpose(1, 0, 2).reshape(-1, dim)[:n_draws]
+    chain_ids = np.tile(np.arange(n_chains, dtype=np.int64), n_take_c)[:n_draws]
     return flat, {
+        "map_optimizer_success": map_ok,
+        "hessian_min_eig": round(min_eig, 6),
+        "hessian_cond": round(h_cond, 2),
+        "hessian_jitter": jitter,
+        "step_size_mean": round(float(np.mean(step_finals)), 6),
         "split_rhat_max": round(rhat_max, 4),
-        "ess_min": round(ess_min, 1),
-        "accept_rate": round(acc_total / max(n_chains * per_chain, 1), 4),
+        "bulk_ess_min": round(bulk_ess_min, 1),
+        "tail_ess_min": round(tail_ess_min, 1),
+        "ess_min": round(min(bulk_ess_min, tail_ess_min), 1),
+        "n_divergences": int(n_div),
+        "e_bfmi_min": round(e_bfmi_min, 4),
+        "accept_rate": round(acc_total / max(n_chains * per_chain_raw, 1), 4),
+        "chain_ids": chain_ids,
+        "chains_3d": used_chains,
     }
 
 
