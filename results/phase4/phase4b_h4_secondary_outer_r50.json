@@ -3,21 +3,21 @@
     "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
     "config_id": "1A_HNSCC_Pure",
     "r_outer": 50,
-    "iut_pass_at_00625_count": 25,
-    "iut_pass_frac": 0.5,
-    "median_delta_p_plus_across_r": 0.214748,
-    "min_delta_p_plus_across_r": 0.19726,
-    "max_delta_p_plus_across_r": 0.253117
+    "iut_pass_at_00625_count": 36,
+    "iut_pass_frac": 0.72,
+    "median_delta_p_plus_across_r": 0.104728,
+    "min_delta_p_plus_across_r": 0.073929,
+    "max_delta_p_plus_across_r": 0.13396
   },
   "2A_NSCLC_Belderbos_RT": {
     "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
     "config_id": "2A_NSCLC_Belderbos_RT",
     "r_outer": 50,
-    "iut_pass_at_00625_count": 6,
-    "iut_pass_frac": 0.12,
-    "median_delta_p_plus_across_r": 0.0,
-    "min_delta_p_plus_across_r": 0.0,
-    "max_delta_p_plus_across_r": 0.0
+    "iut_pass_at_00625_count": 24,
+    "iut_pass_frac": 0.48,
+    "median_delta_p_plus_across_r": -0.0,
+    "min_delta_p_plus_across_r": -0.0,
+    "max_delta_p_plus_across_r": -0.0
   },
   "3_PROSTATE": {
     "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
@@ -25,9 +25,9 @@
     "r_outer": 50,
     "iut_pass_at_00625_count": 46,
     "iut_pass_frac": 0.92,
-    "median_delta_p_plus_across_r": 0.173184,
-    "min_delta_p_plus_across_r": 0.126927,
-    "max_delta_p_plus_across_r": 0.180032
+    "median_delta_p_plus_across_r": 0.154679,
+    "min_delta_p_plus_across_r": 0.102865,
+    "max_delta_p_plus_across_r": 0.164576
   },
   "4_GBM": {
     "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
@@ -43,11 +43,11 @@
     "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
     "config_id": "1B_HNSCC_Hybrid",
     "r_outer": 50,
-    "iut_pass_at_00625_count": 0,
-    "iut_pass_frac": 0.0,
-    "median_delta_p_plus_across_r": 0.128932,
-    "min_delta_p_plus_across_r": 0.110257,
-    "max_delta_p_plus_across_r": 0.135451
+    "iut_pass_at_00625_count": 40,
+    "iut_pass_frac": 0.8,
+    "median_delta_p_plus_across_r": -0.087027,
+    "min_delta_p_plus_across_r": -0.102416,
+    "max_delta_p_plus_across_r": -0.057386
   },
   "2B_NSCLC_Huang_CRT": {
     "sensitivity_classification": "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
@@ -55,8 +55,8 @@
     "r_outer": 50,
     "iut_pass_at_00625_count": 0,
     "iut_pass_frac": 0.0,
-    "median_delta_p_plus_across_r": 0.0,
-    "min_delta_p_plus_across_r": 0.0,
-    "max_delta_p_plus_across_r": 0.0
+    "median_delta_p_plus_across_r": -0.0,
+    "min_delta_p_plus_across_r": -0.0,
+    "max_delta_p_plus_across_r": -0.0
   }
 }

@@ -8,7 +8,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "aea2f7f01a4d52d42c07e4444b5bdb362864c02722f306d57bda1c820d337aef",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.322938,
+      "e_delta_p_plus": 0.330445,
       "p_all_ntcp_le_tau": 0.963,
       "p_all_ntcp_le_s_std": 0.009,
       "p_h1b_level1": 0.009
@@ -20,7 +20,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "6ab35ecf00c765a485b89eef26c79d21559430f10fcd70704490dded1f3ec0ff",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.353026,
+      "e_delta_p_plus": 0.360678,
       "p_all_ntcp_le_tau": 0.982,
       "p_all_ntcp_le_s_std": 0.925,
       "p_h1b_level1": 0.925
@@ -32,7 +32,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "d022e20f19f71b916e96f9f874590079ef4491433d8f5ba74b9551b064b6c849",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.217692,
+      "e_delta_p_plus": 0.220268,
       "p_all_ntcp_le_tau": 0.957,
       "p_all_ntcp_le_s_std": 0.005,
       "p_h1b_level1": 0.005
@@ -44,7 +44,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "b5f4623df9bc09c1b238a8ae7707e9186ac67aee5f1380df58aff27a5282a938",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.223442,
+      "e_delta_p_plus": 0.226009,
       "p_all_ntcp_le_tau": 0.971,
       "p_all_ntcp_le_s_std": 0.587,
       "p_h1b_level1": 0.587
@@ -56,7 +56,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "e7505f28dfbafdb05ff3d6701c79712301dc12671396c9b9956a175330c1690d",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.41472,
+      "e_delta_p_plus": 0.413101,
       "p_all_ntcp_le_tau": 0.4,
       "p_all_ntcp_le_s_std": 0.0,
       "p_h1b_level1": 0.0
@@ -68,7 +68,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "5a1cd22b2bac5c96f4bdb92b0b7d0f30b6f87c9d64f247ade1b6da818ba67d0d",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.503619,
+      "e_delta_p_plus": 0.501748,
       "p_all_ntcp_le_tau": 0.969,
       "p_all_ntcp_le_s_std": 0.751,
       "p_h1b_level1": 0.751
@@ -80,7 +80,7 @@
       "stratum": "High_Sparing",
       "schedule_id": "4f16d6b4ed862575819bfa27e15f6dfee0d33858e367ddd75341cf1e567d72be",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.251522,
+      "e_delta_p_plus": 0.252522,
       "p_all_ntcp_le_tau": 0.988,
       "p_all_ntcp_le_s_std": 0.0,
       "p_h1b_level1": 0.0
@@ -92,7 +92,7 @@
       "stratum": "High_Sparing",
       "schedule_id": "97006ae3cdbbcdd06a0b78c46741992464990ecb6225824ba09aa919e7307a5b",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.275781,
+      "e_delta_p_plus": 0.276908,
       "p_all_ntcp_le_tau": 1.0,
       "p_all_ntcp_le_s_std": 0.761,
       "p_h1b_level1": 0.761
@@ -104,7 +104,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "4f16d6b4ed862575819bfa27e15f6dfee0d33858e367ddd75341cf1e567d72be",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.169223,
+      "e_delta_p_plus": 0.169874,
       "p_all_ntcp_le_tau": 0.444,
       "p_all_ntcp_le_s_std": 0.0,
       "p_h1b_level1": 0.0
@@ -116,7 +116,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "97006ae3cdbbcdd06a0b78c46741992464990ecb6225824ba09aa919e7307a5b",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.216014,
+      "e_delta_p_plus": 0.216912,
       "p_all_ntcp_le_tau": 0.965,
       "p_all_ntcp_le_s_std": 0.569,
       "p_h1b_level1": 0.569
@@ -128,7 +128,7 @@
       "stratum": "Low_Sparing",
       "schedule_id": "b0fec26ae15233594e3a7c9598c3ff5f99776daacc93a8532bad1f65cc9b78d6",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": -9.5e-05,
+      "e_delta_p_plus": 6.6e-05,
       "p_all_ntcp_le_tau": 0.677,
       "p_all_ntcp_le_s_std": 0.333,
       "p_h1b_level1": 0.0
@@ -140,7 +140,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "da570e4cb64fd89af20ea2645ac41a09227837117adfb7d50ab49fdd4021bcef",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.501234,
+      "e_delta_p_plus": 0.500202,
       "p_all_ntcp_le_tau": 0.528,
       "p_all_ntcp_le_s_std": 0.0,
       "p_h1b_level1": 0.0
@@ -152,7 +152,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "4a1f8e2d0ec1439a84161477aaa44b666310f5f1e8000e2812e3a7772513ef1f",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.61876,
+      "e_delta_p_plus": 0.617834,
       "p_all_ntcp_le_tau": 0.995,
       "p_all_ntcp_le_s_std": 0.986,
       "p_h1b_level1": 0.986
@@ -164,7 +164,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "349727afb5a95399c945ba8aa64a249cf4fb12bb835b6ae6ddd99cc166f102c1",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.100577,
+      "e_delta_p_plus": 0.095393,
       "p_all_ntcp_le_tau": 0.822,
       "p_all_ntcp_le_s_std": 0.0,
       "p_h1b_level1": 0.0
@@ -176,7 +176,7 @@
       "stratum": "Moderate_Sparing",
       "schedule_id": "d91091c800b8b24b4b553a451691164471e634dd20a20e4ab5d2b167206a7688",
       "n_outer_draws": 1000,
-      "e_delta_p_plus": 0.101979,
+      "e_delta_p_plus": 0.096723,
       "p_all_ntcp_le_tau": 0.998,
       "p_all_ntcp_le_s_std": 0.69,
       "p_h1b_level1": 0.69

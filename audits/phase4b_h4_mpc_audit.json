@@ -1,21 +1,37 @@
 {
-  "generated_utc": "2026-12-13T11:08:19.385875+00:00",
-  "git_sha": "4ca042e855f3be47e07c61ec636e38e18305335c",
-  "git_tree_sha": "cd318fbaeb9c3b20fe6a80e606b23b68bfed3063",
+  "generated_utc": "2026-12-13T18:26:57.888706+00:00",
+  "producing_git_sha": "3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae",
+  "producing_git_tree_sha": "238423e179ca38c528ab145ee2c2682ef7263782",
+  "git_sha": "3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae",
+  "git_tree_sha": "238423e179ca38c528ab145ee2c2682ef7263782",
   "source_tree_clean": true,
   "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
-  "elapsed_sec": 465.723,
-  "peak_vram_gb": 2.72178,
-  "peak_rss_mb": 2949.59,
+  "elapsed_sec": 689.428,
+  "peak_vram_gb": 0.616952,
+  "peak_rss_mb": 1264.2,
+  "posterior_provenance": "PHASE4A_EXPERIMENT_CLUSTERED_STACKED_POSTERIOR",
+  "provisional_site_priors_separated": true,
+  "model_draw_counts": {
+    "LQ": 192,
+    "LQL": 0,
+    "USC": 808,
+    "IndRep": 0
+  },
+  "stacking_weights": {
+    "LQ": 0.203307,
+    "LQL": 0.0,
+    "USC": 0.796693,
+    "IndRep": 0.0
+  },
   "holm_summary": {
     "safety_holm_alpha": 0.025,
     "safety_confirmed_by_site": {
+      "2A_NSCLC_Belderbos_RT": true,
       "3_PROSTATE": true,
-      "4_GBM": true,
       "1A_HNSCC_Pure": true,
-      "2A_NSCLC_Belderbos_RT": false
+      "4_GBM": true
     },
-    "all_4_safety_confirmed": false,
+    "all_4_safety_confirmed": true,
     "efficacy_holm_alpha": 0.05,
     "efficacy_confirmed_by_site": {
       "3_PROSTATE": true,

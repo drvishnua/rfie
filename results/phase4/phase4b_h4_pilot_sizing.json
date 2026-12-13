@@ -2,27 +2,27 @@
   "1A_HNSCC_Pure": {
     "config_id": "1A_HNSCC_Pure",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.056667,
-    "v_required_composite": 2024,
+    "pilot_discordance_rate": 0.073333,
+    "v_required_composite": 2619,
     "v_required_serial_by_oar": {
       "spinal_cord": 286,
       "brainstem": 286
     },
-    "v_required_unclamped": 2024,
-    "v_confirmatory_locked": 2024,
+    "v_required_unclamped": 2619,
+    "v_confirmatory_locked": 2619,
     "flag": "OK",
     "pilot_discarded": true
   },
   "2A_NSCLC_Belderbos_RT": {
     "config_id": "2A_NSCLC_Belderbos_RT",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.03,
-    "v_required_composite": 1072,
+    "pilot_discordance_rate": 0.086667,
+    "v_required_composite": 3095,
     "v_required_serial_by_oar": {
       "spinal_cord": 286
     },
-    "v_required_unclamped": 1072,
-    "v_confirmatory_locked": 2000,
+    "v_required_unclamped": 3095,
+    "v_confirmatory_locked": 3095,
     "flag": "OK",
     "pilot_discarded": true
   },
@@ -54,27 +54,27 @@
   "1B_HNSCC_Hybrid": {
     "config_id": "1B_HNSCC_Hybrid",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.06,
-    "v_required_composite": 2143,
+    "pilot_discordance_rate": 0.15,
+    "v_required_composite": 5357,
     "v_required_serial_by_oar": {
       "spinal_cord": 286,
       "brainstem": 286
     },
-    "v_required_unclamped": 2143,
-    "v_confirmatory_locked": 2143,
-    "flag": "OK",
+    "v_required_unclamped": 5357,
+    "v_confirmatory_locked": 5000,
+    "flag": "UNDERPOWERED_AT_VMAX_5000_EXPLORATORY",
     "pilot_discarded": true
   },
   "2B_NSCLC_Huang_CRT": {
     "config_id": "2B_NSCLC_Huang_CRT",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.026667,
-    "v_required_composite": 953,
+    "pilot_discordance_rate": 0.1,
+    "v_required_composite": 3571,
     "v_required_serial_by_oar": {
       "spinal_cord": 286
     },
-    "v_required_unclamped": 953,
-    "v_confirmatory_locked": 2000,
+    "v_required_unclamped": 3571,
+    "v_confirmatory_locked": 3571,
     "flag": "OK",
     "pilot_discarded": true
   }

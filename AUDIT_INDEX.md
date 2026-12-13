@@ -2,8 +2,8 @@
 
 > **LIVE POST-REMEDIATION STATE (`as-of 2026-12-13`):**
 > - **Phases 0–3 Step 1b (Immutable Tier 1 Baseline):** Frozen at `de55a8c` (`CODE_SHA`) / `HANDOVER_SHA` (verified by `scripts/verify_checkpoint_audit.py`).
-> - **Phase 3 Step 2 (R1 — Clean-Tree Production):** Executed on `507e48b` (`REMED_R4_CODE_SHA`).
-> - **Phases 4A, 4B, & 5 (R2–R4 — Clean-Tree Production):** Executed on `4ca042e` (`REMED_R4B_FIX_SHA`); recorded in Section 10 below and committed at `REMED_PROD_RESULT_SHA`.
+> - **Phase 3 Step 2 (`--reuse-nsga3-me` on `8927995`, NSGA-III/ME on `507e48b`):** Sealed below in Section 11.
+> - **Phase 4A (R6 — Clean-Tree Production on `8927995`) & Phases 4B, 5 (R6D — Clean-Tree Production on `3695ddc`):** Sealed below in Section 11 (`REMED_R6_PROD_SHA`).
 >
 > **NON-CLINICAL RESEARCH DISCLAIMER:** Pure in-silico radiobiological modeling research software; not a medical device and not validated for clinical treatment delivery. Core repository is MIT-licensed with zero GPL-3.0 source/imports (`anqif/opt_frac@2798c60` runs strictly out-of-tree via JSON-over-stdout subprocess in Gate 9).
 
@@ -209,3 +209,24 @@ python scripts/verify_checkpoint_audit.py
   - [fig4_phase4b_h4_adaptive_mpc.svg](results/phase5/figures/fig4_phase4b_h4_adaptive_mpc.svg): `002282a0660978fdf42aba3b655e8a8707ac0002907529ad4f5975d467de3959`
   - [fig5_phase5_sensitivity_suite.png](results/phase5/figures/fig5_phase5_sensitivity_suite.png): `74edfa0c9388603dfacd607befae038df24ab8ad06e27d9b563776a807736b70`
   - [fig5_phase5_sensitivity_suite.svg](results/phase5/figures/fig5_phase5_sensitivity_suite.svg): `d9e27cfa2c9894c956bf243d8c56cd0eb9212ed73fff179436e2e34b0136e8f8`
+
+---
+
+## 11. Post-R6D Clean-Tree Production Cascade (`507e48b` -> `8927995` -> `3695ddc` -> `REMED_R6_PROD_SHA`)
+
+- **Phase 3 Step 2 (NSGA-III/ME on `507e48b`; Convex QP & Lens 3 on `892799504367b6cccc42a269294213ddd51fb701`, `1864.879 s`, `0.000377 GB` VRAM):**
+  - [phase3_step2_tier2_audit.json](audits/phase3_step2_tier2_audit.json): `7bd812ec198ebb6c5fa72d04e57571f3874b2acef35858db33b3cdfc31880807`
+  - [tier2_handover_artifact_manifest.json](results/phase3/tier2_handover_artifact_manifest.json): `c401e72f816d6482a86254b1f0339d2fa1f5568fcce97c6dee57e20d93f25d75`
+  - [lens3_dynamic_isotcp_summary.csv](results/phase3/lens3_dynamic_isotcp_summary.csv): `1b54f48374001b654d6d2bd09afc4eb06d66dfe3426656e240eed7385830df68`
+- **Phase 4A (`892799504367b6cccc42a269294213ddd51fb701`, `271.501 s`, `1.194686 GB` VRAM):**
+  - [phase4a_calibration_h1_audit.json](audits/phase4a_calibration_h1_audit.json): `8e8b5f8e4da76440921b82b8226cf189de6a2aa32899231c3ac0d95ea738be8a`
+  - [phase4a_handover_artifact_manifest.json](results/phase4/phase4a_handover_artifact_manifest.json): `2a90426d82f98649e44e7130a22fe5766fa086eb2a15a94339bc98bf07567b46`
+  - `results/phase4/phase4a_stacked_posterior_draws.npz` (raw-byte SHA-256, gitignored): `7b4c1ccaea8f9101210d61573e0b767f8a74332ec1f15bad81452290237461e5`
+- **Phase 4B (`3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae`, `689.428 s`, `0.616952 GB` VRAM):**
+  - [phase4b_h4_mpc_audit.json](audits/phase4b_h4_mpc_audit.json): `5e33d93756c6616bfe95075369ecfae32d7c79e8046830f232cd22cdcc1b9b4b`
+  - [phase4b_handover_artifact_manifest.json](results/phase4/phase4b_handover_artifact_manifest.json): `16a52d62611d4d600fa234e1ce70f8e986948fb753e51c1db3a75fb42759057b`
+  - [phase4b_h4_primary_safety_efficacy.json](results/phase4/phase4b_h4_primary_safety_efficacy.json): `32b11692c62842abb6710641494d1abb504dcbf75327e4571589e4cd8b970154`
+- **Phase 5 (`3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae`, `248.961 s`, `0.513473 GB` VRAM):**
+  - [phase5_sensitivity_viz_audit.json](audits/phase5_sensitivity_viz_audit.json): `163bd582a2eb413bd3a6cdf9947053f24c5d6464a615cdefd77f024facf078e9`
+  - [phase5_handover_artifact_manifest.json](results/phase5/phase5_handover_artifact_manifest.json): `b1a85bf389e321c15e30cac771885beb95c0e6daa0edda90750e826075419684`
+  - [results_summary.json](results/phase5/results_summary.json): `16d051f8fe6cbd6db1f3ae02bd7bc9a38d3988a5ccd0f07a1bfc924b59fd7e9a`

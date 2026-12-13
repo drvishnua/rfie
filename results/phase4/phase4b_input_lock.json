@@ -4,11 +4,11 @@
   "consumed_inputs": {
     "phase4a_handover_artifact_manifest_json": {
       "relpath": "results/phase4/phase4a_handover_artifact_manifest.json",
-      "sha256": "fb31fd36c369dcb168b6d80f2ca745e8249b39f05ac7a464665dbd985828745b"
+      "sha256": "2a90426d82f98649e44e7130a22fe5766fa086eb2a15a94339bc98bf07567b46"
     },
     "phase4a_locked_setA_candidates_json": {
       "relpath": "results/phase4/phase4a_locked_setA_candidates.json",
-      "sha256": "12035c455b35f7cf97a140d90cd47b44d03c419f381166b0622015dce892fdaf"
+      "sha256": "4e21ab4cab5f2a11194fb3138f924ef7a2f01e0e1918d72bda51692f4cee6c62"
     },
     "phase4a_stacking_and_cv_summary_json": {
       "relpath": "results/phase4/phase4a_stacking_and_cv_summary.json",
@@ -16,7 +16,7 @@
     },
     "phase4a_stacked_posterior_draws_npz": {
       "relpath": "results/phase4/phase4a_stacked_posterior_draws.npz",
-      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      "sha256": "7b4c1ccaea8f9101210d61573e0b767f8a74332ec1f15bad81452290237461e5"
     },
     "clinical_ntcp_registry_csv": {
       "relpath": "manifests/clinical_ntcp_registry.csv",

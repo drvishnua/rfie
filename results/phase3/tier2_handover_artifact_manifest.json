@@ -1,10 +1,12 @@
 {
-  "generated_utc": "2026-12-13T10:20:58.068176+00:00",
-  "producing_git_sha": "507e48b95c56d0bca675e6a7e8692b6765de2a3c",
-  "producing_git_tree_sha": "f4b9072f094c4d5b193f6f23ea25569b09702f01",
+  "generated_utc": "2026-12-13T15:44:30.183339+00:00",
+  "producing_git_sha": "892799504367b6cccc42a269294213ddd51fb701",
+  "producing_git_tree_sha": "61e0ba4b799465f70794e75ff71e40d23a29c856",
+  "nsga3_producing_git_sha": "507e48b95c56d0bca675e6a7e8692b6765de2a3c",
+  "cvx_lens3_producing_git_sha": "892799504367b6cccc42a269294213ddd51fb701",
   "source_tree_clean": true,
   "source_files_sha256": {
-    "scripts/run_phase3_step2_tier2.py": "8b0e654f13c36f03dcf47c82a9b16a5fea99d2d00dfe37ced4972e755e225907",
+    "scripts/run_phase3_step2_tier2.py": "97c02471c0e5ecb952ee5aa95b3a52d739629ed87b4bea80fa6d27a6094a163b",
     "src/rfie/ledger/__init__.py": "a71e8a1c16068f7b542a5d72bedd77dcc16e952de9ce2e74133c0e06b2e103f0",
     "src/rfie/ledger/schedule_vault.py": "2fb22a5f7337be1c75e42fdce3ff33ad816b4b0fafb8d0f280bf7f16ce2d73ff",
     "src/rfie/physics/__init__.py": "cd968633120e7c124e9b9573e65531520aaf4689a49a703ab6da33f8e0378c57",
@@ -19,8 +21,8 @@
     "src/rfie/physics/windows_cuda.py": "47b77e9caec21bfde85288ca89a52254fcbc21248ab26a4b7ba3ad7987494d20",
     "src/rfie/search/__init__.py": "647ed5386518df5026ca0e5d572a616b91d139ffcf859130619459b50489b01e",
     "src/rfie/search/arm0_and_lens2.py": "3a157051a41dee672ab81d6e7c421ddf5d22c9da5e5cf95c66ff09404cb7cafe",
-    "src/rfie/search/lens3_isotcp.py": "bcb96d7fa1b96eaba24f0f4a3d96aa58ea80a6b8a03f0577cd6d99eb8ab32599",
-    "src/rfie/search/map_elites_and_cvx.py": "94f6c2bfeeab64825ec483b26691c3eb603daadafe57e4c8baedd749213e90b4",
+    "src/rfie/search/lens3_isotcp.py": "92134fdff29de5d6895876822597aa9deeef7817f3f3ea2fbe3ca2594fc2eccc",
+    "src/rfie/search/map_elites_and_cvx.py": "436841254bd51b9901d577b5d8d13263f6d0b07f0dc0bbf9104287c28143fd80",
     "src/rfie/search/nsga3_search.py": "05993a37a259451576f64579218b89da52ef6947917246375a11893e44fd4f82",
     "src/rfie/search/nsga3_utils.py": "24d3754a01347ca0218f981663c0032980a1b7d470eaea57ad383bcaf25fb631",
     "src/rfie/search/pareto_utils.py": "e85feae5742ef19ef759b7d79b640413135be6871595743a43fc2a0cf723f5a5",
@@ -35,12 +37,12 @@
   "artifacts": {
     "tier2_nsga3_pareto_fronts_parquet": {
       "relpath": "results/phase3/tier2_nsga3_pareto_fronts.parquet",
-      "sha256": "a5370de8ede2e9453c22f27f4030fb14808ed0bdf03f82e44c0b61d9e745e445",
+      "sha256": "e28ded10a6bdef9c2714782284926c009003d438d031151fd7bbd107613226c1",
       "row_count": 30718
     },
     "lens3_dynamic_isotcp_summary_csv": {
       "relpath": "results/phase3/lens3_dynamic_isotcp_summary.csv",
-      "sha256": "14e255696178acd2bea0f51ce2621c604d8a5cb05bc6a51866ed7cd738543a2c",
+      "sha256": "1b54f48374001b654d6d2bd09afc4eb06d66dfe3426656e240eed7385830df68",
       "row_count": 60
     }
   },

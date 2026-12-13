@@ -18,11 +18,11 @@
       "6ab35ecf00c765a485b89eef26c79d21559430f10fcd70704490dded1f3ec0ff",
       "e9cc8510cb2656da31ae180990c059b5e1e56130a8f2bff4df42ed7ed5589631",
       "eee92a4602ac5c0ae50e9c5f3566d84cb26def98dac1def968b8f3d2d484013b",
-      "2ded7b9ad9c078ad5ffe5189d19608b3e1bfb961f06c10c91f7e04e23274d8eb"
+      "0e429b443d390dc3b5faa2f83a5993a3b899c6ff217a3d04f54817a9654f7c8d"
     ],
-    "e_setA_tcp_std": 0.500567,
-    "e_setA_pplus_std": 0.437037,
-    "e_setA_pplus_champ": 0.780267
+    "e_setA_tcp_std": 0.495989,
+    "e_setA_pplus_std": 0.433039,
+    "e_setA_pplus_champ": 0.77975
   },
   "1B_HNSCC_Hybrid": {
     "config_id": "1B_HNSCC_Hybrid",
@@ -45,9 +45,9 @@
       "44259dd6c302b94a914011390511ac1442d6e426345e118b7d892bd0448d0664",
       "2b752ad17bde72078e551c2f23ace92c980d244b41ef2111c00dc2d025cf8b41"
     ],
-    "e_setA_tcp_std": 0.500567,
-    "e_setA_pplus_std": 0.392964,
-    "e_setA_pplus_champ": 0.620216
+    "e_setA_tcp_std": 0.495989,
+    "e_setA_pplus_std": 0.38937,
+    "e_setA_pplus_champ": 0.619471
   },
   "2A_NSCLC_Belderbos_RT": {
     "config_id": "2A_NSCLC_Belderbos_RT",
@@ -70,9 +70,9 @@
       "239262e46aad4c483f25aad2d2a39d0b4d3d52fc4d3951d34e42db50388ab0c1",
       "248435da28d8dc90e946eefad769e2d72f3199ff9d1d470218b2b79af9f247e0"
     ],
-    "e_setA_tcp_std": 0.001423,
-    "e_setA_pplus_std": 0.001231,
-    "e_setA_pplus_champ": 0.435319
+    "e_setA_tcp_std": 0.00195,
+    "e_setA_pplus_std": 0.001688,
+    "e_setA_pplus_champ": 0.429113
   },
   "2B_NSCLC_Huang_CRT__High_Sparing": {
     "config_id": "2B_NSCLC_Huang_CRT",
@@ -95,9 +95,9 @@
       "a29133ecaffc9a9654c9a7b988d462e753c5471265654654e6d4639f25ffadaa",
       "c396d26a9bf0adeecc2e90d84efaded61deaa26bf62ed35eec98a8c93d95bd07"
     ],
-    "e_setA_tcp_std": 0.001423,
-    "e_setA_pplus_std": 0.000899,
-    "e_setA_pplus_champ": 0.243064
+    "e_setA_tcp_std": 0.00195,
+    "e_setA_pplus_std": 0.001232,
+    "e_setA_pplus_champ": 0.239639
   },
   "2B_NSCLC_Huang_CRT__Moderate_Sparing": {
     "config_id": "2B_NSCLC_Huang_CRT",
@@ -120,9 +120,9 @@
       "a29133ecaffc9a9654c9a7b988d462e753c5471265654654e6d4639f25ffadaa",
       "c396d26a9bf0adeecc2e90d84efaded61deaa26bf62ed35eec98a8c93d95bd07"
     ],
-    "e_setA_tcp_std": 0.001423,
-    "e_setA_pplus_std": 0.000664,
-    "e_setA_pplus_champ": 0.165025
+    "e_setA_tcp_std": 0.00195,
+    "e_setA_pplus_std": 0.00091,
+    "e_setA_pplus_champ": 0.1627
   },
   "2B_NSCLC_Huang_CRT__Low_Sparing": {
     "config_id": "2B_NSCLC_Huang_CRT",
@@ -141,9 +141,9 @@
     "h1a_candidate_ids": [
       "b0fec26ae15233594e3a7c9598c3ff5f99776daacc93a8532bad1f65cc9b78d6"
     ],
-    "e_setA_tcp_std": 0.001423,
-    "e_setA_pplus_std": 0.000432,
-    "e_setA_pplus_champ": 0.000462
+    "e_setA_tcp_std": 0.00195,
+    "e_setA_pplus_std": 0.000593,
+    "e_setA_pplus_champ": 0.000698
   },
   "3_PROSTATE": {
     "config_id": "3_PROSTATE",
@@ -163,12 +163,12 @@
       "da570e4cb64fd89af20ea2645ac41a09227837117adfb7d50ab49fdd4021bcef",
       "4a1f8e2d0ec1439a84161477aaa44b666310f5f1e8000e2812e3a7772513ef1f",
       "9dfe9d9eb0c867b01ddcfc718b8438312488ef4fc2023f2db887347d748c2a01",
-      "4978bdb5d0c1af8833eb1610974aa3e85e2c59a67763ef139db942d18fb50541",
+      "c43f8563166bd55f8ecde5527b6129328a849dbcc44d80df04e39e29f50705d9",
       "46505e0dbe80452f61136e5028c9513934e12ae447889213116baa211f8793ef"
     ],
-    "e_setA_tcp_std": 0.116653,
-    "e_setA_pplus_std": 0.114742,
-    "e_setA_pplus_champ": 0.644577
+    "e_setA_tcp_std": 0.118286,
+    "e_setA_pplus_std": 0.116348,
+    "e_setA_pplus_champ": 0.642754
   },
   "4_GBM": {
     "config_id": "4_GBM",
@@ -193,6 +193,6 @@
     ],
     "e_setA_tcp_std": 0.0,
     "e_setA_pplus_std": 0.0,
-    "e_setA_pplus_champ": 0.10199
+    "e_setA_pplus_champ": 0.101463
   }
 }

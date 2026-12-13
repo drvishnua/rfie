@@ -1,15 +1,15 @@
 {
-  "generated_utc": "2026-12-13T11:00:30.856431+00:00",
-  "producing_git_sha": "4ca042e855f3be47e07c61ec636e38e18305335c",
-  "producing_git_tree_sha": "cd318fbaeb9c3b20fe6a80e606b23b68bfed3063",
+  "generated_utc": "2026-12-13T15:49:05.416939+00:00",
+  "producing_git_sha": "892799504367b6cccc42a269294213ddd51fb701",
+  "producing_git_tree_sha": "61e0ba4b799465f70794e75ff71e40d23a29c856",
   "source_tree_clean": true,
   "source_files_sha256": {
-    "scripts/run_phase4a_calibration_and_h1.py": "a4962a075fe3477fee12d0b350e4df9ec8a7ccd6592d12b5e7042b10d02bfd6e",
+    "scripts/run_phase4a_calibration_and_h1.py": "a04aee3dd073603f43463328626e1ca8865b5345eca849db74668f7c7dfd7d0a",
     "src/rfie/calibration/__init__.py": "52af81995576fc2b95c59769be7593b90d2083ad1f4d423727b5d3bfc9708637",
-    "src/rfie/calibration/bayesian_models.py": "2505e71f8ccb301c06544877a91f10a48d9321b6dc21c7ab1635cc3ffcd587c0",
+    "src/rfie/calibration/bayesian_models.py": "d7d7fc882e5d90b9227fd30f4de78c5614dcac26daf8f7f4eb310adfe9e1fd0e",
     "src/rfie/calibration/calibration_data.py": "869593204ce95cd1306020d8cb0c59abb989c510193cfbf4a3776340d39045cd",
     "src/rfie/calibration/candidate_pool.py": "b036c6c9f4fb4a5672532ece3c51f94338fb47f05154f945c8d002a3ae69f70d",
-    "src/rfie/calibration/h1_decisions_and_op_points.py": "8cf8cd45241ac6ca8d4b55544b1110a0796c76a264f1c0521d7911e410664d29",
+    "src/rfie/calibration/h1_decisions_and_op_points.py": "09c13934446306951c15639476ecfcc0786168653503c6d17eccd910439b71a3",
     "src/rfie/calibration/hmc_diagnostics.py": "de573f6d7757cefdd33c06fa43a31af172e1df9c947bca72c72c173ebb8ec4e4",
     "src/rfie/calibration/hmc_sampler.py": "f5cea5f3b8d0374cf366af8183d410afecf713cf6e5e7cc5f584f415244aba82",
     "src/rfie/calibration/posterior_eval_cuda.py": "31172d075f603910d0d4914fa511c3c54a71bcfdfe2f1ae8ea0b8a8cd0fbfdc7",
@@ -25,11 +25,12 @@
     "src/rfie/physics/windows_cuda.py": "47b77e9caec21bfde85288ca89a52254fcbc21248ab26a4b7ba3ad7987494d20"
   },
   "artifacts": {
-    "phase4a_calibration_h1_audit_json": "a70890f9caa3a352ac8152f24cd8395b9e669447d32f43626b03c6346c73f244",
+    "phase4a_calibration_h1_audit_json": "8e8b5f8e4da76440921b82b8226cf189de6a2aa32899231c3ac0d95ea738be8a",
     "phase4a_stacking_and_cv_summary_json": "da4e9bb6b011ca97a4ff629e03a270f02270ef8968cbad93b4e69719d4c1be5f",
-    "phase4a_locked_setA_candidates_json": "12035c455b35f7cf97a140d90cd47b44d03c419f381166b0622015dce892fdaf",
-    "phase4a_h1b_h1a_setB_results_json": "d6c490a598b4233ad6c174192a22dd994d763b5ab59259b118a48800e2b7ea57",
-    "phase4a_level1_ntcp_sensitivity_json": "e833bb668c17bdfe1dbdbe7243b793c8e2e8569cc4d639599a0c5a4303f9cfe7",
-    "phase4a_operating_point_sensitivity_csv": "8e651a88feaccd48b8c23f5480790cbe99a0409ad35a80f044a3a30ff1c4b4fe"
+    "phase4a_locked_setA_candidates_json": "4e21ab4cab5f2a11194fb3138f924ef7a2f01e0e1918d72bda51692f4cee6c62",
+    "phase4a_h1b_h1a_setB_results_json": "8888de8710d785c42aa2ab6507c1e4fb5da8c6c6108dbe713e1043d23f09a9f7",
+    "phase4a_level1_ntcp_sensitivity_json": "b38584a74411603671877bfc753e0ac5768f7d317c937006bac9c5d2c33027ad",
+    "phase4a_operating_point_sensitivity_csv": "4e43e2891f29b7bee07444bc1fa2eeb838ad6e788de051fac32921657f6db267",
+    "phase4a_stacked_posterior_draws_npz": "91d0f872fe80956f1dde745643c75d87fce7ce02e01156852590a09aab89ffd7"
   }
 }
