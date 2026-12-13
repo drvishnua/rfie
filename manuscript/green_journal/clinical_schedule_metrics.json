@@ -19,26 +19,34 @@
           "bed_lq_gy": 84.0,
           "bed_time_adj_gy": 72.12,
           "tcp_eot": 0.5025,
+          "e_setB_tcp": null,
+          "e_setB_p_plus": null,
+          "e_setB_delta_p_plus": null,
+          "p_setB_Dj": null,
           "max_oar_ntcp_pct": 7.71,
           "oars": {
             "spinal_cord": {
               "ntcp_pct": 0.01,
-              "eqd2_gy": 29.99,
+              "eqd2_gy": 21.46,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "brainstem": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 27.85,
+              "eqd2_gy": 19.75,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "parotid_contralateral": {
               "ntcp_pct": 7.71,
-              "eqd2_gy": 19.04,
+              "eqd2_gy": 14.99,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "larynx": {
               "ntcp_pct": 5.43,
-              "eqd2_gy": 31.75,
+              "eqd2_gy": 26.46,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             }
           },
@@ -373,26 +381,34 @@
           "bed_lq_gy": 79.77,
           "bed_time_adj_gy": 78.85,
           "tcp_eot": 0.9073,
+          "e_setB_tcp": 0.828607,
+          "e_setB_p_plus": 0.74422,
+          "e_setB_delta_p_plus": 0.303573,
+          "p_setB_Dj": 0.99875,
           "max_oar_ntcp_pct": 6.96,
           "oars": {
             "spinal_cord": {
               "ntcp_pct": 0.01,
-              "eqd2_gy": 29.14,
+              "eqd2_gy": 20.7,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "brainstem": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 27.06,
+              "eqd2_gy": 19.05,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "parotid_contralateral": {
               "ntcp_pct": 6.96,
-              "eqd2_gy": 18.09,
+              "eqd2_gy": 14.26,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "larynx": {
               "ntcp_pct": 3.48,
-              "eqd2_gy": 30.17,
+              "eqd2_gy": 25.16,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             }
           },
@@ -653,26 +669,34 @@
           "bed_lq_gy": 84.53,
           "bed_time_adj_gy": 81.89,
           "tcp_eot": 0.9501,
+          "e_setB_tcp": 0.899365,
+          "e_setB_p_plus": 0.783715,
+          "e_setB_delta_p_plus": 0.343068,
+          "p_setB_Dj": 0.0,
           "max_oar_ntcp_pct": 7.78,
           "oars": {
             "spinal_cord": {
               "ntcp_pct": 0.01,
-              "eqd2_gy": 30.66,
+              "eqd2_gy": 21.9,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "brainstem": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 28.47,
+              "eqd2_gy": 20.16,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "parotid_contralateral": {
               "ntcp_pct": 7.78,
-              "eqd2_gy": 18.99,
+              "eqd2_gy": 15.07,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "larynx": {
               "ntcp_pct": 5.54,
-              "eqd2_gy": 31.67,
+              "eqd2_gy": 26.55,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             }
           },
@@ -969,31 +993,41 @@
           "bed_lq_gy": 84.0,
           "bed_time_adj_gy": 72.12,
           "tcp_eot": 0.5025,
+          "e_setB_tcp": null,
+          "e_setB_p_plus": null,
+          "e_setB_delta_p_plus": null,
+          "p_setB_Dj": null,
           "max_oar_ntcp_pct": 10.08,
           "oars": {
             "spinal_cord": {
               "ntcp_pct": 0.01,
-              "eqd2_gy": 29.99,
+              "eqd2_gy": 21.46,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "brainstem": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 27.85,
+              "eqd2_gy": 19.75,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "parotid_contralateral": {
               "ntcp_pct": 7.71,
-              "eqd2_gy": 19.04,
+              "eqd2_gy": 14.99,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "larynx": {
               "ntcp_pct": 5.43,
-              "eqd2_gy": 31.75,
+              "eqd2_gy": 26.46,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "swallowing_spcm_sgl": {
               "ntcp_pct": 10.08,
-              "eqd2_gy": 38.5,
+              "eqd2_gy": null,
+              "mean_physical_dose_gy": 43.45,
+              "dose_metric_type": "MEAN_PHYSICAL_DOSE_GY_NOT_EQD2",
               "tau_pct": 35.0
             }
           },
@@ -1087,31 +1121,41 @@
           "bed_lq_gy": 79.13,
           "bed_time_adj_gy": 76.48,
           "tcp_eot": 0.7848,
+          "e_setB_tcp": 0.698769,
+          "e_setB_p_plus": 0.575844,
+          "e_setB_delta_p_plus": 0.179633,
+          "p_setB_Dj": 0.989167,
           "max_oar_ntcp_pct": 7.23,
           "oars": {
             "spinal_cord": {
               "ntcp_pct": 0.01,
-              "eqd2_gy": 31.23,
+              "eqd2_gy": 21.09,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "brainstem": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 29.0,
+              "eqd2_gy": 19.38,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "parotid_contralateral": {
               "ntcp_pct": 7.23,
-              "eqd2_gy": 19.24,
+              "eqd2_gy": 14.43,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "larynx": {
               "ntcp_pct": 4.63,
-              "eqd2_gy": 32.09,
+              "eqd2_gy": 25.8,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "swallowing_spcm_sgl": {
               "ntcp_pct": 6.88,
-              "eqd2_gy": 34.38,
+              "eqd2_gy": null,
+              "mean_physical_dose_gy": 38.79,
+              "dose_metric_type": "MEAN_PHYSICAL_DOSE_GY_NOT_EQD2",
               "tau_pct": 35.0
             }
           },
@@ -1185,31 +1229,41 @@
           "bed_lq_gy": 78.8,
           "bed_time_adj_gy": 78.8,
           "tcp_eot": 0.8498,
+          "e_setB_tcp": 0.763682,
+          "e_setB_p_plus": 0.627075,
+          "e_setB_delta_p_plus": 0.230864,
+          "p_setB_Dj": 0.0,
           "max_oar_ntcp_pct": 7.44,
           "oars": {
             "spinal_cord": {
               "ntcp_pct": 0.01,
-              "eqd2_gy": 33.02,
+              "eqd2_gy": 21.57,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "brainstem": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 30.67,
+              "eqd2_gy": 19.8,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "parotid_contralateral": {
               "ntcp_pct": 7.44,
-              "eqd2_gy": 20.02,
+              "eqd2_gy": 14.57,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "larynx": {
               "ntcp_pct": 5.61,
-              "eqd2_gy": 33.38,
+              "eqd2_gy": 26.27,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 25.0
             },
             "swallowing_spcm_sgl": {
               "ntcp_pct": 6.04,
-              "eqd2_gy": 33.0,
+              "eqd2_gy": null,
+              "mean_physical_dose_gy": 37.24,
+              "dose_metric_type": "MEAN_PHYSICAL_DOSE_GY_NOT_EQD2",
               "tau_pct": 35.0
             }
           },
@@ -1280,26 +1334,34 @@
           "bed_lq_gy": 72.0,
           "bed_time_adj_gy": 61.6,
           "tcp_eot": 0.0,
+          "e_setB_tcp": null,
+          "e_setB_p_plus": null,
+          "e_setB_delta_p_plus": null,
+          "p_setB_Dj": null,
           "max_oar_ntcp_pct": 8.18,
           "oars": {
             "normal_lungs": {
               "ntcp_pct": 5.66,
-              "eqd2_gy": 16.76,
+              "eqd2_gy": 12.72,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 20.0
             },
             "esophagus_acute_rt_alone_belderbos2005": {
               "ntcp_pct": 8.18,
-              "eqd2_gy": 23.98,
+              "eqd2_gy": 21.99,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 30.0
             },
             "spinal_cord": {
               "ntcp_pct": 0.08,
-              "eqd2_gy": 41.08,
+              "eqd2_gy": 34.46,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "pericardium": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 16.78,
+              "eqd2_gy": 12.14,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -1589,26 +1651,34 @@
           "bed_lq_gy": 67.75,
           "bed_time_adj_gy": 65.51,
           "tcp_eot": 0.0,
+          "e_setB_tcp": 0.023163,
+          "e_setB_p_plus": 0.020386,
+          "e_setB_delta_p_plus": 0.018892,
+          "p_setB_Dj": 0.220833,
           "max_oar_ntcp_pct": 7.27,
           "oars": {
             "normal_lungs": {
               "ntcp_pct": 5.03,
-              "eqd2_gy": 15.59,
+              "eqd2_gy": 12.05,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 20.0
             },
             "esophagus_acute_rt_alone_belderbos2005": {
               "ntcp_pct": 7.27,
-              "eqd2_gy": 22.69,
+              "eqd2_gy": 21.02,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 30.0
             },
             "spinal_cord": {
               "ntcp_pct": 0.06,
-              "eqd2_gy": 40.14,
+              "eqd2_gy": 33.6,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "pericardium": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 15.82,
+              "eqd2_gy": 11.58,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -1852,26 +1922,34 @@
           "bed_lq_gy": 89.51,
           "bed_time_adj_gy": 86.95,
           "tcp_eot": 0.6177,
+          "e_setB_tcp": 0.585503,
+          "e_setB_p_plus": 0.446027,
+          "e_setB_delta_p_plus": 0.444533,
+          "p_setB_Dj": 0.0,
           "max_oar_ntcp_pct": 14.85,
           "oars": {
             "normal_lungs": {
               "ntcp_pct": 9.71,
-              "eqd2_gy": 20.99,
+              "eqd2_gy": 15.96,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 20.0
             },
             "esophagus_acute_rt_alone_belderbos2005": {
               "ntcp_pct": 14.85,
-              "eqd2_gy": 29.96,
+              "eqd2_gy": 27.57,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 30.0
             },
             "spinal_cord": {
               "ntcp_pct": 0.91,
-              "eqd2_gy": 54.44,
+              "eqd2_gy": 45.23,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "pericardium": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 21.35,
+              "eqd2_gy": 15.36,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -2133,26 +2211,35 @@
           "bed_lq_gy": 72.0,
           "bed_time_adj_gy": 61.6,
           "tcp_eot": 0.0,
+          "e_setB_tcp": null,
+          "e_setB_p_plus": null,
+          "e_setB_delta_p_plus": null,
+          "p_setB_Dj": null,
           "max_oar_ntcp_pct": 50.5,
           "oars": {
             "normal_lungs": {
               "ntcp_pct": 5.66,
-              "eqd2_gy": 16.76,
+              "eqd2_gy": 12.72,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 20.0
             },
             "esophagus_acute_crt_huang2012": {
               "ntcp_pct": 50.5,
-              "eqd2_gy": 27.0,
+              "eqd2_gy": null,
+              "mean_physical_dose_gy": 23.98,
+              "dose_metric_type": "MEAN_PHYSICAL_DOSE_GY_NOT_EQD2",
               "tau_pct": 55.0
             },
             "spinal_cord": {
               "ntcp_pct": 0.08,
-              "eqd2_gy": 41.08,
+              "eqd2_gy": 34.46,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "pericardium": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 16.78,
+              "eqd2_gy": 12.14,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -2236,26 +2323,35 @@
           "bed_lq_gy": 65.11,
           "bed_time_adj_gy": 65.11,
           "tcp_eot": 0.0,
+          "e_setB_tcp": 0.009662,
+          "e_setB_p_plus": 0.005013,
+          "e_setB_delta_p_plus": 0.004208,
+          "p_setB_Dj": 0.1375,
           "max_oar_ntcp_pct": 45.53,
           "oars": {
             "normal_lungs": {
               "ntcp_pct": 4.67,
-              "eqd2_gy": 15.92,
+              "eqd2_gy": 11.65,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 20.0
             },
             "esophagus_acute_crt_huang2012": {
               "ntcp_pct": 45.53,
-              "eqd2_gy": 23.74,
+              "eqd2_gy": null,
+              "mean_physical_dose_gy": 21.09,
+              "dose_metric_type": "MEAN_PHYSICAL_DOSE_GY_NOT_EQD2",
               "tau_pct": 55.0
             },
             "spinal_cord": {
               "ntcp_pct": 0.08,
-              "eqd2_gy": 42.17,
+              "eqd2_gy": 34.42,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "pericardium": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 16.32,
+              "eqd2_gy": 11.26,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -2329,26 +2425,35 @@
           "bed_lq_gy": 85.26,
           "bed_time_adj_gy": 84.75,
           "tcp_eot": 0.3414,
+          "e_setB_tcp": 0.420786,
+          "e_setB_p_plus": 0.172478,
+          "e_setB_delta_p_plus": 0.171672,
+          "p_setB_Dj": 0.0,
           "max_oar_ntcp_pct": 54.62,
           "oars": {
             "normal_lungs": {
               "ntcp_pct": 8.81,
-              "eqd2_gy": 21.85,
+              "eqd2_gy": 15.34,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 20.0
             },
             "esophagus_acute_crt_huang2012": {
               "ntcp_pct": 54.62,
-              "eqd2_gy": 29.7,
+              "eqd2_gy": null,
+              "mean_physical_dose_gy": 26.38,
+              "dose_metric_type": "MEAN_PHYSICAL_DOSE_GY_NOT_EQD2",
               "tau_pct": 55.0
             },
             "spinal_cord": {
               "ntcp_pct": 0.95,
-              "eqd2_gy": 56.3,
+              "eqd2_gy": 45.47,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "pericardium": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 22.32,
+              "eqd2_gy": 14.81,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -2427,21 +2532,28 @@
           "bed_lq_gy": 164.67,
           "bed_time_adj_gy": 162.36,
           "tcp_eot": 0.0004,
+          "e_setB_tcp": null,
+          "e_setB_p_plus": null,
+          "e_setB_delta_p_plus": null,
+          "p_setB_Dj": null,
           "max_oar_ntcp_pct": 1.64,
           "oars": {
             "rectum": {
               "ntcp_pct": 1.64,
-              "eqd2_gy": 29.43,
+              "eqd2_gy": 23.74,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 15.0
             },
             "urinary_bladder": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 27.26,
+              "eqd2_gy": 21.39,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 15.0
             },
             "femoral_head_worst": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 22.35,
+              "eqd2_gy": 16.53,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -2814,21 +2926,28 @@
           "bed_lq_gy": 195.79,
           "bed_time_adj_gy": 195.79,
           "tcp_eot": 0.0821,
+          "e_setB_tcp": 0.287066,
+          "e_setB_p_plus": 0.282628,
+          "e_setB_delta_p_plus": 0.169616,
+          "p_setB_Dj": 0.690833,
           "max_oar_ntcp_pct": 1.55,
           "oars": {
             "rectum": {
               "ntcp_pct": 1.55,
-              "eqd2_gy": 30.02,
+              "eqd2_gy": 19.72,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 15.0
             },
             "urinary_bladder": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 27.81,
+              "eqd2_gy": 17.18,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 15.0
             },
             "femoral_head_worst": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 22.79,
+              "eqd2_gy": 12.28,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -3052,21 +3171,28 @@
           "bed_lq_gy": 232.84,
           "bed_time_adj_gy": 232.84,
           "tcp_eot": 0.8599,
+          "e_setB_tcp": 0.747603,
+          "e_setB_p_plus": 0.642093,
+          "e_setB_delta_p_plus": 0.529081,
+          "p_setB_Dj": 0.0,
           "max_oar_ntcp_pct": 14.11,
           "oars": {
             "rectum": {
               "ntcp_pct": 14.11,
-              "eqd2_gy": 35.87,
+              "eqd2_gy": 23.7,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 15.0
             },
             "urinary_bladder": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 33.23,
+              "eqd2_gy": 20.68,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 15.0
             },
             "femoral_head_worst": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 27.23,
+              "eqd2_gy": 14.81,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -3282,21 +3408,28 @@
           "bed_lq_gy": 75.0,
           "bed_time_adj_gy": 61.14,
           "tcp_eot": 0.0,
+          "e_setB_tcp": null,
+          "e_setB_p_plus": null,
+          "e_setB_delta_p_plus": null,
+          "p_setB_Dj": null,
           "max_oar_ntcp_pct": 0.0,
           "oars": {
             "brainstem": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 47.12,
+              "eqd2_gy": 41.9,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "optic_pathway": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 17.41,
+              "eqd2_gy": 40.36,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "normal_brain": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 19.29,
+              "eqd2_gy": 13.83,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -3586,21 +3719,28 @@
           "bed_lq_gy": 70.47,
           "bed_time_adj_gy": 66.66,
           "tcp_eot": 0.0,
+          "e_setB_tcp": 7.8e-05,
+          "e_setB_p_plus": 7.8e-05,
+          "e_setB_delta_p_plus": 7.7e-05,
+          "p_setB_Dj": 0.0025,
           "max_oar_ntcp_pct": 0.0,
           "oars": {
             "brainstem": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 47.13,
+              "eqd2_gy": 41.48,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "optic_pathway": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 17.41,
+              "eqd2_gy": 39.92,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "normal_brain": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 19.3,
+              "eqd2_gy": 13.38,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },
@@ -3798,21 +3938,28 @@
           "bed_lq_gy": 93.58,
           "bed_time_adj_gy": 87.3,
           "tcp_eot": 0.0004,
+          "e_setB_tcp": 0.096767,
+          "e_setB_p_plus": 0.096623,
+          "e_setB_delta_p_plus": 0.096622,
+          "p_setB_Dj": 0.0,
           "max_oar_ntcp_pct": 0.11,
           "oars": {
             "brainstem": {
               "ntcp_pct": 0.11,
-              "eqd2_gy": 65.11,
+              "eqd2_gy": 56.96,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "optic_pathway": {
               "ntcp_pct": 0.0,
-              "eqd2_gy": 24.06,
+              "eqd2_gy": 54.78,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 1.0
             },
             "normal_brain": {
               "ntcp_pct": 0.03,
-              "eqd2_gy": 26.66,
+              "eqd2_gy": 18.13,
+              "dose_metric_type": "PER_BIN_EQD2_GY",
               "tau_pct": 5.0
             }
           },

@@ -1,8 +1,8 @@
 # Title Page
 
-**Title:** Revisiting a Century of Uniform Daily Fractionation: Temporally Modulated and Biologically Adaptive Radiotherapy Schedules Across Four Solid Tumours
+**Title:** Exploring Non-Uniform Temporal Fractionation and Biologically Adaptive Radiotherapy Across Four Solid Tumours: A Preregistered Multi-Site In Silico Study
 
-**Short Running Title:** Temporally Modulated & Adaptive Radiotherapy
+**Short Running Title:** Non-Uniform & Adaptive Radiotherapy In Silico
 
 **Article Type:** Full Length Article (*Radiotherapy and Oncology*)
 
@@ -39,7 +39,6 @@
   - **OSF Preregistration:** `https://osf.io/b7nwa/` (Protocol v3.4.9a; post-registration addenda `OSF_Deviation_001` and `OSF_Deviation_002` timestamped on OSF).
   - **Public Source Code & Audit Archive (MIT License):** `https://github.com/drvishnua/rfie`
   - **Zenodo Reproducibility Archive:** `https://doi.org/10.5281/zenodo.25137473`
-  - **Blinded Peer-Review Links (used in blinded manuscript):** `https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42` and `https://anonymous.4open.science/r/rfie-1473/`.
 
 ---
 

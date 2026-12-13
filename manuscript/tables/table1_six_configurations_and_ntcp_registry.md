@@ -1,5 +1,5 @@
 | Site | Mode Scope | OAR | Model | tau_O | Outer Source (6+1+9) | Source DOI |
-| --- | --- | --- | --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | HNSCC | Pure_OpenKBP_AND_Hybrid | spinal_cord | LKB | 0.01 | PROVISIONAL_CV_ASSUMPTION | 10.1016/0360-3016(91)90172-Z |
 | HNSCC | Pure_OpenKBP_AND_Hybrid | brainstem | LKB | 0.01 | PROVISIONAL_CV_ASSUMPTION | 10.1016/0360-3016(91)90172-Z |
 | HNSCC | Pure_OpenKBP_AND_Hybrid | parotid_contralateral | LKB | 0.25 | PUBLISHED_95CI | 10.1016/j.ijrobp.2009.07.1708 |

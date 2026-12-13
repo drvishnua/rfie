@@ -46,18 +46,22 @@ def fig4_open_loop_vs_adaptive(
 
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(13.8, 9.2), constrained_layout=True)
 
-    # Panel A: Open-Loop E[Delta P+_indep] & Posterior Dominance
+    # Panel A: Open-Loop E[Delta P+_indep] (best_h1a vs h1b_champion) & Portfolio Union P(H1a)
     ol_keys = ["2B_NSCLC_Huang_CRT__Moderate_Sparing" if c == "2B_NSCLC_Huang_CRT" else c for c in cids]  # noqa: E501
-    dp_ol = [float(setb[k]["e_setB_delta_p_plus"]) for k in ol_keys]
+    dp_h1a = [float(setb[k]["e_setB_delta_p_plus_best_h1a"]) for k in ol_keys]
+    dp_h1b = [float(setb[k]["e_setB_delta_p_plus_h1b_champion"]) for k in ol_keys]
     dom_ol = [100.0 * float(setb[k]["p_setB_h1a_union"]) for k in ol_keys]
-    bars_a = ax1.bar(x, dp_ol, color=[_OKABE_ITO[2] if d >= 95.0 else _OKABE_ITO[5] for d in dom_ol], alpha=0.9)  # noqa: E501
+    bars_a1 = ax1.bar(x - 0.18, dp_h1a, width=0.35, color=_OKABE_ITO[2], alpha=0.92, label="best_h1a (OAR-Sparing)")  # noqa: E501
+    bars_a2 = ax1.bar(x + 0.18, dp_h1b, width=0.35, color=_OKABE_ITO[3], alpha=0.88, label="h1b_champion (Max-Ctrl)")  # noqa: E501
     ax1.axvline(3.5, color="#555555", ls="--", lw=1.0)
     ax1.set_xticks(x, labels, fontsize=8)
-    ax1.set_ylim(0.0, max(dp_ol) * 1.24)
-    ax1.set_ylabel("Expected Composite Index Gain (ΔP+_indep)")
-    ax1.set_title("A. Open-Loop Non-Uniform vs Standard Uniform RT", fontsize=10, fontweight="bold")
-    for b, dom in zip(bars_a, dom_ol, strict=True):
-        ax1.text(b.get_x() + b.get_width() / 2.0, b.get_height() + 0.012, f"{dom:.1f}%\npost.", ha="center", va="bottom", fontsize=7.2)  # noqa: E501
+    ax1.set_ylim(0.0, max(dp_h1b) * 1.28)
+    ax1.set_ylabel("Expected Composite Score Gain (ΔP+_indep)")
+    ax1.set_title("A. Open-Loop Set B ΔP+_indep & Portfolio P(H1a) (H1b=0%)", fontsize=9.8, fontweight="bold")  # noqa: E501
+    for b1, b2, dom in zip(bars_a1, bars_a2, dom_ol, strict=True):
+        top = max(b1.get_height(), b2.get_height())
+        ax1.text((b1.get_x() + b2.get_x() + b2.get_width()) / 2.0, top + 0.012, f"P(H1a)\n{dom:.1f}%", ha="center", va="bottom", fontsize=6.9)  # noqa: E501
+    ax1.legend(fontsize=7.3, loc="upper right")
     ax1.grid(axis="y", alpha=0.25)
 
     # Panel B: Weekly Adaptive Composite Toxicity (%) vs Standard
@@ -78,14 +82,26 @@ def fig4_open_loop_vs_adaptive(
     eff = p4b["holm"]["efficacy_confirmed_by_site"]
     c_bars = [_OKABE_ITO[2] if eff.get(c, False) else _OKABE_ITO[3] if sites[c]["iut_components"]["i_veto"] else "#999999" for c in cids]  # noqa: E501
     bars_c = ax3.bar(x, med_dp, color=c_bars, alpha=0.9)
+    ax3.axhline(0.0, color="#333333", lw=0.8)
     ax3.axvline(3.5, color="#555555", ls="--", lw=1.0)
     ax3.set_xticks(x, labels, fontsize=8)
-    ax3.set_ylim(0.0, max(med_dp) * 1.25)
+    ax3.set_ylim(min(-0.14, min(med_dp) * 1.45), max(med_dp) * 1.28)
     ax3.set_ylabel("Median Paired ΔP+_indep (Adaptive - Std)")
-    ax3.set_title("C. Weekly Adaptive Composite Index Gain", fontsize=10, fontweight="bold")
+    ax3.set_title("C. Weekly Adaptive Composite Score Gain", fontsize=10, fontweight="bold")
     for b, c, val in zip(bars_c, cids, med_dp, strict=True):
-        lbl = f"+{val:.3f}*" if eff.get(c, False) else ("Vetoed (>10%)" if sites[c]["iut_components"]["i_veto"] else "Safety-only")  # noqa: E501
-        ax3.text(b.get_x() + b.get_width() / 2.0, val + 0.005, lbl, ha="center", va="bottom", fontsize=7.2, fontweight="bold" if eff.get(c, False) else "normal")  # noqa: E501
+        if eff.get(c, False):
+            lbl = f"+{val:.3f}*"
+        elif sites[c]["iut_components"]["i_veto"]:
+            lbl = "Vetoed (>10%)"
+        elif c == "4_GBM":
+            lbl = "Safety-only"
+        elif c == "1B_HNSCC_Hybrid":
+            lbl = f"{val:+.3f} (Expl.)"
+        else:
+            lbl = "0.000 (NS)"
+        y_pos = val + 0.005 if val >= 0 else val - 0.006
+        va_pos = "bottom" if val >= 0 else "top"
+        ax3.text(b.get_x() + b.get_width() / 2.0, y_pos, lbl, ha="center", va=va_pos, fontsize=7.0, fontweight="bold" if eff.get(c, False) else "normal")  # noqa: E501
     ax3.grid(axis="y", alpha=0.25)
 
     # Panel D: Clinical Adaptation Actions Used (Stacked Horizontal)
@@ -116,10 +132,10 @@ def fig4_open_loop_vs_adaptive(
     return save_fn(fig, out_dir, "fig4_open_loop_vs_adaptive_clinical_outcomes")
 
 
-def fig5_7r_sensitivity_and_guardrails(
+def fig5_sensitivity_and_guardrails(
     out_dir: Path, save_fn: Callable[[Figure, Path, str], list[str]]
 ) -> list[str]:
-    """Render 2x2 7R sensitivity heatmap, LQL guardrail, N=167 geometry, and rho_event."""
+    """Render 2x2 sensitivity heatmap, LQL guardrail, N=167 contour sensitivity, and rho_event."""
     gs = json.loads((REPO_ROOT / "results" / "phase5" / "phase5_global_sensitivity.json").read_text(encoding="utf-8"))  # noqa: E501
     nl = json.loads((REPO_ROOT / "results" / "phase5" / "phase5_ntcp_lql_w95_5.json").read_text(encoding="utf-8"))  # noqa: E501
     geo = json.loads((REPO_ROOT / "results" / "phase5" / "phase5_geometry_sensitivity.json").read_text(encoding="utf-8"))  # noqa: E501
@@ -137,7 +153,7 @@ def fig5_7r_sensitivity_and_guardrails(
     im1 = ax1.imshow(s_mat, cmap="YlGnBu", aspect="auto", vmin=0.0, vmax=max(1.0, float(np.max(s_mat))))  # noqa: E501
     ax1.set_xticks(range(len(p_lbls)), p_lbls, rotation=28, ha="right", fontsize=7.5)
     ax1.set_yticks(range(len(gs_sites)), [_CLIN_SHORT[c].replace("\n", " ") for c in gs_sites], fontsize=8)  # noqa: E501
-    ax1.set_title("A. Joint 7-R Global Sensitivity (S_Ti)", fontsize=10, fontweight="bold")
+    ax1.set_title("A. 4-Site Global Sensitivity (8 Tumour + 2 Shared OAR Params; Approx. S_Ti)", fontsize=9.0, fontweight="bold")  # noqa: E501
     for i in range(s_mat.shape[0]):
         for j in range(s_mat.shape[1]):
             v = s_mat[i, j]
@@ -169,7 +185,7 @@ def fig5_7r_sensitivity_and_guardrails(
     ax3.set_xticks(xg, [lbl for lbl, _, _ in roles_g], fontsize=8.5)
     ax3.set_ylim(0.0, 100.0)
     ax3.set_ylabel("Percentage (%)")
-    ax3.set_title("C. External Validation on 167 Unseen HNSCC Plans", fontsize=10, fontweight="bold")  # noqa: E501
+    ax3.set_title("C. OpenKBP 3-OAR Contour-Availability Sensitivity (N=167; Overlapping N=78)", fontsize=8.8, fontweight="bold")  # noqa: E501
     ax3.legend(fontsize=8, loc="upper left")
     ax3.grid(axis="y", alpha=0.25)
 
@@ -188,8 +204,8 @@ def fig5_7r_sensitivity_and_guardrails(
     ax4.legend(fontsize=7.8, loc="upper right")
     ax4.grid(alpha=0.25)
 
-    fig.suptitle("Radiobiological Drivers, High-Dose Guardrails, & External Validation", fontsize=12, fontweight="bold")  # noqa: E501
-    return save_fn(fig, out_dir, "fig5_7r_sensitivity_and_guardrails")
+    fig.suptitle("Mechanistic Drivers, High-Dose Guardrails, & Contour-Availability Sensitivity", fontsize=12, fontweight="bold")  # noqa: E501
+    return save_fn(fig, out_dir, "fig5_sensitivity_and_guardrails")
 
 
 def copy_supplementary_figures(out_dir: Path) -> None:

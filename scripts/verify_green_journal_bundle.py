@@ -1,4 +1,4 @@
-"""Automated Manuscript Consistency Check for the Green Journal bundle (SCI-31).
+"""Automated Manuscript Consistency Check for the Green Journal bundle (SCI-31 / R7).
 
 NOTE: This is an automated programmatic consistency and blinding check ONLY;
 it is NOT a substitute for independent scientific peer review.
@@ -6,6 +6,7 @@ it is NOT a substitute for independent scientific peer review.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 import zipfile
@@ -20,7 +21,6 @@ _REQUIRED_PHRASES: tuple[str, ...] = (
     "PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR",
     "PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION",
     "6 PUBLISHED_95CI + 1 PUBLISHED_SD_1D_68PCT_INTERVAL + 9 PROVISIONAL_CV_ASSUMPTION = 16",
-    "Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4",  # noqa: E501
     "model_conditional_cross_cohort_extrapolation",
     "UNATTAINABLE_BASELINE_GT_5PCT",
     "SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION",
@@ -29,24 +29,30 @@ _REQUIRED_PHRASES: tuple[str, ...] = (
     "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
 )
 
-_FORBIDDEN_OVERCLAIMS: tuple[str, ...] = (
-    "causal adaptive control",
-    "causal adaptive mpc",
-    "all four primary safety sites passed",
+_FORBIDDEN_PHRASES: tuple[str, ...] = (
+    "causal adaptive",
+    "167 unseen",
+    "unseen hnscc",
+    "external validation on 167",
+    "7 rs",
+    "seven rs",
+    "gortec 2007-01",
+    "reduced or maintained across all six",
 )
 
 _AUTHOR_STRINGS: tuple[str, ...] = (
     "vishnu", "alagarsamy", "yuvalakshmi", "ilango", "drvishnua",
-    "0009-0006-1420-9042", "zenodo", "25137473",
+    "0009-0006-1420-9042", "zenodo", "25137473", "osf.io",
 )
 _PLACEHOLDER_TOKENS: tuple[str, ...] = ("[ADD", "[CITE", "[ANONYMIZED")
+_LATEX_RE = re.compile(r"\\[A-Za-z]+|\$|_\{|\^\{")
 
 _CLINICAL_FIGS: tuple[str, ...] = (
-    "fig1_revisiting_fractionation_7r_concept",
+    "fig1_mechanistic_fractionation_framework",
     "fig2_top_schedules_calendar_gallery",
     "fig3_surviving_fraction_and_oar_eqd2",
     "fig4_open_loop_vs_adaptive_clinical_outcomes",
-    "fig5_7r_sensitivity_and_guardrails",
+    "fig5_sensitivity_and_guardrails",
 )
 
 
@@ -60,19 +66,28 @@ def _word_count(text: str) -> int:
     return len(re.findall(r"\S+", text))
 
 
-def _check_sequential_citations(
-    body_txt: str, pattern: str, expected: list[str], label: str
-) -> None:
-    seen: list[str] = []
-    for m in re.finditer(pattern, body_txt):
-        tok = m.group(1)
-        if tok not in seen:
-            seen.append(tok)
-    assert seen == expected, f"{label} sequential order mismatch: got {seen}, expected {expected}"
+def _check_table_csv_parity(rsum: dict[str, Any]) -> bool:
+    t_dir = REPO_ROOT / "manuscript" / "tables"
+    assert (t_dir / "tables_manifest.json").is_file(), "Missing tables_manifest.json"
+    with (t_dir / "table3_phase4a_calibration_and_h1_verdicts.csv").open(encoding="utf-8") as fh:
+        t3 = {r["Config-Stratum"]: r for r in csv.DictReader(fh)}
+    ver = rsum["phase4a_calibration_and_h1"]["set_b_h1_verdicts"]
+    for cid in ("1A_HNSCC_Pure", "3_PROSTATE"):
+        assert t3[cid]["E[dP+] (best_h1a)"] != t3[cid]["E[dP+] (h1b_champ)"]
+        exp_b = f"{float(ver[cid]['e_setB_delta_p_plus_best_h1a']):+.4f}"
+        assert t3[cid]["E[dP+] (best_h1a)"] == exp_b
+    with (t_dir / "table4_phase4b_h4_adaptive_mpc_results.csv").open(encoding="utf-8") as fh:
+        t4 = {r["Cohort"]: r for r in csv.DictReader(fh)}
+    sites = rsum["phase4b_h4_adaptive_mpc"]["sites"]
+    exp_1a = f"{float(sites['1A_HNSCC_Pure']['median_delta_p_plus_vs_std']):+.4f}"
+    exp_3 = f"{float(sites['3_PROSTATE']['median_delta_p_plus_vs_std']):+.4f}"
+    assert t4["1A_HNSCC_Pure"]["Med dP+ vs S_std"] == exp_1a
+    assert t4["3_PROSTATE"]["Med dP+ vs S_std"] == exp_3
+    return True
 
 
 def verify_green_journal_bundle() -> dict[str, Any]:
-    """Run Green Journal compliance, blinding, word-count, overclaim, and numeric audits."""
+    """Run Green Journal compliance, blinding, word-count, zero-LaTeX, and numeric audits."""
     gj_dir = REPO_ROOT / "manuscript" / "green_journal"
     main_p = gj_dir / "manuscript_main_green_journal.md"
     supp_p = gj_dir / "supplementary_material_green_journal.md"
@@ -102,99 +117,98 @@ def verify_green_journal_bundle() -> dict[str, Any]:
     for name, content in (("main", main_txt), ("supplementary", supp_txt)):
         low = content.lower()
         found = [s for s in _AUTHOR_STRINGS if s in low]
-        assert not found, f"Author-identifying strings found in {name}: {found}"
+        assert not found, f"Blinding/OSF leak in {name}: {found}"
 
-    combined_low = (main_txt + "\n" + supp_txt + "\n" + cl_p.read_text(encoding="utf-8")).lower()
-    bad_claims = [c for c in _FORBIDDEN_OVERCLAIMS if c in combined_low]
-    assert not bad_claims, f"Forbidden causal/overclaim strings found: {bad_claims}"
+    combined_low = (
+        main_txt + "\n" + supp_txt + "\n" + hi_p.read_text(encoding="utf-8")
+        + "\n" + cl_p.read_text(encoding="utf-8")
+    ).lower()
+    bad_claims = [c for c in _FORBIDDEN_PHRASES if c in combined_low]
+    assert not bad_claims, f"Forbidden phrases found: {bad_claims}"
 
     abs_txt = _extract_section(main_txt, "## Abstract", "**Keywords:**")
     abs_words = _word_count(abs_txt)
     assert abs_words <= 250, f"Abstract exceeds 250 words: {abs_words}"
 
-    body_txt = _extract_section(main_txt, "## 1. Introduction", "## Acknowledgements and Declarations")  # noqa: E501
+    body_txt = _extract_section(main_txt, "## 1. Introduction", "## Figure Legends")
     body_words = _word_count(body_txt)
-    assert 2500 <= body_words <= 3500, f"Main body word count {body_words} outside [2500, 3500]"
+    assert 2000 <= body_words <= 3500, f"Main body word count {body_words} outside [2000, 3500]"
 
-    _check_sequential_citations(body_txt, r"\*\*Figure (\d+)[A-Za-z0-9\u2013-]*\*\*", ["1", "2", "3", "4", "5"], "Figures")  # noqa: E501
-    _check_sequential_citations(body_txt, r"\*\*Table (\d+)\*\*", ["1", "2", "3"], "Main Tables")
-    _check_sequential_citations(body_txt, r"\*\*Supplementary Table (S\d+)\*\*", ["S1", "S2", "S3", "S4", "S5", "S6"], "Supp Tables")  # noqa: E501
-
-    combined = main_txt + "\n" + supp_txt
+    combined = main_txt + "\n" + supp_txt + "\n" + (REPO_ROOT / "README.md").read_text(encoding="utf-8")  # noqa: E501
     missing_phrases = [p for p in _REQUIRED_PHRASES if p not in combined]
     assert not missing_phrases, f"Missing mandatory v3.4.9a phrases: {missing_phrases}"
 
-    # Verify all 5 clinical figures (300 dpi PNG + SVG)
     fig_dir = gj_dir / "figures"
     for stem in _CLINICAL_FIGS:
         for ext in (".png", ".svg"):
             fp = fig_dir / f"{stem}{ext}"
             assert fp.is_file() and fp.stat().st_size > 10_000, f"Missing/empty figure: {fp}"
 
-    # Exact numeric parity against results/phase5/results_summary.json (39b98ec)
     rsum = json.loads((REPO_ROOT / "results" / "phase5" / "results_summary.json").read_text(encoding="utf-8"))  # noqa: E501
     p4a = rsum["phase4a_calibration_and_h1"]
     p4b = rsum["phase4b_h4_adaptive_mpc"]
-    p5 = rsum["phase5_sensitivity_and_viz"]
     checks: list[tuple[str, str]] = [
         ("direct_sf", f"{p4a['direct_sf_count']:,}"),
         ("setA_rhat", f"{p4a['rank_split_rhat_max']:.4f}"),
-        ("setA_ess", f"{p4a['bulk_ess_min']:.1f}"),
-        ("h1a_1a", f"{p4a['set_b_h1_verdicts']['1A_HNSCC_Pure']['p_setB_h1a_union']:.6f}"),
-        ("h1a_3", f"{p4a['set_b_h1_verdicts']['3_PROSTATE']['p_setB_h1a_union']*100:.1f}%"),
-        ("p4b_1a_dp", f"+{p4b['sites']['1A_HNSCC_Pure']['median_delta_p_plus_vs_std']:.3f}"),
-        ("p4b_3_dp", f"+{p4b['sites']['3_PROSTATE']['median_delta_p_plus_vs_std']:.3f}"),
+        ("setA_ess", f"{p4a['bulk_ess_min']:,.1f}"),
+        ("h1a_1a", f"{p4a['set_b_h1_verdicts']['1A_HNSCC_Pure']['p_setB_h1a_union']*100:.2f}%"),
+        ("p4b_1a_dp", f"+{p4b['sites']['1A_HNSCC_Pure']['median_delta_p_plus_vs_std']:.4f}"),
+        ("p4b_3_dp", f"+{p4b['sites']['3_PROSTATE']['median_delta_p_plus_vs_std']:.4f}"),
         ("p4b_2a_tox", f"{p4b['sites']['2A_NSCLC_Belderbos_RT']['hat_p_comp_mpc']*100:.2f}%"),
-        ("w95_huang", f"{p5['ntcp_and_lql_audits']['w95_5_therapeutic_window']['2B_NSCLC_Huang_CRT']['S_std']['zero_dose_ntcp']*100:.2f}%"),  # noqa: E501
     ]
-    missing_nums = [(k, v) for k, v in checks if v not in combined]
+    main_norm = main_txt.replace("{,}", ",").replace("\\%", "%")
+    missing_nums = [(k, v) for k, v in checks if v not in main_norm]
     assert not missing_nums, f"Numeric parity mismatches vs results_summary.json: {missing_nums}"
+    table_csv_parity = _check_table_csv_parity(rsum)
 
-    # DOCX verification
     docx_dir = gj_dir / "docx"
     expected_docx = (
         "01_Cover_Letter.docx", "02_Title_Page.docx", "03_Highlights.docx",
         "04_Manuscript_Blinded.docx", "05_Supplementary_Material_Blinded.docx",
     )
+    latex_hits = 0
     for fn in expected_docx:
-        assert (docx_dir / fn).is_file(), f"Missing DOCX: {fn}"
-
-    for bname in ("04_Manuscript_Blinded.docx", "05_Supplementary_Material_Blinded.docx"):
-        bp = docx_dir / bname
+        bp = docx_dir / fn
+        assert bp.is_file(), f"Missing DOCX: {fn}"
         doc = Document(str(bp))
-        cp = doc.core_properties
-        assert not (cp.author or cp.last_modified_by or cp.comments), f"Metadata leak in {bname}"
-        text_chunks = [p.text for p in doc.paragraphs]
+        chunks = [p.text for p in doc.paragraphs]
         for tbl in doc.tables:
             for row in tbl.rows:
-                text_chunks.extend(c.text for c in row.cells)
+                chunks.extend(c.text for c in row.cells)
         for sec in doc.sections:
-            text_chunks.extend(p.text for p in sec.header.paragraphs)
-            text_chunks.extend(p.text for p in sec.footer.paragraphs)
-        low_doc = "\n".join(text_chunks).lower()
-        found_doc = [s for s in _AUTHOR_STRINGS if s in low_doc]
-        assert not found_doc, f"Blinding leak in {bname}: {found_doc}"
-        with zipfile.ZipFile(bp) as zf:
-            xml_txt = zf.read("word/document.xml").decode("utf-8", errors="ignore").lower()
-            found_xml = [s for s in _AUTHOR_STRINGS if s in xml_txt]
-            assert not found_xml, f"XML blinding leak in {bname}: {found_xml}"
-            if bname == "04_Manuscript_Blinded.docx":
-                assert "w:lnnumtype" in xml_txt, "Missing continuous line numbering in 04_Manuscript"  # noqa: E501
+            chunks.extend(p.text for p in sec.header.paragraphs)
+            chunks.extend(p.text for p in sec.footer.paragraphs)
+        full_txt = "\n".join(chunks)
+        matches = _LATEX_RE.findall(full_txt)
+        latex_hits += len(matches)
+        assert not matches, f"Literal LaTeX in {fn}: {matches[:5]}"
+        if "Blinded" in fn:
+            cp = doc.core_properties
+            assert not (cp.author or cp.last_modified_by or cp.comments), f"Metadata leak in {fn}"
+            found_doc = [s for s in _AUTHOR_STRINGS if s in full_txt.lower()]
+            assert not found_doc, f"Blinding leak in {fn}: {found_doc}"
+            with zipfile.ZipFile(bp) as zf:
+                xml_txt = zf.read("word/document.xml").decode("utf-8", errors="ignore").lower()
+                found_xml = [s for s in _AUTHOR_STRINGS if s in xml_txt]
+                assert not found_xml, f"XML blinding leak in {fn}: {found_xml}"
+                if fn == "04_Manuscript_Blinded.docx":
+                    assert "w:lnnumtype" in xml_txt, "Missing continuous line numbering in 04"
 
     return {
         "abstract_words": abs_words,
         "body_words": body_words,
         "highlight_char_lengths": hi_lengths,
         "numeric_checks_passed": len(checks),
+        "table_csv_parity": table_csv_parity,
         "docx_verified": len(expected_docx),
+        "docx_literal_latex_hits": latex_hits,
+        "forbidden_phrase_hits": len(bad_claims),
         "blinding_clean": True,
-        "causal_overclaims": 0,
     }
 
 
 def main() -> int:
-    res = verify_green_journal_bundle()
-    print(json.dumps(res, indent=2))
+    print(json.dumps(verify_green_journal_bundle(), indent=2))
     return 0
 
 

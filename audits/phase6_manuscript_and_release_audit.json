@@ -13,34 +13,34 @@
       "fig1_pareto_frontiers.png": {
         "width": 3899,
         "height": 2581,
-        "sha256": "674eccd01eb057fbed447d194b09a11e348a65b11587281405c3009ea7f2feb3"
+        "sha256": "0e21f3a42e098d8c224a61db749ea6b0536e5081c395b9aa976a67f46f59337b"
       },
       "fig2_lens2_lens3_mechanistic.png": {
         "width": 3784,
         "height": 1504,
-        "sha256": "dd70af0cab3f0c35dace73a7174db73873763f19f757e110776767e514a54e92"
+        "sha256": "8dd435bae7879ac143c73e49e536db0996753028bc3be7363b6949f64259435e"
       },
       "fig3_phase4a_calibration_h1.png": {
         "width": 4384,
         "height": 1506,
-        "sha256": "be0b13e4250e8cc7aa8fd83e5825b77c27201a16c71107c5c25b2e7fd37903f5"
+        "sha256": "a96b7aab72fdb8b6c38e5140a25f181b4e6dbcae776e7c4e02325985554c487d"
       },
       "fig4_phase4b_h4_adaptive_mpc.png": {
         "width": 4084,
         "height": 2674,
-        "sha256": "fcade99f6b4d6bba7014b0caf2bdf1bf2b270be2909fc284d68f12595843eff5"
+        "sha256": "f7f38c2056737cb945e81c660649c5fded5b12e56c0471242e697bed9e09ef77"
       },
       "fig5_phase5_sensitivity_suite.png": {
         "width": 4080,
         "height": 2734,
-        "sha256": "294b257b1df7c084046f9deb43269514dc8bba975d1a4778c4723e4eff035b1b"
+        "sha256": "74edfa0c9388603dfacd607befae038df24ab8ad06e27d9b563776a807736b70"
       }
     },
     "clean_git_archive_import_ok": true
   },
   "manuscript_audit": {
-    "generated_utc": "2026-12-12T21:59:30.692688+00:00",
-    "manuscript_checked": "manuscript/RFIE_v349a_manuscript.md",
+    "generated_utc": "2026-12-13T18:46:15.876350+00:00",
+    "manuscript_checked": "manuscript/green_journal/manuscript_main_green_journal.md",
     "tables_verified": [
       "table1_six_configurations_and_ntcp_registry.md",
       "table2_phase3_lens1_lens2_lens3_summary.md",
@@ -48,9 +48,23 @@
       "table4_phase4b_h4_adaptive_mpc_results.md",
       "table5_phase5_sensitivity_audits.md"
     ],
-    "required_phrases_verified": 10,
-    "numeric_claims_verified": 16,
-    "mismatches": [],
+    "green_journal_bundle": {
+      "abstract_words": 245,
+      "body_words": 2577,
+      "highlight_char_lengths": [
+        79,
+        82,
+        81,
+        81,
+        78
+      ],
+      "numeric_checks_passed": 7,
+      "table_csv_parity": true,
+      "docx_verified": 5,
+      "docx_literal_latex_hits": 0,
+      "forbidden_phrase_hits": 0,
+      "blinding_clean": true
+    },
     "phase6_pass": true
   }
 }

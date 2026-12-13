@@ -15,6 +15,17 @@ from docx.shared import Inches, Pt
 from rfie.config import REPO_ROOT
 
 _INLINE_RE = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)")
+_MATH_RE = re.compile(
+    r"(\$\$[^$]+\$\$|\*\*\$[^$\n]+\$\*\*|\$[^$\n]+\$|\\\([^)]+\\\)|\\\[[^\]]+\\\])"
+)
+_LATEX_MAP: tuple[tuple[str, str], ...] = (
+    (r"\hat{R}", "R\u0302"), (r"\Delta", "\u0394"), (r"\alpha", "\u03b1"), (r"\beta", "\u03b2"),
+    (r"\tau", "\u03c4"), (r"\rho", "\u03c1"), (r"\mu", "\u03bc"), (r"\lambda", "\u03bb"), (r"\nu", "\u03bd"),  # noqa: E501
+    (r"\log", "log"), (r"\%", "%"), (r"{,}", ","),
+    (r"\le", "\u2264"), (r"\ge", "\u2265"), (r"\pm", "\u00b1"), (r"\times", "\u00d7"), (r"\to", "\u2192"),  # noqa: E501
+    (r"\prod", "\u220f"), (r"\sum", "\u2211"), (r"\in", "\u2208"), (r"\cdot", "\u00b7"),
+    (r"\{", "{"), (r"\}", "}"), (r"\,", " "), (r"\ ", " "),
+)
 
 
 def _strip_core_props(doc: Any) -> None:
@@ -49,32 +60,76 @@ def _add_page_number_footer(doc: Any) -> None:
         p._p.append(fld)
 
 
+def _emit_plain_run(
+    p: Any, txt: str, font_pt: float, *, bold: bool = False, italic: bool = False,
+    sub: bool = False, sup: bool = False,
+) -> None:
+    if not txt:
+        return
+    r = p.add_run(txt)
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(font_pt)
+    r.bold = bold
+    r.italic = italic
+    if sub:
+        r.font.subscript = True
+    if sup:
+        r.font.superscript = True
+
+
+def _render_math_runs(
+    p: Any, expr: str, font_pt: float, base_italic: bool, *, bold: bool = False
+) -> None:
+    s = re.sub(r"\\(?:mathrm|text)\{([^}]*)\}", r"\1", expr)
+    for k, v in _LATEX_MAP:
+        s = s.replace(k, v)
+    s = re.sub(r"\\[A-Za-z]+", "", re.sub(r"\\frac\{([^}]*)\}\{([^}]*)\}", r"(\1)/(\2)", s))
+    i = 0
+    while i < len(s):
+        if s[i] in ("_", "^") and i + 1 < len(s):
+            kind = s[i]
+            end = s.find("}", i + 2) if s[i + 1] == "{" else -1
+            inner, nxt = (s[i + 2 : end], end + 1) if end != -1 else (s[i + 1], i + 2)
+            _emit_plain_run(p, inner, font_pt, bold=bold, italic=base_italic, sub=(kind == "_"), sup=(kind == "^"))  # noqa: E501
+            i = nxt
+            continue
+        j = i
+        while j < len(s) and s[j] not in ("_", "^"):
+            j += 1
+        _emit_plain_run(p, s[i:j], font_pt, bold=bold, italic=base_italic)
+        i = j
+
+
 def _add_inline_runs(p: Any, text: str, font_pt: float, base_italic: bool = False) -> None:
-    clean = text.replace("\\(", "").replace("\\)", "")
+    pos = 0
+    for mm in _MATH_RE.finditer(text):
+        if mm.start() > pos:
+            _emit_text_only(p, text[pos : mm.start()], font_pt, base_italic)
+        tok = mm.group(0)
+        bold_m = tok.startswith("**$") and tok.endswith("$**")
+        inner = tok[3:-3] if bold_m else (tok[2:-2] if (tok.startswith("$$") or tok.startswith("\\")) else tok[1:-1])  # noqa: E501
+        _render_math_runs(p, inner.strip(), font_pt, base_italic, bold=bold_m)
+        pos = mm.end()
+    if pos < len(text):
+        _emit_text_only(p, text[pos:], font_pt, base_italic)
+
+
+def _emit_text_only(p: Any, clean: str, font_pt: float, base_italic: bool) -> None:
     pos = 0
     for m in _INLINE_RE.finditer(clean):
         if m.start() > pos:
-            r = p.add_run(clean[pos : m.start()])
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(font_pt)
-            r.italic = base_italic
+            _emit_plain_run(p, clean[pos : m.start()], font_pt, italic=base_italic)
         tok = m.group(0)
-        r = p.add_run(tok[2:-2] if tok.startswith("**") else tok[1:-1])
-        r.font.name = "Times New Roman"
-        r.font.size = Pt(font_pt)
+        inner = tok[2:-2] if tok.startswith("**") else tok[1:-1]
         if tok.startswith("**"):
-            r.bold = True
-            r.italic = base_italic
+            _emit_plain_run(p, inner, font_pt, bold=True, italic=base_italic)
         elif tok.startswith("*"):
-            r.italic = True
+            _emit_plain_run(p, inner, font_pt, italic=True)
         else:
-            r.italic = base_italic
+            _emit_plain_run(p, inner, font_pt, italic=base_italic)
         pos = m.end()
     if pos < len(clean):
-        r = p.add_run(clean[pos:])
-        r.font.name = "Times New Roman"
-        r.font.size = Pt(font_pt)
-        r.italic = base_italic
+        _emit_plain_run(p, clean[pos:], font_pt, italic=base_italic)
 
 
 def _style_booktabs_table(tbl: Any, ncols: int, width_in: float, cell_pt: float) -> None:
@@ -172,7 +227,7 @@ def _render_markdown_to_doc(
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.line_spacing = line_spacing
-            _add_inline_runs(p, s[2:-2].strip(), font_pt, base_italic=True)
+            _render_math_runs(p, s[2:-2].strip(), font_pt, base_italic=True)
             i += 1
             continue
         if s.startswith("|") and i + 1 < len(lines) and _is_table_sep(lines[i + 1]):
