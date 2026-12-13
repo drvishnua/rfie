@@ -1,115 +1,113 @@
-# Supplementary Material — Radiobiological Fractionation Intelligence Engine (RFIE v3.4.9a)
+# Supplementary Material (Blinded Technical & Audit Appendix)
 
-*(Anonymized Supplementary Appendix for* Radiotherapy and Oncology*)*
+**Title:** Revisiting a Century of Uniform Daily Fractionation: Temporally Modulated and Biologically Adaptive Radiotherapy Schedules Across Four Solid Tumours
 
----
-
-## Section S1. Single-Owner Radiobiology Physics Equations
-
-### S1.1 Exact $O(n)$ Markovian Lea–Catcheside Repair Kernel
-For a schedule with fraction doses $d_i$ delivered at start times $t_i^{\text{start}}$ with constant dose rate $R_i > 0$ and beam-on duration $\tau_i = d_i / R_i$, the effective quadratic dose factor $G_{\text{eff}}$ is computed in $O(n)$ time via the Markovian repair state $M_i$ with repair rate $\mu = \ln(2) / T_{\text{half}}$. Within each fraction, intra-fraction repair uses the exact Lea–Catcheside factor:
-
-$$g(\tau_i) = \frac{2}{\mu \tau_i} \left[ 1 - \frac{1 - \exp(-\mu \tau_i)}{\mu \tau_i} \right]$$
-
-with a fourth-order Taylor expansion guard for $|\mu \tau_i| < 10^{-4}$ to preserve IEEE-754 `float64` precision. Between consecutive fractions $i-1$ and $i$ separated by inter-fraction gap $\Delta t_i = t_i^{\text{start}} - (t_{i-1}^{\text{start}} + \tau_{i-1}) \ge 0$, the carry-over repair state updates recursively without quadratic $O(n^2)$ summation.
-
-### S1.2 Four-Compartment Hybrid Impulse-ODE Tumour Model
-Tumour clonogenic dynamics evolve across normoxic radiosensitive ($N_S$), normoxic radioresistant ($N_R$), hypoxic ($N_H$), and sterilized doomed ($N_D$) compartments under carrying capacity $K_{\text{cap}} = 10 N_0$, event-split at repopulation kick-off time $T_k$, and integrated via fourth-order Runge–Kutta (`dt_sub <= 0.25 h`) in a fused NVRTC FP64 CUDA kernel. Radiation cell kill is applied impulsively at beam-off $t_i^{\text{end}}$, transferring sterilized clonogens into $N_D$, which clears exponentially to drive the synthetic volume observation channel $V_{\text{true}}(t)$.
-
-### S1.3 Non-LQ Survival Kernels (`G_eff` Provenance Flag)
-Linear-quadratic (`LQ`), linear-quadratic-linear (`LQL`), universal survival curve (`USC`), and induced repair (`IndRep`) kernels incorporate incomplete repair through the effective quadratic dose $q_{\text{eff}}$ (`uses_geff_approximation = True` for `LQL`, `USC`, and `IndRep`).
+**Non-Clinical Research Disclaimer:** Hypothesis-generating computational modelling study only; not a medical device and not validated for clinical treatment planning or delivery.
 
 ---
 
-## Section S2. Phase 3 Multi-Lens Optimization Details (Supplementary Table S2)
+## Section S1. Mechanistic 7-R Hybrid Impulse–ODE & OAR NTCP Equations
 
-Tier 1 template enumeration (`282,320` schedules) seeded Tier 2 NSGA-III (`P = 512`, `5` seeds, `100–400` generations) and MAP-Elites (`800` cells) across both `primary_le_8Gy` and `exploratory_gt_8Gy` domains.
+Tumour clonogen kinetics track four compartments—sensitive ($N_s$), resistant ($N_r$), hypoxic ($N_h$), and doomed ($N_d$)—with continuous sublethal damage repair ($T_{1/2,T} = 1.0$ h), oxygen enhancement ratio (OER), reoxygenation, and logistic accelerated repopulation initiating at $T_k$ (`672 h` HNSCC, `504 h` NSCLC, `1008 h` prostate, `336 h` GBM). At each fraction beam-off impulse, viable-to-doomed transfer conserves total cell number (`max_impulse_transfer_err <= 2.2e-16` in `float64`). Normal-tissue models use continuous-time Markov Lea–Catcheside repair ($G_{\text{eff}}$) mapped into EQD2 and Lyman–Kutcher–Burman (LKB) NTCP across 14 LKB endpoints, plus physical/raw-dose logistic models for swallowing dysfunction (`swallowing_spcm_sgl`) and concurrent-CRT acute esophagitis (`esophagus_acute_crt_huang2012`).
 
-### Supplementary Table S1. Complete 16-Row Clinical NTCP Registry (`6 + 1 + 9 = 16`)
-
-| Site | Mode Scope | OAR | Model | `tau_O` | Outer Source (`6+1+9`) | Source DOI |
-| --- | --- | --- | --- | ---: | --- | --- |
-| HNSCC | `Pure_OpenKBP_AND_Hybrid` | `spinal_cord` | LKB | 0.01 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/0360-3016(91)90172-Z` |
-| HNSCC | `Pure_OpenKBP_AND_Hybrid` | `brainstem` | LKB | 0.01 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/0360-3016(91)90172-Z` |
-| HNSCC | `Pure_OpenKBP_AND_Hybrid` | `parotid_contralateral` | LKB | 0.25 | `PUBLISHED_95CI` | `10.1016/j.ijrobp.2009.07.1708` |
-| HNSCC | `Pure_OpenKBP_AND_Hybrid` | `larynx` | LKB | 0.25 | `PUBLISHED_SD_1D_68PCT_INTERVAL` | `10.1016/j.ijrobp.2009.03.079` |
-| HNSCC | `Hybrid_Dysphagia_Mode_ONLY` | `swallowing_spcm_sgl` | Logistic | 0.35 | `PUBLISHED_95CI` | `10.1016/j.radonc.2011.08.009` |
-| NSCLC | `Primary` | `normal_lungs` | LKB | 0.20 | `PUBLISHED_95CI` | `10.1016/S0360-3016(02)03986-X` |
-| NSCLC | `Branch_2A_Belderbos_RT` | `esophagus_acute_rt_alone_belderbos2005` | LKB | 0.30 | `PUBLISHED_95CI` | `10.1016/j.radonc.2005.03.021` |
-| NSCLC | `Branch_2B_Huang2012_CRT` | `esophagus_acute_crt_huang2012` | Logistic | 0.55 | `PUBLISHED_95CI` | `10.1016/j.ijrobp.2011.02.052` |
-| NSCLC | `Primary` | `spinal_cord` | LKB | 0.01 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/0360-3016(91)90172-Z` |
-| NSCLC | `Primary` | `pericardium` | LKB | 0.05 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/S0360-3016(97)00584-1` |
-| PROSTATE | `Primary` | `rectum` | LKB | 0.15 | `PUBLISHED_95CI` | `10.1016/j.ijrobp.2009.03.078` |
-| PROSTATE | `Primary` | `urinary_bladder` | LKB | 0.15 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/0360-3016(91)90172-Z` |
-| PROSTATE | `Primary` | `femoral_head_worst` | LKB | 0.05 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/0360-3016(91)90172-Z` |
-| GBM | `Primary` | `brainstem` | LKB | 0.01 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/0360-3016(91)90172-Z` |
-| GBM | `Primary` | `optic_pathway` | LKB | 0.01 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/0360-3016(91)90172-Z` |
-| GBM | `Primary` | `normal_brain` | LKB | 0.05 | `PROVISIONAL_CV_ASSUMPTION` | `10.1016/0360-3016(91)90172-Z` |
-
-### Supplementary Table S2. Phase 3 Multi-Lens Optimization Summary (`primary_le_8Gy`)
-
-| Config | NSGA-III Stop Gen | Pareto Size | Champ `n_fx` | Champ `max_d` (Gy) | Champ `P+_indep` | Lens 3 min `lambda*` | Lens 2 H2b Shift Range |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `1A_HNSCC_Pure` | 400 | 2,557 | 30 | 3.25 | 0.825779 | 0.8726 | `[-197.97%, 114.10%]` |
-| `1B_HNSCC_Hybrid` | 286 | 2,556 | 40 | 3.00 | 0.753828 | 0.8485 | `[-197.97%, 114.10%]` |
-| `2A_NSCLC_Belderbos_RT` | 400 | 2,555 | 24 | 4.00 | 0.262771 | 0.7607 | `[-197.97%, 114.10%]` |
-| `2B_NSCLC_Huang_CRT` | 268 | 2,559 | 23 | 4.50 | 0.102620 | 0.7717 | `[-197.97%, 114.10%]` |
-| `3_PROSTATE` | 400 | 2,559 | 9 | 8.00 | 0.716355 | 0.8625 | `[-197.97%, 114.10%]` |
-| `4_GBM` | 242 | 2,558 | 30 | 3.25 | 0.004539 | 0.7204 | `[-197.97%, 114.10%]` |
+All 16 outer NTCP uncertainty specifications (`6 PUBLISHED_95CI + 1 PUBLISHED_SD_1D_68PCT_INTERVAL + 9 PROVISIONAL_CV_ASSUMPTION = 16`) carry explicit `PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR` and `PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION` classifications (**Supplementary Table S2**).
 
 ---
 
-## Section S3. Phase 4A Bayesian Calibration & Stacking Diagnostics
+## Section S2. Experiment-Clustered Bayesian Calibration & Stacking (R2)
 
-- **Evidence-Domain Separation:** Strictly `3,133` photon-confirmed *in vitro* records (`16` unresolved photon-reference rows excluded). Protocol A used `643` dated records (`1972–2022`; `2,490` undated excluded); Protocol C used `5`-fold grouped CV (`C1_C2_EXPERIMENT_AND_DOI_ONLY`, `638` components).
-- **Two-Level NTCP Governance:** Outer sensitivity (`PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR`) and inner heterogeneity (`PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION`) remain strictly decoupled.
+To avoid pseudo-replication and derived-parameter circularity, survival calibration used strictly `2,853` direct-SF *in vitro* records (`0` derived $\alpha/\beta$ records pooled; `280` derived records excluded) across `341` cell-line groups (`16` unresolved photon records excluded). A Sherman–Morrison experiment-clustered hierarchical likelihood was sampled via 4-chain dense-Laplace-preconditioned HMC with Vehtari (2021) rank-normalized diagnostics:
+- **Set A (`N_A = 2,400` draws):** `rank_split_rhat_max = 1.0008`, `bulk_ess_min = 2400.0`, `tail_ess_min = 1618.8`, `n_divergences = 0`, `e_bfmi_min = 1.496`.
+- **Set B (`N_B = 3,000` draws):** `rank_split_rhat_max = 1.0030`, `bulk_ess_min = 3000.0`, `tail_ess_min = 2053.5`, `n_divergences = 0`, `e_bfmi_min = 1.4263`.
+- **Cluster-Grouped Yao Stacking (`elpd_proto_c_cluster`):** `USC = 0.796693` (`-2.2307`, 95% cluster-bootstrap CI `[0.0, 1.0]`), `LQ = 0.203307` (`-2.2402`, CI `[0.0, 0.438681]`), `LQL = 0.0` (`-2.2295`), `IndRep = 0.0` (`-2.2411`). Cell-line holdout sensitivity (`341` groups, 5 folds) yielded `-2.3067` (LQ) to `-2.3137` (USC).
 
-### Supplementary Table S3. Phase 4A MCMC Convergence & Model Stacking Summary
+Set A and Set B represent independent MCMC draws from the same fitted posterior, not external clinical validation.
 
-| Model / Split | `split_rhat_max` | `ess_min` | Protocol C Mean ELPD | Yao Stacking Weight |
+---
+
+## Section S3. Multi-Objective Search, Convex OAR-BED QP, & Lens 3 (R1)
+
+Schedule optimization partitioned candidates strictly into primary (`<= 8.0 Gy/fx`) and exploratory (`> 8.0 Gy/fx`) domains, seeded from `57,855` Tier 1 Pareto schedules and archived in a `4,237,993`-row transactional `ScheduleVault` (`3,448,733` feasible, `789,260` rejected, `4,217,095` unique `schedule_id`s). NSGA-III hypervolume used `32,768`-point QMC Sobol estimation (`hv_se <= 0.000434`) and canonical SBX crossover; MAP-Elites rejected `0` infeasible seeds (`rejected_infeasible_seeds = 0`) across all 12 `(config, domain)` grids. A convex OAR-BED quadratic programming benchmark (`scipy.optimize.SLSQP`, fixed fraction count and total dose) achieved `VERIFIED_CONVEX_QP_FEASIBLE` (`kkt_residual = 0.0`, `hessian_min_eig >= 2.269`, `primal_violation <= 8e-10`) across all six configurations (**Supplementary Table S3**). Dynamic iso-effect comparisons (`60` rows) separated `ISO_TCP_EOT` from `ISO_SURVIVOR_BURDEN_LOG10_NSURV`.
+
+---
+
+## Section S4. Weekly Biologically Adaptive Simulation & Statistical Error Control (R3)
+
+Paired virtual cohorts (`V = 2,000–2,143`, sized from discarded `V = 300` serial-aware pilots) simulated weekly adaptation via a `2,000`-particle Liu–West filter (`shrinkage = 0.98`) assimilating noisy tumour volume ($\sigma_V = 0.12$) and hypoxia ($\sigma_H = 0.35$) observations with heavy-tailed Student-$t_4$ errors and `10%` missing completely at random (MCAR) masking. Twelve joint temporal-plus-dose actions (`STD_*`, `ACCEL_*`, `BREAK_*`, `HYPO_FEWER_FX`, `EARLY_STOP`) were evaluated across all `2,000` particles under hard per-OAR and composite safety guards. Multi-organ toxicity events used correlated Gaussian copula sampling (`rho_event = 0.25`, `SIMULATED_CLINICAL_TOXICITY_EVENT_CORRELATED_COPULA`) with sensitivity sweeps across `rho_event in {0.0, 0.25, 0.50}` and exact Fréchet bounds. Error control is qualified as: `Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4`. Outer parameter sensitivity (`R = 50`) carries `SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION`.
+
+---
+
+## Section S5. Global Sensitivity, LKB-Scoped LQL, & Geometry Validation (R4)
+
+Joint 10-parameter Sobol decomposition (`sobol_joint_tumour_plus_oar`) propagated 8 tumour kinetic parameters plus 2 normal-tissue sensitivity axes (`oar_td50_mult_z`, `oar_t_half_z`) alongside fixed-OAR conditional Sobol (`sobol_tumour_conditional_fixed_oar`, `TUMOUR_KINETIC_CONTRIBUTION_AT_FIXED_NOMINAL_OAR_SURVIVAL`) and randomized-direction Morris screening (`p = 6`, `delta = 0.6`, `pos_step_frac = 0.55625`). LQL high-dose auditing (`scope_qualification: LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL`) tagged LKB OARs as `APPLICABLE_LKB_EQD2` (`uses_geff_approximation = true`) and logistic endpoints as `NOT_APPLICABLE_PHYSICAL_MEAN_DOSE_LOGISTIC` (`ntcp_lql = null`, `delta_lql_minus_lq = null`). External geometry validation on `167` unseen 3-OAR OpenKBP plans carries `EXPLORATORY_3OAR_GEOMETRY_SENSITIVITY_NEVER_POOLED_WITH_N31_PRIMARY`.
+
+---
+
+## Section S6. Supplementary Tables S1–S6
+
+### Supplementary Table S1. Preregistration & Post-Registration Addenda Summary
+
+| Item | Identifier / Scope | Rationale & Governance Effect |
+| --- | --- | --- |
+| Preregistered Protocol | RFIE v3.4.9a (`https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42`) | Fixed 6 non-pooled configurations, 16 NTCP specs, H1/H4 gates |
+| `OSF_Deviation_001` | OpenKBP `N_min` (`100 -> 78` complete-contour cases) | Preserved 6-objective complete-contour parity; zero imputation; `N=167` 3-OAR isolated |
+| `OSF_Deviation_002` | Matched `N = 31` HNSCC baseline-feasible cohort rule | Evaluated H1/H4 on `31` `S_std`-feasible OpenKBP plans; `N=47` reported separately |
+
+### Supplementary Table S2. Two-Level NTCP Uncertainty Specification Classification
+
+| Classification Tag | Count | Meaning & Scope |
+| --- | ---: | --- |
+| `PUBLISHED_95CI` | 6 | Literature 95% CIs (`TD50`, `m`, `n`) mapped to outer sensitivity |
+| `PUBLISHED_SD_1D_68PCT_INTERVAL` | 1 | Literature 1-SD interval mapped to outer sensitivity |
+| `PROVISIONAL_CV_ASSUMPTION` | 9 | Prespecified provisional CV assumptions (`PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR`) |
+| Total Registry Specs | 16 | `6 PUBLISHED_95CI + 1 PUBLISHED_SD_1D_68PCT_INTERVAL + 9 PROVISIONAL_CV_ASSUMPTION = 16` |
+
+### Supplementary Table S3. Verified Convex OAR-BED Quadratic Programming Benchmark
+
+| Clinical Scenario | Fixed $N_{\text{fx}}$ | Total Dose (Gy) | Convex LQ BED (Gy) | Min Hessian Eig | KKT Residual | Status |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| HNSCC (Std OARs) | 35 | 70.0 | 84.00 | 5.873 | 0.0 | `VERIFIED_CONVEX_QP_FEASIBLE` |
+| HNSCC (+Dysphagia) | 35 | 70.0 | 84.00 | 5.873 | 0.0 | `VERIFIED_CONVEX_QP_FEASIBLE` |
+| NSCLC (RT-Alone) | 30 | 60.0 | 72.00 | 6.752 | 0.0 | `VERIFIED_CONVEX_QP_FEASIBLE` |
+| NSCLC (Conc. CRT) | 30 | 60.0 | 72.00 | 6.703 | 0.0 | `VERIFIED_CONVEX_QP_FEASIBLE` |
+| Localized Prostate | 39 | 78.0 | 164.67 | 2.269 | 0.0 | `VERIFIED_CONVEX_QP_FEASIBLE` |
+| Glioblastoma | 30 | 60.0 | 75.00 | 17.750 | 0.0 | `VERIFIED_CONVEX_QP_FEASIBLE` |
+
+### Supplementary Table S4. Joint 10-Parameter Sobol Total-Order ($S_{Ti}$) Top Drivers vs. Conditional 8-Parameter Fixed-OAR
+
+| Site | Joint 10-Param Top 3 ($S_{Ti}$) | Conditional 8-Param Top 3 ($S_{Ti}$) | Morris `pos_step_frac` |
+| --- | --- | --- | ---: |
+| HNSCC (Std OARs) | $\alpha_s$ (`0.964`), $\rho_{\text{clon}}$ (`0.587`), $T_k$ (`0.279`) | $\alpha_s$ (`0.935`), $\rho_{\text{clon}}$ (`0.554`), $T_k$ (`0.262`) | 0.55625 |
+| NSCLC (RT-Alone) | $\alpha_s$ (`0.792`), $\rho_{\text{clon}}$ (`0.590`), $T_k$ (`0.111`) | $\alpha_s$ (`0.847`), $\rho_{\text{clon}}$ (`0.556`), $T_k$ (`0.107`) | 0.55625 |
+| Localized Prostate | $\beta_s$ (`0.790`), $\rho_{\text{clon}}$ (`0.377`), $\alpha_s$ (`0.349`) | $\beta_s$ (`0.797`), $\rho_{\text{clon}}$ (`0.394`), $\alpha_s$ (`0.333`) | 0.55625 |
+| Glioblastoma | $\alpha_s$ (`1.001`), $\rho_{\text{clon}}$ (`0.819`), $\beta_s$ (`0.323`) | $\rho_{\text{clon}}$ (`0.735`), $\alpha_s$ (`0.632`), $\beta_s$ (`0.195`) | 0.55625 |
+
+### Supplementary Table S5. Adaptive Composite Toxicity Sensitivity Across $\rho_{\text{event}}$ and Deterministic Threshold Breaches
+
+| Clinical Scenario | $\rho=0.00$ (Std / Adapt) | $\rho=0.25$ (Std / Adapt) | $\rho=0.50$ (Std / Adapt) | Deterministic $\tau_O$ Breach (Std / Adapt) |
 | --- | ---: | ---: | ---: | ---: |
-| `LQ` | <= 1.003 | >= 1,825.2 | -0.9005 | 0.00 |
-| `LQL` | <= 1.003 | >= 1,825.2 | -0.9019 | 0.00 |
-| `USC` | <= 1.003 | >= 1,825.2 | -0.9018 | 0.00 |
-| `IndRep` | <= 1.003 | >= 1,825.2 | -0.8976 | 1.00 |
+| HNSCC (Std OARs) | 14.72% / 9.29% | 14.03% / 9.73% | 13.14% / 9.24% | 7.11% / 1.24% |
+| NSCLC (RT-Alone) | 16.65% / 13.20% | 15.45% / 12.75% | 14.10% / 11.45% | 4.65% / 2.20% |
+| Localized Prostate | 3.80% / 3.80% | 3.80% / 3.80% | 3.80% / 3.80% | 4.65% / 4.35% |
+| Glioblastoma | 0.00% / 0.10% | 0.00% / 0.05% | 0.00% / 0.10% | 0.00% / 0.70% |
+
+### Supplementary Table S6. Evidence-Linked Claim-to-Artifact Provenance Ledger
+
+| Manuscript Claim | Authoritative Artifact | JSON / CSV Field Path |
+| --- | --- | --- |
+| `2,853` direct-SF records, `USC 79.7% / LQ 20.3%` | `results/phase4/phase4a_stacking_and_cv_summary.json` | `bayesian_models.n_calibration_points_direct_sf`, `models.*.stacking_weight` |
+| Set A/B `H1b = 0.0`, `H1a` `99.9%` (`1A`), `98.8%` (`1B`) | `results/phase4/phase4a_h1b_h1a_setB_results.json` | `*.p_setB_h1b`, `*.p_setB_h1a_union`, `*.e_setB_delta_p_plus` |
+| Matched-cohort BED, OAR EQD2/NTCP, daily SF | `manuscript/green_journal/clinical_schedule_metrics.json` | `configs.*.roles.*.{bed_time_adj_gy,max_oar_ntcp_pct,sf_trajectory}` |
+| Adaptive `1A` (`9.73%`, `+0.218`), `2A` veto (`12.75%`) | `results/phase4/phase4b_h4_primary_safety_efficacy.json` | `sites.*.{hat_p_comp_mpc,median_delta_p_plus_vs_std,iut.log10_p_iut}` |
+| Joint 10-param Sobol, Morris `0.55625` | `results/phase5/phase5_global_sensitivity.json` | `sites.*.sobol_joint_tumour_plus_oar`, `morris_delta_p_plus.pos_step_frac` |
+| LKB-only LQL (`11.8%`/`12.6%` Prostate), `W_95/5` | `results/phase5/phase5_ntcp_lql_w95_5.json` | `lql_high_dose_oar_audit`, `w95_5_therapeutic_window` |
+| External `N = 167` OpenKBP (`80.8%` vs `76.7%`) | `results/phase5/phase5_geometry_sensitivity.json` | `openkbp_n167_3oar.roles.*.{feasible_frac,mean_p_plus_indep}` |
 
 ---
 
-## Section S4. Phase 4B Adaptive MPC Statistical Architecture & Pilot Sizing
+## Section S7. Supplementary Figures S1–S4 Legends
 
-Blinded pilot runs (`V_pilot = 300` per site, discarded prior to confirmatory execution) sized `V_site` (`2,000–5,000`). Primary H4 error control is `"Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4"`. Secondary `R = 50` replicates carry `SECONDARY_SENSITIVITY_CANNOT_ALTER_PRIMARY_DECISION`.
-
-### Supplementary Table S4. Phase 4B Blinded Pilot Sizing, IUT Components, and `R = 50` Audit
-
-| Cohort | `V_pilot` | `V_site` | `p_comp (S_std)` | `p_comp (MPC)` | `I_veto` | `log10(p_IUT)` | `R = 50` Pass |
-| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| `1A_HNSCC_Pure` | 300 | 2,738 | 0.145362 | 0.067933 | False | -7.1400 | 0.78 |
-| `2A_NSCLC_Belderbos_RT` | 300 | 3,809 | 0.158834 | 0.071410 | False | -10.6793 | 0.68 |
-| `3_PROSTATE` | 300 | 2,000 | 0.037000 | 0.037500 | False | -9.4137 | 0.94 |
-| `4_GBM` | 300 | 2,000 | 0.000000 | 0.000500 | False | -5.4579 | 0.68 |
-| `1B_HNSCC_Hybrid` | 300 | 4,404 | 0.224342 | 0.075159 | False | -10.8922 | 0.86 |
-| `2B_NSCLC_Huang_CRT` | 300 | 5,000 | 0.528600 | 0.387000 | True | 0.0000 | 0.00 |
-
----
-
-## Section S5. Phase 5 Sensitivity, Level 1 OpenKBP Disclosure, and Geometry Audits
-
-Level 1 `4K x 4K` copula sweeps in `1A_HNSCC_Pure` and `1B_HNSCC_Hybrid` evaluated locked `best_h1a` across all `N = 78` OpenKBP cases (`mean_comp_ntcp = 0.488995` in `1A`, `0.515638` in `1B` at baseline). The `N = 167` three-OAR cohort (`132/167` feasible for `best_h1a` vs `128/167` for `S_std`) is tagged `EXPLORATORY_3OAR_GEOMETRY_SENSITIVITY_NEVER_POOLED_WITH_N31_PRIMARY`.
-
-### Supplementary Table S5. Phase 5 Global Sobol, LQL High-Dose OAR, `W_95/5`, and Geometry Summary
-
-| Config | Top Sobol `S_Ti` (`Delta P+`) | LQL `max|dNTCP|` `<= 8 Gy` | LQL `max|dNTCP|` `> 8 Gy` | `W_95/5` (`best_h1a`) | Indep Tier B `E[P+]` |
-| --- | --- | ---: | ---: | --- | ---: |
-| `1A_HNSCC_Pure` | `alpha_s` (0.880) | 0.030377 | 0.057254 | 0.64865 | OpenKBP |
-| `1B_HNSCC_Hybrid` | N/A | 0.024248 | 0.055821 | 0.622775 | OpenKBP |
-| `2A_NSCLC_Belderbos_RT` | `alpha_s` (0.869) | 0.005609 | 0.006313 | 0.632645 | 0.000000 |
-| `2B_NSCLC_Huang_CRT` | N/A | 0.006100 | 0.006521 | `UNATTAINABLE_BASELINE_GT_5PCT` (16.38% > 5%) | 0.000000 |
-| `3_PROSTATE` | `beta_s` (0.752) | 0.116523 | 0.117318 | 0.897338 | 0.039911 |
-| `4_GBM` | `rho_clon` (0.882) | 0.000500 | 0.000776 | 0.930260 | 0.000000 |
-
----
-
-## Section S6. Software & GPU Reproducibility Checklist
-
-- **Environment:** Python `3.14.3`, PyTorch CUDA (`NVIDIA GeForce RTX 4060 Laptop GPU`, peak VRAM `<= 1.20 GB`), MIT license, external GPL-3.0 `opt_frac` (`2798c60`) strictly isolated via subprocess JSON exchange.
-- **Verification Gates:** `scripts/verify_checkpoint_audit.py`, `scripts/verify_release_reproducibility.py`, `scripts/verify_manuscript_numbers.py`, and `scripts/verify_green_journal_bundle.py`.
+- **Supplementary Figure S1 (`supp_s1_pareto_frontiers`):** Primary (`<= 8.0 Gy/fx`) Tier 1 vs. Tier 2 NSGA-III Pareto frontiers across all six configurations (`OTT` color scale, `h1b_champion`, `best_h1a`).
+- **Supplementary Figure S2 (`supp_s2_lens2_lens3_mechanistic`):** Lens 2 `H2b` incomplete-repair crossover surface (`n = 108`) and Lens 3 dynamic iso-effect total-dose reductions.
+- **Supplementary Figure S3 (`supp_s3_phase4a_calibration_h1`):** Protocol C cluster-grouped $\Delta\text{ELPD}$, Set B posterior dominance bars, and operating-point sensitivity across baseline TCP.
+- **Supplementary Figure S4 (`supp_s4_phase5_sensitivity_suite`):** Phase 5 multi-panel technical audit (10-param Sobol, Level 2 prostate heterogeneity grid, LQL vs. LQ, and independent Tier B + `N = 167` geometry sensitivity).

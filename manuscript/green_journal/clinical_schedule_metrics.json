@@ -1,0 +1,4037 @@
+{
+  "configs": {
+    "1A_HNSCC_Pure": {
+      "site_id": "HNSCC",
+      "alpha_beta_tumor_gy": 10.0,
+      "t_k_days": 28.0,
+      "roles": {
+        "S_std": {
+          "n_fx": 35,
+          "total_dose_gy": 70.0,
+          "dose_min_gy": 2.0,
+          "dose_max_gy": 2.0,
+          "ott_days": 47.0,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 6,
+          "early_mean_gy": 2.0,
+          "late_mean_gy": 2.0,
+          "pattern_label": "Standard uniform weekday fractionation",
+          "bed_lq_gy": 84.0,
+          "bed_time_adj_gy": 72.12,
+          "tcp_eot": 0.5025,
+          "max_oar_ntcp_pct": 7.71,
+          "oars": {
+            "spinal_cord": {
+              "ntcp_pct": 0.01,
+              "eqd2_gy": 29.99,
+              "tau_pct": 1.0
+            },
+            "brainstem": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 27.85,
+              "tau_pct": 1.0
+            },
+            "parotid_contralateral": {
+              "ntcp_pct": 7.71,
+              "eqd2_gy": 19.04,
+              "tau_pct": 25.0
+            },
+            "larynx": {
+              "ntcp_pct": 5.43,
+              "eqd2_gy": 31.75,
+              "tau_pct": 25.0
+            }
+          },
+          "days": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            28.0,
+            29.0,
+            30.0,
+            31.0,
+            32.0,
+            35.0,
+            36.0,
+            37.0,
+            38.0,
+            39.0,
+            42.0,
+            43.0,
+            44.0,
+            45.0,
+            46.0
+          ],
+          "doses_gy": [
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.286928,
+              "hypoxic_frac": 0.287482
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.579958,
+              "hypoxic_frac": 0.230503
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.879713,
+              "hypoxic_frac": 0.164536
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -1.182763,
+              "hypoxic_frac": 0.110545
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.485265,
+              "hypoxic_frac": 0.071665
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.485265,
+              "hypoxic_frac": 0.071665
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -1.485265,
+              "hypoxic_frac": 0.071665
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -1.790395,
+              "hypoxic_frac": 0.008404
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -2.086558,
+              "hypoxic_frac": 0.005233
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -2.373638,
+              "hypoxic_frac": 0.003178
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -2.651978,
+              "hypoxic_frac": 0.001887
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -2.922287,
+              "hypoxic_frac": 0.001099
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -2.922287,
+              "hypoxic_frac": 0.001099
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -2.922287,
+              "hypoxic_frac": 0.001099
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -3.185601,
+              "hypoxic_frac": 0.000111
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -3.44283,
+              "hypoxic_frac": 6.3e-05
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -3.695046,
+              "hypoxic_frac": 3.5e-05
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -3.943229,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -4.188226,
+              "hypoxic_frac": 1.1e-05
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -4.188226,
+              "hypoxic_frac": 1.1e-05
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -4.188226,
+              "hypoxic_frac": 1.1e-05
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -4.430747,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -4.671362,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -4.910525,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -5.148589,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -5.385826,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -5.385826,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -5.385826,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 28.0,
+              "log10_s_viable": -5.622442,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 29.0,
+              "log10_s_viable": -5.783124,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 30.0,
+              "log10_s_viable": -5.943567,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 31.0,
+              "log10_s_viable": -6.103823,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 32.0,
+              "log10_s_viable": -6.263931,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 33.0,
+              "log10_s_viable": -6.263931,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 34.0,
+              "log10_s_viable": -6.263931,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 35.0,
+              "log10_s_viable": -6.273215,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 36.0,
+              "log10_s_viable": -6.433156,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 37.0,
+              "log10_s_viable": -6.593016,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 38.0,
+              "log10_s_viable": -6.752813,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 39.0,
+              "log10_s_viable": -6.912559,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 40.0,
+              "log10_s_viable": -6.912559,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 41.0,
+              "log10_s_viable": -6.912559,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 42.0,
+              "log10_s_viable": -6.921686,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 43.0,
+              "log10_s_viable": -7.081376,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 44.0,
+              "log10_s_viable": -7.241038,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 45.0,
+              "log10_s_viable": -7.40068,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 46.0,
+              "log10_s_viable": -7.560304,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 47.0,
+              "log10_s_viable": -7.560304,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        },
+        "best_h1a": {
+          "n_fx": 38,
+          "total_dose_gy": 66.75,
+          "dose_min_gy": 0.5,
+          "dose_max_gy": 3.0,
+          "ott_days": 30.4,
+          "n_bid_pairs": 25,
+          "n_gaps_ge_48h": 0,
+          "early_mean_gy": 1.59,
+          "late_mean_gy": 1.92,
+          "pattern_label": "Accelerated gently escalating hyperfractionated BID",
+          "bed_lq_gy": 79.77,
+          "bed_time_adj_gy": 78.85,
+          "tcp_eot": 0.9073,
+          "max_oar_ntcp_pct": 6.96,
+          "oars": {
+            "spinal_cord": {
+              "ntcp_pct": 0.01,
+              "eqd2_gy": 29.14,
+              "tau_pct": 1.0
+            },
+            "brainstem": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 27.06,
+              "tau_pct": 1.0
+            },
+            "parotid_contralateral": {
+              "ntcp_pct": 6.96,
+              "eqd2_gy": 18.09,
+              "tau_pct": 25.0
+            },
+            "larynx": {
+              "ntcp_pct": 3.48,
+              "eqd2_gy": 30.17,
+              "tau_pct": 25.0
+            }
+          },
+          "days": [
+            0.0,
+            0.52,
+            1.45,
+            2.5,
+            3.3,
+            3.7,
+            4.51,
+            4.85,
+            5.31,
+            5.47,
+            6.38,
+            6.96,
+            8.03,
+            8.93,
+            9.38,
+            10.42,
+            11.63,
+            12.24,
+            13.15,
+            13.96,
+            14.55,
+            15.53,
+            16.1,
+            16.7,
+            17.72,
+            19.07,
+            19.89,
+            20.85,
+            21.44,
+            21.95,
+            22.98,
+            23.82,
+            24.38,
+            25.38,
+            26.38,
+            27.39,
+            28.39,
+            29.39
+          ],
+          "doses_gy": [
+            1.75,
+            1.25,
+            1.0,
+            1.5,
+            1.25,
+            1.25,
+            1.75,
+            2.25,
+            0.75,
+            2.5,
+            1.25,
+            2.5,
+            1.25,
+            1.5,
+            1.75,
+            1.25,
+            1.75,
+            1.75,
+            2.0,
+            0.5,
+            1.75,
+            2.0,
+            1.25,
+            1.75,
+            2.25,
+            1.75,
+            2.5,
+            2.5,
+            1.0,
+            2.75,
+            2.25,
+            1.5,
+            1.5,
+            2.0,
+            1.25,
+            2.75,
+            3.0,
+            2.25
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.247899,
+              "hypoxic_frac": 0.273272
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.41763,
+              "hypoxic_frac": 0.250728
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.557254,
+              "hypoxic_frac": 0.160836
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -0.781884,
+              "hypoxic_frac": 0.101252
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.148948,
+              "hypoxic_frac": 0.063356
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.755703,
+              "hypoxic_frac": 0.054105
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -2.22602,
+              "hypoxic_frac": 0.057579
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -2.746179,
+              "hypoxic_frac": 0.030326
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -2.746179,
+              "hypoxic_frac": 0.030326
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -3.09845,
+              "hypoxic_frac": 0.008299
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -3.323046,
+              "hypoxic_frac": 0.007245
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -3.47601,
+              "hypoxic_frac": 0.003503
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -3.694824,
+              "hypoxic_frac": 0.001568
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -3.910465,
+              "hypoxic_frac": 0.001175
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -4.213144,
+              "hypoxic_frac": 0.000366
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -4.423254,
+              "hypoxic_frac": 0.000275
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -4.664916,
+              "hypoxic_frac": 0.000152
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -5.014582,
+              "hypoxic_frac": 8e-05
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -5.286693,
+              "hypoxic_frac": 4.4e-05
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -5.286693,
+              "hypoxic_frac": 4.4e-05
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -5.796076,
+              "hypoxic_frac": 1.1e-05
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -6.099675,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -6.54891,
+              "hypoxic_frac": 4e-06
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -6.817578,
+              "hypoxic_frac": 2e-06
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -6.98869,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -7.159755,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -7.394613,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -7.534894,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 28.0,
+              "log10_s_viable": -7.872453,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 29.0,
+              "log10_s_viable": -8.216834,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 30.0,
+              "log10_s_viable": -8.409754,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 31.0,
+              "log10_s_viable": -8.409754,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        },
+        "h1b_champion": {
+          "n_fx": 45,
+          "total_dose_gy": 71.25,
+          "dose_min_gy": 0.5,
+          "dose_max_gy": 2.75,
+          "ott_days": 33.0,
+          "n_bid_pairs": 35,
+          "n_gaps_ge_48h": 0,
+          "early_mean_gy": 1.51,
+          "late_mean_gy": 1.65,
+          "pattern_label": "Accelerated gently escalating hyperfractionated BID",
+          "bed_lq_gy": 84.53,
+          "bed_time_adj_gy": 81.89,
+          "tcp_eot": 0.9501,
+          "max_oar_ntcp_pct": 7.78,
+          "oars": {
+            "spinal_cord": {
+              "ntcp_pct": 0.01,
+              "eqd2_gy": 30.66,
+              "tau_pct": 1.0
+            },
+            "brainstem": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 28.47,
+              "tau_pct": 1.0
+            },
+            "parotid_contralateral": {
+              "ntcp_pct": 7.78,
+              "eqd2_gy": 18.99,
+              "tau_pct": 25.0
+            },
+            "larynx": {
+              "ntcp_pct": 5.54,
+              "eqd2_gy": 31.67,
+              "tau_pct": 25.0
+            }
+          },
+          "days": [
+            0.0,
+            0.57,
+            1.13,
+            1.74,
+            1.97,
+            3.34,
+            4.11,
+            4.63,
+            4.8,
+            5.39,
+            6.21,
+            7.44,
+            8.2,
+            8.76,
+            9.53,
+            10.14,
+            11.35,
+            12.04,
+            13.18,
+            13.71,
+            14.44,
+            15.01,
+            15.49,
+            16.75,
+            17.5,
+            18.22,
+            18.75,
+            19.26,
+            19.74,
+            21.08,
+            21.89,
+            22.42,
+            22.92,
+            23.46,
+            23.89,
+            25.16,
+            26.1,
+            26.62,
+            27.93,
+            28.73,
+            29.03,
+            29.74,
+            30.47,
+            31.0,
+            32.01
+          ],
+          "doses_gy": [
+            1.5,
+            0.5,
+            1.75,
+            1.75,
+            1.0,
+            2.0,
+            2.75,
+            0.75,
+            1.5,
+            0.75,
+            1.0,
+            2.0,
+            1.0,
+            2.5,
+            2.25,
+            1.25,
+            1.5,
+            1.0,
+            2.5,
+            2.5,
+            0.75,
+            0.75,
+            2.25,
+            0.75,
+            2.75,
+            1.25,
+            1.0,
+            2.25,
+            1.0,
+            1.75,
+            2.5,
+            1.5,
+            1.75,
+            0.75,
+            0.5,
+            2.0,
+            1.0,
+            2.0,
+            2.25,
+            1.5,
+            1.75,
+            0.75,
+            2.25,
+            2.0,
+            2.5
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.209632,
+              "hypoxic_frac": 0.260076
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.27504,
+              "hypoxic_frac": 0.206844
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.920376,
+              "hypoxic_frac": 0.183437
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -0.920376,
+              "hypoxic_frac": 0.183437
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.226355,
+              "hypoxic_frac": 0.091627
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.96819,
+              "hypoxic_frac": 0.069969
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -2.066252,
+              "hypoxic_frac": 0.047327
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -2.200019,
+              "hypoxic_frac": 0.027479
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -2.484892,
+              "hypoxic_frac": 0.013588
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -2.966599,
+              "hypoxic_frac": 0.007826
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -3.268265,
+              "hypoxic_frac": 0.005757
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -3.421828,
+              "hypoxic_frac": 0.004029
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -3.607224,
+              "hypoxic_frac": 0.001736
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -3.72549,
+              "hypoxic_frac": 0.001082
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -4.362605,
+              "hypoxic_frac": 0.000519
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -4.446608,
+              "hypoxic_frac": 0.000301
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -4.80522,
+              "hypoxic_frac": 0.000177
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -4.888229,
+              "hypoxic_frac": 6.5e-05
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -5.231109,
+              "hypoxic_frac": 4.9e-05
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -5.48428,
+              "hypoxic_frac": 2.1e-05
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -5.865382,
+              "hypoxic_frac": 1.4e-05
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -5.865382,
+              "hypoxic_frac": 1.4e-05
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -6.372089,
+              "hypoxic_frac": 4e-06
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -6.74621,
+              "hypoxic_frac": 2e-06
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -6.881348,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -6.881348,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -7.116512,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -7.461993,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 28.0,
+              "log10_s_viable": -7.730226,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 29.0,
+              "log10_s_viable": -7.846158,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 30.0,
+              "log10_s_viable": -8.054538,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 31.0,
+              "log10_s_viable": -8.26789,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 32.0,
+              "log10_s_viable": -8.46221,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 33.0,
+              "log10_s_viable": -8.688913,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 34.0,
+              "log10_s_viable": -8.688913,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        }
+      }
+    },
+    "1B_HNSCC_Hybrid": {
+      "site_id": "HNSCC",
+      "alpha_beta_tumor_gy": 10.0,
+      "t_k_days": 28.0,
+      "roles": {
+        "S_std": {
+          "n_fx": 35,
+          "total_dose_gy": 70.0,
+          "dose_min_gy": 2.0,
+          "dose_max_gy": 2.0,
+          "ott_days": 47.0,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 6,
+          "early_mean_gy": 2.0,
+          "late_mean_gy": 2.0,
+          "pattern_label": "Standard uniform weekday fractionation",
+          "bed_lq_gy": 84.0,
+          "bed_time_adj_gy": 72.12,
+          "tcp_eot": 0.5025,
+          "max_oar_ntcp_pct": 10.08,
+          "oars": {
+            "spinal_cord": {
+              "ntcp_pct": 0.01,
+              "eqd2_gy": 29.99,
+              "tau_pct": 1.0
+            },
+            "brainstem": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 27.85,
+              "tau_pct": 1.0
+            },
+            "parotid_contralateral": {
+              "ntcp_pct": 7.71,
+              "eqd2_gy": 19.04,
+              "tau_pct": 25.0
+            },
+            "larynx": {
+              "ntcp_pct": 5.43,
+              "eqd2_gy": 31.75,
+              "tau_pct": 25.0
+            },
+            "swallowing_spcm_sgl": {
+              "ntcp_pct": 10.08,
+              "eqd2_gy": 38.5,
+              "tau_pct": 35.0
+            }
+          },
+          "days": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            28.0,
+            29.0,
+            30.0,
+            31.0,
+            32.0,
+            35.0,
+            36.0,
+            37.0,
+            38.0,
+            39.0,
+            42.0,
+            43.0,
+            44.0,
+            45.0,
+            46.0
+          ],
+          "doses_gy": [
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "sf_trajectory": []
+        },
+        "best_h1a": {
+          "n_fx": 25,
+          "total_dose_gy": 62.5,
+          "dose_min_gy": 1.5,
+          "dose_max_gy": 3.0,
+          "ott_days": 33.0,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 4,
+          "early_mean_gy": 2.38,
+          "late_mean_gy": 2.62,
+          "pattern_label": "Moderately hypofractionated weekday-only",
+          "bed_lq_gy": 79.13,
+          "bed_time_adj_gy": 76.48,
+          "tcp_eot": 0.7848,
+          "max_oar_ntcp_pct": 7.23,
+          "oars": {
+            "spinal_cord": {
+              "ntcp_pct": 0.01,
+              "eqd2_gy": 31.23,
+              "tau_pct": 1.0
+            },
+            "brainstem": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 29.0,
+              "tau_pct": 1.0
+            },
+            "parotid_contralateral": {
+              "ntcp_pct": 7.23,
+              "eqd2_gy": 19.24,
+              "tau_pct": 25.0
+            },
+            "larynx": {
+              "ntcp_pct": 4.63,
+              "eqd2_gy": 32.09,
+              "tau_pct": 25.0
+            },
+            "swallowing_spcm_sgl": {
+              "ntcp_pct": 6.88,
+              "eqd2_gy": 34.38,
+              "tau_pct": 35.0
+            }
+          },
+          "days": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            28.0,
+            29.0,
+            30.0,
+            31.0,
+            32.0
+          ],
+          "doses_gy": [
+            1.5,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            1.5,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            1.5,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            1.5,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            1.5,
+            2.0,
+            3.0,
+            3.0,
+            3.0
+          ],
+          "sf_trajectory": []
+        },
+        "h1b_champion": {
+          "n_fx": 20,
+          "total_dose_gy": 60.0,
+          "dose_min_gy": 2.0,
+          "dose_max_gy": 4.0,
+          "ott_days": 26.0,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 3,
+          "early_mean_gy": 3.0,
+          "late_mean_gy": 3.0,
+          "pattern_label": "Moderately hypofractionated weekday-only",
+          "bed_lq_gy": 78.8,
+          "bed_time_adj_gy": 78.8,
+          "tcp_eot": 0.8498,
+          "max_oar_ntcp_pct": 7.44,
+          "oars": {
+            "spinal_cord": {
+              "ntcp_pct": 0.01,
+              "eqd2_gy": 33.02,
+              "tau_pct": 1.0
+            },
+            "brainstem": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 30.67,
+              "tau_pct": 1.0
+            },
+            "parotid_contralateral": {
+              "ntcp_pct": 7.44,
+              "eqd2_gy": 20.02,
+              "tau_pct": 25.0
+            },
+            "larynx": {
+              "ntcp_pct": 5.61,
+              "eqd2_gy": 33.38,
+              "tau_pct": 25.0
+            },
+            "swallowing_spcm_sgl": {
+              "ntcp_pct": 6.04,
+              "eqd2_gy": 33.0,
+              "tau_pct": 35.0
+            }
+          },
+          "days": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0
+          ],
+          "doses_gy": [
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            4.0
+          ],
+          "sf_trajectory": []
+        }
+      }
+    },
+    "2A_NSCLC_Belderbos_RT": {
+      "site_id": "NSCLC",
+      "alpha_beta_tumor_gy": 10.0,
+      "t_k_days": 21.0,
+      "roles": {
+        "S_std": {
+          "n_fx": 30,
+          "total_dose_gy": 60.0,
+          "dose_min_gy": 2.0,
+          "dose_max_gy": 2.0,
+          "ott_days": 40.0,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 5,
+          "early_mean_gy": 2.0,
+          "late_mean_gy": 2.0,
+          "pattern_label": "Standard uniform weekday fractionation",
+          "bed_lq_gy": 72.0,
+          "bed_time_adj_gy": 61.6,
+          "tcp_eot": 0.0,
+          "max_oar_ntcp_pct": 8.18,
+          "oars": {
+            "normal_lungs": {
+              "ntcp_pct": 5.66,
+              "eqd2_gy": 16.76,
+              "tau_pct": 20.0
+            },
+            "esophagus_acute_rt_alone_belderbos2005": {
+              "ntcp_pct": 8.18,
+              "eqd2_gy": 23.98,
+              "tau_pct": 30.0
+            },
+            "spinal_cord": {
+              "ntcp_pct": 0.08,
+              "eqd2_gy": 41.08,
+              "tau_pct": 1.0
+            },
+            "pericardium": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 16.78,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            28.0,
+            29.0,
+            30.0,
+            31.0,
+            32.0,
+            35.0,
+            36.0,
+            37.0,
+            38.0,
+            39.0
+          ],
+          "doses_gy": [
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.247378,
+              "hypoxic_frac": 0.273866
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.501057,
+              "hypoxic_frac": 0.214708
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.761154,
+              "hypoxic_frac": 0.149996
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -1.024732,
+              "hypoxic_frac": 0.098109
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.288558,
+              "hypoxic_frac": 0.06163
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.288558,
+              "hypoxic_frac": 0.06163
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -1.288558,
+              "hypoxic_frac": 0.06163
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -1.554621,
+              "hypoxic_frac": 0.007097
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -1.814188,
+              "hypoxic_frac": 0.004264
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -2.066967,
+              "hypoxic_frac": 0.002506
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -2.312953,
+              "hypoxic_frac": 0.001445
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -2.552397,
+              "hypoxic_frac": 0.000819
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -2.552397,
+              "hypoxic_frac": 0.000819
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -2.552397,
+              "hypoxic_frac": 0.000819
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -2.785813,
+              "hypoxic_frac": 8.1e-05
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -3.013705,
+              "hypoxic_frac": 4.5e-05
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -3.236759,
+              "hypoxic_frac": 2.4e-05
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -3.45567,
+              "hypoxic_frac": 1.3e-05
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -3.671098,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -3.671098,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -3.671098,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -3.883649,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -4.036057,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -4.187108,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -4.337031,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -4.48602,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -4.48602,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -4.48602,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 28.0,
+              "log10_s_viable": -4.520059,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 29.0,
+              "log10_s_viable": -4.66789,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 30.0,
+              "log10_s_viable": -4.815159,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 31.0,
+              "log10_s_viable": -4.96197,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 32.0,
+              "log10_s_viable": -5.108408,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 33.0,
+              "log10_s_viable": -5.108408,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 34.0,
+              "log10_s_viable": -5.108408,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 35.0,
+              "log10_s_viable": -5.141158,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 36.0,
+              "log10_s_viable": -5.287138,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 37.0,
+              "log10_s_viable": -5.432899,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 38.0,
+              "log10_s_viable": -5.578483,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 39.0,
+              "log10_s_viable": -5.723923,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 40.0,
+              "log10_s_viable": -5.723923,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        },
+        "best_h1a": {
+          "n_fx": 42,
+          "total_dose_gy": 58.0,
+          "dose_min_gy": 0.5,
+          "dose_max_gy": 3.0,
+          "ott_days": 25.9,
+          "n_bid_pairs": 36,
+          "n_gaps_ge_48h": 0,
+          "early_mean_gy": 1.42,
+          "late_mean_gy": 1.35,
+          "pattern_label": "Accelerated modulated hyperfractionated BID",
+          "bed_lq_gy": 67.75,
+          "bed_time_adj_gy": 65.51,
+          "tcp_eot": 0.0,
+          "max_oar_ntcp_pct": 7.27,
+          "oars": {
+            "normal_lungs": {
+              "ntcp_pct": 5.03,
+              "eqd2_gy": 15.59,
+              "tau_pct": 20.0
+            },
+            "esophagus_acute_rt_alone_belderbos2005": {
+              "ntcp_pct": 7.27,
+              "eqd2_gy": 22.69,
+              "tau_pct": 30.0
+            },
+            "spinal_cord": {
+              "ntcp_pct": 0.06,
+              "eqd2_gy": 40.14,
+              "tau_pct": 1.0
+            },
+            "pericardium": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 15.82,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            1.25,
+            2.75,
+            3.18,
+            3.91,
+            4.83,
+            5.23,
+            6.23,
+            7.03,
+            7.33,
+            8.13,
+            8.52,
+            8.87,
+            9.21,
+            10.06,
+            10.23,
+            11.51,
+            11.68,
+            12.44,
+            12.83,
+            13.57,
+            13.74,
+            14.51,
+            14.9,
+            15.78,
+            16.01,
+            16.27,
+            16.85,
+            17.98,
+            18.15,
+            18.44,
+            18.77,
+            19.49,
+            20.01,
+            20.76,
+            21.64,
+            21.85,
+            22.34,
+            22.92,
+            23.17,
+            24.43,
+            24.88
+          ],
+          "doses_gy": [
+            0.75,
+            1.25,
+            2.0,
+            0.75,
+            0.5,
+            2.5,
+            2.25,
+            1.75,
+            1.5,
+            2.25,
+            1.25,
+            2.0,
+            1.0,
+            2.25,
+            0.5,
+            1.75,
+            0.5,
+            1.25,
+            0.5,
+            1.5,
+            1.75,
+            1.25,
+            1.25,
+            1.25,
+            1.5,
+            0.5,
+            1.5,
+            1.25,
+            2.0,
+            1.25,
+            1.5,
+            0.5,
+            0.75,
+            1.0,
+            1.5,
+            2.5,
+            0.75,
+            1.75,
+            3.0,
+            0.75,
+            2.0,
+            0.5
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.085939,
+              "hypoxic_frac": 0.222304
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.085939,
+              "hypoxic_frac": 0.222304
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.241524,
+              "hypoxic_frac": 0.157169
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -0.513819,
+              "hypoxic_frac": 0.096898
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -0.665884,
+              "hypoxic_frac": 0.051046
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.019957,
+              "hypoxic_frac": 0.041596
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -1.323473,
+              "hypoxic_frac": 0.045122
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -1.547481,
+              "hypoxic_frac": 0.026218
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -2.020715,
+              "hypoxic_frac": 0.018872
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -2.5171,
+              "hypoxic_frac": 0.009158
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -2.782592,
+              "hypoxic_frac": 0.009439
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -3.02942,
+              "hypoxic_frac": 0.005219
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -3.212602,
+              "hypoxic_frac": 0.001817
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -3.421442,
+              "hypoxic_frac": 0.000849
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -3.737098,
+              "hypoxic_frac": 0.000545
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -3.989505,
+              "hypoxic_frac": 0.000261
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -4.142006,
+              "hypoxic_frac": 0.000143
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -4.464584,
+              "hypoxic_frac": 8e-05
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -4.670781,
+              "hypoxic_frac": 3.7e-05
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -4.990742,
+              "hypoxic_frac": 2.6e-05
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -5.061491,
+              "hypoxic_frac": 1.5e-05
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -5.305308,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -5.589558,
+              "hypoxic_frac": 3e-06
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -6.024852,
+              "hypoxic_frac": 2e-06
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -6.081609,
+              "hypoxic_frac": 2e-06
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -6.232592,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -6.232592,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        },
+        "h1b_champion": {
+          "n_fx": 45,
+          "total_dose_gy": 75.5,
+          "dose_min_gy": 0.5,
+          "dose_max_gy": 3.5,
+          "ott_days": 26.4,
+          "n_bid_pairs": 41,
+          "n_gaps_ge_48h": 0,
+          "early_mean_gy": 1.47,
+          "late_mean_gy": 1.88,
+          "pattern_label": "Accelerated gently escalating hyperfractionated BID",
+          "bed_lq_gy": 89.51,
+          "bed_time_adj_gy": 86.95,
+          "tcp_eot": 0.6177,
+          "max_oar_ntcp_pct": 14.85,
+          "oars": {
+            "normal_lungs": {
+              "ntcp_pct": 9.71,
+              "eqd2_gy": 20.99,
+              "tau_pct": 20.0
+            },
+            "esophagus_acute_rt_alone_belderbos2005": {
+              "ntcp_pct": 14.85,
+              "eqd2_gy": 29.96,
+              "tau_pct": 30.0
+            },
+            "spinal_cord": {
+              "ntcp_pct": 0.91,
+              "eqd2_gy": 54.44,
+              "tau_pct": 1.0
+            },
+            "pericardium": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 21.35,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            0.6,
+            0.88,
+            1.29,
+            1.94,
+            2.25,
+            2.95,
+            3.58,
+            3.92,
+            4.61,
+            5.27,
+            5.43,
+            5.79,
+            6.58,
+            6.92,
+            7.6,
+            8.27,
+            8.61,
+            9.3,
+            9.97,
+            10.13,
+            10.77,
+            10.93,
+            11.63,
+            12.28,
+            12.6,
+            13.3,
+            13.95,
+            14.54,
+            15.25,
+            15.41,
+            15.8,
+            16.14,
+            17.19,
+            17.52,
+            18.19,
+            18.83,
+            19.6,
+            20.23,
+            20.91,
+            21.25,
+            22.91,
+            24.01,
+            24.8,
+            25.43
+          ],
+          "doses_gy": [
+            2.0,
+            1.25,
+            1.0,
+            2.0,
+            1.0,
+            2.25,
+            1.5,
+            1.75,
+            2.0,
+            1.25,
+            1.0,
+            1.75,
+            0.5,
+            1.5,
+            2.25,
+            1.25,
+            1.75,
+            1.0,
+            1.0,
+            1.25,
+            1.5,
+            1.5,
+            1.75,
+            1.5,
+            2.0,
+            1.75,
+            1.25,
+            2.25,
+            1.0,
+            1.75,
+            2.0,
+            1.5,
+            2.0,
+            2.5,
+            1.25,
+            2.25,
+            1.0,
+            2.5,
+            2.0,
+            1.75,
+            2.0,
+            1.5,
+            2.5,
+            1.75,
+            3.5
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.247378,
+              "hypoxic_frac": 0.273866
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.509384,
+              "hypoxic_frac": 0.222887
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.874411,
+              "hypoxic_frac": 0.160311
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -1.342701,
+              "hypoxic_frac": 0.128258
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.808725,
+              "hypoxic_frac": 0.10205
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.955506,
+              "hypoxic_frac": 0.067708
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -2.337504,
+              "hypoxic_frac": 0.039519
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -2.784475,
+              "hypoxic_frac": 0.025654
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -2.922679,
+              "hypoxic_frac": 0.016879
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -3.226583,
+              "hypoxic_frac": 0.009963
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -3.464614,
+              "hypoxic_frac": 0.004037
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -3.972573,
+              "hypoxic_frac": 0.003085
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -4.127529,
+              "hypoxic_frac": 0.002009
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -4.519432,
+              "hypoxic_frac": 0.001324
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -4.879819,
+              "hypoxic_frac": 0.000604
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -4.97648,
+              "hypoxic_frac": 0.000398
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -5.508631,
+              "hypoxic_frac": 0.000235
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -5.7121,
+              "hypoxic_frac": 0.000216
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -6.094216,
+              "hypoxic_frac": 9.8e-05
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -6.420141,
+              "hypoxic_frac": 4.4e-05
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -6.680092,
+              "hypoxic_frac": 3e-05
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -7.055484,
+              "hypoxic_frac": 1.4e-05
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -7.242948,
+              "hypoxic_frac": 1.2e-05
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -7.295795,
+              "hypoxic_frac": 3e-06
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -7.295795,
+              "hypoxic_frac": 3e-06
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -7.622375,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -7.970382,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -7.970382,
+              "hypoxic_frac": 1e-06
+            }
+          ]
+        }
+      }
+    },
+    "2B_NSCLC_Huang_CRT": {
+      "site_id": "NSCLC",
+      "alpha_beta_tumor_gy": 10.0,
+      "t_k_days": 21.0,
+      "roles": {
+        "S_std": {
+          "n_fx": 30,
+          "total_dose_gy": 60.0,
+          "dose_min_gy": 2.0,
+          "dose_max_gy": 2.0,
+          "ott_days": 40.0,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 5,
+          "early_mean_gy": 2.0,
+          "late_mean_gy": 2.0,
+          "pattern_label": "Standard uniform weekday fractionation",
+          "bed_lq_gy": 72.0,
+          "bed_time_adj_gy": 61.6,
+          "tcp_eot": 0.0,
+          "max_oar_ntcp_pct": 50.5,
+          "oars": {
+            "normal_lungs": {
+              "ntcp_pct": 5.66,
+              "eqd2_gy": 16.76,
+              "tau_pct": 20.0
+            },
+            "esophagus_acute_crt_huang2012": {
+              "ntcp_pct": 50.5,
+              "eqd2_gy": 27.0,
+              "tau_pct": 55.0
+            },
+            "spinal_cord": {
+              "ntcp_pct": 0.08,
+              "eqd2_gy": 41.08,
+              "tau_pct": 1.0
+            },
+            "pericardium": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 16.78,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            28.0,
+            29.0,
+            30.0,
+            31.0,
+            32.0,
+            35.0,
+            36.0,
+            37.0,
+            38.0,
+            39.0
+          ],
+          "doses_gy": [
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "sf_trajectory": []
+        },
+        "best_h1a": {
+          "n_fx": 25,
+          "total_dose_gy": 52.75,
+          "dose_min_gy": 0.5,
+          "dose_max_gy": 3.25,
+          "ott_days": 14.5,
+          "n_bid_pairs": 24,
+          "n_gaps_ge_48h": 0,
+          "early_mean_gy": 1.92,
+          "late_mean_gy": 2.29,
+          "pattern_label": "Accelerated gently escalating hyperfractionated BID",
+          "bed_lq_gy": 65.11,
+          "bed_time_adj_gy": 65.11,
+          "tcp_eot": 0.0,
+          "max_oar_ntcp_pct": 45.53,
+          "oars": {
+            "normal_lungs": {
+              "ntcp_pct": 4.67,
+              "eqd2_gy": 15.92,
+              "tau_pct": 20.0
+            },
+            "esophagus_acute_crt_huang2012": {
+              "ntcp_pct": 45.53,
+              "eqd2_gy": 23.74,
+              "tau_pct": 55.0
+            },
+            "spinal_cord": {
+              "ntcp_pct": 0.08,
+              "eqd2_gy": 42.17,
+              "tau_pct": 1.0
+            },
+            "pericardium": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 16.32,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            0.82,
+            1.18,
+            1.87,
+            2.46,
+            3.04,
+            3.4,
+            3.97,
+            4.59,
+            5.22,
+            5.77,
+            6.46,
+            7.06,
+            7.67,
+            8.02,
+            8.71,
+            9.29,
+            9.92,
+            10.3,
+            10.98,
+            11.5,
+            12.12,
+            12.48,
+            12.92,
+            13.51
+          ],
+          "doses_gy": [
+            2.0,
+            0.5,
+            2.0,
+            1.75,
+            1.25,
+            1.75,
+            2.5,
+            3.0,
+            2.0,
+            1.75,
+            2.75,
+            1.75,
+            2.75,
+            3.25,
+            2.5,
+            0.75,
+            2.25,
+            3.25,
+            1.5,
+            2.25,
+            3.0,
+            2.0,
+            2.0,
+            1.5,
+            2.75
+          ],
+          "sf_trajectory": []
+        },
+        "h1b_champion": {
+          "n_fx": 24,
+          "total_dose_gy": 66.0,
+          "dose_min_gy": 1.5,
+          "dose_max_gy": 4.0,
+          "ott_days": 22.9,
+          "n_bid_pairs": 16,
+          "n_gaps_ge_48h": 0,
+          "early_mean_gy": 2.77,
+          "late_mean_gy": 2.73,
+          "pattern_label": "Accelerated modulated hyperfractionated BID",
+          "bed_lq_gy": 85.26,
+          "bed_time_adj_gy": 84.75,
+          "tcp_eot": 0.3414,
+          "max_oar_ntcp_pct": 54.62,
+          "oars": {
+            "normal_lungs": {
+              "ntcp_pct": 8.81,
+              "eqd2_gy": 21.85,
+              "tau_pct": 20.0
+            },
+            "esophagus_acute_crt_huang2012": {
+              "ntcp_pct": 54.62,
+              "eqd2_gy": 29.7,
+              "tau_pct": 55.0
+            },
+            "spinal_cord": {
+              "ntcp_pct": 0.95,
+              "eqd2_gy": 56.3,
+              "tau_pct": 1.0
+            },
+            "pericardium": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 22.32,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            0.93,
+            1.51,
+            2.82,
+            3.25,
+            4.45,
+            5.44,
+            6.38,
+            7.3,
+            8.23,
+            8.82,
+            10.16,
+            10.96,
+            12.15,
+            13.18,
+            14.13,
+            15.06,
+            16.0,
+            16.62,
+            18.08,
+            18.94,
+            19.86,
+            20.94,
+            21.88
+          ],
+          "doses_gy": [
+            2.75,
+            2.75,
+            3.25,
+            1.5,
+            2.5,
+            3.0,
+            1.75,
+            3.75,
+            3.25,
+            2.75,
+            2.75,
+            3.25,
+            1.5,
+            3.25,
+            2.75,
+            1.75,
+            4.0,
+            3.0,
+            2.75,
+            2.75,
+            3.5,
+            1.5,
+            3.0,
+            3.0
+          ],
+          "sf_trajectory": []
+        }
+      }
+    },
+    "3_PROSTATE": {
+      "site_id": "PROSTATE",
+      "alpha_beta_tumor_gy": 1.8,
+      "t_k_days": 42.0,
+      "roles": {
+        "S_std": {
+          "n_fx": 39,
+          "total_dose_gy": 78.0,
+          "dose_min_gy": 2.0,
+          "dose_max_gy": 2.0,
+          "ott_days": 53.0,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 7,
+          "early_mean_gy": 2.0,
+          "late_mean_gy": 2.0,
+          "pattern_label": "Standard uniform weekday fractionation",
+          "bed_lq_gy": 164.67,
+          "bed_time_adj_gy": 162.36,
+          "tcp_eot": 0.0004,
+          "max_oar_ntcp_pct": 1.64,
+          "oars": {
+            "rectum": {
+              "ntcp_pct": 1.64,
+              "eqd2_gy": 29.43,
+              "tau_pct": 15.0
+            },
+            "urinary_bladder": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 27.26,
+              "tau_pct": 15.0
+            },
+            "femoral_head_worst": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 22.35,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            28.0,
+            29.0,
+            30.0,
+            31.0,
+            32.0,
+            35.0,
+            36.0,
+            37.0,
+            38.0,
+            39.0,
+            42.0,
+            43.0,
+            44.0,
+            45.0,
+            46.0,
+            49.0,
+            50.0,
+            51.0,
+            52.0
+          ],
+          "doses_gy": [
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.207568,
+              "hypoxic_frac": 0.274184
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.420008,
+              "hypoxic_frac": 0.22064
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.637864,
+              "hypoxic_frac": 0.158708
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -0.858616,
+              "hypoxic_frac": 0.106306
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.079124,
+              "hypoxic_frac": 0.067853
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.079124,
+              "hypoxic_frac": 0.067853
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -1.079124,
+              "hypoxic_frac": 0.067853
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -1.301774,
+              "hypoxic_frac": 0.008153
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -1.516908,
+              "hypoxic_frac": 0.004909
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -1.724281,
+              "hypoxic_frac": 0.002874
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -1.924009,
+              "hypoxic_frac": 0.001643
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -2.116519,
+              "hypoxic_frac": 0.000921
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -2.116519,
+              "hypoxic_frac": 0.000921
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -2.116519,
+              "hypoxic_frac": 0.000921
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -2.302528,
+              "hypoxic_frac": 9e-05
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -2.482726,
+              "hypoxic_frac": 4.9e-05
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -2.657967,
+              "hypoxic_frac": 2.6e-05
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -2.829079,
+              "hypoxic_frac": 1.4e-05
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -2.996816,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -2.996816,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -2.996816,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -3.161839,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -3.324703,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -3.485871,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -3.645715,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -3.804532,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -3.804532,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -3.804532,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 28.0,
+              "log10_s_viable": -3.962558,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 29.0,
+              "log10_s_viable": -4.119974,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 30.0,
+              "log10_s_viable": -4.276923,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 31.0,
+              "log10_s_viable": -4.433516,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 32.0,
+              "log10_s_viable": -4.589835,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 33.0,
+              "log10_s_viable": -4.589835,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 34.0,
+              "log10_s_viable": -4.589835,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 35.0,
+              "log10_s_viable": -4.745947,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 36.0,
+              "log10_s_viable": -4.9019,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 37.0,
+              "log10_s_viable": -5.057733,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 38.0,
+              "log10_s_viable": -5.213473,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 39.0,
+              "log10_s_viable": -5.369144,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 40.0,
+              "log10_s_viable": -5.369144,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 41.0,
+              "log10_s_viable": -5.369144,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 42.0,
+              "log10_s_viable": -5.524762,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 43.0,
+              "log10_s_viable": -5.669049,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 44.0,
+              "log10_s_viable": -5.813308,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 45.0,
+              "log10_s_viable": -5.957544,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 46.0,
+              "log10_s_viable": -6.101764,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 47.0,
+              "log10_s_viable": -6.101764,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 48.0,
+              "log10_s_viable": -6.101764,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 49.0,
+              "log10_s_viable": -6.22339,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 50.0,
+              "log10_s_viable": -6.367587,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 51.0,
+              "log10_s_viable": -6.511776,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 52.0,
+              "log10_s_viable": -6.65596,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 53.0,
+              "log10_s_viable": -6.65596,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        },
+        "best_h1a": {
+          "n_fx": 7,
+          "total_dose_gy": 38.5,
+          "dose_min_gy": 0.5,
+          "dose_max_gy": 8.0,
+          "ott_days": 35.7,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 5,
+          "early_mean_gy": 2.5,
+          "late_mean_gy": 7.75,
+          "pattern_label": "Spaced escalating 7-fraction hypofractionation",
+          "bed_lq_gy": 195.79,
+          "bed_time_adj_gy": 195.79,
+          "tcp_eot": 0.0821,
+          "max_oar_ntcp_pct": 1.55,
+          "oars": {
+            "rectum": {
+              "ntcp_pct": 1.55,
+              "eqd2_gy": 30.02,
+              "tau_pct": 15.0
+            },
+            "urinary_bladder": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 27.81,
+              "tau_pct": 15.0
+            },
+            "femoral_head_worst": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 22.79,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            7.79,
+            9.64,
+            14.96,
+            24.11,
+            27.06,
+            34.74
+          ],
+          "doses_gy": [
+            0.5,
+            6.5,
+            0.5,
+            8.0,
+            7.75,
+            7.5,
+            7.75
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.033692,
+              "hypoxic_frac": 0.209189
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.033692,
+              "hypoxic_frac": 0.209189
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.033692,
+              "hypoxic_frac": 0.209189
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -0.033692,
+              "hypoxic_frac": 0.209189
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -0.033692,
+              "hypoxic_frac": 0.209189
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -0.033692,
+              "hypoxic_frac": 0.209189
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -0.033692,
+              "hypoxic_frac": 0.209189
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -0.033692,
+              "hypoxic_frac": 0.209189
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -1.525651,
+              "hypoxic_frac": 0.139707
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -1.525651,
+              "hypoxic_frac": 0.139707
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -1.557334,
+              "hypoxic_frac": 0.030142
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -1.557334,
+              "hypoxic_frac": 0.030142
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -1.557334,
+              "hypoxic_frac": 0.030142
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -1.557334,
+              "hypoxic_frac": 0.030142
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -1.557334,
+              "hypoxic_frac": 0.030142
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -3.182596,
+              "hypoxic_frac": 0.004303
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -4.533073,
+              "hypoxic_frac": 1.2e-05
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -4.533073,
+              "hypoxic_frac": 1.2e-05
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -4.533073,
+              "hypoxic_frac": 1.2e-05
+            },
+            {
+              "day": 28.0,
+              "log10_s_viable": -5.802706,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 29.0,
+              "log10_s_viable": -5.802706,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 30.0,
+              "log10_s_viable": -5.802706,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 31.0,
+              "log10_s_viable": -5.802706,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 32.0,
+              "log10_s_viable": -5.802706,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 33.0,
+              "log10_s_viable": -5.802706,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 34.0,
+              "log10_s_viable": -5.802706,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 35.0,
+              "log10_s_viable": -7.146205,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 36.0,
+              "log10_s_viable": -7.146205,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        },
+        "h1b_champion": {
+          "n_fx": 7,
+          "total_dose_gy": 47.25,
+          "dose_min_gy": 3.5,
+          "dose_max_gy": 8.0,
+          "ott_days": 32.8,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 6,
+          "early_mean_gy": 6.17,
+          "late_mean_gy": 7.19,
+          "pattern_label": "Spaced escalating 7-fraction hypofractionation",
+          "bed_lq_gy": 232.84,
+          "bed_time_adj_gy": 232.84,
+          "tcp_eot": 0.8599,
+          "max_oar_ntcp_pct": 14.11,
+          "oars": {
+            "rectum": {
+              "ntcp_pct": 14.11,
+              "eqd2_gy": 35.87,
+              "tau_pct": 15.0
+            },
+            "urinary_bladder": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 33.23,
+              "tau_pct": 15.0
+            },
+            "femoral_head_worst": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 27.23,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            7.29,
+            11.79,
+            14.75,
+            22.54,
+            24.68,
+            31.83
+          ],
+          "doses_gy": [
+            3.5,
+            7.0,
+            8.0,
+            7.5,
+            7.25,
+            6.0,
+            8.0
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.460238,
+              "hypoxic_frac": 0.410753
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.460238,
+              "hypoxic_frac": 0.410753
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.460238,
+              "hypoxic_frac": 0.410753
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -0.460238,
+              "hypoxic_frac": 0.410753
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -0.460238,
+              "hypoxic_frac": 0.410753
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -0.460238,
+              "hypoxic_frac": 0.410753
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -0.460238,
+              "hypoxic_frac": 0.410753
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -0.460238,
+              "hypoxic_frac": 0.410753
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -2.078439,
+              "hypoxic_frac": 0.044752
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -2.078439,
+              "hypoxic_frac": 0.044752
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -2.078439,
+              "hypoxic_frac": 0.044752
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -2.078439,
+              "hypoxic_frac": 0.044752
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -3.59833,
+              "hypoxic_frac": 0.009588
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -3.59833,
+              "hypoxic_frac": 0.009588
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -3.59833,
+              "hypoxic_frac": 0.009588
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -4.873198,
+              "hypoxic_frac": 0.00491
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -4.873198,
+              "hypoxic_frac": 0.00491
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -4.873198,
+              "hypoxic_frac": 0.00491
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -4.873198,
+              "hypoxic_frac": 0.00491
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -4.873198,
+              "hypoxic_frac": 0.00491
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -4.873198,
+              "hypoxic_frac": 0.00491
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -4.873198,
+              "hypoxic_frac": 0.00491
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -4.873198,
+              "hypoxic_frac": 0.00491
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -6.074051,
+              "hypoxic_frac": 3.4e-05
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -6.074051,
+              "hypoxic_frac": 3.4e-05
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -6.941268,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -6.941268,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -6.941268,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 28.0,
+              "log10_s_viable": -6.941268,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 29.0,
+              "log10_s_viable": -6.941268,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 30.0,
+              "log10_s_viable": -6.941268,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 31.0,
+              "log10_s_viable": -6.941268,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 32.0,
+              "log10_s_viable": -8.365337,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 33.0,
+              "log10_s_viable": -8.365337,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        }
+      }
+    },
+    "4_GBM": {
+      "site_id": "GBM",
+      "alpha_beta_tumor_gy": 8.0,
+      "t_k_days": 14.0,
+      "roles": {
+        "S_std": {
+          "n_fx": 30,
+          "total_dose_gy": 60.0,
+          "dose_min_gy": 2.0,
+          "dose_max_gy": 2.0,
+          "ott_days": 40.0,
+          "n_bid_pairs": 0,
+          "n_gaps_ge_48h": 5,
+          "early_mean_gy": 2.0,
+          "late_mean_gy": 2.0,
+          "pattern_label": "Standard uniform weekday fractionation",
+          "bed_lq_gy": 75.0,
+          "bed_time_adj_gy": 61.14,
+          "tcp_eot": 0.0,
+          "max_oar_ntcp_pct": 0.0,
+          "oars": {
+            "brainstem": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 47.12,
+              "tau_pct": 1.0
+            },
+            "optic_pathway": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 17.41,
+              "tau_pct": 1.0
+            },
+            "normal_brain": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 19.29,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            28.0,
+            29.0,
+            30.0,
+            31.0,
+            32.0,
+            35.0,
+            36.0,
+            37.0,
+            38.0,
+            39.0
+          ],
+          "doses_gy": [
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.214733,
+              "hypoxic_frac": 0.264234
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.435534,
+              "hypoxic_frac": 0.204402
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.662274,
+              "hypoxic_frac": 0.14127
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -0.89244,
+              "hypoxic_frac": 0.091068
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.123274,
+              "hypoxic_frac": 0.056123
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.123274,
+              "hypoxic_frac": 0.056123
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -1.123274,
+              "hypoxic_frac": 0.056123
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -1.35621,
+              "hypoxic_frac": 0.006464
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -1.584174,
+              "hypoxic_frac": 0.003788
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -1.806843,
+              "hypoxic_frac": 0.002173
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -2.024088,
+              "hypoxic_frac": 0.001224
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -2.235961,
+              "hypoxic_frac": 0.000679
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -2.235961,
+              "hypoxic_frac": 0.000679
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -2.235961,
+              "hypoxic_frac": 0.000679
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -2.442711,
+              "hypoxic_frac": 6.6e-05
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -2.595326,
+              "hypoxic_frac": 3.2e-05
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -2.744701,
+              "hypoxic_frac": 1.5e-05
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -2.89112,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -3.034879,
+              "hypoxic_frac": 3e-06
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -3.034879,
+              "hypoxic_frac": 3e-06
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -3.034879,
+              "hypoxic_frac": 3e-06
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -3.081259,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -3.221293,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -3.359423,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -3.495903,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -3.630966,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -3.630966,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -3.630966,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 28.0,
+              "log10_s_viable": -3.672382,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 29.0,
+              "log10_s_viable": -3.805557,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 30.0,
+              "log10_s_viable": -3.937807,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 31.0,
+              "log10_s_viable": -4.069279,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 32.0,
+              "log10_s_viable": -4.200097,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 33.0,
+              "log10_s_viable": -4.200097,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 34.0,
+              "log10_s_viable": -4.200097,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 35.0,
+              "log10_s_viable": -4.23915,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 36.0,
+              "log10_s_viable": -4.369118,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 37.0,
+              "log10_s_viable": -4.498679,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 38.0,
+              "log10_s_viable": -4.627901,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 39.0,
+              "log10_s_viable": -4.756841,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 40.0,
+              "log10_s_viable": -4.756841,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        },
+        "best_h1a": {
+          "n_fx": 29,
+          "total_dose_gy": 55.0,
+          "dose_min_gy": 0.5,
+          "dose_max_gy": 3.5,
+          "ott_days": 21.9,
+          "n_bid_pairs": 28,
+          "n_gaps_ge_48h": 0,
+          "early_mean_gy": 1.73,
+          "late_mean_gy": 2.05,
+          "pattern_label": "Accelerated gently escalating hyperfractionated BID",
+          "bed_lq_gy": 70.47,
+          "bed_time_adj_gy": 66.66,
+          "tcp_eot": 0.0,
+          "max_oar_ntcp_pct": 0.0,
+          "oars": {
+            "brainstem": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 47.13,
+              "tau_pct": 1.0
+            },
+            "optic_pathway": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 17.41,
+              "tau_pct": 1.0
+            },
+            "normal_brain": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 19.3,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            0.59,
+            1.51,
+            2.32,
+            2.9,
+            3.81,
+            4.62,
+            5.21,
+            6.12,
+            6.94,
+            7.53,
+            8.45,
+            9.29,
+            9.87,
+            10.81,
+            11.61,
+            12.23,
+            13.16,
+            13.96,
+            14.54,
+            15.46,
+            16.25,
+            16.85,
+            17.78,
+            17.94,
+            18.53,
+            19.44,
+            20.25,
+            20.87
+          ],
+          "doses_gy": [
+            0.5,
+            1.5,
+            2.5,
+            2.5,
+            1.75,
+            1.5,
+            1.0,
+            2.25,
+            3.0,
+            1.5,
+            2.0,
+            0.5,
+            2.0,
+            1.75,
+            2.25,
+            1.5,
+            1.75,
+            3.5,
+            1.75,
+            2.75,
+            2.5,
+            0.5,
+            2.75,
+            2.75,
+            0.75,
+            0.75,
+            1.5,
+            2.75,
+            3.0
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.047451,
+              "hypoxic_frac": 0.211999
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.206264,
+              "hypoxic_frac": 0.205916
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.49932,
+              "hypoxic_frac": 0.185944
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -0.981901,
+              "hypoxic_frac": 0.128419
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.144119,
+              "hypoxic_frac": 0.075767
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.247977,
+              "hypoxic_frac": 0.04447
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -1.508141,
+              "hypoxic_frac": 0.038761
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -2.022014,
+              "hypoxic_frac": 0.017594
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -2.233304,
+              "hypoxic_frac": 0.0139
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -2.27887,
+              "hypoxic_frac": 0.006596
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -2.658717,
+              "hypoxic_frac": 0.003106
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -2.88571,
+              "hypoxic_frac": 0.001824
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -3.025547,
+              "hypoxic_frac": 0.001069
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -3.189817,
+              "hypoxic_frac": 0.000757
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -3.712674,
+              "hypoxic_frac": 0.000315
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -3.950739,
+              "hypoxic_frac": 0.000242
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -4.140577,
+              "hypoxic_frac": 0.000128
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -4.374387,
+              "hypoxic_frac": 4.7e-05
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -4.641029,
+              "hypoxic_frac": 2.3e-05
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -4.674145,
+              "hypoxic_frac": 1.4e-05
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -4.759145,
+              "hypoxic_frac": 6e-06
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -5.228015,
+              "hypoxic_frac": 3e-06
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -5.228015,
+              "hypoxic_frac": 3e-06
+            }
+          ]
+        },
+        "h1b_champion": {
+          "n_fx": 34,
+          "total_dose_gy": 72.0,
+          "dose_min_gy": 0.75,
+          "dose_max_gy": 3.75,
+          "ott_days": 26.3,
+          "n_bid_pairs": 28,
+          "n_gaps_ge_48h": 0,
+          "early_mean_gy": 2.09,
+          "late_mean_gy": 2.15,
+          "pattern_label": "Accelerated modulated hyperfractionated BID",
+          "bed_lq_gy": 93.58,
+          "bed_time_adj_gy": 87.3,
+          "tcp_eot": 0.0004,
+          "max_oar_ntcp_pct": 0.11,
+          "oars": {
+            "brainstem": {
+              "ntcp_pct": 0.11,
+              "eqd2_gy": 65.11,
+              "tau_pct": 1.0
+            },
+            "optic_pathway": {
+              "ntcp_pct": 0.0,
+              "eqd2_gy": 24.06,
+              "tau_pct": 1.0
+            },
+            "normal_brain": {
+              "ntcp_pct": 0.03,
+              "eqd2_gy": 26.66,
+              "tau_pct": 5.0
+            }
+          },
+          "days": [
+            0.0,
+            0.57,
+            1.45,
+            2.31,
+            2.99,
+            3.98,
+            4.93,
+            5.35,
+            5.91,
+            6.56,
+            7.46,
+            8.16,
+            8.42,
+            9.1,
+            9.52,
+            10.09,
+            10.98,
+            11.8,
+            12.61,
+            13.71,
+            15.44,
+            16.0,
+            17.0,
+            17.87,
+            18.68,
+            19.3,
+            20.66,
+            21.33,
+            21.75,
+            21.92,
+            22.82,
+            23.63,
+            24.32,
+            25.32
+          ],
+          "doses_gy": [
+            2.25,
+            1.75,
+            2.0,
+            2.25,
+            3.0,
+            2.5,
+            2.25,
+            0.75,
+            2.5,
+            2.25,
+            2.5,
+            1.75,
+            2.0,
+            1.0,
+            3.5,
+            1.0,
+            2.25,
+            1.5,
+            1.0,
+            2.75,
+            2.75,
+            1.0,
+            2.0,
+            2.0,
+            3.0,
+            1.0,
+            2.5,
+            1.5,
+            2.0,
+            3.25,
+            1.0,
+            2.75,
+            2.75,
+            3.75
+          ],
+          "sf_trajectory": [
+            {
+              "day": 0.0,
+              "log10_s_viable": -0.24575,
+              "hypoxic_frac": 0.275621
+            },
+            {
+              "day": 1.0,
+              "log10_s_viable": -0.428143,
+              "hypoxic_frac": 0.250649
+            },
+            {
+              "day": 2.0,
+              "log10_s_viable": -0.648858,
+              "hypoxic_frac": 0.185732
+            },
+            {
+              "day": 3.0,
+              "log10_s_viable": -1.266729,
+              "hypoxic_frac": 0.131779
+            },
+            {
+              "day": 4.0,
+              "log10_s_viable": -1.553721,
+              "hypoxic_frac": 0.084584
+            },
+            {
+              "day": 5.0,
+              "log10_s_viable": -1.804439,
+              "hypoxic_frac": 0.052704
+            },
+            {
+              "day": 6.0,
+              "log10_s_viable": -2.153998,
+              "hypoxic_frac": 0.035516
+            },
+            {
+              "day": 7.0,
+              "log10_s_viable": -2.392505,
+              "hypoxic_frac": 0.027554
+            },
+            {
+              "day": 8.0,
+              "log10_s_viable": -2.656803,
+              "hypoxic_frac": 0.01763
+            },
+            {
+              "day": 9.0,
+              "log10_s_viable": -3.02275,
+              "hypoxic_frac": 0.011967
+            },
+            {
+              "day": 10.0,
+              "log10_s_viable": -3.481,
+              "hypoxic_frac": 0.008047
+            },
+            {
+              "day": 11.0,
+              "log10_s_viable": -3.777521,
+              "hypoxic_frac": 0.00316
+            },
+            {
+              "day": 12.0,
+              "log10_s_viable": -3.90897,
+              "hypoxic_frac": 0.001798
+            },
+            {
+              "day": 13.0,
+              "log10_s_viable": -3.992715,
+              "hypoxic_frac": 0.000973
+            },
+            {
+              "day": 14.0,
+              "log10_s_viable": -4.253837,
+              "hypoxic_frac": 0.000506
+            },
+            {
+              "day": 15.0,
+              "log10_s_viable": -4.253837,
+              "hypoxic_frac": 0.000506
+            },
+            {
+              "day": 16.0,
+              "log10_s_viable": -4.502655,
+              "hypoxic_frac": 8.2e-05
+            },
+            {
+              "day": 17.0,
+              "log10_s_viable": -4.63353,
+              "hypoxic_frac": 3.8e-05
+            },
+            {
+              "day": 18.0,
+              "log10_s_viable": -4.769378,
+              "hypoxic_frac": 1.9e-05
+            },
+            {
+              "day": 19.0,
+              "log10_s_viable": -5.014282,
+              "hypoxic_frac": 1.2e-05
+            },
+            {
+              "day": 20.0,
+              "log10_s_viable": -5.066885,
+              "hypoxic_frac": 7e-06
+            },
+            {
+              "day": 21.0,
+              "log10_s_viable": -5.231118,
+              "hypoxic_frac": 2e-06
+            },
+            {
+              "day": 22.0,
+              "log10_s_viable": -5.786908,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 23.0,
+              "log10_s_viable": -5.826605,
+              "hypoxic_frac": 1e-06
+            },
+            {
+              "day": 24.0,
+              "log10_s_viable": -6.040927,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 25.0,
+              "log10_s_viable": -6.260871,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 26.0,
+              "log10_s_viable": -6.580988,
+              "hypoxic_frac": 0.0
+            },
+            {
+              "day": 27.0,
+              "log10_s_viable": -6.580988,
+              "hypoxic_frac": 0.0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

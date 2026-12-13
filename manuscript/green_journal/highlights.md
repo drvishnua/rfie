@@ -1,5 +1,7 @@
-- Preregistered 6-config radiobiological engine avoids cross-cohort pooling
-- Non-uniform open-loop HNSCC schedules achieve 100% posterior H1a dominance
-- Causal particle-filter MPC passes 4/4 primary safety Holm gates (alpha=0.025)
-- Adaptive MPC improves joint efficacy in HNSCC (+0.0635) and prostate (+0.0985)
-- Honest negative findings: NSCLC CRT esophagitis veto and H1b trade-offs
+# Highlights
+
+- We re-examine 2 Gy/day uniform radiotherapy across 4 solid tumours in silico.
+- Accelerated escalating BID schedules raise HNSCC control without excess OAR dose.
+- Swallowing constraints shift HNSCC optima to 20-25 fraction hypofractionation.
+- Spaced escalating 7-fx and weekly adaptive RT boost prostate and HNSCC indices.
+- Thoracic CRT esophagitis and NSCLC safety caps bound adaptive gains in silico.

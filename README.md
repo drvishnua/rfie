@@ -1,6 +1,6 @@
 # Radiobiological Fractionation Intelligence Engine (RFIE)
 
-**RFIE** (Protocol v3.4.9a) is an *in silico* computational radiobiology engine investigating non-uniform temporal radiotherapy fractionation across six strictly non-pooled clinical configurations (`1A_HNSCC_Pure`, `1B_HNSCC_Hybrid`, `2A_NSCLC_Belderbos_RT`, `2B_NSCLC_Huang_CRT`, `3_PROSTATE`, `4_GBM`) and three experimental lenses (Pareto multi-objective optimization, constant tumour-BED Lens 2 H2b, and dynamic iso-TCP Lens 3), followed by Bayesian survival calibration (Set A/B) and closed-loop causal particle-filter adaptive MPC (H4).
+**RFIE** (Protocol v3.4.9a; sealed post-remediation state `39b98ec`) is an *in silico* computational radiobiology engine supporting the manuscript *"Revisiting a Century of Uniform Daily Fractionation: Temporally Modulated and Biologically Adaptive Radiotherapy Schedules Across Four Solid Tumours"* across six strictly non-pooled clinical configurations (`1A_HNSCC_Pure`, `1B_HNSCC_Hybrid`, `2A_NSCLC_Belderbos_RT`, `2B_NSCLC_Huang_CRT`, `3_PROSTATE`, `4_GBM`) and three experimental lenses (Pareto multi-objective optimization, constant tumour-BED Lens 2 H2b, and dynamic iso-effect Lens 3), followed by experiment-clustered Bayesian survival calibration (Set A/B) and paired virtual-patient adaptive simulation (H4).
 
 > **STRICT NON-CLINICAL RESEARCH-ONLY DISCLAIMER**
 > RFIE is an *in silico*, hypothesis-generating computational study. No patient clinical trial or IRB data are used. All generated schedules, NTCP/TCP estimates, and adaptive control outputs are strictly computational research candidates. **Nothing in this repository is validated, approved, or intended for clinical decision-making, treatment planning, or patient care.**
@@ -8,8 +8,8 @@
 ## Mandatory Scientific Qualifications (Protocol v3.4.9a)
 
 - **Two-Level NTCP Sensitivity Framing:** Level 1 outer copula scenarios (`6 PUBLISHED_95CI + 1 PUBLISHED_SD_1D_68PCT_INTERVAL + 9 PROVISIONAL_CV_ASSUMPTION = 16` rows) are explicitly tagged `PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR`, and Level 2 inner patient heterogeneity (`sigma_pat = 0.08`, `sigma_logit = 0.40`, `rho_pat = 0.25`) is explicitly tagged `PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION`.
-- **Set A / Set B Posterior Evaluation:** Set A and Set B are independent MCMC draws from the same fitted *in vitro* posterior (`n = 3,133` strict photon records; `LQ`, `LQL`, `USC`, `IndRep` with `G_eff` approximation flagged on LQL/USC/IndRep), **not** external clinical validation.
-- **H4 Adaptive MPC Error Control & Cohort Boundaries:** `"Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4"`. `2A_NSCLC_Belderbos_RT` carries `model_conditional_cross_cohort_extrapolation` vs KROG 09-03; `2B_NSCLC_Huang_CRT` uses physical mean-dose CRT esophagitis with analyst-selected `tau = 0.55` and exhibits `UNATTAINABLE_BASELINE_GT_5PCT` (`16.38% > 5%`) on `W_95/5`; `3_PROSTATE` has `M_s` empty; `4_GBM` is safety-only in primary H4; `OSF_Deviation_002` isolates `N = 31` matched OpenKBP primary from `N = 47` and `N = 167` 3-OAR sensitivities; `R = 50` secondary outer sensitivity cannot alter primary MLE decisions.
+- **Set A / Set B Posterior Evaluation:** Set A (`N = 2,400`) and Set B (`N = 3,000`) are independent MCMC draws from the same experiment-clustered *in vitro* posterior (`2,853` direct-SF records; `0` derived $\alpha/\beta$ pooled; Yao cluster stacking `USC 79.7% / LQ 20.3%`, `rank_split_rhat_max <= 1.003`, `0` divergences), **not** external clinical validation.
+- **H4 Adaptive Simulation Error Control & Site Outcomes:** `"Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4"`. In paired simulation (`V >= 2,000`), `1A_HNSCC_Pure` (`9.73%` vs `14.03%`, `+0.218`) and `3_PROSTATE` (`3.80%`, `+0.174`) passed safety and efficacy, and `4_GBM` passed safety-only (`0.05%`); `2A_NSCLC_Belderbos_RT` (`model_conditional_cross_cohort_extrapolation`) was safety-vetoed at `12.75% > 10%`, so global 4-site safety and 3-site efficacy families did not pass uniformly. `2B_NSCLC_Huang_CRT` (`tau = 0.55`, `UNATTAINABLE_BASELINE_GT_5PCT` `16.38% > 5%`) and `1B_HNSCC_Hybrid` (`16.89% > 10%`) are exploratory; `OSF_Deviation_002` isolates `N = 31` matched OpenKBP primary from `N = 47` and `N = 167` 3-OAR sensitivities; `R = 50` secondary outer sensitivity cannot alter primary MLE decisions.
 
 ## Preregistration Lock & License Isolation
 
@@ -19,7 +19,7 @@
 
 ## Hardware Envelope & Phase-by-Phase Reproduction
 
-Tested on Windows 11, Python 3.14, NVIDIA RTX 4060 Laptop GPU (8 GB VRAM, peak VRAM `< 1.2 GB` across all phases, `< 4.5 GB` cap):
+Tested on Windows 11, Python 3.14, NVIDIA RTX 4060 Laptop GPU (8 GB VRAM, peak VRAM `2.72 GB` across all phases, `< 4.5 GB` cap):
 
 ```bash
 # Phase 0-3 verification & checkpoint audit
@@ -34,10 +34,9 @@ python scripts/run_phase4b_h4_adaptive_mpc.py
 # Phase 5 sensitivity audits & publication figures
 python scripts/run_phase5_sensitivity_and_viz.py
 
-# Phase 6 release, manuscript tables, & automated number verification
-python scripts/build_manuscript_tables.py
-python scripts/verify_release_reproducibility.py
-python scripts/verify_manuscript_numbers.py
+# Automated Manuscript Consistency Check (NOT a substitute for peer review)
+python scripts/verify_green_journal_bundle.py
+python scripts/export_green_journal_docx.py
 ruff check src tests scripts
 mypy src tests scripts
 pytest -v

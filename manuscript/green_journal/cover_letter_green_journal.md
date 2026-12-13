@@ -1,35 +1,32 @@
-# Cover Letter — *Radiotherapy and Oncology* (The Green Journal)
+# Cover Letter
 
-**To:**  
-The Editor-in-Chief  
-*Radiotherapy and Oncology* (The Green Journal, Elsevier)  
+**To:** The Editors-in-Chief  
+*Radiotherapy and Oncology* (The Green Journal)  
+Elsevier
 
-**Date:** December 13, 2026  
+**Subject:** Submission of Full Length Original Article: *"Revisiting a Century of Uniform Daily Fractionation: Temporally Modulated and Biologically Adaptive Radiotherapy Schedules Across Four Solid Tumours"*
 
-**Subject:** Submission of Full Length Original Article: *"Non-Uniform Temporal Radiotherapy Fractionation and Causal Adaptive Control Across Six Non-Pooled Clinical Configurations: A Preregistered In Silico Study (RFIE v3.4.9a)"*
+Dear Editors,
 
-Dear Editor-in-Chief,
+For nearly a century, external-beam radiotherapy has defaulted to uniform daily fractions of 2.0 Gy delivered Monday through Friday, despite the fact that tumour radiosensitivity, sublethal damage repair, accelerated repopulation, and hypoxia evolve dynamically over the course of treatment. In this preregistered, hypothesis-generating *in silico* study, we ask when—and why—temporally modulated and biologically adaptive fractionation schedules can outperform standard uniform regimens across four solid tumours (head and neck squamous cell carcinoma [HNSCC], non-small cell lung cancer [NSCLC], localized prostate cancer, and glioblastoma) when evaluated under strict organ-at-risk (OAR) tolerance constraints and multi-model radiobiological uncertainty.
 
-We are pleased to submit our manuscript, *"Non-Uniform Temporal Radiotherapy Fractionation and Causal Adaptive Control Across Six Non-Pooled Clinical Configurations: A Preregistered In Silico Study (RFIE v3.4.9a)"*, for consideration as a Full Length Original Article in *Radiotherapy and Oncology*.
+To make our findings directly interpretable for practicing radiation oncologists, we present:
+1. A complete **day-by-day clinical treatment calendar gallery** (Figure 2, Table 2) contrasting standard uniform fractionation against the top OAR-sparing and maximum-control modulated schedules—revealing distinct, biologically intelligible clinical archetypes (*accelerated gently escalating BID* for HNSCC and glioblastoma, *moderately hypofractionated 20–25 fx* when dysphagia OARs constrain HNSCC, and *spaced escalating 7-fx hypofractionation* for low-$\alpha/\beta$ prostate cancer).
+2. Classic **clonogen surviving fraction kinetics and matched OAR EQD2/NTCP** comparisons (Figure 3), showing how overcoming accelerated repopulation ($T_k$) and exploiting OAR repair half-lives ($T_{1/2}$) drive therapeutic ratio gains.
+3. **Weekly biologically adaptive radiotherapy simulations** (Figure 4, Table 3) paired against standard uniform delivery, reported with complete candor regarding both gains and negative limits: while HNSCC (`+0.218`) and prostate (`+0.174`) achieved confirmed paired gains within the 10% composite toxicity cap, NSCLC RT-alone exceeded the 10% cap (`12.8%`, despite reducing toxicity from `15.5%`), so the global 4-site safety and 3-site efficacy families did not pass uniformly.
 
-Standard external-beam radiotherapy relies on uniform daily fractionation, yet tumour radiosensitivity, hypoxia-mediated resistance, accelerated repopulation, and normal-tissue sublethal damage repair evolve on distinct timescales. While recent mathematical optimization studies have proposed non-uniform schedules, clinical translation has been hindered by cross-cohort pooling, neglect of finite-duration incomplete repair, absence of organ-at-risk (OAR) parameter uncertainty, and lack of closed-loop adaptation under noisy clinical observations.
+We confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. Both authors have approved the final submission and declare no competing financial interests. Because this is a pure computational modelling study using open-access OpenKBP dosimetry (`CC-BY-4.0`), published NTCP models, and published *in vitro* survival registries, institutional review board approval was not required.
 
-In this preregistered *in silico* investigation (Open Science Framework Protocol v3.4.9a), we address these gaps through four contributions tailored to the Green Journal's quantitative radiobiology and adaptive radiotherapy readership:
+For double-blind peer review, all author identities, ORCIDs, and institutional/repository identifiers have been removed from the blinded manuscript, supplementary appendix, and DOCX metadata, with view-only OSF (`https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42`) and anonymized repository (`https://anonymous.4open.science/r/rfie-1473/`) links provided in the text. Full author details, ORCID (`0009-0006-1420-9042`), public GitHub link, and Zenodo archive DOI (`https://doi.org/10.5281/zenodo.25137473`) appear solely on the unblinded Title Page.
 
-1. **Strict Non-Pooled Six-Configuration Architecture:** We evaluate head-and-neck (`1A_HNSCC_Pure`, `1B_HNSCC_Hybrid`), non-small-cell lung (`2A_NSCLC_Belderbos_RT`, `2B_NSCLC_Huang_CRT`), prostate (`3_PROSTATE`), and glioblastoma (`4_GBM`) configurations without pooling incompatible cohorts or endpoints.
-2. **Unified GPU Physics & Three-Lens Optimization:** We couple an exact $O(n)$ Markovian Lea–Catcheside repair kernel with a four-compartment hybrid impulse-ODE tumour model across exhaustive template enumeration (`282,320` schedules), NSGA-III/MAP-Elites search, finite-duration crossover analysis, and dynamic iso-TCP dose reduction.
-3. **Domain-Separated Bayesian Calibration & Causal Adaptive MPC:** Using `3,133` strict photon *in vitro* survival records and weekly noisy volume observations (`sigma_obs = 0.12`), we demonstrate that causal particle-filter model predictive control passes all four primary Holm-adjusted safety gates (`alpha = 0.025`) and significantly improves joint therapeutic-ratio (`P+_indep`) in HNSCC (`+0.063455`) and prostate (`+0.098525`).
-4. **Full Preregistered Transparency & Negative-Result Reporting:** We report all confirmatory failures candidly—including `0.0` strict non-worsening for single-champion H1b, non-significant efficacy in `2A_NSCLC_Belderbos_RT` (`p = 0.229`), and baseline-exceeding esophagitis veto (`38.7%`) in `2B_NSCLC_Huang_CRT`—backed by an MIT-licensed, SHA-256-verified reproducibility archive (`v1.0.0`).
-
-We confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. Both authors have approved the final manuscript and declare no competing financial interests. Because this is a purely *in silico* computational study using publicly available de-identified datasets, institutional review board approval was not required. For peer-review blinding, an anonymized OSF preregistration (`https://osf.io/b7nwa/overview?view_only=e0613d52f00c48328bf0b72456953c42`) and anonymized code repository (`https://anonymous.4open.science/r/rfie-1473/`) are embedded in the blinded manuscript, while the permanent MIT `v1.0.0` Zenodo archive (`https://doi.org/10.5281/zenodo.25137473`) is disclosed on the Title Page.
-
-Thank you for your time and consideration.
+Thank you for considering our manuscript for publication in *Radiotherapy and Oncology*.
 
 Sincerely,
 
-**Dr. Vishnu Alagarsamy, MD (Radiation Oncology)**  
+**Dr. Vishnu Alagarsamy, MD** *(Corresponding Author)*  
 Independent Researcher, Chennai, Tamil Nadu, India  
-ORCID: `0009-0006-1420-9042` | Email: `drvishnu.a.245@gmail.com`  
+ORCID: `0009-0006-1420-9042` | Email: `drvishnu.a.245@gmail.com`
 
 **Dr. Yuvalakshmi Ilango, MD**  
-Independent Researcher, Chennai, Tamil Nadu, India
+Independent Researcher, Chennai, Tamil Nadu, India  
+Email: `yuvalakshmi.ilango@gmail.com`
