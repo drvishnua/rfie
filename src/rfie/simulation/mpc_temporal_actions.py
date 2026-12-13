@@ -19,6 +19,7 @@ ACTION_SPECS: tuple[tuple[str, str, float], ...] = (
     ("EARLY_STOP", "EARLY_STOP", 0.0),
 )
 MAX_OTT_H: float = 56.0 * 24.0
+BASE_MIN_GAP_H: float = 4.0
 MIN_GAP_H: float = 6.0
 
 
@@ -28,11 +29,13 @@ def is_temporal_schedule_feasible(
     dr_row: np.ndarray,
     m_row: np.ndarray,
     *,
-    min_gap_h: float = MIN_GAP_H,
+    min_gap_h: float = BASE_MIN_GAP_H,
     max_ott_days: float = 56.0,
     max_dose_gy: float = 8.0,
+    action_name: str | None = None,
 ) -> bool:
-    """Verify active slots satisfy dose bounds, min_gap >= 6h, and OTT <= 56d."""
+    """Verify active slots satisfy dose bounds, gap bounds (>=4h base, >=6h ACCEL), OTT <= 56d."""
+    req_gap_h = max(min_gap_h, MIN_GAP_H) if (action_name and action_name.startswith("ACCEL_")) else min_gap_h  # noqa: E501
     act = np.flatnonzero(m_row)
     if act.size == 0:
         return True
@@ -42,35 +45,39 @@ def is_temporal_schedule_feasible(
     taus = da / np.maximum(dra, 1e-6)
     if act.size > 1:
         gaps = ta[1:] - (ta[:-1] + taus[:-1])
-        if float(np.min(gaps)) < min_gap_h - 1e-9:
+        if float(np.min(gaps)) < req_gap_h - 1e-9:
             return False
     ott_h = float(ta[-1] + taus[-1] - ta[0])
     return ott_h <= max_ott_days * 24.0 + 1e-9
 
 
 def _reconstruct_times_from_gaps(
-    t_prev_end: float, d_rem: np.ndarray, dr_rem: np.ndarray, gaps_rem: np.ndarray
+    t_prev_end: float,
+    d_rem: np.ndarray,
+    dr_rem: np.ndarray,
+    gaps_rem: np.ndarray,
+    min_gap_h: float = BASE_MIN_GAP_H,
 ) -> tuple[np.ndarray, int]:
     """Recompute start times from t_prev_end, dropping tail slots if OTT > 56d."""
     k_rem = int(d_rem.shape[0])
     if k_rem == 0:
         return np.empty(0, dtype=np.float64), 0
     taus = d_rem / np.maximum(dr_rem, 1e-6)
-    gaps = np.maximum(gaps_rem, MIN_GAP_H)
+    gaps = np.maximum(gaps_rem, min_gap_h)
     keep_n = k_rem
-    while keep_n > 0 and (t_prev_end + float(np.sum(taus[:keep_n])) + keep_n * MIN_GAP_H) > MAX_OTT_H - 1e-6:  # noqa: E501
+    while keep_n > 0 and (t_prev_end + float(np.sum(taus[:keep_n])) + keep_n * min_gap_h) > MAX_OTT_H - 1e-6:  # noqa: E501
         keep_n -= 1
     if keep_n == 0:
         return np.empty(0, dtype=np.float64), 0
     taus, gaps = taus[:keep_n], gaps[:keep_n]
     avail_gap = max(0.0, MAX_OTT_H - t_prev_end - float(np.sum(taus)) - 1e-6)
-    min_req = MIN_GAP_H * keep_n
+    min_req = min_gap_h * keep_n
     if float(np.sum(gaps)) > avail_gap:
         if avail_gap <= min_req:
-            gaps = np.full(keep_n, MIN_GAP_H, dtype=np.float64)
+            gaps = np.full(keep_n, min_gap_h, dtype=np.float64)
         else:
             scale = (avail_gap - min_req) / max(float(np.sum(gaps)) - min_req, 1e-12)
-            gaps = MIN_GAP_H + (gaps - MIN_GAP_H) * scale
+            gaps = min_gap_h + (gaps - min_gap_h) * scale
     t_out = np.empty(keep_n, dtype=np.float64)
     cur_end = t_prev_end
     for j in range(keep_n):
@@ -108,9 +115,9 @@ def build_temporal_candidate_batch(
         dr_r = dr_cur[vi, act_rem]
         taus_r = d_r / np.maximum(dr_r, 1e-6)
         gaps_r = np.empty(k_rem, dtype=np.float64)
-        gaps_r[0] = max(MIN_GAP_H, float(t_r[0]) - t_prev_end)
+        gaps_r[0] = max(BASE_MIN_GAP_H, float(t_r[0]) - t_prev_end)
         if k_rem > 1:
-            gaps_r[1:] = np.maximum(MIN_GAP_H, t_r[1:] - (t_r[:-1] + taus_r[:-1]))
+            gaps_r[1:] = np.maximum(BASE_MIN_GAP_H, t_r[1:] - (t_r[:-1] + taus_r[:-1]))
 
         for ai, (_, a_cls, mult) in enumerate(ACTION_SPECS):
             if a_cls == "EARLY_STOP":
@@ -120,18 +127,20 @@ def build_temporal_candidate_batch(
             d_scaled = np.clip(np.round((d_r * mult) / 0.25) * 0.25, 0.50, 8.00)
             g_use = gaps_r
             d_cand, dr_cand, idx_cand = d_scaled, dr_r, act_rem
+            req_gap = BASE_MIN_GAP_H
             if a_cls == "ACCELERATED_COMPRESSED":
-                g_use = np.maximum(MIN_GAP_H, gaps_r * 0.80)
+                req_gap = MIN_GAP_H
+                g_use = np.maximum(req_gap, gaps_r * 0.80)
             elif a_cls == "EXTENDED_REPAIR_BREAK":
-                g_use = np.maximum(MIN_GAP_H, gaps_r * 1.15)
+                g_use = np.maximum(req_gap, gaps_r * 1.15)
                 g_use[0] += 48.0
             elif a_cls == "HYPOFRACT_FEWER_FX":
                 keep_n0 = max(1, round(0.75 * k_rem))
                 idx_cand = act_rem[:keep_n0]
                 d_cand = np.clip(np.round((d_r[:keep_n0] * mult) / 0.25) * 0.25, 0.50, 8.00)
                 dr_cand = dr_r[:keep_n0]
-                g_use = np.maximum(MIN_GAP_H, gaps_r[:keep_n0] * 1.33)
-            t_rec, keep_n = _reconstruct_times_from_gaps(t_prev_end, d_cand, dr_cand, g_use)
+                g_use = np.maximum(req_gap, gaps_r[:keep_n0] * 1.33)
+            t_rec, keep_n = _reconstruct_times_from_gaps(t_prev_end, d_cand, dr_cand, g_use, min_gap_h=req_gap)  # noqa: E501
             kept_idx = idx_cand[:keep_n]
             dropped_idx = act_rem[keep_n:] if a_cls != "HYPOFRACT_FEWER_FX" else np.concatenate([idx_cand[keep_n:], act_rem[len(idx_cand):]])  # noqa: E501
             if keep_n > 0:
@@ -149,11 +158,14 @@ def select_safe_action_with_fallback(
     p_comp_pred: np.ndarray,
     comp_std_guard: np.ndarray,
     early_ok: np.ndarray,
+    *,
+    sched_feas: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Select max E[P+] among feasible actions, or strict non-worsening safe fallback."""
+    """Select max E[P+] among feasible actions, or lowest-risk protective fallback."""
     v, n_act = feas_act.shape
     std_idx = 2   # STD_1.00
     stop_idx = n_act - 1  # EARLY_STOP
+    non_esc_idxs = [i for i, (_, _, mult) in enumerate(ACTION_SPECS) if i != stop_idx and mult <= 1.0 + 1e-9]  # noqa: E501
     best_a = np.zeros(v, dtype=np.int64)
     fb_used = np.zeros(v, dtype=bool)
     for vi in range(v):
@@ -165,11 +177,20 @@ def select_safe_action_with_fallback(
             best_a[vi] = int(np.argmax(sc))
         else:
             fb_used[vi] = True
-            # Strict non-worsening / minimum-risk protective fallback (never escalate).
-            if p_comp_pred[vi, std_idx] <= comp_std_guard[vi] + 1e-9:
-                best_a[vi] = std_idx
-            elif np.min(p_comp_pred[vi, :-1]) <= p_comp_pred[vi, std_idx]:
-                best_a[vi] = int(np.argmin(p_comp_pred[vi, :-1]))
+            cand_ne = [
+                i for i in non_esc_idxs if (sched_feas is None or bool(sched_feas[vi, i]))
+            ]
+            if not cand_ne:
+                cand_ne = [std_idx]
+            min_ne = min(
+                cand_ne,
+                key=lambda i: (round(float(p_comp_pred[vi, i]), 9), float(ACTION_SPECS[i][2])),
+            )
+            if (
+                float(p_comp_pred[vi, min_ne]) <= float(comp_std_guard[vi]) + 1e-9
+                or not early_ok[vi]
+            ):
+                best_a[vi] = int(min_ne)
             else:
                 best_a[vi] = stop_idx
     return best_a, fb_used

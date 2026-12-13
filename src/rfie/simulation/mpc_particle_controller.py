@@ -8,6 +8,8 @@ from typing import Any
 
 import numpy as np
 import torch
+from scipy import stats
+from scipy.stats import qmc
 from torch import Tensor
 
 from rfie.calibration.bayesian_models import sample_site_posterior_draws
@@ -143,9 +145,9 @@ def run_mpc_simulation(
         torch.tensor(mp_s, dtype=torch.bool, device=dev).expand(v, -1),
         case_t, cohort, dev, apply_inner_re=False, guard_mode=True,
     )
-    u_pred_np = correlated_copula_uniforms(
-        np.random.default_rng(seed + 555).normal(size=(64, len(vp.organ_specs))), rho_event=0.25
-    )
+    u_sobol = qmc.Sobol(d=len(vp.organ_specs), scramble=True, seed=seed + 555).random(1024)
+    z_sobol = stats.norm.ppf(np.clip(u_sobol, 1e-9, 1.0 - 1e-9))
+    u_pred_np = correlated_copula_uniforms(z_sobol, rho_event=0.25)
     u_pred_t = torch.tensor(u_pred_np, dtype=torch.float64, device=dev)
     comp_std_guard = (nt_std_guard.unsqueeze(1) > u_pred_t.unsqueeze(0)).any(dim=2).to(torch.float64).mean(dim=1)  # noqa: E501
     comp_cap = torch.minimum(torch.full_like(comp_std_guard, 0.085), comp_std_guard + 0.005)
@@ -209,18 +211,22 @@ def run_mpc_simulation(
             apply_inner_re=False, guard_mode=True,
         ).view(v, n_act, len(vp.organ_specs))
         p_comp_indep = 1.0 - (1.0 - oar_nt).prod(dim=2)
-        p_comp_pred = (oar_nt.unsqueeze(2) > u_pred_t.view(1, 1, 64, -1)).any(dim=3).to(torch.float64).mean(dim=2)  # noqa: E501
+        p_comp_pred = (oar_nt.unsqueeze(2) > u_pred_t.view(1, 1, 1024, -1)).any(dim=3).to(torch.float64).mean(dim=2)  # noqa: E501
         pred_corr_acc += float(p_comp_pred.mean().item())
         pred_indep_acc += float(p_comp_indep.mean().item())
         pred_n += 1
         feas_act = (oar_nt <= oar_cap_per_vp.unsqueeze(1)).all(dim=2) & (p_comp_pred <= comp_cap.unsqueeze(1))  # noqa: E501
-        feas_np = feas_act.cpu().numpy()
+        sched_feas_np = np.ones((v, n_act), dtype=bool)
         for vi_f in range(v):
             for ai_f in range(n_act):
-                if feas_np[vi_f, ai_f] and not is_temporal_schedule_feasible(
-                    d_cands[vi_f, ai_f], t_cands[vi_f, ai_f], dr_cands[vi_f, ai_f], m_cands[vi_f, ai_f]  # noqa: E501
-                ):
-                    feas_np[vi_f, ai_f] = False
+                sched_feas_np[vi_f, ai_f] = is_temporal_schedule_feasible(
+                    d_cands[vi_f, ai_f],
+                    t_cands[vi_f, ai_f],
+                    dr_cands[vi_f, ai_f],
+                    m_cands[vi_f, ai_f],
+                    action_name=ACTION_SPECS[ai_f][0],
+                )
+        feas_np = feas_act.cpu().numpy() & sched_feas_np
 
         # Full-posterior expectation across ALL N_particles (zero top-K truncation) for feasible actions.  # noqa: E501
         e_tcp = np.zeros((v, n_act), dtype=np.float64)
@@ -247,7 +253,12 @@ def run_mpc_simulation(
             e_tcp[va_pairs[:, 0], va_pairs[:, 1]] = e_vals
 
         best_a, fb_used = select_safe_action_with_fallback(
-            feas_np, e_tcp, p_comp_pred.cpu().numpy(), comp_std_guard.cpu().numpy(), early_ok
+            feas_np,
+            e_tcp,
+            p_comp_pred.cpu().numpy(),
+            comp_std_guard.cpu().numpy(),
+            early_ok,
+            sched_feas=sched_feas_np,
         )
         fallback_cnt += int(np.sum(fb_used))
         total_dec += v

@@ -17,7 +17,7 @@ from rfie.calibration.posterior_eval_cuda import CandidateSchedule
 from rfie.physics.objectives_cuda import CONFIG_SITE_MAP
 from rfie.search.lens3_isotcp import solve_dynamic_isotcp_schedule
 from rfie.search.map_elites_and_cvx import run_convex_benchmark_all_configs
-from rfie.search.tier2_init import genome_from_lists, standard_clinical_genome
+from rfie.search.tier2_init import genome_from_lists, pack_genomes_padded, standard_clinical_genome
 from rfie.simulation.mpc_particle_controller import run_mpc_simulation
 from rfie.simulation.mpc_temporal_actions import (
     build_temporal_candidate_batch,
@@ -196,3 +196,48 @@ def test_binary_npz_raw_byte_sha256_consistency(tmp_path: Path) -> None:
     )
     loaded = load_and_verify_phase4b_lock(lock_path=lock_path, smoke=False)
     assert loaded["consumed_inputs"]["phase4a_stacked_posterior_draws_npz"]["sha256"] == raw_sha
+
+
+def test_1a_std080_4h_gap_qmc_smoothness_and_protective_fallback() -> None:
+    """1A best_h1a STD_0.80 must be 4h-gap feasible, M=1024 Sobol < 0.002 step, fallback safe."""
+    from scipy import stats
+    from scipy.stats import qmc
+
+    from rfie.simulation.mpc_temporal_actions import ACTION_SPECS, select_safe_action_with_fallback
+    from rfie.simulation.mpc_virtual_patients import correlated_copula_uniforms
+
+    root = Path(__file__).resolve().parents[1]
+    lock_p = root / "results" / "phase4" / "phase4a_locked_setA_candidates.json"
+    t1_p = root / "results" / "phase3" / "tier1_pareto_seeds.parquet"
+    if lock_p.is_file() and t1_p.is_file():
+        spec = importlib.util.spec_from_file_location(
+            "run_phase4b_h4_adaptive_mpc", root / "scripts" / "run_phase4b_h4_adaptive_mpc.py"
+        )
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        g_1a = mod._load_locked_ol_genomes(lock_p)["1A_HNSCC_Pure"]
+    else:
+        g_1a = genome_from_lists(
+            [2.0] * 10, [0.0, 4.1, 24.0, 28.1, 48.0, 52.1, 72.0, 76.1, 96.0, 100.1], [60.0] * 10
+        )
+    d, t, dr, m = pack_genomes_padded([g_1a])
+    d_c, t_c, dr_c, m_c, _ = build_temporal_candidate_batch(d, t, dr, m, 7, np.array([0.5]))
+    assert is_temporal_schedule_feasible(d_c[0, 0], t_c[0, 0], dr_c[0, 0], m_c[0, 0], action_name="STD_0.80")  # noqa: E501
+
+    u_sob = qmc.Sobol(d=4, scramble=True, seed=555).random(1024)
+    u_pred = correlated_copula_uniforms(stats.norm.ppf(np.clip(u_sob, 1e-9, 1.0 - 1e-9)), rho_event=0.25)  # noqa: E501
+    p1 = float(np.mean(np.any(np.full((1024, 4), 0.020) > u_pred, axis=1)))
+    p2 = float(np.mean(np.any(np.full((1024, 4), 0.0201) > u_pred, axis=1)))
+    assert abs(p2 - p1) < 0.002
+
+    n_act = len(ACTION_SPECS)
+    feas = np.zeros((1, n_act), dtype=bool)
+    p_comp = np.full((1, n_act), 0.12, dtype=np.float64)
+    p_comp[0, 0] = 0.065  # STD_0.80 strictly safer than STD_1.00 (0.095 > 0.085)
+    p_comp[0, 2] = 0.095  # STD_1.00
+    best_a, fb = select_safe_action_with_fallback(
+        feas, np.ones((1, n_act)), p_comp, np.array([0.090]), np.array([False]),
+        sched_feas=np.ones((1, n_act), dtype=bool),
+    )
+    assert bool(fb[0]) and int(best_a[0]) == 0
