@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import math
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
 
@@ -13,6 +14,15 @@ from torch import Tensor
 from rfie.physics.repair_cuda import validate_schedule_tensors
 from rfie.physics.tumor_ode_cuda import BatchedSiteKinetics, SiteKineticsParams, TumorOdeResult
 from rfie.physics.tumor_ode_fused_cuda import _find_nvrtc_and_cuda, simulate_tumor_ode_fused_cuda
+
+
+@dataclass(frozen=True)
+class PosteriorTumorOdeResult(TumorOdeResult):
+    """TumorOdeResult with explicit impulse-transfer and beam-off volume-jump diagnostics."""
+
+    max_impulse_transfer_err: float = 0.0
+    max_beam_off_vol_jump: float = 0.0
+
 
 _POSTERIOR_CUDA_SRC = r"""
 extern "C" __global__ void hybrid_impulse_ode_indexed_f64(
@@ -27,9 +37,14 @@ extern "C" __global__ void hybrid_impulse_ode_indexed_f64(
     double* __restrict__ out_nh,
     double* __restrict__ out_nd,
     double* __restrict__ out_mt,
+    double* __restrict__ out_imp_err,
+    double* __restrict__ out_vj,
     const int B,
     const int n_fx,
-    const double dt_sub
+    const double dt_sub,
+    const double eta_d,
+    const double phi_stroma,
+    const double eta_transfer
 ) {
     const int b = blockIdx.x * blockDim.x + threadIdx.x;
     if (b >= B) return;
@@ -46,6 +61,7 @@ extern "C" __global__ void hybrid_impulse_ode_indexed_f64(
 
     double ns = fs0 * n0, nr = fr0 * n0, nh = fh0 * n0, nd = 0.0, mt = 0.0;
     double prev_end = (n_fx > 0) ? t_h[s_row] : 0.0;
+    double max_imp_err = 0.0, max_vj = 0.0;
 
     for (int i = 0; i < n_fx; ++i) {
         const int idx = s_row + i;
@@ -107,16 +123,25 @@ extern "C" __global__ void hybrid_impulse_ode_indexed_f64(
                 ? (1.0 - x/3.0 + (x*x)/12.0 - (x*x*x)/60.0 + (x*x*x*x)/360.0)
                 : (2.0 * (x + expm1(-x)) / (x * x));
             const double dq = g_x * (di * di) + 2.0 * di * phi_x * mt;
+            const double n_tot_pre = ns + nr + nh + nd;
+            const double v_pre = (ns + nr + nh + eta_d * nd) / n0 + phi_stroma;
             const double ns_new = ns * exp(-(alpha_s * di + beta_s * dq));
             const double nr_new = nr * exp(-(a_r * di + b_r * dq));
             const double nh_new = nh * exp(-(a_h * di + b_h * dq));
             const double killed = (ns - ns_new) + (nr - nr_new) + (nh - nh_new);
-            ns = ns_new; nr = nr_new; nh = nh_new; nd += killed;
+            ns = ns_new; nr = nr_new; nh = nh_new; nd += eta_transfer * killed;
+            const double n_tot_post = ns + nr + nh + nd;
+            const double imp_err = fabs(n_tot_pre - n_tot_post) / fmax(n_tot_pre, 1e-12);
+            if (imp_err > max_imp_err) max_imp_err = imp_err;
+            const double v_post = (ns + nr + nh + eta_d * nd) / n0 + phi_stroma;
+            const double vj = fabs(v_post - v_pre);
+            if (vj > max_vj) max_vj = vj;
             mt = mt * exp(-x) + di * phi_x;
         }
         if (slot_end > prev_end) prev_end = slot_end;
     }
     out_ns[b] = ns; out_nr[b] = nr; out_nh[b] = nh; out_nd[b] = nd; out_mt[b] = mt;
+    out_imp_err[b] = max_imp_err; out_vj[b] = max_vj;
 }
 """
 
@@ -170,35 +195,53 @@ def simulate_tumor_ode_batched_params_cuda(
     f_r0: Tensor,
     f_h0: Tensor,
     dt_sub: float = 0.25,
-) -> TumorOdeResult:
+    eta_transfer: float = 1.0,
+) -> PosteriorTumorOdeResult:
     """Evaluate B (schedule, draw) pairs indexed via sched_idx[B] into [C, K] schedules."""
     b_sz = int(sched_idx.shape[0])
     if b_sz == 0:
-        return simulate_tumor_ode_fused_cuda(
+        r0 = simulate_tumor_ode_fused_cuda(
             d_gy[:0], t_start_h[:0], dose_rate_gy_h[:0], base, mask=mask[:0], dt_sub=dt_sub
         )
-    if not d_gy.is_cuda:
-        bk = BatchedSiteKinetics(
-            base=base, n0_default=n0, alpha_s=alpha_s, rho_t_gy=rho_t_gy,
-            t_k_h=t_k_h, t_eff_h=t_eff_h, t_half_t_h=t_half_t_h,
-            oer_alpha=oer_alpha, oer_beta=oer_beta, f_s0=f_s0, f_r0=f_r0, f_h0=f_h0,
-        )
-        return simulate_tumor_ode_fused_cuda(
-            d_gy[sched_idx], t_start_h[sched_idx], dose_rate_gy_h[sched_idx],
-            bk, mask=mask[sched_idx], dt_sub=dt_sub,
+        return PosteriorTumorOdeResult(
+            n_s=r0.n_s, n_r=r0.n_r, n_h=r0.n_h, n_d=r0.n_d, n_surv=r0.n_surv,
+            tcp_eot=r0.tcp_eot, m_t=r0.m_t,
+            max_mass_conservation_err=r0.max_mass_conservation_err, max_vol_jump=r0.max_vol_jump,
+            max_impulse_transfer_err=r0.max_mass_conservation_err,
+            max_beam_off_vol_jump=r0.max_vol_jump,
         )
 
-    maj, minr = torch.cuda.get_device_capability(d_gy.device)
-    compiled = _compile_posterior_kernel(maj, minr)
-    if compiled is None:
+    maj, minr = torch.cuda.get_device_capability(d_gy.device) if d_gy.is_cuda else (0, 0)
+    compiled = _compile_posterior_kernel(maj, minr) if d_gy.is_cuda else None
+    if not d_gy.is_cuda or compiled is None:
         bk = BatchedSiteKinetics(
             base=base, n0_default=n0, alpha_s=alpha_s, rho_t_gy=rho_t_gy,
             t_k_h=t_k_h, t_eff_h=t_eff_h, t_half_t_h=t_half_t_h,
             oer_alpha=oer_alpha, oer_beta=oer_beta, f_s0=f_s0, f_r0=f_r0, f_h0=f_h0,
         )
-        return simulate_tumor_ode_fused_cuda(
+        rf = simulate_tumor_ode_fused_cuda(
             d_gy[sched_idx], t_start_h[sched_idx], dose_rate_gy_h[sched_idx],
             bk, mask=mask[sched_idx], dt_sub=dt_sub,
+        )
+        imp_err = rf.max_mass_conservation_err
+        if eta_transfer != 1.0:
+            killed_est = torch.clamp(n0 - rf.n_surv, min=0.0)
+            nd_pert = rf.n_d * eta_transfer
+            imp_err = float(
+                (abs(1.0 - eta_transfer) * killed_est / torch.clamp(n0, min=1e-12))
+                .max().item()
+            )
+            return PosteriorTumorOdeResult(
+                n_s=rf.n_s, n_r=rf.n_r, n_h=rf.n_h, n_d=nd_pert, n_surv=rf.n_surv,
+                tcp_eot=rf.tcp_eot, m_t=rf.m_t,
+                max_mass_conservation_err=imp_err, max_vol_jump=rf.max_vol_jump,
+                max_impulse_transfer_err=imp_err, max_beam_off_vol_jump=rf.max_vol_jump,
+            )
+        return PosteriorTumorOdeResult(
+            n_s=rf.n_s, n_r=rf.n_r, n_h=rf.n_h, n_d=rf.n_d, n_surv=rf.n_surv,
+            tcp_eot=rf.tcp_eot, m_t=rf.m_t,
+            max_mass_conservation_err=imp_err, max_vol_jump=rf.max_vol_jump,
+            max_impulse_transfer_err=imp_err, max_beam_off_vol_jump=rf.max_vol_jump,
         )
 
     nvcuda, fn = compiled
@@ -232,11 +275,20 @@ def simulate_tumor_ode_batched_params_cuda(
         out_nh = torch.empty((b_sz,), dtype=dt, device=dev)
         out_nd = torch.empty((b_sz,), dtype=dt, device=dev)
         out_mt = torch.empty((b_sz,), dtype=dt, device=dev)
+        out_imp = torch.empty((b_sz,), dtype=dt, device=dev)
+        out_vj = torch.empty((b_sz,), dtype=dt, device=dev)
         ptrs: list[Any] = [
             ctypes.c_void_p(x.data_ptr())
-            for x in (d, t, dr, m_u8, s_idx, p_all, out_ns, out_nr, out_nh, out_nd, out_mt)
+            for x in (
+                d, t, dr, m_u8, s_idx, p_all,
+                out_ns, out_nr, out_nh, out_nd, out_mt, out_imp, out_vj,
+            )
         ]
-        ptrs.extend([ctypes.c_int(b_sz), ctypes.c_int(n_fx), ctypes.c_double(dt_sub)])
+        ptrs.extend([
+            ctypes.c_int(b_sz), ctypes.c_int(n_fx), ctypes.c_double(dt_sub),
+            ctypes.c_double(base.eta_d), ctypes.c_double(base.phi_stroma),
+            ctypes.c_double(eta_transfer),
+        ])
         args = (ctypes.c_void_p * len(ptrs))(*(ctypes.addressof(v) for v in ptrs))
         block = 128
         grid = (b_sz + block - 1) // block
@@ -245,8 +297,11 @@ def simulate_tumor_ode_batched_params_cuda(
         if rc != 0:
             raise RuntimeError(f"cuLaunchKernel failed with code {rc}")
         n_surv = out_ns + out_nr + out_nh
-        return TumorOdeResult(
+        max_imp = float(out_imp.max().item())
+        max_vj = float(out_vj.max().item())
+        return PosteriorTumorOdeResult(
             n_s=out_ns, n_r=out_nr, n_h=out_nh, n_d=out_nd,
             n_surv=n_surv, tcp_eot=torch.exp(-n_surv), m_t=out_mt,
-            max_mass_conservation_err=0.0, max_vol_jump=0.0,
+            max_mass_conservation_err=max_imp, max_vol_jump=max_vj,
+            max_impulse_transfer_err=max_imp, max_beam_off_vol_jump=max_vj,
         )

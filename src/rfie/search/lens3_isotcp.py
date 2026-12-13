@@ -62,7 +62,12 @@ def solve_dynamic_isotcp_schedule(
     g_std = standard_clinical_genome(config_id)
     tcp_std, log10n_std = _eval_tcp_and_log10n(site_id, g_std, dev, n0_override=n0_override)
 
-    match_mode = "tcp_eot" if tcp_std > 1e-4 else "log10_n_surv"
+    match_mode = "tcp_eot" if tcp_std >= 1e-4 else "log10_n_surv"
+    estimand_regime = (
+        "ISO_TCP_EOT" if tcp_std >= 1e-4 else "ISO_SURVIVOR_BURDEN_LOG10_NSURV"
+    )
+    n_surv_std = math.pow(10.0, log10n_std) if log10n_std < 300.0 else 1e300
+    log10_tcp_std = -n_surv_std / math.log(10.0)
 
     def _f(lam: float) -> float:
         tcp_l, log10n_l = _eval_tcp_and_log10n(
@@ -136,9 +141,12 @@ def solve_dynamic_isotcp_schedule(
         "operating_point": operating_point_label,
         "archetype": archetype,
         "match_mode": match_mode,
+        "estimand_regime": estimand_regime,
+        "uncertainty_regime": "NOMINAL_FIXED_MLE_EXPLORATORY_SEARCH_NOT_POSTERIOR_VALIDATED",
         "lambda_star": round(lam_star, 6),
         "total_dose_gy": round(float(np.sum(g_iso.doses)), 4),
         "tcp_std": round(tcp_std, 6),
+        "log10_tcp_std": round(log10_tcp_std, 6),
         "tcp_iso": round(tcp_iso, 6),
         "delta_tcp_eot": round(tcp_iso - tcp_std, 6),
         "log10_n_surv_std": round(log10n_std, 6),

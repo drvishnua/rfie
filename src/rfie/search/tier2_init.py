@@ -13,6 +13,7 @@ import pyarrow.parquet as pq
 
 from rfie.config import REPO_ROOT
 from rfie.ledger.schedule_vault import canonical_schedule_id, canonicalize_schedule
+from rfie.search.nsga3_utils import polynomial_mutate, sbx_pair
 
 DEFAULT_TIER2_INIT_LOCK: Path = REPO_ROOT / "results" / "phase3" / "tier2_init_lock.json"
 DOSE_RATES_GY_H: tuple[float, ...] = (60.0, 180.0, 360.0, 720.0, 1440.0)
@@ -265,22 +266,22 @@ def init_nsga3_population(
 def crossover_and_mutate(
     p1: ScheduleGenome, p2: ScheduleGenome, domain: str, rng: np.random.Generator
 ) -> ScheduleGenome:
-    """SBX-like dose crossover + fraction-count/gap/dose-rate mutation."""
+    """Canonical SBX (eta_c=15) + polynomial mutation (eta_m=20) + gap/dr/n_fx operators."""
     n = p1.n_active if rng.random() < 0.5 else p2.n_active
+    max_d = 8.0 if domain == "primary_le_8Gy" else 18.0
     d1 = np.resize(p1.doses, n)
     d2 = np.resize(p2.doses, n)
-    alpha = rng.uniform(-0.1, 1.1, size=n)
-    d = alpha * d1 + (1.0 - alpha) * d2
-    if rng.random() < 0.6:
-        mask = rng.random(n) < 0.25
-        sig = 0.75 if domain == "primary_le_8Gy" else 1.5
-        d[mask] += rng.normal(0.0, sig, size=int(mask.sum()))
+    c1, c2 = sbx_pair(d1, d2, 0.5, max_d, rng, eta_c=15.0)
+    d = polynomial_mutate(c1 if rng.random() < 0.5 else c2, 0.5, max_d, rng, p_mut=0.25, eta_m=20.0)
+
     g1 = np.resize(p1.gaps_h if p1.n_active > 1 else np.array([24.0]), max(1, n - 1))
     g2 = np.resize(p2.gaps_h if p2.n_active > 1 else np.array([24.0]), max(1, n - 1))
-    gaps = 0.5 * (g1[: n - 1] + g2[: n - 1])
-    if rng.random() < 0.4 and gaps.size > 0:
-        gmask = rng.random(gaps.size) < 0.25
-        gaps[gmask] += rng.normal(0.0, 12.0, size=int(gmask.sum()))
+    if n > 1:
+        gc1, gc2 = sbx_pair(g1[: n - 1], g2[: n - 1], 4.0, 240.0, rng, eta_c=15.0)
+        gaps = polynomial_mutate(gc1 if rng.random() < 0.5 else gc2, 4.0, 240.0, rng, p_mut=0.20, eta_m=20.0)  # noqa: E501
+    else:
+        gaps = np.empty(0, dtype=np.float64)
+
     dr = np.resize(p1.dose_rates if rng.random() < 0.5 else p2.dose_rates, n)
     if rng.random() < 0.15:
         dr[int(rng.integers(0, n))] = float(rng.choice(DOSE_RATES_GY_H))

@@ -6,6 +6,7 @@ import itertools
 
 import numpy as np
 import torch
+from scipy.stats import qmc
 
 
 def das_dennis_directions(n_obj: int, p_div: int = 4) -> np.ndarray:
@@ -110,13 +111,17 @@ def nsga3_select(
     return np.asarray(chosen + selected_last, dtype=np.int64)
 
 
-def approx_normalized_hypervolume(
-    objs: np.ndarray, cv: np.ndarray, *, n_samples: int = 2048
-) -> float:
-    """Vectorized Monte Carlo normalized hypervolume over feasible solutions in fixed box."""
+def approx_normalized_hypervolume_qmc(
+    objs: np.ndarray,
+    cv: np.ndarray,
+    *,
+    m_pow: int = 15,
+    n_batches: int = 4,
+) -> tuple[float, float]:
+    """Deterministic scrambled Sobol QMC hypervolume (2^m_pow pts) and replicate-split SE."""
     feas = cv <= 0.0
     if not np.any(feas):
-        return 0.0
+        return 0.0, 0.0
     f_objs = objs[feas]
     m = f_objs.shape[1]
     lo = np.zeros(m, dtype=np.float64)
@@ -124,13 +129,73 @@ def approx_normalized_hypervolume(
     lo[0], hi[0] = -10.0, 12.0
     lo[-1], hi[-1] = 0.0, 56.0
     norm = np.clip((f_objs - lo[None, :]) / (hi[None, :] - lo[None, :]), 0.0, 1.0)
-    rng = np.random.default_rng(12345)
-    pts = rng.uniform(0.0, 1.0, size=(n_samples, m))
-    if torch.cuda.is_available() and norm.shape[0] >= 32:
-        dev = torch.device("cuda:0")
-        n_t = torch.as_tensor(norm, dtype=torch.float32, device=dev)
-        p_t = torch.as_tensor(pts, dtype=torch.float32, device=dev)
-        dom = (n_t[:, None, :] <= p_t[None, :, :]).all(dim=-1).any(dim=0)
-        return float(dom.float().mean().item())
-    dom_np = np.any(np.all(norm[:, None, :] <= pts[None, :, :], axis=2), axis=0)
-    return float(np.mean(dom_np))
+
+    b_pow = max(1, m_pow - int(np.log2(max(1, n_batches))))
+    use_cuda = torch.cuda.is_available() and norm.shape[0] >= 32
+    dev = torch.device("cuda:0") if use_cuda else torch.device("cpu")
+    n_t = torch.as_tensor(norm, dtype=torch.float32, device=dev) if use_cuda else None
+    batch_hvs: list[float] = []
+    for bi in range(n_batches):
+        eng = qmc.Sobol(d=m, scramble=True, seed=12345 + bi)
+        pts = eng.random_base2(m=b_pow)
+        if use_cuda and n_t is not None:
+            p_t = torch.as_tensor(pts, dtype=torch.float32, device=dev)
+            dom = (n_t[:, None, :] <= p_t[None, :, :]).all(dim=-1).any(dim=0)
+            batch_hvs.append(float(dom.float().mean().item()))
+        else:
+            dom_np = np.any(np.all(norm[:, None, :] <= pts[None, :, :], axis=2), axis=0)
+            batch_hvs.append(float(np.mean(dom_np)))
+    hv_mean = float(np.mean(batch_hvs))
+    hv_se = (
+        float(np.std(batch_hvs, ddof=1) / np.sqrt(len(batch_hvs)))
+        if len(batch_hvs) > 1 else 0.0
+    )
+    return hv_mean, hv_se
+
+
+def sbx_pair(
+    p1: np.ndarray,
+    p2: np.ndarray,
+    lo: float,
+    hi: float,
+    rng: np.random.Generator,
+    *,
+    eta_c: float = 15.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Canonical Deb & Agrawal (1995) Simulated Binary Crossover (SBX)."""
+    u = np.clip(rng.random(p1.shape[0]), 1e-12, 1.0 - 1e-12)
+    exp = 1.0 / (eta_c + 1.0)
+    beta_q = np.where(u <= 0.5, (2.0 * u) ** exp, (1.0 / (2.0 * (1.0 - u))) ** exp)
+    c1 = np.asarray(np.clip(0.5 * ((1.0 + beta_q) * p1 + (1.0 - beta_q) * p2), lo, hi), dtype=np.float64)  # noqa: E501
+    c2 = np.asarray(np.clip(0.5 * ((1.0 - beta_q) * p1 + (1.0 + beta_q) * p2), lo, hi), dtype=np.float64)  # noqa: E501
+    return c1, c2
+
+
+def polynomial_mutate(
+    vec: np.ndarray,
+    lo: float,
+    hi: float,
+    rng: np.random.Generator,
+    *,
+    p_mut: float = 0.25,
+    eta_m: float = 20.0,
+) -> np.ndarray:
+    """Canonical Deb polynomial mutation."""
+    out = np.array(vec, dtype=np.float64, copy=True)
+    mask = rng.random(out.shape[0]) < p_mut
+    if not np.any(mask):
+        return out
+    u = rng.random(int(np.sum(mask)))
+    exp = 1.0 / (eta_m + 1.0)
+    delta_q = np.where(u < 0.5, (2.0 * u) ** exp - 1.0, 1.0 - (2.0 * (1.0 - u)) ** exp)
+    out[mask] = np.clip(out[mask] + delta_q * (hi - lo), lo, hi)
+    return np.asarray(out, dtype=np.float64)
+
+
+def approx_normalized_hypervolume(
+    objs: np.ndarray, cv: np.ndarray, *, n_samples: int = 32768
+) -> float:
+    """Backward-compatible wrapper returning QMC Sobol normalized hypervolume mean."""
+    m_pow = max(10, round(np.log2(max(1024, n_samples))))
+    hv_mean, _ = approx_normalized_hypervolume_qmc(objs, cv, m_pow=m_pow)
+    return hv_mean

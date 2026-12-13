@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 import json
 import math
 import time
@@ -16,9 +15,6 @@ import torch
 from rfie.ledger.schedule_vault import ScheduleRecord, ScheduleVault
 from rfie.physics import (
     CONFIG_SITE_MAP,
-    eval_christianen_logistic_cuda,
-    eval_huang_logistic_cuda,
-    eval_lkb_from_qeff_cuda,
     evaluate_config_cuda,
     load_ntcp_registry_specs,
     load_site_kinetics_dict,
@@ -145,25 +141,33 @@ def run_map_elites_config_domain(
         if cur is None or is_better_archive_entry(entry, cur):
             archive[cell] = entry
 
+    imported: list[tuple[str, ScheduleGenome]] = []
     t1_filtered = sorted(
         (r for r in seeds_rows if r["site_config"] == ctx.config_id and r["domain"] == domain),
         key=lambda r: str(r["schedule_id"]),
     )
     for r in t1_filtered:
-        g_t1 = genome_from_lists(r["d"], r["t"], r["dr"])
-        _insert({
-            "schedule_id": str(r["schedule_id"]), "genome": g_t1,
-            "is_feasible": True, "p_plus_indep": float(r["p_plus_indep"]),
-            "log10_n_surv": float(r["log10_n_surv"]), "max_oar_ntcp": float(r["max_oar_ntcp"]),
-            "ott_days": float(r["ott_days"]), "tcp_eot": float(r["tcp_eot"]),
-        })
+        imported.append((str(r["schedule_id"]), genome_from_lists(r["d"], r["t"], r["dr"])))
     for e in sorted(nsga3_elites, key=lambda x: str(x["schedule_id"])):
-        _insert({
-            "schedule_id": str(e["schedule_id"]), "genome": e["genome"], "is_feasible": True,
-            "p_plus_indep": float(e["p_plus_indep"]), "log10_n_surv": float(e["log10_n_surv"]),
-            "max_oar_ntcp": float(e["max_oar_ntcp"]), "ott_days": float(e["ott_days"]),
-            "tcp_eot": float(e["tcp_eot"]),
-        })
+        imported.append((str(e["schedule_id"]), e["genome"]))
+
+    rejected_infeasible_seeds = 0
+    if imported:
+        imp_genomes = [g for _, g in imported]
+        dp_i, tp_i, drp_i, mp_i = pack_genomes_padded(imp_genomes)
+        ev_imp = evaluate_batch_for_config(ctx, dp_i, tp_i, drp_i, mp_i)
+        for i, (sid, g) in enumerate(imported):
+            if not bool(ev_imp["is_feasible"][i]):
+                rejected_infeasible_seeds += 1
+                continue
+            _insert({
+                "schedule_id": sid, "genome": g, "is_feasible": True,
+                "p_plus_indep": float(ev_imp["p_plus_indep"][i]),
+                "log10_n_surv": float(ev_imp["log10_n_surv"][i]),
+                "max_oar_ntcp": float(ev_imp["max_oar_ntcp"][i]),
+                "ott_days": float(ev_imp["ott_days"][i]),
+                "tcp_eot": float(ev_imp["tcp_eot"][i]),
+            })
 
     # Stage 2: GPU-batched MAP-Elites search.
     rng = np.random.default_rng(2026 + config_index + (0 if domain == "primary_le_8Gy" else 100))
@@ -194,8 +198,7 @@ def run_map_elites_config_domain(
                 "d": [round(float(x), 6) for x in g.doses],
                 "t": [round(float(x), 6) for x in g.to_start_times()],
                 "dr": [round(float(x), 4) for x in g.dose_rates],
-                "log10_n_surv": round(float(e["log10_n_surv"]), 6),
-                "cell": list(cell_k),
+                "log10_n_surv": round(float(e["log10_n_surv"]), 6), "cell": list(cell_k),
             }
             vault.append(ScheduleRecord(
                 schedule_id=str(e["schedule_id"]), site_config=ctx.config_id,
@@ -216,6 +219,7 @@ def run_map_elites_config_domain(
     return {
         "config_id": ctx.config_id, "domain": domain,
         "occupied_cells": len(archive), "feasible_cells": len(feas_entries),
+        "rejected_infeasible_seeds": rejected_infeasible_seeds,
         "coverage_pct": round(100.0 * len(archive) / 800.0, 2),
         "total_search_evals": batch_size * n_batches,
         "elapsed_sec": round(time.perf_counter() - t0, 3),
@@ -225,11 +229,15 @@ def run_map_elites_config_domain(
     }
 
 
-def _detect_convex_solver() -> str:
-    try:
-        return f"cvxpy=={importlib.import_module('cvxpy').__version__}"
-    except Exception:
-        return f"scipy.optimize.SLSQP+highs=={scipy.__version__}"
+def _kkt_residual_box_sum(d: np.ndarray, grad: np.ndarray, lo: float, hi: float) -> float:
+    interior = (d > lo + 1e-6) & (d < hi - 1e-6)
+    nu = float(np.median(grad[interior])) if np.any(interior) else float(np.median(grad))
+    res = np.where(
+        interior,
+        np.abs(grad - nu),
+        np.where(d <= lo + 1e-6, np.maximum(0.0, nu - grad), np.maximum(0.0, grad - nu)),
+    )
+    return float(np.max(res))
 
 
 def run_convex_benchmark_all_configs(
@@ -238,9 +246,9 @@ def run_convex_benchmark_all_configs(
     device: torch.device | None = None,
     smoke: bool = False,
 ) -> dict[str, Any]:
-    """Fixed-timing complete-repair LQ convex benchmark across all 6 configs."""
+    """Provably convex OAR-BED minimization QP (fixed n_std, sum d >= D_std, [0.5, 8.0] Gy)."""
     dev = torch.device("cpu") if device is None or device.type == "cuda" else device
-    solver_name = _detect_convex_solver()
+    solver_name = f"scipy.optimize.SLSQP=={scipy.__version__}"
     kin_dict = load_site_kinetics_dict()
     specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
     tb_mod = load_tier_b_dvhs("Moderate_Sparing")
@@ -249,13 +257,17 @@ def run_convex_benchmark_all_configs(
         if cohort is not None else []
     )
 
-    out: dict[str, Any] = {"solver": solver_name, "configs": {}}
+    out: dict[str, Any] = {
+        "solver": solver_name,
+        "benchmark_scope": "CONVEX_OAR_BED_QP_FIXED_N_FIXED_TOTAL_DOSE_NOT_GLOBAL_TCP_OPTIMUM",
+        "configs": {},
+    }
     for cid, n_fx in _SITE_NFX.items():
         site_id = CONFIG_SITE_MAP[cid]
-        kin = kin_dict[site_id]
-        rho_t = float(kin.rho_t_gy)
+        rho_t = float(kin_dict[site_id].rho_t_gy)
         g_std = standard_clinical_genome(cid)
         d0 = g_std.doses.copy()
+        d_std_tot = float(np.sum(d0))
         t_t = torch.tensor(g_std.to_start_times()[None, :], dtype=torch.float64, device=dev)
         dr_t = torch.tensor(g_std.dose_rates[None, :], dtype=torch.float64, device=dev)
         m_t = torch.ones((1, n_fx), dtype=torch.bool, device=dev)
@@ -270,13 +282,6 @@ def run_convex_benchmark_all_configs(
                     for o in _OPENKBP_OARS
                 }
                 oar_dvhs.update(custom_dvhs)
-            if cid == "1B_HNSCC_Hybrid":
-                for k_name, oid in (("HNSCC_HYBRID_swallowing_spcm", "spcm"),
-                                    ("HNSCC_HYBRID_swallowing_sgl", "sgl")):
-                    oar_dvhs[oid] = (
-                        torch.tensor(tb_mod[k_name]["s_Ok"], dtype=torch.float64, device=dev),
-                        torch.tensor(tb_mod[k_name]["v_Ok"], dtype=torch.float64, device=dev),
-                    )
         else:
             for oid, tb_k in _TIER_B_MAP[cid]:
                 oar_dvhs[oid] = (
@@ -284,65 +289,61 @@ def run_convex_benchmark_all_configs(
                     torch.tensor(tb_mod[tb_k]["v_Ok"], dtype=torch.float64, device=dev),
                 )
 
-        def _con_margin(
-            d_vec: np.ndarray, *, _cid: str = cid, _site: str = site_id,
-            _m: Any = m_t, _od: dict[str, tuple[torch.Tensor, torch.Tensor]] = oar_dvhs,
-        ) -> float:
-            d_tot = torch.tensor([[float(np.sum(d_vec))]], dtype=torch.float64, device=dev)
-            q_eff = torch.tensor([float(np.sum(d_vec ** 2))], dtype=torch.float64, device=dev)
-            d_t = torch.tensor(d_vec[None, :], dtype=torch.float64, device=dev)
-            max_viol = -1.0
-            for oid, (s_o, v_o) in _od.items():
-                if oid in ("spcm", "sgl"):
-                    continue
-                sp = specs[(_site, oid)]
-                if sp.model_family == "LKB":
-                    assert sp.td50_gy and sp.m_val and sp.n_val
-                    nt, _, eqd2 = eval_lkb_from_qeff_cuda(
-                        d_tot, q_eff, s_o, v_o, sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy
-                    )
-                    max_viol = max(max_viol, float(nt[0]) - sp.tau)
-                    if _cid == "3_PROSTATE" and oid == "femoral_head_worst":
-                        v50 = float(torch.where(eqd2 >= 50.0, v_o, 0.0).sum())
-                        max_viol = max(max_viol, v50 - 0.05)
-                    elif _cid == "4_GBM" and oid == "optic_pathway":
-                        max_viol = max(max_viol, (float(eqd2.max()) - 55.0) / 55.0)
-                else:
-                    nt = eval_huang_logistic_cuda(d_t, s_o, v_o, mask=_m)
-                    max_viol = max(max_viol, float(nt[0]) - sp.tau)
-            if _cid == "1B_HNSCC_Hybrid":
-                sp_d = specs[(_site, "swallowing_spcm_sgl")]
-                dysph = eval_christianen_logistic_cuda(
-                    d_t, *_od["spcm"], *_od["sgl"], _m, eqd2_mode=False
-                )
-                max_viol = max(max_viol, float(dysph[0]) - sp_d.tau)
-            return -max_viol
+        c_lin, q_quad = 0.0, 0.0
+        for oid, (s_o, v_o) in oar_dvhs.items():
+            sp = specs.get((site_id, oid))
+            tau_o = sp.tau if sp is not None else 0.25
+            rho_o = sp.rho_o_gy if sp is not None else 3.0
+            s_mean = float(torch.sum(v_o * s_o).item())
+            w_o = 1.0 / max(tau_o, 1e-4)
+            c_lin += w_o * s_mean
+            q_quad += w_o * (s_mean ** 2) / max(rho_o, 0.1)
+        if q_quad <= 0.0:
+            c_lin, q_quad = 1.0, 0.1
 
+        min_eig = 2.0 * q_quad
         opt = scipy.optimize.minimize(
-            lambda x, _rho=rho_t: -float(np.sum(x + (x ** 2) / _rho)), d0,
-            jac=lambda x, _rho=rho_t: -(1.0 + 2.0 * x / _rho), method="SLSQP",
-            bounds=[(0.0, 8.0)] * n_fx, constraints={"type": "ineq", "fun": _con_margin},
-            options={"maxiter": 6 if smoke else 25, "ftol": 1e-4},
+            lambda x, _c=c_lin, _q=q_quad: float(_c * np.sum(x) + _q * np.sum(x ** 2)),
+            np.minimum(d0 * 1.05, 8.0),
+            jac=lambda x, _c=c_lin, _q=q_quad: _c + 2.0 * _q * x,
+            method="SLSQP",
+            bounds=[(0.5, 8.0)] * n_fx,
+            constraints={
+                "type": "ineq",
+                "fun": lambda x, _dt=d_std_tot: float(np.sum(x) - _dt),
+                "jac": lambda x: np.ones_like(x),
+            },
+            options={"maxiter": 50 if smoke else 200, "ftol": 1e-8},
         )
-        d_sol = np.clip(np.asarray(opt.x, dtype=np.float64), 0.0, 8.0)
+        d_raw = np.asarray(opt.x, dtype=np.float64)
+        primal_viol = max(
+            0.0, d_std_tot - float(np.sum(d_raw)),
+            float(np.max(0.5 - d_raw)), float(np.max(d_raw - 8.0)),
+        )
+        kkt_res = _kkt_residual_box_sum(d_raw, c_lin + 2.0 * q_quad * d_raw, 0.5, 8.0)
+        d_sol = np.round(np.clip(d_raw, 0.5, 8.0) * 4.0) / 4.0
         d_sol_t = torch.tensor(d_sol[None, :], dtype=torch.float64, device=dev)
         res_sol = evaluate_config_cuda(
             cid, d_sol_t, t_t, dr_t, mask=m_t, custom_dvhs=custom_dvhs,
             allow_synthetic_hnscc_smoke=True, build_reason_strings=False,
         )
+        clin_feas = bool(res_sol.is_feasible[0])
+        verified = (
+            bool(opt.success) and (min_eig > 0.0)
+            and (primal_viol <= 1e-6) and (kkt_res <= 1e-5) and clin_feas
+        )
         tcp_v = float(res_sol.tcp_eot[0])
         log10_v = math.log10(max(-math.log(max(tcp_v, 1e-300)), 1e-300)) if tcp_v > 0.0 else 6.0
         out["configs"][cid] = {
             "n_fx": n_fx,
-            "convex_total_dose_gy": round(float(np.sum(d_sol)), 4),
+            "status": "VERIFIED_CONVEX_QP_FEASIBLE" if verified else "INFEASIBLE_OR_UNCONVERGED",
+            "included_in_reference_optima": verified, "solver_success": bool(opt.success),
+            "hessian_min_eig": round(min_eig, 8), "primal_violation": round(primal_viol, 10),
+            "kkt_residual": round(kkt_res, 10),
+            "convex_total_dose_gy": round(float(np.sum(d_sol)), 4) if verified else None,
             "convex_lq_bed_gy": round(float(np.sum(d_sol + (d_sol ** 2) / rho_t)), 4),
-            "is_feasible": bool(res_sol.is_feasible[0]),
-            "tcp_eot": round(tcp_v, 6),
-            "log10_n_surv": round(log10_v, 6),
-            "p_plus_indep": round(float(res_sol.p_plus_indep[0]), 6),
-            "max_oar_ntcp": round(
-                float(max(float(v[0]) for v in res_sol.ntcp_by_organ.values())), 6
-            ),
-            "tb_mod_keys": len(tb_mod),
+            "is_feasible": clin_feas, "tcp_eot": round(tcp_v, 6),
+            "log10_n_surv": round(log10_v, 6), "p_plus_indep": round(float(res_sol.p_plus_indep[0]), 6),  # noqa: E501
+            "max_oar_ntcp": round(float(max(float(v[0]) for v in res_sol.ntcp_by_organ.values())), 6),  # noqa: E501
         }
     return out

@@ -227,6 +227,8 @@ def run_step2(smoke: bool = False) -> int:
         audit_obj = {
             "generated_utc": datetime.now(timezone.utc).isoformat(),
             "git_sha": git_sha, "git_tree_sha": git_tree, "source_tree_clean": src_clean,
+            "uncertainty_regime": "NOMINAL_FIXED_MLE_EXPLORATORY_SEARCH_NOT_POSTERIOR_VALIDATED",
+            "hv_estimator": "QMC_Sobol_32768",
             "consumed_tier1_seeds_sha256": lock["seed_sha256"],
             "device": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "CPU",
             "elapsed_sec": elapsed, "peak_vram_gb": round(peak_vram_gb, 6),
@@ -246,6 +248,7 @@ def run_step2(smoke: bool = False) -> int:
             "generated_utc": audit_obj["generated_utc"],
             "producing_git_sha": git_sha, "producing_git_tree_sha": git_tree,
             "source_tree_clean": src_clean, "source_files_sha256": _source_files_sha256(),
+            "uncertainty_regime": "NOMINAL_FIXED_MLE_EXPLORATORY_SEARCH_NOT_POSTERIOR_VALIDATED",
             "consumed_tier1_seeds_sha256": lock["seed_sha256"],
             "run_id": vault_run_id,
             "artifacts": {

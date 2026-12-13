@@ -11,7 +11,7 @@ import torch
 
 from rfie.ledger.schedule_vault import ScheduleRecord, ScheduleVault
 from rfie.search.nsga3_utils import (
-    approx_normalized_hypervolume,
+    approx_normalized_hypervolume_qmc,
     das_dennis_directions,
     nsga3_select,
 )
@@ -101,8 +101,11 @@ def run_nsga3_config_domain(
          for k, v in ev_init.items()}
         for i in range(n_s)
     ]
-    hv_hist = [[approx_normalized_hypervolume(pop_objs[i], pop_cv[i])] for i in range(n_s)]
+    hv_init = [approx_normalized_hypervolume_qmc(pop_objs[i], pop_cv[i]) for i in range(n_s)]
+    hv_hist = [[hv_init[i][0]] for i in range(n_s)]
+    hv_se_last = [hv_init[i][1] for i in range(n_s)]
     gens_run, stop_reason = 0, "max_gen_reached"
+    eff_tol = hv_tol
     for gen in range(1, max_gen + 1):
         tg0 = time.perf_counter()
         gens_run = gen
@@ -135,7 +138,9 @@ def run_nsga3_config_domain(
                     np.concatenate([a, b])[keep] if (a is not None and b is not None) else None
                 )
             pop_ev[si] = merged_ev
-            hv_hist[si].append(approx_normalized_hypervolume(pop_objs[si], pop_cv[si]))
+            hv_m, hv_se = approx_normalized_hypervolume_qmc(pop_objs[si], pop_cv[si])
+            hv_hist[si].append(hv_m)
+            hv_se_last[si] = hv_se
         if gen % 25 == 0 or gen == max_gen:
             dt_g = time.perf_counter() - tg0
             hv_m = float(np.mean([hv_hist[si][-1] for si in range(n_s)]))
@@ -149,10 +154,11 @@ def run_nsga3_config_domain(
                 f"sec/gen={dt_g:.2f} | hv={hv_m:.4f} | feas={n_feas} | vram={v_gb:.2f}GB",
                 flush=True,
             )
+        eff_tol = max(hv_tol, 2.0 * max(hv_se_last, default=0.0))
         if gen >= min_gen and len(hv_hist[0]) > hv_patience and all(
-            (hv_hist[si][-1] - hv_hist[si][-1 - hv_patience]) < hv_tol for si in range(n_s)
+            (hv_hist[si][-1] - hv_hist[si][-1 - hv_patience]) < eff_tol for si in range(n_s)
         ):
-            stop_reason = f"hv_plateau_tol_{hv_tol}"
+            stop_reason = f"hv_plateau_tol_{eff_tol:.6f}"
             break
 
     elites_by_id: dict[str, dict[str, Any]] = {}
@@ -187,6 +193,8 @@ def run_nsga3_config_domain(
         "stop_reason": stop_reason, "elapsed_sec": round(time.perf_counter() - t0, 3),
         "feasible_elite_count": len(elites),
         "final_hv_by_seed": [round(hv_hist[si][-1], 6) for si in range(n_s)],
+        "final_hv_se_by_seed": [round(hv_se_last[si], 6) for si in range(n_s)],
+        "hv_tol_effective": round(eff_tol, 6),
         "top_champion": {k: v for k, v in champ.items() if k != "genome"} if champ else None,
         "elites": elites,
     }
