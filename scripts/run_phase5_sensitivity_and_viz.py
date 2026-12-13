@@ -136,7 +136,11 @@ def run_phase5(*, smoke: bool = False) -> int:
         r_morris=6 if smoke else int(gs_cfg["r_morris"]),
         sobol_seed=int(gs_cfg["sobol_seed"]), morris_seed=int(gs_cfg["morris_seed"]), device=dev,
     )
-    print(f"[Phase5] Global Sensitivity (Sobol+Morris)={time.perf_counter() - t_gs:.2f}s", flush=True)  # noqa: E501
+    pos_str = ", ".join(
+        f"{c}={v['morris_delta_p_plus']['pos_step_frac']:.2f}"
+        for c, v in global_sens["sites"].items()
+    )
+    print(f"[Phase5] Global Sensitivity (Sobol+Morris)={time.perf_counter() - t_gs:.2f}s | pos_step_frac: {pos_str}", flush=True)  # noqa: E501
 
     t_nl = time.perf_counter()
     ntcp_lql = run_ntcp_lql_w95_5_audits(

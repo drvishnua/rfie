@@ -195,7 +195,7 @@ def _fig3_phase4a(out_dir: Path, stack_s: dict[str, Any], setb: dict[str, Any]) 
 
     mods = stack_s["bayesian_models"]["models"]
     m_names = list(mods.keys())
-    n_obs = float(stack_s["bayesian_models"].get("n_records", 3133))
+    n_obs = float(stack_s["bayesian_models"].get("direct_sf_count", stack_s["bayesian_models"].get("n_records", 3133)))  # noqa: E501
     elpd_lq = float(mods["LQ"]["elpd_proto_c"])
     d_elpd = [n_obs * (float(mods[m]["elpd_proto_c"]) - elpd_lq) for m in m_names]
     w_s = [float(mods[m]["stacking_weight"]) for m in m_names]

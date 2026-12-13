@@ -139,16 +139,18 @@ def fig5_phase5(
     """Render 2x2 Phase 5 global sensitivity, Level 2 grid, LQL, and geometry figure."""
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(13.5, 9.0), constrained_layout=True)
 
-    # Panel A: 4x8 Heatmap of Sobol Total-Order S_Ti across all 4 primary sites
-    pnames = list(gs["parameters"])
+    # Panel A: 4x10 Heatmap of Joint Tumour+OAR Sobol Total-Order S_Ti across 4 primary sites
+    use_joint = any("sobol_joint_tumour_plus_oar" in gs["sites"][c] for c in gs["sites"])
+    pnames = list(gs.get("joint_parameters", gs["parameters"]) if use_joint else gs["parameters"])
     gs_sites = [c for c in ("1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE", "4_GBM") if c in gs["sites"]]  # noqa: E501
+    s_key = "sobol_joint_tumour_plus_oar" if use_joint else "sobol_delta_p_plus"
     s_mat = np.array([
-        [float(v) for v in gs["sites"][c]["sobol_delta_p_plus"]["S_Ti"]] for c in gs_sites
+        [float(v) for v in gs["sites"][c][s_key]["S_Ti"]] for c in gs_sites
     ])
     im1 = ax1.imshow(s_mat, cmap="YlGnBu", aspect="auto", vmin=0.0, vmax=max(1.0, float(np.max(s_mat))))  # noqa: E501
     ax1.set_xticks(range(len(pnames)), pnames, rotation=25, ha="right", fontsize=8)
     ax1.set_yticks(range(len(gs_sites)), [_SHORT[c] for c in gs_sites], fontsize=8.5)
-    ax1.set_title("A. Sobol Total-Order Sensitivity (S_Ti) Across 4 Primary Sites", fontsize=10, fontweight="bold")  # noqa: E501
+    ax1.set_title("A. Joint Tumour+OAR Sobol S_Ti Across 4 Primary Sites" if use_joint else "A. Sobol Total-Order Sensitivity (S_Ti) Across 4 Primary Sites", fontsize=10, fontweight="bold")  # noqa: E501
     for i in range(s_mat.shape[0]):
         for j in range(s_mat.shape[1]):
             val = s_mat[i, j]
@@ -180,10 +182,10 @@ def fig5_phase5(
                      color="white" if v > 0.038 else "#111111", fontweight="bold" if v > 0.038 else "normal")  # noqa: E501
     fig.colorbar(im2, ax=ax2, label="Mean Composite NTCP", shrink=0.85)
 
-    # Panel C: LQL vs LQ Max |Delta NTCP| by Dose Domain
+    # Panel C: LQL vs LQ Max |Delta NTCP| (LKB-only) by Dose Domain
     lql = nl["lql_high_dose_oar_audit"]
-    pri_d = [float(lql[c].get("primary_le_8Gy", {}).get("max_abs_delta_ntcp", 0.0)) for c in _CFG_ORDER]  # noqa: E501
-    exp_d = [float(lql[c].get("exploratory_gt_8Gy", {}).get("max_abs_delta_ntcp", 0.0)) for c in _CFG_ORDER]  # noqa: E501
+    pri_d = [float((lql.get(c, {}).get("primary_le_8Gy") or {}).get("max_abs_delta_ntcp_lkb_only") or (lql.get(c, {}).get("primary_le_8Gy") or {}).get("max_abs_delta_ntcp") or 0.0) for c in _CFG_ORDER]  # noqa: E501
+    exp_d = [float((lql.get(c, {}).get("exploratory_gt_8Gy") or {}).get("max_abs_delta_ntcp_lkb_only") or (lql.get(c, {}).get("exploratory_gt_8Gy") or {}).get("max_abs_delta_ntcp") or 0.0) for c in _CFG_ORDER]  # noqa: E501
     xc = np.arange(len(_CFG_ORDER))
     ax3.bar(xc - 0.18, pri_d, width=0.35, color=_OKABE_ITO[2], label="Primary <=8 Gy/fx")
     ax3.bar(xc + 0.18, exp_d, width=0.35, color=_OKABE_ITO[3], label="Exploratory >8 Gy/fx")

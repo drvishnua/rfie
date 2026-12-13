@@ -8,18 +8,28 @@ from typing import Any
 
 import numpy as np
 import torch
-from scipy.stats import qmc
+from scipy.stats import norm, qmc
 
 from rfie.calibration.posterior_eval_cuda import evaluate_oar_and_ott_once
+from rfie.config import MANIFEST_DIR
+from rfie.physics.ntcp_cuda import (
+    eval_lkb_from_qeff_cuda,
+    load_ntcp_registry_specs,
+    load_tier_b_dvhs,
+)
 from rfie.physics.objectives_cuda import CONFIG_SITE_MAP
+from rfie.physics.repair_cuda import markov_lea_catcheside_cuda
 from rfie.physics.tumor_ode_cuda import SiteKineticsParams, load_site_kinetics_dict
 from rfie.physics.tumor_ode_posterior_cuda import simulate_tumor_ode_batched_params_cuda
-from rfie.search.arm0_and_lens2 import OpenKbpHnsccCohort
+from rfie.search.arm0_and_lens2 import _OPENKBP_OARS, OpenKbpHnsccCohort
+from rfie.search.tier2_eval import _TIER_B_MAP
 from rfie.search.tier2_init import ScheduleGenome, pack_genomes_padded, standard_clinical_genome
+from rfie.stats.copula import load_ntcp_registry_specs as load_copula_specs
 
 PARAM_NAMES: tuple[str, ...] = (
     "alpha_s", "beta_s", "T_half_T", "T_k", "lambda_repop", "f_h", "oer_h", "rho_clon"
 )
+JOINT_PARAM_NAMES: tuple[str, ...] = (*PARAM_NAMES, "oar_td50_mult_z", "oar_t_half_z")
 
 
 def compute_sobol_jansen(
@@ -68,26 +78,27 @@ def compute_morris_ee(
     r_traj: int = 40,
     n_levels: int = 6,
     seed: int = 2026602,
-) -> dict[str, list[float]]:
-    """Compute Morris elementary effects (mu_star, sigma) over [D, 2] parameter bounds."""
+) -> dict[str, Any]:
+    """Compute randomized-direction Morris (p=6, delta=0.6) elementary effects."""
     d = bounds.shape[0]
     rng = np.random.default_rng(seed)
     delta = n_levels / (2.0 * (n_levels - 1.0))
     pts: list[np.ndarray] = []
-    signs: list[list[float]] = []
+    steps_signed: list[list[float]] = []
+    pos_cnt, tot_cnt = 0, 0
     for _ in range(r_traj):
-        x0 = rng.integers(0, n_levels - 1, size=d) / (n_levels - 1.0)
-        x = np.clip(x0, 0.0, 1.0 - delta)
-        cur = x.copy()
+        cur = np.asarray(rng.integers(0, n_levels, size=d), dtype=np.float64) / float(n_levels - 1)
         pts.append(cur.copy())
         perm = rng.permutation(d)
         s_row = [0.0] * d
         for j in perm:
-            step = delta if cur[j] + delta <= 1.0 + 1e-12 else -delta
+            step = delta if cur[j] <= 0.4 + 1e-12 else -delta
             cur[j] = float(np.clip(cur[j] + step, 0.0, 1.0))
             pts.append(cur.copy())
             s_row[j] = step
-        signs.append(s_row)
+            pos_cnt += int(step > 0.0)
+            tot_cnt += 1
+        steps_signed.append(s_row)
 
     u_mat = np.asarray(pts, dtype=np.float64)
     x_mat = bounds[:, 0][None, :] + u_mat * (bounds[:, 1] - bounds[:, 0])[None, :]
@@ -95,12 +106,14 @@ def compute_morris_ee(
     ees = np.zeros((r_traj, d), dtype=np.float64)
     for r in range(r_traj):
         base = r * (d + 1)
-        # Reconstruct exact step order from diffs
         for k in range(d):
             dx = u_mat[base + k + 1] - u_mat[base + k]
             j = int(np.argmax(np.abs(dx)))
             ees[r, j] = (y_all[base + k + 1] - y_all[base + k]) / float(dx[j])
     return {
+        "design": "RANDOMIZED_DIRECTION_MORRIS_P6_DELTA06",
+        "pos_step_frac": round(pos_cnt / max(tot_cnt, 1), 6),
+        "mu": [round(float(x), 6) for x in np.mean(ees, axis=0)],
         "mu_star": [round(float(x), 6) for x in np.mean(np.abs(ees), axis=0)],
         "sigma": [round(float(x), 6) for x in np.std(ees, axis=0, ddof=1)],
     }
@@ -122,17 +135,16 @@ def _site_param_bounds(kin: SiteKineticsParams) -> np.ndarray:
     ], dtype=np.float64)
 
 
-def _eval_batch_ode(
+def _eval_batch_ode_2arm(
     x_mat: np.ndarray,
     kin: SiteKineticsParams,
     d_t: torch.Tensor,
     t_t: torch.Tensor,
     dr_t: torch.Tensor,
     m_t: torch.Tensor,
-    surv_prod: np.ndarray,
     dev: torch.device,
     chunk_size: int = 16384,
-) -> tuple[np.ndarray, np.ndarray]:
+) -> np.ndarray:
     """Evaluate [N, 2] schedules (0=S_std, 1=best_h1a) across x_mat [N, 8] on GPU."""
     n = x_mat.shape[0]
     a_s = torch.tensor(x_mat[:, 0], dtype=torch.float64, device=dev)
@@ -162,8 +174,81 @@ def _eval_batch_ode(
                 f_s0=fs_t[p0:p1], f_r0=fr_t[p0:p1], f_h0=fh_t[p0:p1], dt_sub=0.25,
             )
             tcp_out[p0:p1, s_idx] = ode.tcp_eot.cpu().numpy()
-    d_pplus = tcp_out[:, 1] * float(surv_prod[1]) - tcp_out[:, 0] * float(surv_prod[0])
-    return d_pplus, tcp_out[:, 1]
+    return tcp_out
+
+
+def _eval_batch_ode(
+    x_mat: np.ndarray, kin: SiteKineticsParams, d_t: torch.Tensor, t_t: torch.Tensor,
+    dr_t: torch.Tensor, m_t: torch.Tensor, surv_prod: np.ndarray, dev: torch.device,
+) -> tuple[np.ndarray, np.ndarray]:
+    tcp_out = _eval_batch_ode_2arm(x_mat, kin, d_t, t_t, dr_t, m_t, dev)
+    return tcp_out[:, 1] * float(surv_prod[1]) - tcp_out[:, 0] * float(surv_prod[0]), tcp_out[:, 1]
+
+
+def _eval_joint_oar_surv(
+    cid: str,
+    d_t: torch.Tensor,
+    t_t: torch.Tensor,
+    dr_t: torch.Tensor,
+    m_t: torch.Tensor,
+    z_td50: np.ndarray,
+    z_th: np.ndarray,
+    cohort: OpenKbpHnsccCohort | None,
+    dev: torch.device,
+) -> np.ndarray:
+    """Evaluate joint OAR survival [N, 2] for (S_std, best_h1a) under (z_td50, z_th)."""
+    n = int(z_td50.shape[0])
+    site_id = CONFIG_SITE_MAP[cid]
+    specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
+    cop_map = {
+        (sp["site_id"], sp["organ_id"]): sp
+        for sp in load_copula_specs(MANIFEST_DIR / "clinical_ntcp_registry.csv")
+    }
+    tb = None if cid == "1A_HNSCC_Pure" else load_tier_b_dvhs("Moderate_Sparing")
+    oids = list(_OPENKBP_OARS) if "HNSCC" in cid else [o for o, _ in _TIER_B_MAP[cid]]
+    d_tot = (d_t * m_t.to(torch.float64)).sum(dim=1)
+    zt_t = torch.tensor(z_td50, dtype=torch.float64, device=dev)
+    zh_t = torch.tensor(z_th, dtype=torch.float64, device=dev)
+    surv_out = np.ones((n, 2), dtype=np.float64)
+
+    for s_idx in (0, 1):
+        d_s = d_t[s_idx : s_idx + 1].expand(n, -1)
+        t_s = t_t[s_idx : s_idx + 1].expand(n, -1)
+        dr_s = dr_t[s_idx : s_idx + 1].expand(n, -1)
+        m_s = m_t[s_idx : s_idx + 1].expand(n, -1)
+        dtot_s = d_tot[s_idx : s_idx + 1]
+        for idx_o, oid in enumerate(oids):
+            sp = specs[(site_id, oid)]
+            if sp.model_family != "LKB":
+                continue
+            assert sp.td50_gy and sp.m_val and sp.n_val
+            csp = cop_map[(site_id, oid)]
+            th_sd = float(csp["t_half_sigma_ln"])
+            td_sd = float(csp["p0_sd"])
+            th_v = torch.clamp(sp.t_half_o_h * torch.exp(th_sd * zh_t), 0.1, 24.0)
+            td_v = torch.clamp(sp.td50_gy + td_sd * zt_t, float(csp["p0_tmin"]), float(csp["p0_tmax"]))  # noqa: E501
+            q_v = markov_lea_catcheside_cuda(d_s, t_s, dr_s, th_v, mask=m_s, _validated=True).q_eff_total  # noqa: E501
+            if "HNSCC" in cid:
+                assert cohort is not None
+                nt, _, _ = eval_lkb_from_qeff_cuda(
+                    dtot_s.view(1, 1, 1).expand(n, 1, 1), q_v.view(n, 1),
+                    cohort.s_by_oar[oid].to(dev).unsqueeze(0),
+                    cohort.v_by_oar[oid].to(dev).unsqueeze(0),
+                    td_v, sp.m_val, sp.n_val, sp.rho_o_gy,
+                )
+                nt_np = nt.mean(dim=1).cpu().numpy()
+            else:
+                assert tb is not None
+                tb_k = _TIER_B_MAP[cid][idx_o][1]
+                nt, _, _ = eval_lkb_from_qeff_cuda(
+                    dtot_s.view(1, 1).expand(n, 1), q_v,
+                    torch.tensor(tb[tb_k]["s_Ok"], dtype=torch.float64, device=dev),
+                    torch.tensor(tb[tb_k]["v_Ok"], dtype=torch.float64, device=dev),
+                    td_v, sp.m_val, sp.n_val, sp.rho_o_gy,
+                )
+                nt_np = nt.cpu().numpy()
+            surv_out[:, s_idx] *= (1.0 - nt_np)
+    return surv_out
 
 
 @torch.inference_mode()
@@ -177,10 +262,14 @@ def run_4site_global_sensitivity(
     morris_seed: int = 2026602,
     device: torch.device | None = None,
 ) -> dict[str, Any]:
-    """Run Sobol + Morris global sensitivity across 1A, 2A, 3, and 4 on GPU."""
+    """Run Sobol (8-param fixed-OAR + 10-param joint) & Morris global sensitivity on GPU."""
     dev = device or (torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu"))
     kin_map = load_site_kinetics_dict()
-    out: dict[str, Any] = {"parameters": list(PARAM_NAMES), "sites": {}}
+    out: dict[str, Any] = {
+        "parameters": list(PARAM_NAMES),
+        "joint_parameters": list(JOINT_PARAM_NAMES),
+        "sites": {},
+    }
 
     for cid in ("1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE", "4_GBM"):
         site_id = CONFIG_SITE_MAP[cid]
@@ -197,36 +286,53 @@ def run_4site_global_sensitivity(
         m_t = torch.tensor(mp, dtype=torch.bool, device=dev)
         surv_prod = oar_res["surv_prod"]
         bounds = _site_param_bounds(kin)
-        d = len(PARAM_NAMES)
+        d, dj = len(PARAM_NAMES), len(JOINT_PARAM_NAMES)
 
-        # Saltelli matrix: A, B, AB_0..AB_{D-1}
-        eng = qmc.Sobol(d=2 * d, scramble=True, seed=sobol_seed)
-        u_ab = eng.random(n_sobol)
-        u_a, u_b = u_ab[:, :d], u_ab[:, d:]
+        # 8-param Saltelli matrix (tumour-only at fixed nominal OAR survival)
+        u_ab = qmc.Sobol(d=2 * d, scramble=True, seed=sobol_seed).random(n_sobol)
         lo, hi = bounds[:, 0], bounds[:, 1]
-        x_a = lo + u_a * (hi - lo)
-        x_b = lo + u_b * (hi - lo)
-        x_blocks = [x_a, x_b]
-        for j in range(d):
-            x_j = x_a.copy()
-            x_j[:, j] = x_b[:, j]
-            x_blocks.append(x_j)
+        x_a, x_b = lo + u_ab[:, :d] * (hi - lo), lo + u_ab[:, d:] * (hi - lo)
+        x_blocks = [x_a, x_b] + [
+            np.where(np.arange(d)[None, :] == j, x_b, x_a) for j in range(d)
+        ]
         x_all = np.concatenate(x_blocks, axis=0)
         d_pp_all, tcp_all = _eval_batch_ode(x_all, kin, d_t, t_t, dr_t, m_t, surv_prod, dev)
-
         ya_dp, yb_dp = d_pp_all[:n_sobol], d_pp_all[n_sobol : 2 * n_sobol]
         yab_dp = d_pp_all[2 * n_sobol :].reshape(d, n_sobol).T
         ya_tc, yb_tc = tcp_all[:n_sobol], tcp_all[n_sobol : 2 * n_sobol]
         yab_tc = tcp_all[2 * n_sobol :].reshape(d, n_sobol).T
+        sobol_fixed = compute_sobol_jansen(ya_dp, yb_dp, yab_dp)
+        sobol_fixed["estimand"] = "TUMOUR_KINETIC_CONTRIBUTION_AT_FIXED_NOMINAL_OAR_SURVIVAL"
+
+        # 10-param Saltelli matrix (joint tumour + OAR uncertainty)
+        uj = qmc.Sobol(d=2 * dj, scramble=True, seed=sobol_seed + 100).random(n_sobol)
+        uj_a, uj_b = uj[:, :dj], uj[:, dj:]
+        uj_blocks = [uj_a, uj_b] + [
+            np.where(np.arange(dj)[None, :] == j, uj_b, uj_a) for j in range(dj)
+        ]
+        uj_all = np.concatenate(uj_blocks, axis=0)
+        xj_tum = lo + uj_all[:, :d] * (hi - lo)
+        z_td50 = norm.ppf(np.clip(uj_all[:, 8], 1e-3, 1.0 - 1e-3))
+        z_th = norm.ppf(np.clip(uj_all[:, 9], 1e-3, 1.0 - 1e-3))
+        tcp_j = _eval_batch_ode_2arm(xj_tum, kin, d_t, t_t, dr_t, m_t, dev)
+        surv_j = _eval_joint_oar_surv(cid, d_t, t_t, dr_t, m_t, z_td50, z_th, cohort if "HNSCC" in cid else None, dev)  # noqa: E501
+        dpp_j = tcp_j[:, 1] * surv_j[:, 1] - tcp_j[:, 0] * surv_j[:, 0]
+        sobol_joint = compute_sobol_jansen(
+            dpp_j[:n_sobol], dpp_j[n_sobol : 2 * n_sobol], dpp_j[2 * n_sobol :].reshape(dj, n_sobol).T  # noqa: E501
+        )
+        sobol_joint["estimand"] = "JOINT_TUMOUR_AND_OAR_DELTA_P_PLUS_INDEP"
+        sobol_joint["oar_uncertainty_source"] = "PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR"
 
         def _morris_fn(xm: np.ndarray, k: SiteKineticsParams = kin, d0: torch.Tensor = d_t, t0: torch.Tensor = t_t, dr0: torch.Tensor = dr_t, m0: torch.Tensor = m_t, sp0: np.ndarray = surv_prod) -> np.ndarray:  # noqa: E501
             return _eval_batch_ode(xm, k, d0, t0, dr0, m0, sp0, dev)[0]
 
         morris_dp = compute_morris_ee(_morris_fn, bounds, r_traj=r_morris, seed=morris_seed)
         out["sites"][cid] = {
-            "n_sobol_base": n_sobol,
-            "n_sobol_total_evals": int(x_all.shape[0]),
-            "sobol_delta_p_plus": compute_sobol_jansen(ya_dp, yb_dp, yab_dp),
+            "n_sobol_base": n_sobol, "n_sobol_total_evals": int(x_all.shape[0]),
+            "n_sobol_joint_total_evals": int(uj_all.shape[0]),
+            "sobol_delta_p_plus": sobol_fixed,
+            "sobol_tumour_conditional_fixed_oar": sobol_fixed,
+            "sobol_joint_tumour_plus_oar": sobol_joint,
             "sobol_tcp_eot": compute_sobol_jansen(ya_tc, yb_tc, yab_tc),
             "morris_delta_p_plus": morris_dp,
         }

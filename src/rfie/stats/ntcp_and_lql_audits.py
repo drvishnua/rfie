@@ -88,38 +88,46 @@ def _eval_lql_vs_lq_oar(
                 n_lq, _, _ = eval_lkb_from_qeff_cuda(d_tot.view(1, 1), q_lq, s_o, v_o, sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy)  # noqa: E501
                 n_lql, _, _ = eval_lkb_from_qeff_cuda(d_tot.view(1, 1), q_lql, s_o, v_o, sp.td50_gy, sp.m_val, sp.n_val, sp.rho_o_gy)  # noqa: E501
                 val_lq, val_lql = float(n_lq.item()), float(n_lql.item())
-        elif oid == "swallowing_spcm_sgl":
-            assert tb is not None
-            val_lq = float(eval_christianen_logistic_cuda(
-                d_t,
-                torch.tensor(tb["HNSCC_HYBRID_swallowing_spcm"]["s_Ok"], dtype=torch.float64, device=dev),  # noqa: E501
-                torch.tensor(tb["HNSCC_HYBRID_swallowing_spcm"]["v_Ok"], dtype=torch.float64, device=dev),  # noqa: E501
-                torch.tensor(tb["HNSCC_HYBRID_swallowing_sgl"]["s_Ok"], dtype=torch.float64, device=dev),  # noqa: E501
-                torch.tensor(tb["HNSCC_HYBRID_swallowing_sgl"]["v_Ok"], dtype=torch.float64, device=dev),  # noqa: E501
-                m_t, eqd2_mode=False,
-            ).item())
-            val_lql = val_lq
+            d_nt = val_lql - val_lq
+            max_abs_delta = max(max_abs_delta, abs(d_nt))
+            lq_feas &= (val_lq <= sp.tau)
+            lql_feas &= (val_lql <= sp.tau)
+            by_oar[oid] = {
+                "lql_applicability": "APPLICABLE_LKB_EQD2",
+                "ntcp_lq": round(val_lq, 6), "ntcp_lql": round(val_lql, 6),
+                "delta_lql_minus_lq": round(d_nt, 6), "tau": sp.tau,
+            }
         else:
             assert tb is not None
-            s_o = torch.tensor(tb[tb_k]["s_Ok"], dtype=torch.float64, device=dev)
-            v_o = torch.tensor(tb[tb_k]["v_Ok"], dtype=torch.float64, device=dev)
-            val_lq = float(eval_huang_logistic_cuda(d_t, s_o, v_o, mask=m_t).item())
-            val_lql = val_lq
-
-        d_nt = val_lql - val_lq
-        max_abs_delta = max(max_abs_delta, abs(d_nt))
-        lq_feas &= (val_lq <= sp.tau)
-        lql_feas &= (val_lql <= sp.tau)
-        by_oar[oid] = {
-            "ntcp_lq": round(val_lq, 6), "ntcp_lql": round(val_lql, 6),
-            "delta_lql_minus_lq": round(d_nt, 6), "tau": sp.tau,
-        }
+            if oid == "swallowing_spcm_sgl":
+                val_lq = float(eval_christianen_logistic_cuda(
+                    d_t,
+                    torch.tensor(tb["HNSCC_HYBRID_swallowing_spcm"]["s_Ok"], dtype=torch.float64, device=dev),  # noqa: E501
+                    torch.tensor(tb["HNSCC_HYBRID_swallowing_spcm"]["v_Ok"], dtype=torch.float64, device=dev),  # noqa: E501
+                    torch.tensor(tb["HNSCC_HYBRID_swallowing_sgl"]["s_Ok"], dtype=torch.float64, device=dev),  # noqa: E501
+                    torch.tensor(tb["HNSCC_HYBRID_swallowing_sgl"]["v_Ok"], dtype=torch.float64, device=dev),  # noqa: E501
+                    m_t, eqd2_mode=False,
+                ).item())
+            else:
+                s_o = torch.tensor(tb[tb_k]["s_Ok"], dtype=torch.float64, device=dev)
+                v_o = torch.tensor(tb[tb_k]["v_Ok"], dtype=torch.float64, device=dev)
+                val_lq = float(eval_huang_logistic_cuda(d_t, s_o, v_o, mask=m_t).item())
+            lq_feas &= (val_lq <= sp.tau)
+            lql_feas &= (val_lq <= sp.tau)
+            by_oar[oid] = {
+                "lql_applicability": "NOT_APPLICABLE_PHYSICAL_MEAN_DOSE_LOGISTIC",
+                "ntcp_lq": round(val_lq, 6), "ntcp_lql": None,
+                "delta_lql_minus_lq": None, "tau": sp.tau,
+                "note": "Logistic physical/raw-dose model is invariant to LQL EQD2",
+            }
     return {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": True,
         "max_dose_gy": round(float(np.max(g.doses)), 4),
         "lq_feasible": lq_feas,
         "lql_feasible": lql_feas,
         "feasibility_flipped": (lq_feas != lql_feas),
+        "max_abs_delta_ntcp_lkb_only": round(max_abs_delta, 6),
         "max_abs_delta_ntcp": round(max_abs_delta, 6),
         "by_oar": by_oar,
     }
@@ -261,7 +269,9 @@ def run_ntcp_lql_w95_5_audits(
 
     # 3. LQL high-dose OAR audit (primary_le_8Gy vs exploratory_gt_8Gy).
     t2_champs = _load_tier2_champions()
-    lql_audit: dict[str, Any] = {}
+    lql_audit: dict[str, Any] = {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL"
+    }
     for cid in ALL_6_CONFIGS:
         lql_audit[cid] = {
             dom: _eval_lql_vs_lq_oar(cid, g, cohort=cohort if "HNSCC" in cid else None, dev=dev)

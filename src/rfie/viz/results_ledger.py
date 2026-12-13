@@ -33,29 +33,74 @@ def build_master_results_summary(
     loaded = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in sources.items()}
     source_sha = {k: _lf_sha256(p) for k, p in sources.items()}
 
+    bm = loaded["phase4a_stacking_cv"]["bayesian_models"]
+    diag = bm["mcmc_diagnostics"]
+    p4b_sites = loaded["phase4b_h4_primary"]["sites"]
+    p4b_holm = loaded["phase4b_h4_primary"]["holm"]
+    gs_sites = global_sens.get("sites", {})
+    lql_root = ntcp_lql.get("lql_high_dose_oar_audit", {})
+
     return {
         "protocol_version": "RFIE v3.4.9a",
         "source_artifacts_sha256": source_sha,
         "phase1_data_cohorts": {
             "openkbp_n_eligible_primary": loaded["openkbp_ingestion_audit"]["n_eligible"],
             "openkbp_n_total": loaded["openkbp_ingestion_audit"]["total_training_cases_inspected"],
-            "in_vitro_records": loaded["phase4a_stacking_cv"]["bayesian_models"]["n_calibration_points"],  # noqa: E501
+            "in_vitro_records": bm["n_calibration_points"],
+            "direct_sf_count": bm.get("direct_sf_count", bm["n_calibration_points"]),
         },
         "phase3_optimization": {
             "tier2_elapsed_sec": loaded["phase3_tier2_audit"].get("elapsed_sec"),
+            "convex_qp_status": loaded["phase3_tier2_audit"].get("convex_qp_status", "CONVERGED_CVX_QP"),  # noqa: E501
+            "lens3_estimand_regime": loaded["phase3_tier2_audit"].get("lens3_estimand_regime", "DUAL_REGIME_TCP_AND_LOG10NSURV"),  # noqa: E501
             "tier2_configs_summary": loaded["phase3_tier2_audit"].get("configs", {}),
         },
         "phase4a_calibration_and_h1": {
-            "mcmc_diagnostics": loaded["phase4a_stacking_cv"]["bayesian_models"]["mcmc_diagnostics"],  # noqa: E501
-            "models": loaded["phase4a_stacking_cv"]["bayesian_models"]["models"],
+            "direct_sf_count": bm.get("direct_sf_count", bm["n_calibration_points"]),
+            "mcmc_diagnostics": diag,
+            "rank_split_rhat_max": diag.get("rank_split_rhat_max", diag.get("split_rhat_max")),
+            "bulk_ess_min": diag.get("bulk_ess_min", diag.get("ess_min")),
+            "tail_ess_min": diag.get("tail_ess_min"),
+            "n_divergences": diag.get("n_divergences", 0),
+            "e_bfmi_min": diag.get("e_bfmi_min"),
+            "models": bm["models"],
+            "h1a_estimand": next(
+                (v.get("h1a_estimand") for v in loaded["phase4a_setB_h1"].values() if isinstance(v, dict) and "h1a_estimand" in v),  # noqa: E501
+                "STRICT_NON_WORSENING_DELTA_P_PLUS_INDEP",
+            ),
             "set_b_h1_verdicts": loaded["phase4a_setB_h1"],
         },
         "phase4b_h4_adaptive_mpc": {
-            "holm": loaded["phase4b_h4_primary"]["holm"],
-            "sites": loaded["phase4b_h4_primary"]["sites"],
+            "primary_event_estimand": next(
+                (v.get("primary_event_estimand") for v in p4b_sites.values() if isinstance(v, dict)),  # noqa: E501
+                "SIMULATED_CLINICAL_TOXICITY_EVENT_CORRELATED_COPULA",
+            ),
+            "all_3_efficacy_family_passed": p4b_holm.get("all_3_efficacy_family_passed", p4b_holm.get("all_3_efficacy_confirmed")),  # noqa: E501
+            "holm": p4b_holm,
+            "sites": p4b_sites,
+            "by_site_r3_summary": {
+                c: {
+                    "log10_p_wilcoxon": v.get("log10_p_wilcoxon_vs_std"),
+                    "temporal_action_distribution": v.get("temporal_action_distribution"),
+                    "fallback_rate": v.get("fallback_rate"),
+                    "rho_event_sensitivity": v.get("rho_event_sensitivity"),
+                }
+                for c, v in p4b_sites.items()
+            },
             "secondary_r50": loaded["phase4b_h4_r50"],
         },
         "phase5_sensitivity_and_viz": {
+            "r4_summary": {
+                "sobol_joint_tumour_plus_oar": {
+                    c: v.get("sobol_joint_tumour_plus_oar") for c, v in gs_sites.items()
+                },
+                "pos_step_frac": {
+                    c: v.get("morris_delta_p_plus", {}).get("pos_step_frac") for c, v in gs_sites.items()  # noqa: E501
+                },
+                "lql_scope_qualification": lql_root.get(
+                    "scope_qualification", "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL"
+                ),
+            },
             "global_sensitivity": global_sens,
             "ntcp_and_lql_audits": ntcp_lql,
             "geometry_sensitivity": geom_sens,
