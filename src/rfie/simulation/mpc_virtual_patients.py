@@ -65,6 +65,19 @@ def correlated_copula_uniforms(z_indep: np.ndarray, rho_event: float) -> np.ndar
     return np.asarray(stats.norm.cdf(w), dtype=np.float64)
 
 
+_BINARY_EXTENSIONS = frozenset({".npz", ".parquet", ".png", ".zip", ".pt", ".npy"})
+_TEXT_EXTENSIONS = frozenset({".json", ".csv", ".md", ".txt", ".yaml", ".yml", ".toml", ".py"})
+
+
+def _artifact_sha256(path: Path) -> str:
+    """Compute raw-byte SHA-256 for binary artifacts and canonical LF SHA-256 for text."""
+    raw = path.read_bytes()
+    suf = path.suffix.lower()
+    if suf not in _BINARY_EXTENSIONS and suf in _TEXT_EXTENSIONS:
+        raw = raw.replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def load_and_verify_phase4b_lock(
     lock_path: Path | None = None, *, smoke: bool = False
 ) -> dict[str, Any]:
@@ -79,7 +92,7 @@ def load_and_verify_phase4b_lock(
         p = REPO_ROOT / str(meta["relpath"])
         if not p.is_file():
             raise RuntimeError(f"Missing Phase 4B consumed input {k}: {p}")
-        sha = hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        sha = _artifact_sha256(p)
         if sha != str(meta["sha256"]):
             raise RuntimeError(f"Phase 4B SHA-256 mismatch for {k}: {sha} != {meta['sha256']}")
     return lock

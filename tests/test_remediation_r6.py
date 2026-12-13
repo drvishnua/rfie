@@ -161,3 +161,38 @@ def test_p19_p15_temporal_action_ott_guard_and_correlated_predictive_guard() -> 
     sim = run_mpc_simulation(vp, g_std, g_std, post, n_particles=16, seed=912, device=torch.device("cpu"))  # noqa: E501
     assert sim.mean_pred_comp_corr <= sim.mean_pred_comp_indep + 1e-6
     assert CONFIG_SITE_MAP["3_PROSTATE"] == "PROSTATE"
+
+
+def test_binary_npz_raw_byte_sha256_consistency(tmp_path: Path) -> None:
+    """Binary .npz with embedded CRLF bytes must match raw-byte SHA-256 in lock & verifier."""
+    import json
+    import os
+
+    from rfie.simulation.mpc_virtual_patients import load_and_verify_phase4b_lock
+
+    spec = importlib.util.spec_from_file_location(
+        "refresh_stage_input_lock",
+        Path(__file__).resolve().parents[1] / "scripts" / "refresh_stage_input_lock.py",
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    canonical_lf_sha256 = mod.canonical_lf_sha256
+
+    npz_path = tmp_path / "embedded_crlf.npz"
+    raw_bytes = b"PK\x03\x04\r\nFAKE_NPZ_PAYLOAD\r\n\x00\x01\r\n"
+    npz_path.write_bytes(raw_bytes)
+    raw_sha = hashlib.sha256(raw_bytes).hexdigest()
+    crlf_sha = hashlib.sha256(raw_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    assert raw_sha != crlf_sha
+
+    assert canonical_lf_sha256(npz_path) == raw_sha
+
+    lock_path = tmp_path / "phase4b_lock.json"
+    rel_npz = os.path.relpath(npz_path, Path(__file__).resolve().parents[1]).replace("\\", "/")
+    lock_path.write_text(
+        json.dumps({"consumed_inputs": {"phase4a_stacked_posterior_draws_npz": {"relpath": rel_npz, "sha256": raw_sha}}}),  # noqa: E501
+        encoding="utf-8",
+    )
+    loaded = load_and_verify_phase4b_lock(lock_path=lock_path, smoke=False)
+    assert loaded["consumed_inputs"]["phase4a_stacked_posterior_draws_npz"]["sha256"] == raw_sha

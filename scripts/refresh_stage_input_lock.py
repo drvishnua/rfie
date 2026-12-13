@@ -19,10 +19,15 @@ _LOCK_MAP: dict[str, tuple[str, tuple[str, ...]]] = {
 }
 
 
+_BINARY_EXTENSIONS = frozenset({".npz", ".parquet", ".png", ".zip", ".pt", ".npy"})
+_TEXT_EXTENSIONS = frozenset({".json", ".csv", ".md", ".txt"})
+
+
 def canonical_lf_sha256(path: Path) -> str:
-    """Compute SHA-256 with LF normalization on text/JSON/CSV files."""
+    """Compute raw-byte SHA-256 for binaries and LF-normalized SHA-256 for text/JSON/CSV."""
     raw = path.read_bytes()
-    if path.suffix.lower() in (".json", ".csv", ".md", ".txt"):
+    suf = path.suffix.lower()
+    if suf not in _BINARY_EXTENSIONS and suf in _TEXT_EXTENSIONS:
         raw = raw.replace(b"\r\n", b"\n")
     return hashlib.sha256(raw).hexdigest()
 

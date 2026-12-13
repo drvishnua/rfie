@@ -9,9 +9,16 @@ from typing import Any
 
 from rfie.config import AUDIT_DIR, REPO_ROOT
 
+_BINARY_EXTENSIONS = frozenset({".npz", ".parquet", ".png", ".zip", ".pt", ".npy"})
+_TEXT_EXTENSIONS = frozenset({".json", ".csv", ".md", ".txt", ".yaml", ".yml", ".toml", ".py"})
+
 
 def _lf_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    raw = path.read_bytes()
+    suf = path.suffix.lower()
+    if suf not in _BINARY_EXTENSIONS and suf in _TEXT_EXTENSIONS:
+        raw = raw.replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def build_master_results_summary(
