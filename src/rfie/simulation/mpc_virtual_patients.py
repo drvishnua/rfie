@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy import stats
 
 from rfie.calibration.bayesian_models import (
     _extract_sf_arrays,
@@ -41,8 +42,24 @@ class PairedVirtualCohort:
     kinetics: dict[str, np.ndarray]
     organ_specs: list[dict[str, Any]]
     inner_re: dict[str, dict[str, np.ndarray]]
-    u_tox: np.ndarray             # [V, K_oars]
-    obs_noise: np.ndarray         # [V, 12] lognormal multipliers
+    z_tox_indep: np.ndarray       # [V, K_oars] N(0,1) CRN draws
+    u_tox: np.ndarray             # [V, K_oars] correlated Gaussian-copula thresholds (rho=0.25)
+    obs_noise_v_log: np.ndarray   # [V, 12] additive Student-t(df=4) log-volume noise
+    obs_noise_h_logit: np.ndarray  # [V, 12] additive Student-t(df=4) logit-hypoxia noise
+    mask_v: np.ndarray            # [V, 12] bool (10% MCAR missingness)
+    mask_h: np.ndarray            # [V, 12] bool (10% MCAR missingness)
+
+
+def correlated_copula_uniforms(z_indep: np.ndarray, rho_event: float) -> np.ndarray:
+    """Map [V, K] independent N(0,1) draws to Gaussian-copula U(0,1) with corr rho_event."""
+    k = int(z_indep.shape[1])
+    if k <= 1 or rho_event <= 0.0:
+        return np.asarray(stats.norm.cdf(z_indep), dtype=np.float64)
+    cov = np.full((k, k), float(rho_event), dtype=np.float64)
+    np.fill_diagonal(cov, 1.0)
+    chol = np.linalg.cholesky(cov)
+    w = z_indep @ chol.T
+    return np.asarray(stats.norm.cdf(w), dtype=np.float64)
 
 
 def load_and_verify_phase4b_lock(lock_path: Path | None = None) -> dict[str, Any]:
@@ -99,6 +116,10 @@ def generate_paired_virtual_cohort(
     *,
     seed: int,
     sigma_obs: float = 0.12,
+    sigma_h: float = 0.35,
+    student_t_df: float = 4.0,
+    mcar_rate: float = 0.10,
+    rho_event: float = 0.25,
     rho_pat: float = 0.25,
     sigma_pat: float = 0.08,
     sigma_logit: float = 0.40,
@@ -135,11 +156,17 @@ def generate_paired_virtual_cohort(
         ])
         case_idx = stratum_idx.copy()
 
-    u_tox = rng.random((v_patients, len(organ_specs)))
-    obs_noise = np.exp(rng.normal(0.0, sigma_obs, size=(v_patients, 12)))
+    z_tox_indep = rng.standard_normal((v_patients, len(organ_specs)))
+    u_tox = correlated_copula_uniforms(z_tox_indep, rho_event=rho_event)
+    obs_noise_v_log = sigma_obs * rng.standard_t(student_t_df, size=(v_patients, 12))
+    obs_noise_h_logit = sigma_h * rng.standard_t(student_t_df, size=(v_patients, 12))
+    mask_v = rng.random((v_patients, 12)) >= mcar_rate
+    mask_h = rng.random((v_patients, 12)) >= mcar_rate
     return PairedVirtualCohort(
         config_id=config_id, site_id=site_id, v_patients=v_patients,
         strata_n=strata_n, stratum_idx=stratum_idx, case_idx=case_idx,
         kinetics=kin, organ_specs=organ_specs, inner_re=inner_re,
-        u_tox=u_tox, obs_noise=obs_noise,
+        z_tox_indep=z_tox_indep, u_tox=u_tox,
+        obs_noise_v_log=obs_noise_v_log, obs_noise_h_logit=obs_noise_h_logit,
+        mask_v=mask_v, mask_h=mask_h,
     )

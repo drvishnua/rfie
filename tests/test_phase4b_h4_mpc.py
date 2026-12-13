@@ -20,9 +20,9 @@ from rfie.simulation.h4_decision_engine import (
 )
 from rfie.simulation.mpc_particle_controller import (
     MpcSimulationResult,
-    _eval_oars_vp,
     run_mpc_simulation,
 )
+from rfie.simulation.mpc_particle_filter import eval_oars_vp as _eval_oars_vp
 from rfie.simulation.mpc_virtual_patients import generate_paired_virtual_cohort
 
 
@@ -36,9 +36,11 @@ def test_mpc_causal_no_future_leakage() -> None:
     """Perturbing post-week-2 observation noise cannot alter week-1/week-2 MPC doses."""
     post = _dummy_post_draws(32)
     vp1 = generate_paired_virtual_cohort("3_PROSTATE", 8, post, seed=901)
-    noise2 = vp1.obs_noise.copy()
-    noise2[:, 2:] *= 2.5
-    vp2 = dataclasses.replace(vp1, obs_noise=noise2)
+    noise_v2 = vp1.obs_noise_v_log.copy()
+    noise_h2 = vp1.obs_noise_h_logit.copy()
+    noise_v2[:, 2:] *= 2.5
+    noise_h2[:, 2:] *= 2.5
+    vp2 = dataclasses.replace(vp1, obs_noise_v_log=noise_v2, obs_noise_h_logit=noise_h2)
     g_std = standard_clinical_genome("3_PROSTATE")
     res1 = run_mpc_simulation(vp1, g_std, g_std, post, n_particles=16, seed=902, device=torch.device("cpu"))  # noqa: E501
     res2 = run_mpc_simulation(vp2, g_std, g_std, post, n_particles=16, seed=902, device=torch.device("cpu"))  # noqa: E501

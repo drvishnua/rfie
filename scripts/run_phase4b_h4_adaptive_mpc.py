@@ -143,7 +143,7 @@ def run_phase4b(*, smoke: bool = False) -> int:
             seed=int(ss["pilot_seed"]) + idx_c * 10 + 5, device=dev,
         )
         p_info = size_from_blinded_pilot(
-            vp_p, sim_p, v_min=64 if smoke else int(ss["confirmatory_v_min"]),
+            vp_p, sim_p, serial_oars, v_min=64 if smoke else int(ss["confirmatory_v_min"]),
             v_max=64 if smoke else int(ss["confirmatory_v_max"]),
         )
         pilot_sizing[cid] = p_info
@@ -175,9 +175,13 @@ def run_phase4b(*, smoke: bool = False) -> int:
         peak_rss_mb = max(peak_rss_mb, float(proc.memory_info().rss) / (1024.0**2))
         print(
             f"[Phase4B] {cid:22s} | V={v_conf} | log10p_IUT={res_c['iut']['log10_p_iut_display']} | "  # noqa: E501
-            f"dP+={res_c['median_delta_p_plus_vs_std']:+.4f} | {time.perf_counter() - ts:.2f}s",
+            f"dP+={res_c['median_delta_p_plus_vs_std']:+.4f} | "
+            f"log10p_W={res_c['log10_p_wilcoxon_vs_std']} | fb={res_c['fallback_rate']:.3f} | "
+            f"{time.perf_counter() - ts:.2f}s",
             flush=True,
         )
+    if smoke:
+        print("[Phase4B SMOKE] Temporal actions (last site):", site_results[_ALL_6[-1]]["temporal_action_distribution"], flush=True)  # noqa: E501
 
     holm = apply_holm_families(
         site_results,

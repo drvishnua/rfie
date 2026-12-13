@@ -1,0 +1,150 @@
+"""Joint temporal + dose remaining-horizon action space & hard safety fallback (SCI-04/05)."""
+
+from __future__ import annotations
+
+import numpy as np
+
+ACTION_SPECS: tuple[tuple[str, str, float], ...] = (
+    ("STD_0.80", "STANDARD_CADENCE", 0.80),
+    ("STD_0.90", "STANDARD_CADENCE", 0.90),
+    ("STD_1.00", "STANDARD_CADENCE", 1.00),
+    ("STD_1.10", "STANDARD_CADENCE", 1.10),
+    ("ACCEL_0.90", "ACCELERATED_COMPRESSED", 0.90),
+    ("ACCEL_1.00", "ACCELERATED_COMPRESSED", 1.00),
+    ("ACCEL_1.10", "ACCELERATED_COMPRESSED", 1.10),
+    ("BREAK_0.85", "EXTENDED_REPAIR_BREAK", 0.85),
+    ("BREAK_1.00", "EXTENDED_REPAIR_BREAK", 1.00),
+    ("BREAK_1.10", "EXTENDED_REPAIR_BREAK", 1.10),
+    ("HYPO_FEWER_FX", "HYPOFRACT_FEWER_FX", 1.20),
+    ("EARLY_STOP", "EARLY_STOP", 0.0),
+)
+MAX_OTT_H: float = 56.0 * 24.0
+MIN_GAP_H: float = 6.0
+
+
+def _reconstruct_times_from_gaps(
+    t_prev_end: float, d_rem: np.ndarray, dr_rem: np.ndarray, gaps_rem: np.ndarray
+) -> np.ndarray:
+    """Recompute start times from t_prev_end enforcing min gap >= 6h & OTT <= 56d."""
+    k_rem = int(d_rem.shape[0])
+    if k_rem == 0:
+        return np.empty(0, dtype=np.float64)
+    taus = d_rem / np.maximum(dr_rem, 1e-6)
+    gaps = np.maximum(gaps_rem, MIN_GAP_H)
+    total_beam = float(np.sum(taus))
+    avail_gap = max(0.0, MAX_OTT_H - t_prev_end - total_beam - 1e-6)
+    min_req = MIN_GAP_H * k_rem
+    if float(np.sum(gaps)) > avail_gap:
+        if avail_gap <= min_req:
+            gaps = np.full(k_rem, max(MIN_GAP_H, avail_gap / max(k_rem, 1)), dtype=np.float64)
+        else:
+            scale = (avail_gap - min_req) / max(float(np.sum(gaps)) - min_req, 1e-12)
+            gaps = MIN_GAP_H + (gaps - MIN_GAP_H) * scale
+    t_out = np.empty(k_rem, dtype=np.float64)
+    cur_end = t_prev_end
+    for j in range(k_rem):
+        t_out[j] = cur_end + gaps[j]
+        cur_end = t_out[j] + taus[j]
+    return t_out
+
+
+def build_temporal_candidate_batch(
+    d_cur: np.ndarray,
+    t_cur: np.ndarray,
+    dr_cur: np.ndarray,
+    m_cur: np.ndarray,
+    end_k: int,
+    e_tcp_cur: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Build [V, n_act, n_fx] joint temporal + dose candidates & early_stop mask [V]."""
+    v, _n_fx = d_cur.shape
+    n_act = len(ACTION_SPECS)
+    d_out = np.repeat(d_cur[:, None, :], n_act, axis=1)
+    t_out = np.repeat(t_cur[:, None, :], n_act, axis=1)
+    dr_out = np.repeat(dr_cur[:, None, :], n_act, axis=1)
+    m_out = np.repeat(m_cur[:, None, :], n_act, axis=1)
+    early_ok = e_tcp_cur >= 0.99
+
+    for vi in range(v):
+        act_rem = np.where(m_cur[vi, end_k:])[0] + end_k
+        if act_rem.size == 0:
+            continue
+        k_rem = int(act_rem.size)
+        prev_idx = int(np.max(np.where(m_cur[vi, :end_k])[0])) if np.any(m_cur[vi, :end_k]) else 0
+        t_prev_end = float(t_cur[vi, prev_idx] + d_cur[vi, prev_idx] / max(dr_cur[vi, prev_idx], 1e-6))  # noqa: E501
+        d_r = d_cur[vi, act_rem]
+        t_r = t_cur[vi, act_rem]
+        dr_r = dr_cur[vi, act_rem]
+        taus_r = d_r / np.maximum(dr_r, 1e-6)
+        gaps_r = np.empty(k_rem, dtype=np.float64)
+        gaps_r[0] = max(MIN_GAP_H, float(t_r[0]) - t_prev_end)
+        if k_rem > 1:
+            gaps_r[1:] = np.maximum(MIN_GAP_H, t_r[1:] - (t_r[:-1] + taus_r[:-1]))
+
+        for ai, (_, a_cls, mult) in enumerate(ACTION_SPECS):
+            if a_cls == "EARLY_STOP":
+                d_out[vi, ai, act_rem] = 0.0
+                m_out[vi, ai, act_rem] = False
+                continue
+            d_scaled = np.clip(np.round((d_r * mult) / 0.25) * 0.25, 0.50, 8.00)
+            if a_cls == "STANDARD_CADENCE":
+                d_out[vi, ai, act_rem] = d_scaled
+                t_out[vi, ai, act_rem] = _reconstruct_times_from_gaps(
+                    t_prev_end, d_scaled, dr_r, gaps_r
+                )
+            elif a_cls == "ACCELERATED_COMPRESSED":
+                d_out[vi, ai, act_rem] = d_scaled
+                t_out[vi, ai, act_rem] = _reconstruct_times_from_gaps(
+                    t_prev_end, d_scaled, dr_r, np.maximum(MIN_GAP_H, gaps_r * 0.80)
+                )
+            elif a_cls == "EXTENDED_REPAIR_BREAK":
+                g_brk = np.maximum(MIN_GAP_H, gaps_r * 1.15)
+                g_brk[0] += 48.0
+                d_out[vi, ai, act_rem] = d_scaled
+                t_out[vi, ai, act_rem] = _reconstruct_times_from_gaps(
+                    t_prev_end, d_scaled, dr_r, g_brk
+                )
+            elif a_cls == "HYPOFRACT_FEWER_FX":
+                keep_n = max(1, round(0.75 * k_rem))
+                keep_idx = act_rem[:keep_n]
+                drop_idx = act_rem[keep_n:]
+                d_h = np.clip(np.round((d_r[:keep_n] * mult) / 0.25) * 0.25, 0.50, 8.00)
+                g_h = np.maximum(MIN_GAP_H, gaps_r[:keep_n] * 1.33)
+                d_out[vi, ai, keep_idx] = d_h
+                t_out[vi, ai, keep_idx] = _reconstruct_times_from_gaps(t_prev_end, d_h, dr_r[:keep_n], g_h)  # noqa: E501
+                if drop_idx.size > 0:
+                    d_out[vi, ai, drop_idx] = 0.0
+                    m_out[vi, ai, drop_idx] = False
+    return d_out, t_out, dr_out, m_out, early_ok
+
+
+def select_safe_action_with_fallback(
+    feas_act: np.ndarray,
+    e_tcp: np.ndarray,
+    p_comp_pred: np.ndarray,
+    comp_std_guard: np.ndarray,
+    early_ok: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Select max E[P+] among feasible actions, or strict non-worsening safe fallback."""
+    v, n_act = feas_act.shape
+    std_idx = 2   # STD_1.00
+    stop_idx = n_act - 1  # EARLY_STOP
+    best_a = np.zeros(v, dtype=np.int64)
+    fb_used = np.zeros(v, dtype=bool)
+    for vi in range(v):
+        f_row = feas_act[vi].copy()
+        if not early_ok[vi]:
+            f_row[stop_idx] = False
+        if np.any(f_row):
+            sc = np.where(f_row, e_tcp[vi] * (1.0 - p_comp_pred[vi]), -1.0)
+            best_a[vi] = int(np.argmax(sc))
+        else:
+            fb_used[vi] = True
+            # Strict non-worsening / minimum-risk protective fallback (never escalate).
+            if p_comp_pred[vi, std_idx] <= comp_std_guard[vi] + 1e-9:
+                best_a[vi] = std_idx
+            elif np.min(p_comp_pred[vi, :-1]) <= p_comp_pred[vi, std_idx]:
+                best_a[vi] = int(np.argmin(p_comp_pred[vi, :-1]))
+            else:
+                best_a[vi] = stop_idx
+    return best_a, fb_used
