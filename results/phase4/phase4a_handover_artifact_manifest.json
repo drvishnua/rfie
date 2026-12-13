@@ -1,16 +1,17 @@
 {
-  "generated_utc": "2026-12-12T19:19:50.931982+00:00",
-  "producing_git_sha": "641f347e6c2ddced163f85f19de30a044b1154b2",
-  "producing_git_tree_sha": "971f34ebc0d031e64c80f1d33256bd6718831bd4",
+  "generated_utc": "2026-12-13T11:00:30.856431+00:00",
+  "producing_git_sha": "4ca042e855f3be47e07c61ec636e38e18305335c",
+  "producing_git_tree_sha": "cd318fbaeb9c3b20fe6a80e606b23b68bfed3063",
   "source_tree_clean": true,
   "source_files_sha256": {
-    "scripts/run_phase4a_calibration_and_h1.py": "17bda6e133447c6f5392c1265991b36f3434e356966d50274d0830cff1ba28a8",
+    "scripts/run_phase4a_calibration_and_h1.py": "a4962a075fe3477fee12d0b350e4df9ec8a7ccd6592d12b5e7042b10d02bfd6e",
     "src/rfie/calibration/__init__.py": "52af81995576fc2b95c59769be7593b90d2083ad1f4d423727b5d3bfc9708637",
-    "src/rfie/calibration/bayesian_models.py": "407439af0b5d9f996a201d86e1c188ee2bca67259f9168a22652ac3123b7e0b6",
-    "src/rfie/calibration/calibration_data.py": "4794e8c8bcd72ba6424b0710eb766ef048434bb0e43cdc0bf2c32b96767faa9f",
+    "src/rfie/calibration/bayesian_models.py": "2505e71f8ccb301c06544877a91f10a48d9321b6dc21c7ab1635cc3ffcd587c0",
+    "src/rfie/calibration/calibration_data.py": "869593204ce95cd1306020d8cb0c59abb989c510193cfbf4a3776340d39045cd",
     "src/rfie/calibration/candidate_pool.py": "b036c6c9f4fb4a5672532ece3c51f94338fb47f05154f945c8d002a3ae69f70d",
-    "src/rfie/calibration/h1_decisions_and_op_points.py": "210b5520726f66a9a23a5344b4ae2bd4b41ccb8144e988b84d27b3e13be1c1bd",
-    "src/rfie/calibration/hmc_sampler.py": "399eb4d7d108669a6ef52ca6e0f92c087ad14041431a0fad6eff92e09a9e08b8",
+    "src/rfie/calibration/h1_decisions_and_op_points.py": "8cf8cd45241ac6ca8d4b55544b1110a0796c76a264f1c0521d7911e410664d29",
+    "src/rfie/calibration/hmc_diagnostics.py": "de573f6d7757cefdd33c06fa43a31af172e1df9c947bca72c72c173ebb8ec4e4",
+    "src/rfie/calibration/hmc_sampler.py": "f5cea5f3b8d0374cf366af8183d410afecf713cf6e5e7cc5f584f415244aba82",
     "src/rfie/calibration/posterior_eval_cuda.py": "31172d075f603910d0d4914fa511c3c54a71bcfdfe2f1ae8ea0b8a8cd0fbfdc7",
     "src/rfie/physics/__init__.py": "cd968633120e7c124e9b9573e65531520aaf4689a49a703ab6da33f8e0378c57",
     "src/rfie/physics/ntcp_cuda.py": "154e9615ad6ea72fe8ea36e21dac10981eae83bbe181616788ceda2da733d4ba",
@@ -19,15 +20,16 @@
     "src/rfie/physics/survival_cuda.py": "2f6bde7a30387a0efdb779c55337a2d59e2845ad05e485c2a14124de8f334622",
     "src/rfie/physics/tumor_ode_cuda.py": "86220690fd6380a296ff94ccff87d27e20e4fad413f11c308c52266f5921e494",
     "src/rfie/physics/tumor_ode_fused_cuda.py": "68593811a14ce9a3310cf7ce983afdb07f9485f3ada79160f6de528d81afa9a8",
-    "src/rfie/physics/tumor_ode_posterior_cuda.py": "2a466298f77839188c24bf2e78f8d88b6a02bceedb3fe8c990dcd93cb340626d",
+    "src/rfie/physics/tumor_ode_lookahead_cuda.py": "20b238f70c3c77a12ec621c7597c05a5ba30fa01d4d1a7835494315afac9ba07",
+    "src/rfie/physics/tumor_ode_posterior_cuda.py": "99853437aa98ae52ea223dfec5b233d09651386898304659fefb3bc014eaabb6",
     "src/rfie/physics/windows_cuda.py": "47b77e9caec21bfde85288ca89a52254fcbc21248ab26a4b7ba3ad7987494d20"
   },
   "artifacts": {
-    "phase4a_calibration_h1_audit_json": "1d7d81554e64c729a26a92026c663183d99c8e2422c6fb93eb792d62ec2817a9",
-    "phase4a_stacking_and_cv_summary_json": "29ed90a84730bd48ab80f018cfa06b567c04f98446a4168ca3b67f1a29a5efdb",
-    "phase4a_locked_setA_candidates_json": "768c0c5186e5568b9b20f776d6cd09d27c6a0169ceae62a4b15e11794ddbab39",
-    "phase4a_h1b_h1a_setB_results_json": "394ccc7e8a69e066e9a113215841740eeb4a17c951349dbb17d36212b39ee2de",
-    "phase4a_level1_ntcp_sensitivity_json": "631234d0ae0d0c8b403962eb7edff896263d768f3a68f05ce355d2e68785ceb4",
-    "phase4a_operating_point_sensitivity_csv": "30c45e2d121d388c53b83a61074168edbded84d1d5f8111f3c681da1d9e924b7"
+    "phase4a_calibration_h1_audit_json": "a70890f9caa3a352ac8152f24cd8395b9e669447d32f43626b03c6346c73f244",
+    "phase4a_stacking_and_cv_summary_json": "da4e9bb6b011ca97a4ff629e03a270f02270ef8968cbad93b4e69719d4c1be5f",
+    "phase4a_locked_setA_candidates_json": "12035c455b35f7cf97a140d90cd47b44d03c419f381166b0622015dce892fdaf",
+    "phase4a_h1b_h1a_setB_results_json": "d6c490a598b4233ad6c174192a22dd994d763b5ab59259b118a48800e2b7ea57",
+    "phase4a_level1_ntcp_sensitivity_json": "e833bb668c17bdfe1dbdbe7243b793c8e2e8569cc4d639599a0c5a4303f9cfe7",
+    "phase4a_operating_point_sensitivity_csv": "8e651a88feaccd48b8c23f5480790cbe99a0409ad35a80f044a3a30ff1c4b4fe"
   }
 }

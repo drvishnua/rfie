@@ -3,47 +3,47 @@
   "consumed_inputs": {
     "tier2_handover_artifact_manifest_json": {
       "relpath": "results/phase3/tier2_handover_artifact_manifest.json",
-      "sha256": "1c60efb675363475c6b7d7435823e51f80f3510ed8a9c7b93ca6b45442fe785b"
+      "sha256": "45f5f00c029567b4fd73238fa58229d02137ce6bfcf9cb162f90f375499fd523"
     },
     "tier2_nsga3_pareto_fronts_parquet": {
       "relpath": "results/phase3/tier2_nsga3_pareto_fronts.parquet",
-      "sha256": "c971771cf2770bb4ea499794dcf7a519cd581248d20aeb76c6d5afe23add9c43"
+      "sha256": "a5370de8ede2e9453c22f27f4030fb14808ed0bdf03f82e44c0b61d9e745e445"
     },
     "lens3_dynamic_isotcp_summary_csv": {
       "relpath": "results/phase3/lens3_dynamic_isotcp_summary.csv",
-      "sha256": "1f1ee8a79f8d72fad4b0ea338db21950fe9bc2036c7593c50f2ca85f2d20820f"
+      "sha256": "14e255696178acd2bea0f51ce2621c604d8a5cb05bc6a51866ed7cd738543a2c"
     },
     "phase4a_handover_artifact_manifest_json": {
       "relpath": "results/phase4/phase4a_handover_artifact_manifest.json",
-      "sha256": "af6b593fa4cabfb66f55a22354be106a0fba8458a8c49091c72fbad038b75f01"
+      "sha256": "fb31fd36c369dcb168b6d80f2ca745e8249b39f05ac7a464665dbd985828745b"
     },
     "phase4a_locked_setA_candidates_json": {
       "relpath": "results/phase4/phase4a_locked_setA_candidates.json",
-      "sha256": "768c0c5186e5568b9b20f776d6cd09d27c6a0169ceae62a4b15e11794ddbab39"
+      "sha256": "12035c455b35f7cf97a140d90cd47b44d03c419f381166b0622015dce892fdaf"
     },
     "phase4a_h1b_h1a_setB_results_json": {
       "relpath": "results/phase4/phase4a_h1b_h1a_setB_results.json",
-      "sha256": "394ccc7e8a69e066e9a113215841740eeb4a17c951349dbb17d36212b39ee2de"
+      "sha256": "d6c490a598b4233ad6c174192a22dd994d763b5ab59259b118a48800e2b7ea57"
     },
     "phase4a_level1_ntcp_sensitivity_json": {
       "relpath": "results/phase4/phase4a_level1_ntcp_sensitivity.json",
-      "sha256": "631234d0ae0d0c8b403962eb7edff896263d768f3a68f05ce355d2e68785ceb4"
+      "sha256": "e833bb668c17bdfe1dbdbe7243b793c8e2e8569cc4d639599a0c5a4303f9cfe7"
     },
     "phase4a_operating_point_sensitivity_csv": {
       "relpath": "results/phase4/phase4a_operating_point_sensitivity.csv",
-      "sha256": "30c45e2d121d388c53b83a61074168edbded84d1d5f8111f3c681da1d9e924b7"
+      "sha256": "8e651a88feaccd48b8c23f5480790cbe99a0409ad35a80f044a3a30ff1c4b4fe"
     },
     "phase4b_handover_artifact_manifest_json": {
       "relpath": "results/phase4/phase4b_handover_artifact_manifest.json",
-      "sha256": "e64ef1243bc873e28873793cac8979adb4122918db131992447883e54b064276"
+      "sha256": "ac884868d90fcbf130429c622504b7c63365b2e969cf5406104748ba5f2cb1e6"
     },
     "phase4b_h4_primary_safety_efficacy_json": {
       "relpath": "results/phase4/phase4b_h4_primary_safety_efficacy.json",
-      "sha256": "a575f34b7977dde0893ad423d7403403189a0f1de7e5d9e1a493b20b2309c7b1"
+      "sha256": "eceb452c673ec7759b1ae5b02c4290d3d33aee28dc78eaa18b711f97d35f31fb"
     },
     "phase4b_h4_secondary_outer_r50_json": {
       "relpath": "results/phase4/phase4b_h4_secondary_outer_r50.json",
-      "sha256": "a33b2c50c912cbde39b6de1bf69551cf96c8735938aba02d047b655e5232d987"
+      "sha256": "035001b2745a83bbe0de6754daa8b97bc3f1385fea6ef6c584d8b88005527ab0"
     },
     "openkbp_hnscc_20bin_dvhs_parquet": {
       "relpath": "data/processed/openkbp_hnscc_20bin_dvhs.parquet",
@@ -59,7 +59,16 @@
     "r_morris": 40,
     "sobol_seed": 2026601,
     "morris_seed": 2026602,
-    "parameters": ["alpha_s", "beta_s", "T_half_T", "T_k", "lambda_repop", "f_h", "oer_h", "rho_clon"]
+    "parameters": [
+      "alpha_s",
+      "beta_s",
+      "T_half_T",
+      "T_k",
+      "lambda_repop",
+      "f_h",
+      "oer_h",
+      "rho_clon"
+    ]
   },
   "ntcp_and_lql_audits": {
     "ntcp_framework_labels": [
@@ -67,17 +76,41 @@
       "PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION"
     ],
     "level1_copula_scenarios": {
-      "zero": {"r_within": 0.0, "rho_cross": 0.0, "rho_repair": 0.0},
-      "baseline": {"r_within": 0.5, "rho_cross": 0.25, "rho_repair": 0.25},
-      "high_corr": {"r_within": 0.85, "rho_cross": 0.70, "rho_repair": 0.70}
+      "zero": {
+        "r_within": 0.0,
+        "rho_cross": 0.0,
+        "rho_repair": 0.0
+      },
+      "baseline": {
+        "r_within": 0.5,
+        "rho_cross": 0.25,
+        "rho_repair": 0.25
+      },
+      "high_corr": {
+        "r_within": 0.85,
+        "rho_cross": 0.7,
+        "rho_repair": 0.7
+      }
     },
     "level1_n_outer": 256,
     "level2_grid": {
-      "sigma_pat": [0.0, 0.08, 0.15],
-      "sigma_logit": [0.0, 0.40, 0.80],
-      "rho_pat": [0.0, 0.25, 0.50]
+      "sigma_pat": [
+        0.0,
+        0.08,
+        0.15
+      ],
+      "sigma_logit": [
+        0.0,
+        0.4,
+        0.8
+      ],
+      "rho_pat": [
+        0.0,
+        0.25,
+        0.5
+      ]
     },
-    "lql_delta_gy_inv": 0.10
+    "lql_delta_gy_inv": 0.1
   },
   "geometry_sensitivity": {
     "v_geom": 2000,

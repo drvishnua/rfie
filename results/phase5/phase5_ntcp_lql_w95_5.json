@@ -8,80 +8,80 @@
     "scenarios": {
       "zero": {
         "1A_HNSCC_Pure": {
-          "mean_comp_ntcp": 0.488187,
-          "q95_comp_ntcp": 0.575189
+          "mean_comp_ntcp": 0.474581,
+          "q95_comp_ntcp": 0.569174
         },
         "1B_HNSCC_Hybrid": {
           "mean_comp_ntcp": 0.514921,
           "q95_comp_ntcp": 0.600009
         },
         "2A_NSCLC_Belderbos_RT": {
-          "mean_comp_ntcp": 0.132693,
-          "q95_comp_ntcp": 0.235314
+          "mean_comp_ntcp": 0.141612,
+          "q95_comp_ntcp": 0.25627
         },
         "2B_NSCLC_Huang_CRT": {
-          "mean_comp_ntcp": 0.056185,
-          "q95_comp_ntcp": 0.080313
+          "mean_comp_ntcp": 0.05082,
+          "q95_comp_ntcp": 0.075034
         },
         "3_PROSTATE": {
-          "mean_comp_ntcp": 0.027616,
-          "q95_comp_ntcp": 0.086312
+          "mean_comp_ntcp": 0.026804,
+          "q95_comp_ntcp": 0.084216
         },
         "4_GBM": {
-          "mean_comp_ntcp": 0.001037,
-          "q95_comp_ntcp": 0.004643
+          "mean_comp_ntcp": 0.000972,
+          "q95_comp_ntcp": 0.004363
         }
       },
       "baseline": {
         "1A_HNSCC_Pure": {
-          "mean_comp_ntcp": 0.488995,
-          "q95_comp_ntcp": 0.598086
+          "mean_comp_ntcp": 0.475686,
+          "q95_comp_ntcp": 0.580574
         },
         "1B_HNSCC_Hybrid": {
           "mean_comp_ntcp": 0.515638,
           "q95_comp_ntcp": 0.630689
         },
         "2A_NSCLC_Belderbos_RT": {
-          "mean_comp_ntcp": 0.131464,
-          "q95_comp_ntcp": 0.214719
+          "mean_comp_ntcp": 0.140994,
+          "q95_comp_ntcp": 0.229744
         },
         "2B_NSCLC_Huang_CRT": {
-          "mean_comp_ntcp": 0.05558,
-          "q95_comp_ntcp": 0.074635
+          "mean_comp_ntcp": 0.04993,
+          "q95_comp_ntcp": 0.068017
         },
         "3_PROSTATE": {
-          "mean_comp_ntcp": 0.024674,
-          "q95_comp_ntcp": 0.072374
+          "mean_comp_ntcp": 0.023877,
+          "q95_comp_ntcp": 0.069793
         },
         "4_GBM": {
-          "mean_comp_ntcp": 0.000438,
-          "q95_comp_ntcp": 0.001444
+          "mean_comp_ntcp": 0.000482,
+          "q95_comp_ntcp": 0.001313
         }
       },
       "high_corr": {
         "1A_HNSCC_Pure": {
-          "mean_comp_ntcp": 0.489731,
-          "q95_comp_ntcp": 0.605105
+          "mean_comp_ntcp": 0.476334,
+          "q95_comp_ntcp": 0.581669
         },
         "1B_HNSCC_Hybrid": {
           "mean_comp_ntcp": 0.51634,
           "q95_comp_ntcp": 0.64186
         },
         "2A_NSCLC_Belderbos_RT": {
-          "mean_comp_ntcp": 0.129512,
-          "q95_comp_ntcp": 0.187115
+          "mean_comp_ntcp": 0.138916,
+          "q95_comp_ntcp": 0.200269
         },
         "2B_NSCLC_Huang_CRT": {
-          "mean_comp_ntcp": 0.055699,
-          "q95_comp_ntcp": 0.07052
+          "mean_comp_ntcp": 0.049591,
+          "q95_comp_ntcp": 0.063035
         },
         "3_PROSTATE": {
-          "mean_comp_ntcp": 0.021216,
-          "q95_comp_ntcp": 0.05586
+          "mean_comp_ntcp": 0.020412,
+          "q95_comp_ntcp": 0.054027
         },
         "4_GBM": {
-          "mean_comp_ntcp": 0.000404,
-          "q95_comp_ntcp": 0.000677
+          "mean_comp_ntcp": 0.000489,
+          "q95_comp_ntcp": 0.000765
         }
       }
     }
@@ -91,231 +91,244 @@
       "sigma_pat": 0.0,
       "sigma_logit": 0.0,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.0,
       "sigma_logit": 0.0,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.0,
       "sigma_logit": 0.0,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.0,
       "sigma_logit": 0.4,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.0,
       "sigma_logit": 0.4,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.0,
       "sigma_logit": 0.4,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.0,
       "sigma_logit": 0.8,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.0,
       "sigma_logit": 0.8,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.0,
       "sigma_logit": 0.8,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.016031
+      "prostate_mean_comp_ntcp": 0.015459
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.0,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.025559
+      "prostate_mean_comp_ntcp": 0.024745
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.0,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.025651
+      "prostate_mean_comp_ntcp": 0.024822
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.0,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.025439
+      "prostate_mean_comp_ntcp": 0.02461
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.4,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.025559
+      "prostate_mean_comp_ntcp": 0.024745
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.4,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.025651
+      "prostate_mean_comp_ntcp": 0.024822
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.4,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.025439
+      "prostate_mean_comp_ntcp": 0.02461
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.8,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.025559
+      "prostate_mean_comp_ntcp": 0.024745
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.8,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.025651
+      "prostate_mean_comp_ntcp": 0.024822
     },
     {
       "sigma_pat": 0.08,
       "sigma_logit": 0.8,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.025439
+      "prostate_mean_comp_ntcp": 0.02461
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.0,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.05743
+      "prostate_mean_comp_ntcp": 0.056101
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.0,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.056855
+      "prostate_mean_comp_ntcp": 0.055449
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.0,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.054861
+      "prostate_mean_comp_ntcp": 0.053445
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.4,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.05743
+      "prostate_mean_comp_ntcp": 0.056101
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.4,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.056855
+      "prostate_mean_comp_ntcp": 0.055449
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.4,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.054861
+      "prostate_mean_comp_ntcp": 0.053445
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.8,
       "rho_pat": 0.0,
-      "prostate_mean_comp_ntcp": 0.05743
+      "prostate_mean_comp_ntcp": 0.056101
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.8,
       "rho_pat": 0.25,
-      "prostate_mean_comp_ntcp": 0.056855
+      "prostate_mean_comp_ntcp": 0.055449
     },
     {
       "sigma_pat": 0.15,
       "sigma_logit": 0.8,
       "rho_pat": 0.5,
-      "prostate_mean_comp_ntcp": 0.054861
+      "prostate_mean_comp_ntcp": 0.053445
     }
   ],
   "lql_high_dose_oar_audit": {
+    "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
     "1A_HNSCC_Pure": {
       "primary_le_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
-        "max_dose_gy": 3.25,
+        "max_dose_gy": 2.75,
         "lq_feasible": false,
         "lql_feasible": false,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.030377,
+        "max_abs_delta_ntcp_lkb_only": 0.022476,
+        "max_abs_delta_ntcp": 0.022476,
         "by_oar": {
           "spinal_cord": {
-            "ntcp_lq": 0.000362,
-            "ntcp_lql": 0.00027,
-            "delta_lql_minus_lq": -9.3e-05,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.000315,
+            "ntcp_lql": 0.000254,
+            "delta_lql_minus_lq": -6.1e-05,
             "tau": 0.01
           },
           "brainstem": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 1e-06,
             "ntcp_lql": 1e-06,
             "delta_lql_minus_lq": -0.0,
             "tau": 0.01
           },
           "parotid_contralateral": {
-            "ntcp_lq": 0.218457,
-            "ntcp_lql": 0.206715,
-            "delta_lql_minus_lq": -0.011742,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.215502,
+            "ntcp_lql": 0.207119,
+            "delta_lql_minus_lq": -0.008382,
             "tau": 0.25
           },
           "larynx": {
-            "ntcp_lq": 0.395009,
-            "ntcp_lql": 0.364633,
-            "delta_lql_minus_lq": -0.030377,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.379878,
+            "ntcp_lql": 0.357403,
+            "delta_lql_minus_lq": -0.022476,
             "tau": 0.25
           }
         }
       },
       "exploratory_gt_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
         "max_dose_gy": 8.25,
         "lq_feasible": false,
         "lql_feasible": false,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.057254,
+        "max_abs_delta_ntcp_lkb_only": 0.052928,
+        "max_abs_delta_ntcp": 0.052928,
         "by_oar": {
           "spinal_cord": {
-            "ntcp_lq": 0.000405,
-            "ntcp_lql": 0.000232,
-            "delta_lql_minus_lq": -0.000173,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.000479,
+            "ntcp_lql": 0.000287,
+            "delta_lql_minus_lq": -0.000191,
             "tau": 0.01
           },
           "brainstem": {
-            "ntcp_lq": 1e-06,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 2e-06,
             "ntcp_lql": 1e-06,
             "delta_lql_minus_lq": -1e-06,
             "tau": 0.01
           },
           "parotid_contralateral": {
-            "ntcp_lq": 0.218905,
-            "ntcp_lql": 0.196661,
-            "delta_lql_minus_lq": -0.022244,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.21928,
+            "ntcp_lql": 0.198772,
+            "delta_lql_minus_lq": -0.020508,
             "tau": 0.25
           },
           "larynx": {
-            "ntcp_lq": 0.402317,
-            "ntcp_lql": 0.345063,
-            "delta_lql_minus_lq": -0.057254,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.401347,
+            "ntcp_lql": 0.348419,
+            "delta_lql_minus_lq": -0.052928,
             "tau": 0.25
           }
         }
@@ -323,151 +336,179 @@
     },
     "1B_HNSCC_Hybrid": {
       "primary_le_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
-        "max_dose_gy": 3.0,
+        "max_dose_gy": 6.75,
         "lq_feasible": false,
         "lql_feasible": false,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.024248,
+        "max_abs_delta_ntcp_lkb_only": 0.061582,
+        "max_abs_delta_ntcp": 0.061582,
         "by_oar": {
           "spinal_cord": {
-            "ntcp_lq": 0.000339,
-            "ntcp_lql": 0.000268,
-            "delta_lql_minus_lq": -7.1e-05,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.000504,
+            "ntcp_lql": 0.000266,
+            "delta_lql_minus_lq": -0.000237,
             "tau": 0.01
           },
           "brainstem": {
-            "ntcp_lq": 1e-06,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 2e-06,
             "ntcp_lql": 1e-06,
-            "delta_lql_minus_lq": -0.0,
+            "delta_lql_minus_lq": -1e-06,
             "tau": 0.01
           },
           "parotid_contralateral": {
-            "ntcp_lq": 0.219102,
-            "ntcp_lql": 0.2099,
-            "delta_lql_minus_lq": -0.009202,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.205456,
+            "ntcp_lql": 0.181721,
+            "delta_lql_minus_lq": -0.023735,
             "tau": 0.25
           },
           "larynx": {
-            "ntcp_lq": 0.39012,
-            "ntcp_lql": 0.365872,
-            "delta_lql_minus_lq": -0.024248,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.38228,
+            "ntcp_lql": 0.320698,
+            "delta_lql_minus_lq": -0.061582,
             "tau": 0.25
           },
           "swallowing_spcm_sgl": {
-            "ntcp_lq": 0.104698,
-            "ntcp_lql": 0.104698,
-            "delta_lql_minus_lq": 0.0,
-            "tau": 0.35
+            "lql_applicability": "NOT_APPLICABLE_PHYSICAL_MEAN_DOSE_LOGISTIC",
+            "ntcp_lq": 0.044538,
+            "ntcp_lql": null,
+            "delta_lql_minus_lq": null,
+            "tau": 0.35,
+            "note": "Logistic physical/raw-dose model is invariant to LQL EQD2"
           }
         }
       },
       "exploratory_gt_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
         "max_dose_gy": 8.25,
         "lq_feasible": false,
         "lql_feasible": false,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.055821,
+        "max_abs_delta_ntcp_lkb_only": 0.053917,
+        "max_abs_delta_ntcp": 0.053917,
         "by_oar": {
           "spinal_cord": {
-            "ntcp_lq": 0.000345,
-            "ntcp_lql": 0.000201,
-            "delta_lql_minus_lq": -0.000144,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.000469,
+            "ntcp_lql": 0.000279,
+            "delta_lql_minus_lq": -0.000189,
             "tau": 0.01
           },
           "brainstem": {
-            "ntcp_lq": 1e-06,
-            "ntcp_lql": 0.0,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 2e-06,
+            "ntcp_lql": 1e-06,
             "delta_lql_minus_lq": -1e-06,
             "tau": 0.01
           },
           "parotid_contralateral": {
-            "ntcp_lq": 0.206229,
-            "ntcp_lql": 0.185504,
-            "delta_lql_minus_lq": -0.020725,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.212193,
+            "ntcp_lql": 0.19174,
+            "delta_lql_minus_lq": -0.020453,
             "tau": 0.25
           },
           "larynx": {
-            "ntcp_lq": 0.372086,
-            "ntcp_lql": 0.316266,
-            "delta_lql_minus_lq": -0.055821,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.386036,
+            "ntcp_lql": 0.332118,
+            "delta_lql_minus_lq": -0.053917,
             "tau": 0.25
           },
           "swallowing_spcm_sgl": {
-            "ntcp_lq": 0.066126,
-            "ntcp_lql": 0.066126,
-            "delta_lql_minus_lq": 0.0,
-            "tau": 0.35
+            "lql_applicability": "NOT_APPLICABLE_PHYSICAL_MEAN_DOSE_LOGISTIC",
+            "ntcp_lq": 0.068755,
+            "ntcp_lql": null,
+            "delta_lql_minus_lq": null,
+            "tau": 0.35,
+            "note": "Logistic physical/raw-dose model is invariant to LQL EQD2"
           }
         }
       }
     },
     "2A_NSCLC_Belderbos_RT": {
       "primary_le_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
-        "max_dose_gy": 4.0,
+        "max_dose_gy": 3.5,
         "lq_feasible": true,
         "lql_feasible": true,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.005609,
+        "max_abs_delta_ntcp_lkb_only": 0.003151,
+        "max_abs_delta_ntcp": 0.003151,
         "by_oar": {
           "normal_lungs": {
-            "ntcp_lq": 0.09076,
-            "ntcp_lql": 0.085151,
-            "delta_lql_minus_lq": -0.005609,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.097104,
+            "ntcp_lql": 0.093953,
+            "delta_lql_minus_lq": -0.003151,
             "tau": 0.2
           },
           "esophagus_acute_rt_alone_belderbos2005": {
-            "ntcp_lq": 0.122062,
-            "ntcp_lql": 0.118027,
-            "delta_lql_minus_lq": -0.004035,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.148507,
+            "ntcp_lql": 0.146121,
+            "delta_lql_minus_lq": -0.002386,
             "tau": 0.3
           },
           "pericardium": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.0,
             "ntcp_lql": 0.0,
             "delta_lql_minus_lq": -0.0,
             "tau": 0.05
           },
           "spinal_cord": {
-            "ntcp_lq": 0.009639,
-            "ntcp_lql": 0.006281,
-            "delta_lql_minus_lq": -0.003358,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.009138,
+            "ntcp_lql": 0.007126,
+            "delta_lql_minus_lq": -0.002011,
             "tau": 0.01
           }
         }
       },
       "exploratory_gt_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
         "max_dose_gy": 8.25,
         "lq_feasible": true,
         "lql_feasible": true,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.006313,
+        "max_abs_delta_ntcp_lkb_only": 0.0069,
+        "max_abs_delta_ntcp": 0.0069,
         "by_oar": {
           "normal_lungs": {
-            "ntcp_lq": 0.085955,
-            "ntcp_lql": 0.079642,
-            "delta_lql_minus_lq": -0.006313,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.083967,
+            "ntcp_lql": 0.077067,
+            "delta_lql_minus_lq": -0.0069,
             "tau": 0.2
           },
           "esophagus_acute_rt_alone_belderbos2005": {
-            "ntcp_lq": 0.118941,
-            "ntcp_lql": 0.11435,
-            "delta_lql_minus_lq": -0.004591,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.112763,
+            "ntcp_lql": 0.107806,
+            "delta_lql_minus_lq": -0.004956,
             "tau": 0.3
           },
           "pericardium": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.0,
             "ntcp_lql": 0.0,
             "delta_lql_minus_lq": -0.0,
             "tau": 0.05
           },
           "spinal_cord": {
-            "ntcp_lq": 0.009965,
-            "ntcp_lql": 0.00591,
-            "delta_lql_minus_lq": -0.004055,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.009362,
+            "ntcp_lql": 0.005223,
+            "delta_lql_minus_lq": -0.004139,
             "tau": 0.01
           }
         }
@@ -475,69 +516,83 @@
     },
     "2B_NSCLC_Huang_CRT": {
       "primary_le_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
-        "max_dose_gy": 4.5,
+        "max_dose_gy": 4.0,
         "lq_feasible": true,
         "lql_feasible": true,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.0061,
+        "max_abs_delta_ntcp_lkb_only": 0.005543,
+        "max_abs_delta_ntcp": 0.005543,
         "by_oar": {
           "normal_lungs": {
-            "ntcp_lq": 0.088329,
-            "ntcp_lql": 0.082229,
-            "delta_lql_minus_lq": -0.0061,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.088139,
+            "ntcp_lql": 0.082597,
+            "delta_lql_minus_lq": -0.005543,
             "tau": 0.2
           },
           "esophagus_acute_crt_huang2012": {
-            "ntcp_lq": 0.541036,
-            "ntcp_lql": 0.541036,
-            "delta_lql_minus_lq": 0.0,
-            "tau": 0.55
+            "lql_applicability": "NOT_APPLICABLE_PHYSICAL_MEAN_DOSE_LOGISTIC",
+            "ntcp_lq": 0.546153,
+            "ntcp_lql": null,
+            "delta_lql_minus_lq": null,
+            "tau": 0.55,
+            "note": "Logistic physical/raw-dose model is invariant to LQL EQD2"
           },
           "pericardium": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.0,
             "ntcp_lql": 0.0,
             "delta_lql_minus_lq": -0.0,
             "tau": 0.05
           },
           "spinal_cord": {
-            "ntcp_lq": 0.009842,
-            "ntcp_lql": 0.006104,
-            "delta_lql_minus_lq": -0.003738,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.009547,
+            "ntcp_lql": 0.006147,
+            "delta_lql_minus_lq": -0.0034,
             "tau": 0.01
           }
         }
       },
       "exploratory_gt_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
         "max_dose_gy": 8.25,
         "lq_feasible": true,
         "lql_feasible": true,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.006521,
+        "max_abs_delta_ntcp_lkb_only": 0.006399,
+        "max_abs_delta_ntcp": 0.006399,
         "by_oar": {
           "normal_lungs": {
-            "ntcp_lq": 0.084493,
-            "ntcp_lql": 0.077972,
-            "delta_lql_minus_lq": -0.006521,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.083333,
+            "ntcp_lql": 0.076933,
+            "delta_lql_minus_lq": -0.006399,
             "tau": 0.2
           },
           "esophagus_acute_crt_huang2012": {
+            "lql_applicability": "NOT_APPLICABLE_PHYSICAL_MEAN_DOSE_LOGISTIC",
             "ntcp_lq": 0.549559,
-            "ntcp_lql": 0.549559,
-            "delta_lql_minus_lq": 0.0,
-            "tau": 0.55
+            "ntcp_lql": null,
+            "delta_lql_minus_lq": null,
+            "tau": 0.55,
+            "note": "Logistic physical/raw-dose model is invariant to LQL EQD2"
           },
           "pericardium": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.0,
             "ntcp_lql": 0.0,
             "delta_lql_minus_lq": -0.0,
             "tau": 0.05
           },
           "spinal_cord": {
-            "ntcp_lq": 0.009413,
-            "ntcp_lql": 0.005436,
-            "delta_lql_minus_lq": -0.003977,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.008329,
+            "ntcp_lql": 0.004786,
+            "delta_lql_minus_lq": -0.003543,
             "tau": 0.01
           }
         }
@@ -545,26 +600,31 @@
     },
     "3_PROSTATE": {
       "primary_le_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
         "max_dose_gy": 8.0,
         "lq_feasible": true,
         "lql_feasible": true,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.116523,
+        "max_abs_delta_ntcp_lkb_only": 0.118302,
+        "max_abs_delta_ntcp": 0.118302,
         "by_oar": {
           "rectum": {
-            "ntcp_lq": 0.14608,
-            "ntcp_lql": 0.029558,
-            "delta_lql_minus_lq": -0.116523,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.141131,
+            "ntcp_lql": 0.022829,
+            "delta_lql_minus_lq": -0.118302,
             "tau": 0.15
           },
           "urinary_bladder": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.0,
             "ntcp_lql": 0.0,
             "delta_lql_minus_lq": -0.0,
             "tau": 0.15
           },
           "femoral_head_worst": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.0,
             "ntcp_lql": 0.0,
             "delta_lql_minus_lq": -0.0,
@@ -573,26 +633,31 @@
         }
       },
       "exploratory_gt_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
-        "max_dose_gy": 10.25,
+        "max_dose_gy": 14.5,
         "lq_feasible": true,
         "lql_feasible": true,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.117318,
+        "max_abs_delta_ntcp_lkb_only": 0.12641,
+        "max_abs_delta_ntcp": 0.12641,
         "by_oar": {
           "rectum": {
-            "ntcp_lq": 0.138942,
-            "ntcp_lql": 0.021624,
-            "delta_lql_minus_lq": -0.117318,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.129168,
+            "ntcp_lql": 0.002758,
+            "delta_lql_minus_lq": -0.12641,
             "tau": 0.15
           },
           "urinary_bladder": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.0,
             "ntcp_lql": 0.0,
             "delta_lql_minus_lq": -0.0,
             "tau": 0.15
           },
           "femoral_head_worst": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.0,
             "ntcp_lql": 0.0,
             "delta_lql_minus_lq": -0.0,
@@ -603,26 +668,31 @@
     },
     "4_GBM": {
       "primary_le_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
-        "max_dose_gy": 3.25,
+        "max_dose_gy": 3.75,
         "lq_feasible": true,
         "lql_feasible": true,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.0005,
+        "max_abs_delta_ntcp_lkb_only": 0.000475,
+        "max_abs_delta_ntcp": 0.000475,
         "by_oar": {
           "normal_brain": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 0.000344,
-            "ntcp_lql": 0.000215,
-            "delta_lql_minus_lq": -0.000129,
+            "ntcp_lql": 0.00022,
+            "delta_lql_minus_lq": -0.000125,
             "tau": 0.05
           },
           "brainstem": {
-            "ntcp_lq": 0.001125,
-            "ntcp_lql": 0.000624,
-            "delta_lql_minus_lq": -0.0005,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.001102,
+            "ntcp_lql": 0.000627,
+            "delta_lql_minus_lq": -0.000475,
             "tau": 0.01
           },
           "optic_pathway": {
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
             "ntcp_lq": 4.8e-05,
             "ntcp_lql": 2.8e-05,
             "delta_lql_minus_lq": -2e-05,
@@ -631,29 +701,34 @@
         }
       },
       "exploratory_gt_8Gy": {
+        "scope_qualification": "LKB_OAR_MODELS_ONLY_LOGISTIC_ENDPOINTS_UNCHANGED_BY_LQL",
         "uses_geff_approximation": true,
         "max_dose_gy": 8.25,
         "lq_feasible": true,
         "lql_feasible": true,
         "feasibility_flipped": false,
-        "max_abs_delta_ntcp": 0.000776,
+        "max_abs_delta_ntcp_lkb_only": 0.000694,
+        "max_abs_delta_ntcp": 0.000694,
         "by_oar": {
           "normal_brain": {
-            "ntcp_lq": 0.000267,
-            "ntcp_lql": 9.5e-05,
-            "delta_lql_minus_lq": -0.000172,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.000284,
+            "ntcp_lql": 0.000122,
+            "delta_lql_minus_lq": -0.000162,
             "tau": 0.05
           },
           "brainstem": {
-            "ntcp_lq": 0.001074,
-            "ntcp_lql": 0.000298,
-            "delta_lql_minus_lq": -0.000776,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 0.001064,
+            "ntcp_lql": 0.00037,
+            "delta_lql_minus_lq": -0.000694,
             "tau": 0.01
           },
           "optic_pathway": {
-            "ntcp_lq": 4.1e-05,
-            "ntcp_lql": 1.2e-05,
-            "delta_lql_minus_lq": -2.9e-05,
+            "lql_applicability": "APPLICABLE_LKB_EQD2",
+            "ntcp_lq": 4.2e-05,
+            "ntcp_lql": 1.6e-05,
+            "delta_lql_minus_lq": -2.7e-05,
             "tau": 0.01
           }
         }
@@ -673,14 +748,14 @@
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.00621,
-        "w95_5_ratio": 0.648401,
+        "w95_5_ratio": 0.636402,
         "limiting_oar": "parotid_contralateral"
       },
       "best_h1a": {
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.00621,
-        "w95_5_ratio": 0.64865,
+        "w95_5_ratio": 0.64749,
         "limiting_oar": "parotid_contralateral"
       }
     },
@@ -696,7 +771,7 @@
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.00621,
-        "w95_5_ratio": 0.651684,
+        "w95_5_ratio": 0.634243,
         "limiting_oar": "parotid_contralateral"
       },
       "best_h1a": {
@@ -719,14 +794,14 @@
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.003439,
-        "w95_5_ratio": 0.628114,
+        "w95_5_ratio": 0.603484,
         "limiting_oar": "esophagus_acute_rt_alone_belderbos2005"
       },
       "best_h1a": {
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.003439,
-        "w95_5_ratio": 0.632645,
+        "w95_5_ratio": 0.612953,
         "limiting_oar": "esophagus_acute_rt_alone_belderbos2005"
       }
     },
@@ -765,14 +840,14 @@
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.0,
-        "w95_5_ratio": 0.906716,
+        "w95_5_ratio": 0.915578,
         "limiting_oar": "rectum"
       },
       "best_h1a": {
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.0,
-        "w95_5_ratio": 0.897338,
+        "w95_5_ratio": 0.920975,
         "limiting_oar": "rectum"
       }
     },
@@ -788,14 +863,14 @@
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.0,
-        "w95_5_ratio": 0.959199,
+        "w95_5_ratio": 0.946886,
         "limiting_oar": "brainstem"
       },
       "best_h1a": {
         "attainable": true,
         "status": "RESOLVED",
         "zero_dose_ntcp": 0.0,
-        "w95_5_ratio": 0.93026,
+        "w95_5_ratio": 0.940804,
         "limiting_oar": "brainstem"
       }
     }

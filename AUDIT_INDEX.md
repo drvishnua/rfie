@@ -1,7 +1,9 @@
-# RFIE Protocol v3.4.9a — Mid-Project Independent Checkpoint Audit Index
+# RFIE Protocol v3.4.9a — Master Audit & Artifact Index (`as-of 2026-12-13`)
 
-> **CHECKPOINT SCOPE:** This package covers **Phases 0, 1, 2, and Phase 3 Step 1b ONLY**.
-> Phases **3 Step 2** (NSGA-III, MAP-Elites, Convex Search, Lens 3), **4** (Calibration/Sensitivity), **5** (Multi-Cohort Sensitivity & Phase 5 `N=167` 3-OAR OpenKBP sensitivity), and **6** have **not yet been executed**.
+> **LIVE POST-REMEDIATION STATE (`as-of 2026-12-13`):**
+> - **Phases 0–3 Step 1b (Immutable Tier 1 Baseline):** Frozen at `de55a8c` (`CODE_SHA`) / `HANDOVER_SHA` (verified by `scripts/verify_checkpoint_audit.py`).
+> - **Phase 3 Step 2 (R1 — Clean-Tree Production):** Executed on `507e48b` (`REMED_R4_CODE_SHA`).
+> - **Phases 4A, 4B, & 5 (R2–R4 — Clean-Tree Production):** Executed on `4ca042e` (`REMED_R4B_FIX_SHA`); recorded in Section 10 below and committed at `REMED_PROD_RESULT_SHA`.
 >
 > **NON-CLINICAL RESEARCH DISCLAIMER:** Pure in-silico radiobiological modeling research software; not a medical device and not validated for clinical treatment delivery. Core repository is MIT-licensed with zero GPL-3.0 source/imports (`anqif/opt_frac@2798c60` runs strictly out-of-tree via JSON-over-stdout subprocess in Gate 9).
 
@@ -163,3 +165,47 @@ python scripts/verify_checkpoint_audit.py
   - [table4_phase4b_h4_adaptive_mpc_results.md](manuscript/tables/table4_phase4b_h4_adaptive_mpc_results.md): `967d70f1fa040b24354b53f095cfd8fe34d6eae6bd418f273c0432367ec8a858`
   - [table5_phase5_sensitivity_audits.md](manuscript/tables/table5_phase5_sensitivity_audits.md): `7d6416ae18bb8262e0ce1accc0868ce0e1a74cd76341f6f795274744f8f551d`
   - [phase6_manuscript_and_release_audit.json](audits/phase6_manuscript_and_release_audit.json): `3477a4cd181541eb08620f9b190d49eac771a5597c83d4cac46d51002e08352e`
+
+---
+
+## 10. Post-Remediation Clean-Tree Production Cascade (`507e48b` & `4ca042e` -> `REMED_PROD_RESULT_SHA`)
+
+- **Phase 3 Step 2 (`507e48b95c56d0bca675e6a7e8692b6765de2a3c`, `3795.341 s`, `1.180902 GB` VRAM):**
+  - [phase3_step2_tier2_audit.json](audits/phase3_step2_tier2_audit.json): `d8129737021657cc9e604efb4c834707b35bf33bd04cfb06870fb2bb10ba1a30`
+  - [tier2_handover_artifact_manifest.json](results/phase3/tier2_handover_artifact_manifest.json): `45f5f00c029567b4fd73238fa58229d02137ce6bfcf9cb162f90f375499fd523`
+  - [tier2_map_elites_summary.json](results/phase3/tier2_map_elites_summary.json): `d1e45caa98a83e9105ff42d76ac71a4bd6a0ce61af8b80af5d5192ad5ab1b393`
+  - [lens3_dynamic_isotcp_summary.csv](results/phase3/lens3_dynamic_isotcp_summary.csv): `14e255696178acd2bea0f51ce2621c604d8a5cb05bc6a51866ed7cd738543a2c`
+  - `results/phase3/tier2_nsga3_pareto_fronts.parquet` (gitignored): `a5370de8ede2e9453c22f27f4030fb14808ed0bdf03f82e44c0b61d9e745e445`
+- **Phase 4A (`4ca042e855f3be47e07c61ec636e38e18305335c`, `262.913 s`, `1.194686 GB` VRAM):**
+  - [phase4a_calibration_h1_audit.json](audits/phase4a_calibration_h1_audit.json): `a70890f9caa3a352ac8152f24cd8395b9e669447d32f43626b03c6346c73f244`
+  - [phase4a_input_lock.json](results/phase4/phase4a_input_lock.json): `23004f21c4c16cacb3283b3055c3068ed5f0e52ba71fe6498849775d1188b6a0`
+  - [phase4a_handover_artifact_manifest.json](results/phase4/phase4a_handover_artifact_manifest.json): `fb31fd36c369dcb168b6d80f2ca745e8249b39f05ac7a464665dbd985828745b`
+  - [phase4a_stacking_and_cv_summary.json](results/phase4/phase4a_stacking_and_cv_summary.json): `da4e9bb6b011ca97a4ff629e03a270f02270ef8968cbad93b4e69719d4c1be5f`
+  - [phase4a_locked_setA_candidates.json](results/phase4/phase4a_locked_setA_candidates.json): `12035c455b35f7cf97a140d90cd47b44d03c419f381166b0622015dce892fdaf`
+  - [phase4a_h1b_h1a_setB_results.json](results/phase4/phase4a_h1b_h1a_setB_results.json): `d6c490a598b4233ad6c174192a22dd994d763b5ab59259b118a48800e2b7ea57`
+  - [phase4a_operating_point_sensitivity.csv](results/phase4/phase4a_operating_point_sensitivity.csv): `8e651a88feaccd48b8c23f5480790cbe99a0409ad35a80f044a3a30ff1c4b4fe`
+- **Phase 4B (`4ca042e855f3be47e07c61ec636e38e18305335c`, `465.723 s`, `2.721780 GB` VRAM):**
+  - [phase4b_h4_mpc_audit.json](audits/phase4b_h4_mpc_audit.json): `7cf47d278d2ecd34701c0ccd2a5fb4818c817339eefa858da36c299b45fc3f26`
+  - [phase4b_input_lock.json](results/phase4/phase4b_input_lock.json): `e35d880d557138a7c3feca3f4f8537496d9dd6d2773bf8556d09fe06a6cad1d3`
+  - [phase4b_handover_artifact_manifest.json](results/phase4/phase4b_handover_artifact_manifest.json): `ac884868d90fcbf130429c622504b7c63365b2e969cf5406104748ba5f2cb1e6`
+  - [phase4b_h4_pilot_sizing.json](results/phase4/phase4b_h4_pilot_sizing.json): `2fe015a3bd47d88095d4047f3fc7df4a6ced35890fd6a184aa6d008c3a60e331`
+  - [phase4b_h4_primary_safety_efficacy.json](results/phase4/phase4b_h4_primary_safety_efficacy.json): `eceb452c673ec7759b1ae5b02c4290d3d33aee28dc78eaa18b711f97d35f31fb`
+  - [phase4b_h4_secondary_outer_r50.json](results/phase4/phase4b_h4_secondary_outer_r50.json): `035001b2745a83bbe0de6754daa8b97bc3f1385fea6ef6c584d8b88005527ab0`
+- **Phase 5 (`4ca042e855f3be47e07c61ec636e38e18305335c`, `253.117 s`, `0.513473 GB` VRAM):**
+  - [phase5_sensitivity_viz_audit.json](audits/phase5_sensitivity_viz_audit.json): `08a55f085204b16c347c1357ec7a65f4c61ff05ba130a4cf71f48826137f6fd9`
+  - [phase5_input_lock.json](results/phase5/phase5_input_lock.json): `ca2cba4d937b77014b8a3a5e789f1ed7eba21f98584c7880e4e425a38a5ef0c1`
+  - [phase5_handover_artifact_manifest.json](results/phase5/phase5_handover_artifact_manifest.json): `5710a99d4d373813b8ef36b76bde0a4433879f34d77b8968955760a7e3eda5c6`
+  - [phase5_global_sensitivity.json](results/phase5/phase5_global_sensitivity.json): `19167d1953a9641f5a2ff3dddde942a51712774134569472a61bb4b1134e4609`
+  - [phase5_ntcp_lql_w95_5.json](results/phase5/phase5_ntcp_lql_w95_5.json): `1db000b3269562f0024070b4e6976410a92ee0750e4aebfea22af721f50dec48`
+  - [phase5_geometry_sensitivity.json](results/phase5/phase5_geometry_sensitivity.json): `045d8077e12552c8abebbf5cb0867e12e6dcd7b42ba58c56829a7ff9437d5820`
+  - [results_summary.json](results/phase5/results_summary.json): `53e65d70679dabab7a057a71b949db20de616a7fbbc15d30a85e2a8a4b1e697d`
+  - [fig1_pareto_frontiers.png](results/phase5/figures/fig1_pareto_frontiers.png): `0e21f3a42e098d8c224a61db749ea6b0536e5081c395b9aa976a67f46f59337b`
+  - [fig1_pareto_frontiers.svg](results/phase5/figures/fig1_pareto_frontiers.svg): `86501548b8be3bf062d6bc9818a80bcbbc9138c886788b67bd4afeadc76409b4`
+  - [fig2_lens2_lens3_mechanistic.png](results/phase5/figures/fig2_lens2_lens3_mechanistic.png): `8dd435bae7879ac143c73e49e536db0996753028bc3be7363b6949f64259435e`
+  - [fig2_lens2_lens3_mechanistic.svg](results/phase5/figures/fig2_lens2_lens3_mechanistic.svg): `e299f803bbc1398310a3a567b61a76d7d70bd154b341bd25b6783825bea93b03`
+  - [fig3_phase4a_calibration_h1.png](results/phase5/figures/fig3_phase4a_calibration_h1.png): `e04a815087852a7102a9dec178eb492c2541fdefb4fdffd337828f0416b6d0fe`
+  - [fig3_phase4a_calibration_h1.svg](results/phase5/figures/fig3_phase4a_calibration_h1.svg): `654d4309b7af8f25d24143095ef09bccbac06e521153ec6bcacc6fe19edb556f`
+  - [fig4_phase4b_h4_adaptive_mpc.png](results/phase5/figures/fig4_phase4b_h4_adaptive_mpc.png): `80d25410838334976e21bf61664ad076ed00a5fbad32d0747322ab603f659d06`
+  - [fig4_phase4b_h4_adaptive_mpc.svg](results/phase5/figures/fig4_phase4b_h4_adaptive_mpc.svg): `002282a0660978fdf42aba3b655e8a8707ac0002907529ad4f5975d467de3959`
+  - [fig5_phase5_sensitivity_suite.png](results/phase5/figures/fig5_phase5_sensitivity_suite.png): `74edfa0c9388603dfacd607befae038df24ab8ad06e27d9b563776a807736b70`
+  - [fig5_phase5_sensitivity_suite.svg](results/phase5/figures/fig5_phase5_sensitivity_suite.svg): `d9e27cfa2c9894c956bf243d8c56cd0eb9212ed73fff179436e2e34b0136e8f8`

@@ -19,12 +19,12 @@
     },
     "tier2_nsga3_pareto_fronts_parquet": {
       "relpath": "results/phase3/tier2_nsga3_pareto_fronts.parquet",
-      "row_count": 30662,
-      "sha256": "c971771cf2770bb4ea499794dcf7a519cd581248d20aeb76c6d5afe23add9c43"
+      "row_count": 30718,
+      "sha256": "a5370de8ede2e9453c22f27f4030fb14808ed0bdf03f82e44c0b61d9e745e445"
     },
     "tier2_map_elites_summary_json": {
       "relpath": "results/phase3/tier2_map_elites_summary.json",
-      "sha256": "66188066d905cc4fb59b4ff24a78e2db775bce7fa952c7687cf6f0862b55b13c"
+      "sha256": "d1e45caa98a83e9105ff42d76ac71a4bd6a0ce61af8b80af5d5192ad5ab1b393"
     }
   },
   "candidate_pool_rule": {
@@ -39,24 +39,39 @@
     "set_a_seed": 4201,
     "set_b_seed": 4202,
     "target_ess_min": 1000,
-    "set_b_expansion_schedule": [1000, 2000, 3000],
+    "set_b_expansion_schedule": [
+      1000,
+      2000,
+      3000
+    ],
     "set_b_max_draws": 3000,
     "max_rhat": 1.01,
-    "max_mcse": 0.010
+    "max_mcse": 0.01
   },
   "h1_thresholds": {
     "confirm_prob_gt": 0.95,
     "delta_p_plus_gt": 0.005,
     "delta_tcp_gt": 0.005,
     "oar_strict_improve_lt": -0.005,
-    "non_worsening_tol": 1e-6,
+    "non_worsening_tol": 1e-06,
     "tcp_non_inferiority_tol": 0.02,
     "h1a_k_cand_max": 5
   },
   "operating_points": {
-    "arm_a_p_base": [0.50, 0.70, 0.85],
-    "arm_a_n0_clip": [100000.0, 10000000000.0],
+    "arm_a_p_base": [
+      0.5,
+      0.7,
+      0.85
+    ],
+    "arm_a_n0_clip": [
+      100000.0,
+      10000000000.0
+    ],
     "arm_a_clip_flag_thresh": 0.05,
-    "arm_b_n0_fixed": [1000000.0, 10000000.0, 100000000.0]
+    "arm_b_n0_fixed": [
+      1000000.0,
+      10000000.0,
+      100000000.0
+    ]
   }
 }

@@ -2,25 +2,36 @@
   "1A_HNSCC_Pure": {
     "config_id": "1A_HNSCC_Pure",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.076667,
-    "v_required_unclamped": 2738,
-    "v_confirmatory_locked": 2738,
+    "pilot_discordance_rate": 0.056667,
+    "v_required_composite": 2024,
+    "v_required_serial_by_oar": {
+      "spinal_cord": 286,
+      "brainstem": 286
+    },
+    "v_required_unclamped": 2024,
+    "v_confirmatory_locked": 2024,
     "flag": "OK",
     "pilot_discarded": true
   },
   "2A_NSCLC_Belderbos_RT": {
     "config_id": "2A_NSCLC_Belderbos_RT",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.106667,
-    "v_required_unclamped": 3809,
-    "v_confirmatory_locked": 3809,
+    "pilot_discordance_rate": 0.03,
+    "v_required_composite": 1072,
+    "v_required_serial_by_oar": {
+      "spinal_cord": 286
+    },
+    "v_required_unclamped": 1072,
+    "v_confirmatory_locked": 2000,
     "flag": "OK",
     "pilot_discarded": true
   },
   "3_PROSTATE": {
     "config_id": "3_PROSTATE",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.0,
+    "pilot_discordance_rate": 0.006667,
+    "v_required_composite": 715,
+    "v_required_serial_by_oar": {},
     "v_required_unclamped": 715,
     "v_confirmatory_locked": 2000,
     "flag": "OK",
@@ -30,6 +41,11 @@
     "config_id": "4_GBM",
     "v_pilot": 300,
     "pilot_discordance_rate": 0.0,
+    "v_required_composite": 715,
+    "v_required_serial_by_oar": {
+      "brainstem": 286,
+      "optic_pathway": 286
+    },
     "v_required_unclamped": 715,
     "v_confirmatory_locked": 2000,
     "flag": "OK",
@@ -38,19 +54,28 @@
   "1B_HNSCC_Hybrid": {
     "config_id": "1B_HNSCC_Hybrid",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.123333,
-    "v_required_unclamped": 4404,
-    "v_confirmatory_locked": 4404,
+    "pilot_discordance_rate": 0.06,
+    "v_required_composite": 2143,
+    "v_required_serial_by_oar": {
+      "spinal_cord": 286,
+      "brainstem": 286
+    },
+    "v_required_unclamped": 2143,
+    "v_confirmatory_locked": 2143,
     "flag": "OK",
     "pilot_discarded": true
   },
   "2B_NSCLC_Huang_CRT": {
     "config_id": "2B_NSCLC_Huang_CRT",
     "v_pilot": 300,
-    "pilot_discordance_rate": 0.153333,
-    "v_required_unclamped": 5476,
-    "v_confirmatory_locked": 5000,
-    "flag": "UNDERPOWERED_AT_VMAX_5000_EXPLORATORY",
+    "pilot_discordance_rate": 0.026667,
+    "v_required_composite": 953,
+    "v_required_serial_by_oar": {
+      "spinal_cord": 286
+    },
+    "v_required_unclamped": 953,
+    "v_confirmatory_locked": 2000,
+    "flag": "OK",
     "pilot_discarded": true
   }
 }

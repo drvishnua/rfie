@@ -3,37 +3,39 @@
     "primary_le_8Gy": {
       "config_id": "1A_HNSCC_Pure",
       "domain": "primary_le_8Gy",
-      "occupied_cells": 463,
-      "feasible_cells": 463,
-      "coverage_pct": 57.88,
+      "occupied_cells": 477,
+      "feasible_cells": 477,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 59.62,
       "total_search_evals": 200000,
-      "elapsed_sec": 32.188,
+      "elapsed_sec": 37.833,
       "top_champion": {
-        "schedule_id": "c4c312aa5f9838b8ec27bb5560b45f22d7d9ea732d5a87ace3d25620b3b5c602",
+        "schedule_id": "bd149e942230af8ec27dee9082a79f26dbd82124dbb820a7ec0928ad96124434",
         "is_feasible": true,
-        "p_plus_indep": 0.8274521574434952,
-        "log10_n_surv": -1.3315379235533742,
-        "max_oar_ntcp": 0.24857801890102466,
-        "ott_days": 24.52673227265342,
-        "tcp_eot": 0.954461308334585
+        "p_plus_indep": 0.8368556969603131,
+        "log10_n_surv": -1.3995324870405947,
+        "max_oar_ntcp": 0.24330339721340333,
+        "ott_days": 27.38739625009331,
+        "tcp_eot": 0.9609301129585303
       }
     },
     "exploratory_gt_8Gy": {
       "config_id": "1A_HNSCC_Pure",
       "domain": "exploratory_gt_8Gy",
-      "occupied_cells": 552,
-      "feasible_cells": 550,
-      "coverage_pct": 69.0,
+      "occupied_cells": 587,
+      "feasible_cells": 583,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 73.38,
       "total_search_evals": 200000,
-      "elapsed_sec": 32.717,
+      "elapsed_sec": 34.067,
       "top_champion": {
-        "schedule_id": "b3fedff7d83366501352d5fe3020bf187dd5864bc6186c9cc280f203c3edac71",
+        "schedule_id": "d9d903eb1377eb37cd26f943767a87af9bd045aee728b2101d7e00d698ac0290",
         "is_feasible": true,
-        "p_plus_indep": 0.7510437738551076,
-        "log10_n_surv": -0.8360626415270987,
-        "max_oar_ntcp": 0.24978518795166732,
-        "ott_days": 30.539138279120344,
-        "tcp_eot": 0.8642783601375102
+        "p_plus_indep": 0.7646352692202922,
+        "log10_n_surv": -0.8785018620132542,
+        "max_oar_ntcp": 0.24657605701816487,
+        "ott_days": 27.22539271263348,
+        "tcp_eot": 0.8760945994368726
       }
     }
   },
@@ -41,37 +43,39 @@
     "primary_le_8Gy": {
       "config_id": "1B_HNSCC_Hybrid",
       "domain": "primary_le_8Gy",
-      "occupied_cells": 466,
-      "feasible_cells": 466,
-      "coverage_pct": 58.25,
+      "occupied_cells": 480,
+      "feasible_cells": 480,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 60.0,
       "total_search_evals": 200000,
-      "elapsed_sec": 34.729,
+      "elapsed_sec": 30.39,
       "top_champion": {
-        "schedule_id": "2954dac87475796c5f5e7a6e4bf7df9e857b4b781c3861cbc90b86867b59bf41",
+        "schedule_id": "650ebeab0b6bc17c40b1c315b349f77aa3708d0c28b449b6af31988ee467079f",
         "is_feasible": true,
-        "p_plus_indep": 0.764667443469038,
-        "log10_n_surv": -1.287099565631283,
-        "max_oar_ntcp": 0.23006674662803595,
-        "ott_days": 27.408511162253536,
-        "tcp_eot": 0.9496803743909968
+        "p_plus_indep": 0.7401718649322857,
+        "log10_n_surv": -1.0591250571478898,
+        "max_oar_ntcp": 0.2462669292699739,
+        "ott_days": 25.466116750178816,
+        "tcp_eot": 0.916427790771965
       }
     },
     "exploratory_gt_8Gy": {
       "config_id": "1B_HNSCC_Hybrid",
       "domain": "exploratory_gt_8Gy",
-      "occupied_cells": 544,
-      "feasible_cells": 544,
-      "coverage_pct": 68.0,
+      "occupied_cells": 582,
+      "feasible_cells": 581,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 72.75,
       "total_search_evals": 200000,
-      "elapsed_sec": 30.584,
+      "elapsed_sec": 33.94,
       "top_champion": {
-        "schedule_id": "8fa83ddfc134aade1cc21b0152953139bf39f3186cd673f63b3862de51e01b05",
+        "schedule_id": "3b4bee3eca8f1f58cbc4444b7f2ac0f3065439c15833e2fc16dc5befa2edff39",
         "is_feasible": true,
-        "p_plus_indep": 0.718954596212094,
-        "log10_n_surv": -0.9042389001745558,
-        "max_oar_ntcp": 0.2462586497546576,
-        "ott_days": 27.76541228797383,
-        "tcp_eot": 0.8827883924691495
+        "p_plus_indep": 0.6701803270921823,
+        "log10_n_surv": -0.719130285586059,
+        "max_oar_ntcp": 0.24672262595096195,
+        "ott_days": 22.135585066648495,
+        "tcp_eot": 0.8261920387374883
       }
     }
   },
@@ -79,37 +83,39 @@
     "primary_le_8Gy": {
       "config_id": "2A_NSCLC_Belderbos_RT",
       "domain": "primary_le_8Gy",
-      "occupied_cells": 474,
-      "feasible_cells": 473,
-      "coverage_pct": 59.25,
+      "occupied_cells": 470,
+      "feasible_cells": 470,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 58.75,
       "total_search_evals": 200000,
-      "elapsed_sec": 33.646,
+      "elapsed_sec": 39.202,
       "top_champion": {
-        "schedule_id": "e10912cbf1603ae9990b86b560056e92b568b61466c789a2aac2085147c9ff84",
+        "schedule_id": "3c2447fafac8a589b805095519f1cdd180bdfbbdaff1794e50f0a77a413126a9",
         "is_feasible": true,
-        "p_plus_indep": 0.2627705909889527,
-        "log10_n_surv": 0.04196954491018384,
-        "max_oar_ntcp": 0.12206213673191446,
-        "ott_days": 23.808582635089806,
-        "tcp_eot": 0.3323847597014224
+        "p_plus_indep": 0.48485367542523666,
+        "log10_n_surv": -0.3505468741035856,
+        "max_oar_ntcp": 0.15080120099727784,
+        "ott_days": 25.43362366835965,
+        "tcp_eot": 0.640106012782896
       }
     },
     "exploratory_gt_8Gy": {
       "config_id": "2A_NSCLC_Belderbos_RT",
       "domain": "exploratory_gt_8Gy",
-      "occupied_cells": 559,
-      "feasible_cells": 558,
-      "coverage_pct": 69.88,
+      "occupied_cells": 576,
+      "feasible_cells": 572,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 72.0,
       "total_search_evals": 200000,
-      "elapsed_sec": 37.445,
+      "elapsed_sec": 33.787,
       "top_champion": {
-        "schedule_id": "8261c05206850c39078514800b4c42e1479d1020eec32c23e949a36a6616f359",
+        "schedule_id": "da077f6f73f62ceb6a8c636a50bb3b04a6aeeeaabc8597edb7b3dd4f52c7184f",
         "is_feasible": true,
-        "p_plus_indep": 0.16076629334037232,
-        "log10_n_surv": 0.2044678261722278,
-        "max_oar_ntcp": 0.11894128383710689,
-        "ott_days": 21.40786612393326,
-        "tcp_eot": 0.20163784922952627
+        "p_plus_indep": 0.15886035503273968,
+        "log10_n_surv": 0.20973919889291373,
+        "max_oar_ntcp": 0.1142741235936266,
+        "ott_days": 23.63113172208339,
+        "tcp_eot": 0.19773323283975344
       }
     }
   },
@@ -117,37 +123,39 @@
     "primary_le_8Gy": {
       "config_id": "2B_NSCLC_Huang_CRT",
       "domain": "primary_le_8Gy",
-      "occupied_cells": 470,
-      "feasible_cells": 470,
-      "coverage_pct": 58.75,
+      "occupied_cells": 475,
+      "feasible_cells": 471,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 59.38,
       "total_search_evals": 200000,
-      "elapsed_sec": 29.808,
+      "elapsed_sec": 37.339,
       "top_champion": {
-        "schedule_id": "7aed7eb91ca0a48324bb6ea51c47184bb7be17040d42885af668f0efa6b8b9e4",
+        "schedule_id": "f1db774d82b883950ed5e8f64c0ec6c79d620b8d1e1061191b1297006c7dd84c",
         "is_feasible": true,
-        "p_plus_indep": 0.13135875059538346,
-        "log10_n_surv": 0.05399688484466429,
-        "max_oar_ntcp": 0.5478567813934152,
-        "ott_days": 23.29084483389211,
-        "tcp_eot": 0.3222614067253923
+        "p_plus_indep": 0.1506990609793914,
+        "log10_n_surv": -0.0021719257179108886,
+        "max_oar_ntcp": 0.5495593496461626,
+        "ott_days": 17.458980171471524,
+        "tcp_eot": 0.3697192147035779
       }
     },
     "exploratory_gt_8Gy": {
       "config_id": "2B_NSCLC_Huang_CRT",
       "domain": "exploratory_gt_8Gy",
-      "occupied_cells": 577,
-      "feasible_cells": 569,
-      "coverage_pct": 72.12,
+      "occupied_cells": 570,
+      "feasible_cells": 567,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 71.25,
       "total_search_evals": 200000,
-      "elapsed_sec": 31.424,
+      "elapsed_sec": 32.302,
       "top_champion": {
-        "schedule_id": "590b2a1cf96dea0037e3ec335228cf4654c59b4f770a78d5058ccdbb3f556422",
+        "schedule_id": "57cf4478f2b236bcab1de154971a1eefcb0bca0f133b8f00733ba081e8aca63e",
         "is_feasible": true,
-        "p_plus_indep": 0.08487911291076757,
-        "log10_n_surv": 0.205939318470147,
-        "max_oar_ntcp": 0.5341991919915903,
-        "ott_days": 20.868231120543633,
-        "tcp_eot": 0.20054497567333085
+        "p_plus_indep": 0.06432121731353153,
+        "log10_n_surv": 0.2673976444488187,
+        "max_oar_ntcp": 0.5495593496461626,
+        "ott_days": 20.979378362563402,
+        "tcp_eot": 0.15708588208452479
       }
     }
   },
@@ -155,37 +163,39 @@
     "primary_le_8Gy": {
       "config_id": "3_PROSTATE",
       "domain": "primary_le_8Gy",
-      "occupied_cells": 464,
-      "feasible_cells": 463,
-      "coverage_pct": 58.0,
+      "occupied_cells": 500,
+      "feasible_cells": 498,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 62.5,
       "total_search_evals": 200000,
-      "elapsed_sec": 28.583,
+      "elapsed_sec": 27.123,
       "top_champion": {
-        "schedule_id": "10e147cab536720b0ffef5f82e2ebb7ca30a7e73c50981198f99cba1986a5186",
+        "schedule_id": "c339927ecb879d3f14681d15832f3ec7658b0de9cf0a6004c77ea4f286a18545",
         "is_feasible": true,
-        "p_plus_indep": 0.755192275529663,
-        "log10_n_surv": -0.925240511335765,
-        "max_oar_ntcp": 0.14955748648265033,
-        "ott_days": 29.92423820761406,
-        "tcp_eot": 0.8879992132485626
+        "p_plus_indep": 0.7546479203647517,
+        "log10_n_surv": -0.9178269862604983,
+        "max_oar_ntcp": 0.14843074546652102,
+        "ott_days": 41.307306467325766,
+        "tcp_eot": 0.886185032537075
       }
     },
     "exploratory_gt_8Gy": {
       "config_id": "3_PROSTATE",
       "domain": "exploratory_gt_8Gy",
-      "occupied_cells": 578,
-      "feasible_cells": 578,
-      "coverage_pct": 72.25,
+      "occupied_cells": 562,
+      "feasible_cells": 562,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 70.25,
       "total_search_evals": 200000,
-      "elapsed_sec": 24.265,
+      "elapsed_sec": 25.549,
       "top_champion": {
-        "schedule_id": "434861a289b8dbe2296eb871d40f210a75410cc8fa80974d13aa6e79014f9adc",
+        "schedule_id": "26cd7c1cf4bce0f8763529f03a7101723a7fc36e89d8dc56a73aa4c849d903ad",
         "is_feasible": true,
-        "p_plus_indep": 0.7839386916872965,
-        "log10_n_surv": -1.0193550097848671,
-        "max_oar_ntcp": 0.13738194531873338,
-        "ott_days": 26.968759837878782,
-        "tcp_eot": 0.9087900367068233
+        "p_plus_indep": 0.7841085699540041,
+        "log10_n_surv": -1.0631638102964518,
+        "max_oar_ntcp": 0.14507677633121957,
+        "ott_days": 41.96533703724501,
+        "tcp_eot": 0.9171684079998598
       }
     }
   },
@@ -193,37 +203,39 @@
     "primary_le_8Gy": {
       "config_id": "4_GBM",
       "domain": "primary_le_8Gy",
-      "occupied_cells": 490,
-      "feasible_cells": 489,
-      "coverage_pct": 61.25,
+      "occupied_cells": 470,
+      "feasible_cells": 470,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 58.75,
       "total_search_evals": 200000,
-      "elapsed_sec": 29.314,
+      "elapsed_sec": 30.478,
       "top_champion": {
-        "schedule_id": "71595e60e09775be530c27b3e0e0af431621c01ef164b8244d505e74b4850a3a",
+        "schedule_id": "ff1d3ec3a2e2cb53b9b87f8e97e4fa30883f8479840336fa8f5d82746f1efd3c",
         "is_feasible": true,
-        "p_plus_indep": 0.006710182639955432,
-        "log10_n_surv": 0.6991938427792801,
-        "max_oar_ntcp": 0.0011467981903948155,
-        "ott_days": 21.317107809859735,
-        "tcp_eot": 0.006720600962254579
+        "p_plus_indep": 0.002633129560720408,
+        "log10_n_surv": 0.7736422548547175,
+        "max_oar_ntcp": 0.0011518683912560834,
+        "ott_days": 19.2113356891636,
+        "tcp_eot": 0.002637224639445229
       }
     },
     "exploratory_gt_8Gy": {
       "config_id": "4_GBM",
       "domain": "exploratory_gt_8Gy",
-      "occupied_cells": 560,
-      "feasible_cells": 542,
-      "coverage_pct": 70.0,
+      "occupied_cells": 564,
+      "feasible_cells": 561,
+      "rejected_infeasible_seeds": 0,
+      "coverage_pct": 70.5,
       "total_search_evals": 200000,
-      "elapsed_sec": 25.522,
+      "elapsed_sec": 29.472,
       "top_champion": {
-        "schedule_id": "3c2ded6844066cad11c0f5cec311953fc9687750886ff5a2728634c69826ba21",
+        "schedule_id": "950a9748e7792233bf8e23227521c67fb8c1f6441ba8adfcc1a536e31d7759e3",
         "is_feasible": true,
-        "p_plus_indep": 9.070082495583555e-09,
-        "log10_n_surv": 1.2675686317427208,
-        "max_oar_ntcp": 0.0010565157148633708,
-        "ott_days": 15.43426641884532,
-        "tcp_eot": 9.082512760892503e-09
+        "p_plus_indep": 1.1256777959239885e-06,
+        "log10_n_surv": 1.1365818133050511,
+        "max_oar_ntcp": 0.0011459378556500366,
+        "ott_days": 16.833453170738157,
+        "tcp_eot": 1.1273693465094426e-06
       }
     }
   }

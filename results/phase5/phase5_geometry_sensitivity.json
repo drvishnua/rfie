@@ -11,15 +11,15 @@
           "feasible_frac": 1.0
         },
         "h1b_champion": {
-          "tcp_eot": 0.332385,
-          "mean_p_plus_indep": 0.244878,
-          "mean_comp_ntcp": 0.263269,
-          "feasible_frac": 0.675
+          "tcp_eot": 0.617695,
+          "mean_p_plus_indep": 0.43757,
+          "mean_comp_ntcp": 0.291608,
+          "feasible_frac": 0.2955
         },
         "best_h1a": {
           "tcp_eot": 0.0,
           "mean_p_plus_indep": 0.0,
-          "mean_comp_ntcp": 0.136459,
+          "mean_comp_ntcp": 0.143867,
           "feasible_frac": 1.0
         }
       }
@@ -35,15 +35,15 @@
           "feasible_frac": 0.6515
         },
         "h1b_champion": {
-          "tcp_eot": 0.24769,
-          "mean_p_plus_indep": 0.098912,
-          "mean_comp_ntcp": 0.600665,
+          "tcp_eot": 0.3414,
+          "mean_p_plus_indep": 0.135105,
+          "mean_comp_ntcp": 0.604261,
           "feasible_frac": 0.4245
         },
         "best_h1a": {
           "tcp_eot": 0.0,
           "mean_p_plus_indep": 0.0,
-          "mean_comp_ntcp": 0.523138,
+          "mean_comp_ntcp": 0.491075,
           "feasible_frac": 0.6515
         }
       }
@@ -59,15 +59,15 @@
           "feasible_frac": 1.0
         },
         "h1b_champion": {
-          "tcp_eot": 0.835133,
-          "mean_p_plus_indep": 0.691038,
-          "mean_comp_ntcp": 0.172542,
+          "tcp_eot": 0.859921,
+          "mean_p_plus_indep": 0.712001,
+          "mean_comp_ntcp": 0.172016,
           "feasible_frac": 0.681
         },
         "best_h1a": {
-          "tcp_eot": 0.040967,
-          "mean_p_plus_indep": 0.039911,
-          "mean_comp_ntcp": 0.025777,
+          "tcp_eot": 0.082121,
+          "mean_p_plus_indep": 0.080023,
+          "mean_comp_ntcp": 0.025554,
           "feasible_frac": 1.0
         }
       }
@@ -83,15 +83,15 @@
           "feasible_frac": 1.0
         },
         "h1b_champion": {
-          "tcp_eot": 0.004546,
-          "mean_p_plus_indep": 0.004506,
-          "mean_comp_ntcp": 0.008819,
+          "tcp_eot": 0.000381,
+          "mean_p_plus_indep": 0.000378,
+          "mean_comp_ntcp": 0.00861,
           "feasible_frac": 0.6785
         },
         "best_h1a": {
           "tcp_eot": 0.0,
           "mean_p_plus_indep": 0.0,
-          "mean_comp_ntcp": 0.000146,
+          "mean_comp_ntcp": 0.000155,
           "feasible_frac": 1.0
         }
       }
@@ -118,25 +118,25 @@
         }
       },
       "h1b_champion": {
-        "tcp_eot": 0.950611,
-        "mean_p_plus_indep": 0.793504,
+        "tcp_eot": 0.950116,
+        "mean_p_plus_indep": 0.794645,
         "feasible_count": 127,
         "feasible_frac": 0.760479,
         "mean_oar_ntcp": {
-          "spinal_cord": 0.000225,
+          "spinal_cord": 0.000199,
           "brainstem": 2e-06,
-          "parotid_contralateral": 0.165121
+          "parotid_contralateral": 0.1635
         }
       },
       "best_h1a": {
-        "tcp_eot": 0.901125,
-        "mean_p_plus_indep": 0.766445,
-        "feasible_count": 132,
-        "feasible_frac": 0.790419,
+        "tcp_eot": 0.907269,
+        "mean_p_plus_indep": 0.7743,
+        "feasible_count": 135,
+        "feasible_frac": 0.808383,
         "mean_oar_ntcp": {
-          "spinal_cord": 0.000133,
+          "spinal_cord": 0.000125,
           "brainstem": 1e-06,
-          "parotid_contralateral": 0.149366
+          "parotid_contralateral": 0.146472
         }
       }
     }

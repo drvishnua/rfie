@@ -4,15 +4,15 @@
   "consumed_inputs": {
     "phase4a_handover_artifact_manifest_json": {
       "relpath": "results/phase4/phase4a_handover_artifact_manifest.json",
-      "sha256": "af6b593fa4cabfb66f55a22354be106a0fba8458a8c49091c72fbad038b75f01"
+      "sha256": "fb31fd36c369dcb168b6d80f2ca745e8249b39f05ac7a464665dbd985828745b"
     },
     "phase4a_locked_setA_candidates_json": {
       "relpath": "results/phase4/phase4a_locked_setA_candidates.json",
-      "sha256": "768c0c5186e5568b9b20f776d6cd09d27c6a0169ceae62a4b15e11794ddbab39"
+      "sha256": "12035c455b35f7cf97a140d90cd47b44d03c419f381166b0622015dce892fdaf"
     },
     "phase4a_stacking_and_cv_summary_json": {
       "relpath": "results/phase4/phase4a_stacking_and_cv_summary.json",
-      "sha256": "29ed90a84730bd48ab80f018cfa06b567c04f98446a4168ca3b67f1a29a5efdb"
+      "sha256": "da4e9bb6b011ca97a4ff629e03a270f02270ef8968cbad93b4e69719d4c1be5f"
     },
     "clinical_ntcp_registry_csv": {
       "relpath": "manifests/clinical_ntcp_registry.csv",
@@ -46,12 +46,17 @@
     "1A_HNSCC_Pure": {
       "geometry_mode": "unstratified_openkbp_n31_with_replacement",
       "n47_descriptive_sensitivity": true,
-      "serial_cns_oars": ["spinal_cord", "brainstem"]
+      "serial_cns_oars": [
+        "spinal_cord",
+        "brainstem"
+      ]
     },
     "2A_NSCLC_Belderbos_RT": {
       "geometry_mode": "tier_b_fixed_667_668_665",
       "model_conditional_cross_cohort_extrapolation": true,
-      "serial_cns_oars": ["spinal_cord"]
+      "serial_cns_oars": [
+        "spinal_cord"
+      ]
     },
     "3_PROSTATE": {
       "geometry_mode": "tier_b_fixed_667_668_665",
@@ -60,15 +65,23 @@
     "4_GBM": {
       "geometry_mode": "tier_b_fixed_667_668_665",
       "safety_only": true,
-      "serial_cns_oars": ["brainstem", "optic_pathway"]
+      "serial_cns_oars": [
+        "brainstem",
+        "optic_pathway"
+      ]
     },
     "1B_HNSCC_Hybrid": {
       "geometry_mode": "unstratified_openkbp_n31_with_replacement",
-      "serial_cns_oars": ["spinal_cord", "brainstem"]
+      "serial_cns_oars": [
+        "spinal_cord",
+        "brainstem"
+      ]
     },
     "2B_NSCLC_Huang_CRT": {
       "geometry_mode": "tier_b_fixed_667_668_665",
-      "serial_cns_oars": ["spinal_cord"]
+      "serial_cns_oars": [
+        "spinal_cord"
+      ]
     }
   },
   "safety_and_sample_size": {
@@ -76,15 +89,15 @@
     "primary_event_estimand": "SIMULATED_CLINICAL_TOXICITY_EVENT_CORRELATED_COPULA",
     "rho_event": 0.25,
     "sigma_pat": 0.08,
-    "sigma_logit": 0.40,
+    "sigma_logit": 0.4,
     "rho_pat": 0.25,
     "c1_delta_ni": 0.02,
     "c2_p0": 0.12,
-    "c2_veto_max_rate": 0.10,
-    "c3_delta_serial": 0.010,
+    "c2_veto_max_rate": 0.1,
+    "c3_delta_serial": 0.01,
     "c3_veto_max_delta": 0.005,
     "c4_p0": 0.015,
-    "c4_veto_max_rate": 0.010,
+    "c4_veto_max_rate": 0.01,
     "safety_holm_alpha_one_sided": 0.025,
     "efficacy_holm_alpha_two_sided": 0.05,
     "pilot_v": 300,
@@ -92,7 +105,11 @@
     "confirmatory_v_min": 2000,
     "confirmatory_v_max": 5000,
     "confirmatory_seed_base": 2026100,
-    "tier_b_strata_base": [667, 668, 665],
+    "tier_b_strata_base": [
+      667,
+      668,
+      665
+    ],
     "secondary_outer_r": 50,
     "secondary_outer_seed": 2026500
   },
@@ -101,13 +118,23 @@
     "student_t_df": 4,
     "sigma_obs": 0.12,
     "sigma_h": 0.35,
-    "mcar_missing_rate": 0.10,
+    "mcar_missing_rate": 0.1,
     "liu_west_shrinkage": 0.98,
     "temporal_action_space": "STANDARD_CADENCE+ACCELERATED_COMPRESSED+EXTENDED_REPAIR_BREAK+HYPOFRACT_FEWER_FX+EARLY_STOP",
-    "dose_multipliers": [0.75, 0.80, 0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15],
+    "dose_multipliers": [
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.15
+    ],
     "dose_grid_step_gy": 0.25,
-    "dose_min_gy": 0.50,
-    "dose_max_gy": 8.00,
+    "dose_min_gy": 0.5,
+    "dose_max_gy": 8.0,
     "serial_guard_cap": 0.005,
     "serial_non_inferiority_tol": 0.002,
     "composite_guard_cap": 0.085,
