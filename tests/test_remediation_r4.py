@@ -130,3 +130,31 @@ def test_refresh_stage_input_lock_tmp_path(tmp_path: Path) -> None:
     p_art.unlink()
     with pytest.raises(FileNotFoundError):
         mod.refresh_stage_lock("4a", root=tmp_path)
+
+
+def test_p5_fig3_elpd_cluster_and_ledger_r2_schema(tmp_path: Path) -> None:
+    """Regression: _fig3_phase4a handles elpd_proto_c_cluster & n_calibration_points_direct_sf."""
+    import csv
+
+    from rfie.config import REPO_ROOT
+    from rfie.viz.publication_figures import _fig3_phase4a
+
+    op_p = REPO_ROOT / "results" / "phase4" / "phase4a_operating_point_sensitivity.csv"
+    if not op_p.is_file():
+        pytest.skip("Requires phase4a_operating_point_sensitivity.csv")
+    stack_s = {
+        "bayesian_models": {
+            "n_calibration_points_direct_sf": 2853,
+            "models": {
+                m: {"elpd_proto_c_cluster": -2.2 + 0.01 * i, "stacking_weight": 0.25}
+                for i, m in enumerate(("LQ", "LQL", "USC", "IndRep"))
+            },
+        }
+    }
+    setb = {
+        "1A_HNSCC_Pure": {"p_setB_h1a_union": 0.99, "secondary_p_h1b_tau_only": 0.10}
+    }
+    with op_p.open(encoding="utf-8") as fh:
+        assert len(list(csv.DictReader(fh))) > 0
+    files = _fig3_phase4a(tmp_path, stack_s, setb)
+    assert len(files) == 2 and all((tmp_path / f).is_file() for f in files)

@@ -195,9 +195,10 @@ def _fig3_phase4a(out_dir: Path, stack_s: dict[str, Any], setb: dict[str, Any]) 
 
     mods = stack_s["bayesian_models"]["models"]
     m_names = list(mods.keys())
-    n_obs = float(stack_s["bayesian_models"].get("direct_sf_count", stack_s["bayesian_models"].get("n_records", 3133)))  # noqa: E501
-    elpd_lq = float(mods["LQ"]["elpd_proto_c"])
-    d_elpd = [n_obs * (float(mods[m]["elpd_proto_c"]) - elpd_lq) for m in m_names]
+    n_obs = float(stack_s["bayesian_models"].get("n_calibration_points_direct_sf", stack_s["bayesian_models"].get("direct_sf_count", 2853)))  # noqa: E501
+    elpd_key = "elpd_proto_c_cluster" if "elpd_proto_c_cluster" in mods["LQ"] else "elpd_proto_c"
+    elpd_lq = float(mods["LQ"][elpd_key])
+    d_elpd = [n_obs * (float(mods[m][elpd_key]) - elpd_lq) for m in m_names]
     w_s = [float(mods[m]["stacking_weight"]) for m in m_names]
     x = np.arange(len(m_names))
     ax1.bar(x, d_elpd, color=[_OKABE_ITO[2] if w > 0.5 else _OKABE_ITO[0] for w in w_s], alpha=0.88)
@@ -205,7 +206,7 @@ def _fig3_phase4a(out_dir: Path, stack_s: dict[str, Any], setb: dict[str, Any]) 
     ax1.set_xticks(x, m_names)
     ax1.set_ylim(min(d_elpd) * 1.25 - 1.0, max(d_elpd) * 1.25 + 1.0)
     ax1.set_title("A. Protocol C Total ΔELPD vs LQ & Weights", fontsize=10, fontweight="bold")
-    ax1.set_ylabel("Total ΔELPD vs LQ (N = 3,133)")
+    ax1.set_ylabel(f"Total ΔELPD vs LQ (N = {int(n_obs):,})")
     for xi, yi, wi in zip(x, d_elpd, w_s, strict=True):
         ax1.text(xi, yi + (0.6 if yi >= 0 else -0.6), f"w={wi:.2f}", ha="center", va="bottom" if yi >= 0 else "top", fontsize=8)  # noqa: E501
     ax1.grid(axis="y", alpha=0.25)

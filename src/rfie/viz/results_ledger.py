@@ -35,6 +35,8 @@ def build_master_results_summary(
 
     bm = loaded["phase4a_stacking_cv"]["bayesian_models"]
     diag = bm["mcmc_diagnostics"]
+    diag_a = diag.get("set_a", diag)
+    n_calib = bm.get("n_calibration_points_direct_sf", bm.get("n_calibration_points"))
     p4b_sites = loaded["phase4b_h4_primary"]["sites"]
     p4b_holm = loaded["phase4b_h4_primary"]["holm"]
     gs_sites = global_sens.get("sites", {})
@@ -46,8 +48,8 @@ def build_master_results_summary(
         "phase1_data_cohorts": {
             "openkbp_n_eligible_primary": loaded["openkbp_ingestion_audit"]["n_eligible"],
             "openkbp_n_total": loaded["openkbp_ingestion_audit"]["total_training_cases_inspected"],
-            "in_vitro_records": bm["n_calibration_points"],
-            "direct_sf_count": bm.get("direct_sf_count", bm["n_calibration_points"]),
+            "in_vitro_records": n_calib,
+            "direct_sf_count": n_calib,
         },
         "phase3_optimization": {
             "tier2_elapsed_sec": loaded["phase3_tier2_audit"].get("elapsed_sec"),
@@ -56,13 +58,13 @@ def build_master_results_summary(
             "tier2_configs_summary": loaded["phase3_tier2_audit"].get("configs", {}),
         },
         "phase4a_calibration_and_h1": {
-            "direct_sf_count": bm.get("direct_sf_count", bm["n_calibration_points"]),
+            "direct_sf_count": n_calib,
             "mcmc_diagnostics": diag,
-            "rank_split_rhat_max": diag.get("rank_split_rhat_max", diag.get("split_rhat_max")),
-            "bulk_ess_min": diag.get("bulk_ess_min", diag.get("ess_min")),
-            "tail_ess_min": diag.get("tail_ess_min"),
-            "n_divergences": diag.get("n_divergences", 0),
-            "e_bfmi_min": diag.get("e_bfmi_min"),
+            "rank_split_rhat_max": diag_a.get("rank_split_rhat_max", diag_a.get("split_rhat_max")),
+            "bulk_ess_min": diag_a.get("bulk_ess_min", diag_a.get("ess_min")),
+            "tail_ess_min": diag_a.get("tail_ess_min"),
+            "n_divergences": diag_a.get("n_divergences", 0),
+            "e_bfmi_min": diag_a.get("e_bfmi_min"),
             "models": bm["models"],
             "h1a_estimand": next(
                 (v.get("h1a_estimand") for v in loaded["phase4a_setB_h1"].values() if isinstance(v, dict) and "h1a_estimand" in v),  # noqa: E501

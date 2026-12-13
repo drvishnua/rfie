@@ -52,8 +52,8 @@ def run_adaptive_hmc(
     seed: int,
     n_draws: int,
     n_chains: int = 4,
-    warmup: int = 160,
-    n_leapfrog: int = 8,
+    warmup: int = 240,
+    n_leapfrog: int = 10,
     x0: np.ndarray | None = None,
     bounds: list[tuple[float, float]] | None = None,
     active_dims: tuple[int, ...] | None = None,
@@ -106,8 +106,8 @@ def run_adaptive_hmc(
         0.5 * (cov_lap + cov_lap.T) + 1e-8 * torch.eye(dim, dtype=torch.float64)
     )
 
-    thin = 2 if n_draws >= 250 else 1
-    target_total = max(n_draws, 4800) if n_draws >= 250 else n_draws
+    thin = 3 if n_draws >= 250 else 1
+    target_total = n_draws
     per_chain_kept = max(16, math.ceil(target_total / n_chains))
     per_chain_raw = per_chain_kept * thin
     rng = np.random.default_rng(seed)
@@ -150,8 +150,8 @@ def run_adaptive_hmc(
     n_div = 0
     step_finals: list[float] = []
     for c_i in range(n_chains):
-        # Nesterov dual averaging targeting delta = 0.80
-        step0 = 0.20
+        # Nesterov dual averaging targeting delta = 0.85
+        step0 = 0.15
         mu = math.log(10.0 * step0)
         log_step_bar = math.log(step0)
         h_bar = 0.0
@@ -160,12 +160,12 @@ def run_adaptive_hmc(
         for m_i in range(1, warmup + 1):
             zs[c_i], ap, _, _, _ = _hmc_step(zs[c_i], step)
             w_m = 1.0 / (m_i + t0_da)
-            h_bar = (1.0 - w_m) * h_bar + w_m * (0.80 - ap)
+            h_bar = (1.0 - w_m) * h_bar + w_m * (0.85 - ap)
             log_step = mu - (math.sqrt(m_i) / gamma) * h_bar
             m_pow = m_i ** (-kappa)
             log_step_bar = m_pow * log_step + (1.0 - m_pow) * log_step_bar
-            step = float(np.clip(math.exp(log_step), 1e-3, 0.50))
-        step_final = float(np.clip(math.exp(log_step_bar), 1e-3, 0.50))
+            step = float(np.clip(math.exp(log_step), 1e-3, 0.35))
+        step_final = float(np.clip(math.exp(log_step_bar), 1e-3, 0.35))
         step_finals.append(step_final)
         for s_i in range(per_chain_raw):
             zs[c_i], _, ok, e_out, div = _hmc_step(zs[c_i], step_final)
