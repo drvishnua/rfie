@@ -105,7 +105,7 @@ def run_phase4b(*, smoke: bool = False) -> int:
     peak_rss_mb = float(proc.memory_info().rss) / (1024.0**2)
     dev_name = torch.cuda.get_device_name(dev) if dev.type == "cuda" else "CPU"
 
-    lock = load_and_verify_phase4b_lock()
+    lock = load_and_verify_phase4b_lock(smoke=smoke)
     ss = lock["safety_and_sample_size"]
     mc = lock["mpc_controller"]
     v_pilot = 24 if smoke else int(ss["pilot_v"])
@@ -113,7 +113,10 @@ def run_phase4b(*, smoke: bool = False) -> int:
     r_outer = 4 if smoke else int(ss["secondary_outer_r"])
     print(f"[Phase4B] Starting ({'SMOKE' if smoke else 'PROD'}) on {dev_name} | N_p={n_part}", flush=True)  # noqa: E501
 
-    post_draws = get_phase4b_posterior_draws(n_draws=64 if smoke else 1000)
+    post_meta: dict[str, Any] = {}
+    post_draws = get_phase4b_posterior_draws(
+        n_draws=64 if smoke else 1000, lock=lock, smoke=smoke, meta_out=post_meta
+    )
     ol_genomes = _load_locked_ol_genomes(REPO_ROOT / "results" / "phase4" / "phase4a_locked_setA_candidates.json")  # noqa: E501
 
     cohort: OpenKbpHnsccCohort | None = None
@@ -203,7 +206,10 @@ def run_phase4b(*, smoke: bool = False) -> int:
     p_pri = p4_dir / "phase4b_h4_primary_safety_efficacy.json"
     p_r50 = p4_dir / "phase4b_h4_secondary_outer_r50.json"
     p_pil.write_text(json.dumps(pilot_sizing, indent=2) + "\n", encoding="utf-8")
-    p_pri.write_text(json.dumps({"holm": holm, "sites": site_results}, indent=2) + "\n", encoding="utf-8")  # noqa: E501
+    p_pri.write_text(
+        json.dumps({**post_meta, "holm": holm, "sites": site_results}, indent=2) + "\n",
+        encoding="utf-8",
+    )
     p_r50.write_text(json.dumps(outer_r50_res, indent=2) + "\n", encoding="utf-8")
 
     if not smoke:
@@ -213,6 +219,7 @@ def run_phase4b(*, smoke: bool = False) -> int:
             "git_sha": git_sha, "git_tree_sha": git_tree, "source_tree_clean": src_clean,
             "device": dev_name, "elapsed_sec": elapsed,
             "peak_vram_gb": round(peak_vram_gb, 6), "peak_rss_mb": round(peak_rss_mb, 2),
+            **post_meta,
             "holm_summary": holm, "phase4b_pass": (peak_vram_gb < 4.5 and len(site_results) == 6),
         }
         AUDIT_DIR.mkdir(parents=True, exist_ok=True)

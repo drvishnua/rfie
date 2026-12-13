@@ -127,6 +127,9 @@ def run_phase4a(*, smoke: bool = False) -> int:
     )
     lq_a = bayes_res.pop("lq_draws_set_a")
     lq_b = bayes_res.pop("lq_draws_set_b")
+    st_idx_b = bayes_res.pop("stacked_model_index_set_b")
+    st_w_vec = bayes_res.pop("stacking_weights_vec")
+    st_m_names = bayes_res.pop("model_names")
 
     site_draws_a = {
         s: sample_site_posterior_draws(s, lq_a, seed=4201 + i, n_draws=n_draws)
@@ -215,6 +218,15 @@ def run_phase4a(*, smoke: bool = False) -> int:
     p_set_b = p4_dir / "phase4a_h1b_h1a_setB_results.json"
     p_op = p4_dir / "phase4a_operating_point_sensitivity.csv"
     p_lvl1 = p4_dir / "phase4a_level1_ntcp_sensitivity.json"
+    p_post_npz = p4_dir / "phase4a_stacked_posterior_draws.npz"
+    import numpy as np
+    np.savez_compressed(
+        p_post_npz,
+        draws_set_b=lq_b, alpha=lq_b[:, 0], beta=lq_b[:, 1],
+        log_sigma_obs=lq_b[:, 3], log_tau_exp=lq_b[:, 4],
+        model_index=st_idx_b, model_names=np.asarray(st_m_names),
+        stacking_weights=np.asarray(st_w_vec, dtype=np.float64),
+    )
     p_stack.write_text(json.dumps(stack_obj, indent=2) + "\n", encoding="utf-8")
     p_lock_a.write_text(json.dumps(locked_summary, indent=2) + "\n", encoding="utf-8")
     p_set_b.write_text(json.dumps(set_b_results, indent=2) + "\n", encoding="utf-8")
@@ -257,6 +269,7 @@ def run_phase4a(*, smoke: bool = False) -> int:
                 "phase4a_h1b_h1a_setB_results_json": _lf_sha256(p_set_b),
                 "phase4a_level1_ntcp_sensitivity_json": _lf_sha256(p_lvl1),
                 "phase4a_operating_point_sensitivity_csv": _lf_sha256(p_op),
+                "phase4a_stacked_posterior_draws_npz": _lf_sha256(p_post_npz),
             },
         }
         (p4_dir / "phase4a_handover_artifact_manifest.json").write_text(

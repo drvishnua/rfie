@@ -252,42 +252,29 @@ def run_convex_benchmark_all_configs(
     kin_dict = load_site_kinetics_dict()
     specs = {(s.site_id, s.organ_id): s for s in load_ntcp_registry_specs()}
     tb_mod = load_tier_b_dvhs("Moderate_Sparing")
-    idx31 = (
-        compute_s_std_n31_n47_indices(cohort, specs, dev)[0].tolist()
-        if cohort is not None else []
-    )
-
+    idx31 = compute_s_std_n31_n47_indices(cohort, specs, dev)[0].tolist() if cohort is not None else []  # noqa: E501
     out: dict[str, Any] = {
         "solver": solver_name,
-        "benchmark_scope": "CONVEX_OAR_BED_QP_FIXED_N_FIXED_TOTAL_DOSE_NOT_GLOBAL_TCP_OPTIMUM",
+        "benchmark_scope": "RESTRICTED_FIXED_N_FIXED_TOTAL_DOSE_CONVEX_OAR_BED_QP_EQUAL_DOSE_SANITY_CHECK_NOT_GLOBAL_OPTIMUM",  # noqa: E501
         "configs": {},
     }
     for cid, n_fx in _SITE_NFX.items():
-        site_id = CONFIG_SITE_MAP[cid]
-        rho_t = float(kin_dict[site_id].rho_t_gy)
-        g_std = standard_clinical_genome(cid)
-        d0 = g_std.doses.copy()
+        site_id, g_std = CONFIG_SITE_MAP[cid], standard_clinical_genome(cid)
+        rho_t, d0 = float(kin_dict[CONFIG_SITE_MAP[cid]].rho_t_gy), g_std.doses.copy()
         d_std_tot = float(np.sum(d0))
         t_t = torch.tensor(g_std.to_start_times()[None, :], dtype=torch.float64, device=dev)
         dr_t = torch.tensor(g_std.dose_rates[None, :], dtype=torch.float64, device=dev)
         m_t = torch.ones((1, n_fx), dtype=torch.bool, device=dev)
-
         custom_dvhs = None
         oar_dvhs: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
         if cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid"):
             if cohort is not None:
                 med31 = idx31[len(idx31) // 2]
-                custom_dvhs = {
-                    o: (cohort.s_by_oar[o][med31].to(dev), cohort.v_by_oar[o][med31].to(dev))
-                    for o in _OPENKBP_OARS
-                }
+                custom_dvhs = {o: (cohort.s_by_oar[o][med31].to(dev), cohort.v_by_oar[o][med31].to(dev)) for o in _OPENKBP_OARS}  # noqa: E501
                 oar_dvhs.update(custom_dvhs)
         else:
             for oid, tb_k in _TIER_B_MAP[cid]:
-                oar_dvhs[oid] = (
-                    torch.tensor(tb_mod[tb_k]["s_Ok"], dtype=torch.float64, device=dev),
-                    torch.tensor(tb_mod[tb_k]["v_Ok"], dtype=torch.float64, device=dev),
-                )
+                oar_dvhs[oid] = (torch.tensor(tb_mod[tb_k]["s_Ok"], dtype=torch.float64, device=dev), torch.tensor(tb_mod[tb_k]["v_Ok"], dtype=torch.float64, device=dev))  # noqa: E501
 
         c_lin, q_quad = 0.0, 0.0
         for oid, (s_o, v_o) in oar_dvhs.items():
@@ -295,9 +282,10 @@ def run_convex_benchmark_all_configs(
             tau_o = sp.tau if sp is not None else 0.25
             rho_o = sp.rho_o_gy if sp is not None else 3.0
             s_mean = float(torch.sum(v_o * s_o).item())
+            s_sq_mean = float(torch.sum(v_o * (s_o ** 2)).item())
             w_o = 1.0 / max(tau_o, 1e-4)
             c_lin += w_o * s_mean
-            q_quad += w_o * (s_mean ** 2) / max(rho_o, 0.1)
+            q_quad += w_o * s_sq_mean / max(rho_o, 0.1)
         if q_quad <= 0.0:
             c_lin, q_quad = 1.0, 0.1
 
@@ -322,28 +310,32 @@ def run_convex_benchmark_all_configs(
         )
         kkt_res = _kkt_residual_box_sum(d_raw, c_lin + 2.0 * q_quad * d_raw, 0.5, 8.0)
         d_sol = np.round(np.clip(d_raw, 0.5, 8.0) * 4.0) / 4.0
+        post_primal = max(0.0, d_std_tot - float(np.sum(d_sol)), float(np.max(0.5 - d_sol)), float(np.max(d_sol - 8.0)))  # noqa: E501
+        post_kkt = _kkt_residual_box_sum(d_sol, c_lin + 2.0 * q_quad * d_sol, 0.5, 8.0)
         d_sol_t = torch.tensor(d_sol[None, :], dtype=torch.float64, device=dev)
         res_sol = evaluate_config_cuda(
             cid, d_sol_t, t_t, dr_t, mask=m_t, custom_dvhs=custom_dvhs,
             allow_synthetic_hnscc_smoke=True, build_reason_strings=False,
         )
         clin_feas = bool(res_sol.is_feasible[0])
-        verified = (
-            bool(opt.success) and (min_eig > 0.0)
-            and (primal_viol <= 1e-6) and (kkt_res <= 1e-5) and clin_feas
-        )
+        verified = bool(opt.success) and (min_eig > 0.0) and (primal_viol <= 1e-6) and (kkt_res <= 1e-5) and clin_feas  # noqa: E501
         tcp_v = float(res_sol.tcp_eot[0])
         log10_v = math.log10(max(-math.log(max(tcp_v, 1e-300)), 1e-300)) if tcp_v > 0.0 else 6.0
+        tum_bed = round(float(np.sum(d_sol + (d_sol ** 2) / rho_t)), 4)
         out["configs"][cid] = {
-            "n_fx": n_fx,
-            "status": "VERIFIED_CONVEX_QP_FEASIBLE" if verified else "INFEASIBLE_OR_UNCONVERGED",
+            "n_fx": n_fx, "status": "VERIFIED_CONVEX_QP_FEASIBLE" if verified else "INFEASIBLE_OR_UNCONVERGED",  # noqa: E501
             "included_in_reference_optima": verified, "solver_success": bool(opt.success),
             "hessian_min_eig": round(min_eig, 8), "primal_violation": round(primal_viol, 10),
             "kkt_residual": round(kkt_res, 10),
+            "post_round_primal_violation": round(post_primal, 10),
+            "post_round_kkt_residual": round(post_kkt, 10),
+            "post_round_dose_sum_gy": round(float(np.sum(d_sol)), 4),
+            "post_round_oar_feasible": clin_feas,
             "convex_total_dose_gy": round(float(np.sum(d_sol)), 4) if verified else None,
-            "convex_lq_bed_gy": round(float(np.sum(d_sol + (d_sol ** 2) / rho_t)), 4),
-            "is_feasible": clin_feas, "tcp_eot": round(tcp_v, 6),
-            "log10_n_surv": round(log10_v, 6), "p_plus_indep": round(float(res_sol.p_plus_indep[0]), 6),  # noqa: E501
+            "convex_oar_bed_obj_gy": round(float(c_lin * np.sum(d_sol) + q_quad * np.sum(d_sol ** 2)), 4),  # noqa: E501
+            "convex_tumor_bed_gy": tum_bed, "convex_lq_bed_gy": tum_bed,
+            "is_feasible": clin_feas, "tcp_eot": round(tcp_v, 6), "log10_n_surv": round(log10_v, 6),
+            "p_plus_indep": round(float(res_sol.p_plus_indep[0]), 6),
             "max_oar_ntcp": round(float(max(float(v[0]) for v in res_sol.ntcp_by_organ.values())), 6),  # noqa: E501
         }
     return out

@@ -136,6 +136,23 @@ def solve_dynamic_isotcp_schedule(
     )
     max_ntcp = float(max(float(v[0]) for v in ev.ntcp_by_organ.values()))
     p_plus_iso = float(tcp_iso * math.prod(1.0 - float(v[0]) for v in ev.ntcp_by_organ.values()))
+    d_iso = g_iso.doses
+    t_iso = g_iso.to_start_times()
+    taus_iso = d_iso / np.maximum(g_iso.dose_rates, 1e-6)
+    gaps_iso = (
+        t_iso[1:] - (t_iso[:-1] + taus_iso[:-1]) if d_iso.size > 1
+        else np.array([24.0], dtype=np.float64)
+    )
+    has_overlap = bool(np.any(gaps_iso < -1e-9))
+    min_gap_h = float(np.min(gaps_iso))
+    ott_days = float((t_iso[-1] + taus_iso[-1] - t_iso[0]) / 24.0)
+    min_d = float(np.min(d_iso))
+    max_d = float(np.max(d_iso))
+    oar_feas = bool(ev.is_feasible[0])
+    sched_feas = bool(
+        min_d >= 0.50 - 1e-9 and max_d <= 8.00 + 1e-9
+        and ott_days <= 56.0 + 1e-9 and min_gap_h >= 4.0 - 1e-9 and not has_overlap
+    )
     return {
         "config_id": config_id,
         "operating_point": operating_point_label,
@@ -144,7 +161,12 @@ def solve_dynamic_isotcp_schedule(
         "estimand_regime": estimand_regime,
         "uncertainty_regime": "NOMINAL_FIXED_MLE_EXPLORATORY_SEARCH_NOT_POSTERIOR_VALIDATED",
         "lambda_star": round(lam_star, 6),
-        "total_dose_gy": round(float(np.sum(g_iso.doses)), 4),
+        "total_dose_gy": round(float(np.sum(d_iso)), 4),
+        "min_dose_gy": round(min_d, 4),
+        "max_dose_gy": round(max_d, 4),
+        "ott_days": round(ott_days, 4),
+        "min_gap_h": round(min_gap_h, 4),
+        "has_beam_overlap": has_overlap,
         "tcp_std": round(tcp_std, 6),
         "log10_tcp_std": round(log10_tcp_std, 6),
         "tcp_iso": round(tcp_iso, 6),
@@ -154,7 +176,9 @@ def solve_dynamic_isotcp_schedule(
         "delta_log10_n_surv": round(log10n_iso - log10n_std, 6),
         "p_plus_indep_iso": round(p_plus_iso, 6),
         "max_oar_ntcp_iso": round(max_ntcp, 6),
-        "is_feasible": bool(ev.is_feasible[0]),
+        "oar_feasible": oar_feas,
+        "schedule_feasible": sched_feas,
+        "is_feasible": bool(oar_feas and sched_feas),
     }
 
 

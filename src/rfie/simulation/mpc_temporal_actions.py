@@ -22,30 +22,61 @@ MAX_OTT_H: float = 56.0 * 24.0
 MIN_GAP_H: float = 6.0
 
 
+def is_temporal_schedule_feasible(
+    d_row: np.ndarray,
+    t_row: np.ndarray,
+    dr_row: np.ndarray,
+    m_row: np.ndarray,
+    *,
+    min_gap_h: float = MIN_GAP_H,
+    max_ott_days: float = 56.0,
+    max_dose_gy: float = 8.0,
+) -> bool:
+    """Verify active slots satisfy dose bounds, min_gap >= 6h, and OTT <= 56d."""
+    act = np.flatnonzero(m_row)
+    if act.size == 0:
+        return True
+    da, ta, dra = d_row[act], t_row[act], dr_row[act]
+    if float(np.min(da)) < 0.50 - 1e-9 or float(np.max(da)) > max_dose_gy + 1e-9:
+        return False
+    taus = da / np.maximum(dra, 1e-6)
+    if act.size > 1:
+        gaps = ta[1:] - (ta[:-1] + taus[:-1])
+        if float(np.min(gaps)) < min_gap_h - 1e-9:
+            return False
+    ott_h = float(ta[-1] + taus[-1] - ta[0])
+    return ott_h <= max_ott_days * 24.0 + 1e-9
+
+
 def _reconstruct_times_from_gaps(
     t_prev_end: float, d_rem: np.ndarray, dr_rem: np.ndarray, gaps_rem: np.ndarray
-) -> np.ndarray:
-    """Recompute start times from t_prev_end enforcing min gap >= 6h & OTT <= 56d."""
+) -> tuple[np.ndarray, int]:
+    """Recompute start times from t_prev_end, dropping tail slots if OTT > 56d."""
     k_rem = int(d_rem.shape[0])
     if k_rem == 0:
-        return np.empty(0, dtype=np.float64)
+        return np.empty(0, dtype=np.float64), 0
     taus = d_rem / np.maximum(dr_rem, 1e-6)
     gaps = np.maximum(gaps_rem, MIN_GAP_H)
-    total_beam = float(np.sum(taus))
-    avail_gap = max(0.0, MAX_OTT_H - t_prev_end - total_beam - 1e-6)
-    min_req = MIN_GAP_H * k_rem
+    keep_n = k_rem
+    while keep_n > 0 and (t_prev_end + float(np.sum(taus[:keep_n])) + keep_n * MIN_GAP_H) > MAX_OTT_H - 1e-6:  # noqa: E501
+        keep_n -= 1
+    if keep_n == 0:
+        return np.empty(0, dtype=np.float64), 0
+    taus, gaps = taus[:keep_n], gaps[:keep_n]
+    avail_gap = max(0.0, MAX_OTT_H - t_prev_end - float(np.sum(taus)) - 1e-6)
+    min_req = MIN_GAP_H * keep_n
     if float(np.sum(gaps)) > avail_gap:
         if avail_gap <= min_req:
-            gaps = np.full(k_rem, max(MIN_GAP_H, avail_gap / max(k_rem, 1)), dtype=np.float64)
+            gaps = np.full(keep_n, MIN_GAP_H, dtype=np.float64)
         else:
             scale = (avail_gap - min_req) / max(float(np.sum(gaps)) - min_req, 1e-12)
             gaps = MIN_GAP_H + (gaps - MIN_GAP_H) * scale
-    t_out = np.empty(k_rem, dtype=np.float64)
+    t_out = np.empty(keep_n, dtype=np.float64)
     cur_end = t_prev_end
-    for j in range(k_rem):
+    for j in range(keep_n):
         t_out[j] = cur_end + gaps[j]
         cur_end = t_out[j] + taus[j]
-    return t_out
+    return t_out, keep_n
 
 
 def build_temporal_candidate_batch(
@@ -87,34 +118,28 @@ def build_temporal_candidate_batch(
                 m_out[vi, ai, act_rem] = False
                 continue
             d_scaled = np.clip(np.round((d_r * mult) / 0.25) * 0.25, 0.50, 8.00)
-            if a_cls == "STANDARD_CADENCE":
-                d_out[vi, ai, act_rem] = d_scaled
-                t_out[vi, ai, act_rem] = _reconstruct_times_from_gaps(
-                    t_prev_end, d_scaled, dr_r, gaps_r
-                )
-            elif a_cls == "ACCELERATED_COMPRESSED":
-                d_out[vi, ai, act_rem] = d_scaled
-                t_out[vi, ai, act_rem] = _reconstruct_times_from_gaps(
-                    t_prev_end, d_scaled, dr_r, np.maximum(MIN_GAP_H, gaps_r * 0.80)
-                )
+            g_use = gaps_r
+            d_cand, dr_cand, idx_cand = d_scaled, dr_r, act_rem
+            if a_cls == "ACCELERATED_COMPRESSED":
+                g_use = np.maximum(MIN_GAP_H, gaps_r * 0.80)
             elif a_cls == "EXTENDED_REPAIR_BREAK":
-                g_brk = np.maximum(MIN_GAP_H, gaps_r * 1.15)
-                g_brk[0] += 48.0
-                d_out[vi, ai, act_rem] = d_scaled
-                t_out[vi, ai, act_rem] = _reconstruct_times_from_gaps(
-                    t_prev_end, d_scaled, dr_r, g_brk
-                )
+                g_use = np.maximum(MIN_GAP_H, gaps_r * 1.15)
+                g_use[0] += 48.0
             elif a_cls == "HYPOFRACT_FEWER_FX":
-                keep_n = max(1, round(0.75 * k_rem))
-                keep_idx = act_rem[:keep_n]
-                drop_idx = act_rem[keep_n:]
-                d_h = np.clip(np.round((d_r[:keep_n] * mult) / 0.25) * 0.25, 0.50, 8.00)
-                g_h = np.maximum(MIN_GAP_H, gaps_r[:keep_n] * 1.33)
-                d_out[vi, ai, keep_idx] = d_h
-                t_out[vi, ai, keep_idx] = _reconstruct_times_from_gaps(t_prev_end, d_h, dr_r[:keep_n], g_h)  # noqa: E501
-                if drop_idx.size > 0:
-                    d_out[vi, ai, drop_idx] = 0.0
-                    m_out[vi, ai, drop_idx] = False
+                keep_n0 = max(1, round(0.75 * k_rem))
+                idx_cand = act_rem[:keep_n0]
+                d_cand = np.clip(np.round((d_r[:keep_n0] * mult) / 0.25) * 0.25, 0.50, 8.00)
+                dr_cand = dr_r[:keep_n0]
+                g_use = np.maximum(MIN_GAP_H, gaps_r[:keep_n0] * 1.33)
+            t_rec, keep_n = _reconstruct_times_from_gaps(t_prev_end, d_cand, dr_cand, g_use)
+            kept_idx = idx_cand[:keep_n]
+            dropped_idx = act_rem[keep_n:] if a_cls != "HYPOFRACT_FEWER_FX" else np.concatenate([idx_cand[keep_n:], act_rem[len(idx_cand):]])  # noqa: E501
+            if keep_n > 0:
+                d_out[vi, ai, kept_idx] = d_cand[:keep_n]
+                t_out[vi, ai, kept_idx] = t_rec
+            if dropped_idx.size > 0:
+                d_out[vi, ai, dropped_idx] = 0.0
+                m_out[vi, ai, dropped_idx] = False
     return d_out, t_out, dr_out, m_out, early_ok
 
 

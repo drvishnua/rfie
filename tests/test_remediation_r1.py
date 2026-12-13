@@ -59,7 +59,7 @@ def test_convex_oar_bed_qp_verified_kkt_pd_and_no_infeasible_312gy() -> None:
     """Convex OAR-BED QP checks PD Hessian, KKT, primal feasibility, & excludes invalid optima."""
     res = run_convex_benchmark_all_configs(None, smoke=True)
     assert res["benchmark_scope"] == (
-        "CONVEX_OAR_BED_QP_FIXED_N_FIXED_TOTAL_DOSE_NOT_GLOBAL_TCP_OPTIMUM"
+        "RESTRICTED_FIXED_N_FIXED_TOTAL_DOSE_CONVEX_OAR_BED_QP_EQUAL_DOSE_SANITY_CHECK_NOT_GLOBAL_OPTIMUM"
     )
     assert "scipy.optimize.SLSQP==" in res["solver"]
     for cfg in res["configs"].values():

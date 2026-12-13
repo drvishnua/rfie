@@ -96,9 +96,9 @@ def _daily_sf_trajectory(
                 "hypoxic_frac": round(float(kin.f_h0), 6),
             })
             continue
-        d_sub = torch.tensor([g.doses[sel]], dtype=torch.float64, device=dev)
-        t_sub = torch.tensor([t_h[sel]], dtype=torch.float64, device=dev)
-        dr_sub = torch.tensor([g.dose_rates[sel]], dtype=torch.float64, device=dev)
+        d_sub = torch.tensor(g.doses[sel][None, :], dtype=torch.float64, device=dev)
+        t_sub = torch.tensor(t_h[sel][None, :], dtype=torch.float64, device=dev)
+        dr_sub = torch.tensor(g.dose_rates[sel][None, :], dtype=torch.float64, device=dev)
         res = simulate_tumor_ode_fused_cuda(d_sub, t_sub, dr_sub, kin)
         ns = max(float(res.n_surv.item()), 1e-300)
         nh = max(float(res.n_h.item()), 0.0)
@@ -138,9 +138,9 @@ def extract_all_metrics() -> dict[str, Any]:
         }
         for role_name, g in roles[cid].items():
             t_h = g.to_start_times()
-            d_t = torch.tensor([g.doses], dtype=torch.float64, device=dev)
-            t_t = torch.tensor([t_h], dtype=torch.float64, device=dev)
-            dr_t = torch.tensor([g.dose_rates], dtype=torch.float64, device=dev)
+            d_t = torch.tensor(g.doses[None, :], dtype=torch.float64, device=dev)
+            t_t = torch.tensor(t_h[None, :], dtype=torch.float64, device=dev)
+            dr_t = torch.tensor(g.dose_rates[None, :], dtype=torch.float64, device=dev)
             res = evaluate_config_cuda(
                 cid, d_t, t_t, dr_t,
                 custom_dvhs=dvhs_31 if "HNSCC" in cid else None,
@@ -149,6 +149,15 @@ def extract_all_metrics() -> dict[str, Any]:
             ott_h = float(t_h[-1] - t_h[0])
             bed_lq = float(np.sum(g.doses * (1.0 + g.doses / kin.rho_t_gy)))
             rep_pen = (math.log(2.0) / (kin.alpha_s * kin.t_eff_h)) * max(ott_h - kin.t_k_h, 0.0)
+
+            d_tot = float(np.sum(g.doses))
+            setb_p = REPO_ROOT / "results" / "phase4" / "phase4a_h1b_h1a_setB_results.json"
+            setb_all = json.loads(setb_p.read_text(encoding="utf-8")) if setb_p.is_file() else {}
+            k_sb = "2B_NSCLC_Huang_CRT__Moderate_Sparing" if cid == "2B_NSCLC_Huang_CRT" else cid
+            dj_by_role = {
+                str(it.get("role", "")): it
+                for it in setb_all.get(k_sb, {}).get("h1a_individual_Dj", [])
+            }
 
             oar_summary: dict[str, Any] = {}
             for oid, ntcp_t in res.ntcp_by_organ.items():
@@ -160,26 +169,45 @@ def extract_all_metrics() -> dict[str, Any]:
                             d_t, t_t, dr_t, sp.t_half_o_h, _validated=True
                         ).q_eff_total.item()
                     )
-                    eqd2_presc = (float(np.sum(g.doses)) + q_tot / sp.rho_o_gy) / (
-                        1.0 + 2.0 / sp.rho_o_gy
-                    )
+                    denom = 1.0 + 2.0 / sp.rho_o_gy
                     if "HNSCC" in cid:
-                        s_mean = float(dvhs_31[oid][0].mean(dim=0).max().item())
-                        eqd2_mean = eqd2_presc * float((dvhs_31[oid][0] * dvhs_31[oid][1]).sum(dim=1).mean().item())  # noqa: E501
-                        eqd2_val = eqd2_presc * s_mean if oid in ("spinal_cord", "brainstem") else eqd2_mean  # noqa: E501
+                        s_mat, v_mat = dvhs_31[oid]
+                        eqd2_k = (s_mat * d_tot + (s_mat ** 2) * (q_tot / sp.rho_o_gy)) / denom
+                        eqd2_val = float(
+                            eqd2_k.max(dim=1).values.mean().item()
+                            if oid in ("spinal_cord", "brainstem")
+                            else (v_mat * eqd2_k).sum(dim=1).mean().item()
+                        )
                     else:
                         tb_k = dict(_TIER_B_MAP[cid])[oid]
-                        s_arr = np.asarray(tb_m[tb_k]["s_Ok"], dtype=np.float64)
-                        v_arr = np.asarray(tb_m[tb_k]["v_Ok"], dtype=np.float64)
-                        eqd2_val = eqd2_presc * (float(np.max(s_arr)) if oid in ("spinal_cord", "brainstem") else float(np.sum(s_arr * v_arr)))  # noqa: E501
+                        s_np = np.asarray(tb_m[tb_k]["s_Ok"], dtype=np.float64)
+                        v_np = np.asarray(tb_m[tb_k]["v_Ok"], dtype=np.float64)
+                        eqd2_np = (s_np * d_tot + (s_np ** 2) * (q_tot / sp.rho_o_gy)) / denom
+                        eqd2_val = float(
+                            np.max(eqd2_np)
+                            if oid in ("spinal_cord", "brainstem", "optic_pathway")
+                            else np.sum(v_np * eqd2_np)
+                        )
+                    oar_summary[oid] = {
+                        "ntcp_pct": round(100.0 * ntcp_mean, 2),
+                        "eqd2_gy": round(eqd2_val, 2),
+                        "dose_metric_type": "PER_BIN_EQD2_GY",
+                        "tau_pct": round(100.0 * sp.tau, 1),
+                    }
                 else:
-                    eqd2_val = float(np.sum(g.doses)) * (0.55 if "HNSCC" in cid else 0.45)
-                oar_summary[oid] = {
-                    "ntcp_pct": round(100.0 * ntcp_mean, 2),
-                    "eqd2_gy": round(eqd2_val, 2),
-                    "tau_pct": round(100.0 * sp.tau, 1),
-                }
+                    tb_k = "HNSCC_HYBRID_swallowing_spcm" if oid == "swallowing_spcm_sgl" else dict(_TIER_B_MAP[cid])[oid]  # noqa: E501
+                    s_arr = np.asarray(tb_m[tb_k]["s_Ok"], dtype=np.float64)
+                    v_arr = np.asarray(tb_m[tb_k]["v_Ok"], dtype=np.float64)
+                    mean_phys = float(np.sum(v_arr * s_arr) * d_tot)
+                    oar_summary[oid] = {
+                        "ntcp_pct": round(100.0 * ntcp_mean, 2),
+                        "eqd2_gy": None,
+                        "mean_physical_dose_gy": round(mean_phys, 2),
+                        "dose_metric_type": "MEAN_PHYSICAL_DOSE_GY_NOT_EQD2",
+                        "tau_pct": round(100.0 * sp.tau, 1),
+                    }
 
+            sb_role = dj_by_role.get(role_name, {})
             mid = max(1, len(g.doses) // 2)
             cfg_entry["roles"][role_name] = {
                 "n_fx": len(g.doses),
@@ -195,6 +223,10 @@ def extract_all_metrics() -> dict[str, Any]:
                 "bed_lq_gy": round(bed_lq, 2),
                 "bed_time_adj_gy": round(bed_lq - rep_pen, 2),
                 "tcp_eot": round(float(res.tcp_eot.item()), 4),
+                "e_setB_tcp": sb_role.get("e_setB_tcp"),
+                "e_setB_p_plus": sb_role.get("e_setB_p_plus"),
+                "e_setB_delta_p_plus": sb_role.get("e_setB_delta_p_plus"),
+                "p_setB_Dj": sb_role.get("p_setB_Dj"),
                 "max_oar_ntcp_pct": round(max(v["ntcp_pct"] for v in oar_summary.values()), 2),
                 "oars": oar_summary,
                 "days": [round(float(x / 24.0), 2) for x in t_h],

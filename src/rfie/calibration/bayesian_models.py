@@ -155,9 +155,12 @@ def _run_cluster_hmc(
 
 
 def _run_adaptive_hmc(
-    model: str, d_np: np.ndarray, y_np: np.ndarray, *, seed: int, n_draws: int
+    model: str, d_np: np.ndarray, y_np: np.ndarray, *,
+    c_np: np.ndarray | None = None, seed: int, n_draws: int,
 ) -> tuple[np.ndarray, dict[str, Any]]:
-    return _run_cluster_hmc(model, d_np, y_np, np.arange(len(d_np)), seed=seed, n_draws=n_draws)
+    if c_np is None:
+        raise ValueError("Experiment cluster IDs c_np are required (singleton np.arange disallowed)")  # noqa: E501
+    return _run_cluster_hmc(model, d_np, y_np, c_np, seed=seed, n_draws=n_draws)
 
 
 def _eval_cluster_lpd(
@@ -225,21 +228,18 @@ def sample_site_posterior_draws(
     rng = np.random.default_rng(seed)
     idx = np.arange(n_draws) % lq_draws.shape[0]
     a_shift = np.clip(lq_draws[idx, 0] - float(np.mean(lq_draws[:, 0])), -0.05, 0.05)
-    alpha_s = np.clip(kin.alpha_s + transfer_scale * a_shift, 0.08, 0.65)
-    rho_t = np.clip(kin.rho_t_gy * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 1.0, 15.0)
-    t_k = np.clip(kin.t_k_h * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 168.0, 1344.0)
-    t_eff = np.clip(kin.t_eff_h * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 48.0, 720.0)
-    t_half_t = np.clip(kin.t_half_t_h * np.exp(rng.normal(0.0, 0.40, size=n_draws)), 0.25, 3.0)
-    kappa_r = np.clip(rng.normal(kin.kappa_r, 0.09, size=n_draws), 0.50, 0.85)
-    oer_a = np.clip(rng.normal(kin.oer_alpha, 0.25, size=n_draws), 2.0, 3.0)
-    oer_b = np.clip(rng.normal(kin.oer_beta, 0.25, size=n_draws), 2.2, 3.2)
     comp = rng.dirichlet([6.5, 1.5, 2.0], size=n_draws)
-    rho_clon = 10.0 ** rng.uniform(5.0, 7.0, size=n_draws)
-    n0 = np.clip(rho_clon * kin.v0_cc, 1e6, 1e9)
     return {
-        "alpha_s": alpha_s, "rho_t_gy": rho_t, "t_k_h": t_k, "t_eff_h": t_eff,
-        "t_half_t_h": t_half_t, "kappa_r": kappa_r, "oer_alpha": oer_a, "oer_beta": oer_b,
-        "f_s0": comp[:, 0], "f_r0": comp[:, 1], "f_h0": comp[:, 2], "n0_default": n0,
+        "alpha_s": np.clip(kin.alpha_s + transfer_scale * a_shift, 0.08, 0.65),
+        "rho_t_gy": np.clip(kin.rho_t_gy * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 1.0, 15.0),
+        "t_k_h": np.clip(kin.t_k_h * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 168.0, 1344.0),
+        "t_eff_h": np.clip(kin.t_eff_h * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 48.0, 720.0),
+        "t_half_t_h": np.clip(kin.t_half_t_h * np.exp(rng.normal(0.0, 0.40, size=n_draws)), 0.25, 3.0),  # noqa: E501
+        "kappa_r": np.clip(rng.normal(kin.kappa_r, 0.09, size=n_draws), 0.50, 0.85),
+        "oer_alpha": np.clip(rng.normal(kin.oer_alpha, 0.25, size=n_draws), 2.0, 3.0),
+        "oer_beta": np.clip(rng.normal(kin.oer_beta, 0.25, size=n_draws), 2.2, 3.2),
+        "f_s0": comp[:, 0], "f_r0": comp[:, 1], "f_h0": comp[:, 2],
+        "n0_default": np.clip((10.0 ** rng.uniform(5.0, 7.0, size=n_draws)) * kin.v0_cc, 1e6, 1e9),
     }
 
 
@@ -270,24 +270,25 @@ def fit_and_stack_survival_models(
 
     for m in _MODELS:
         if proto_a_splits and len(direct_recs) == len(records):
-            a_sc = []
-            for tr, va in proto_a_splits:
-                dr_tr, _ = _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=set_a_seed, n_draws=64, n_chains=2, warmup=40, n_leapfrog=4)  # noqa: E501
-                a_sc.append(float(np.mean(_eval_cluster_lpd(m, dr_tr, d_all[va], y_all[va], c_all[va]))))  # noqa: E501
+            a_sc = [
+                float(np.mean(_eval_cluster_lpd(m, _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=set_a_seed, n_draws=64, n_chains=2, warmup=40, n_leapfrog=4)[0], d_all[va], y_all[va], c_all[va])))  # noqa: E501
+                for tr, va in proto_a_splits
+            ]
             model_elpd_a[m] = round(float(np.mean(a_sc)), 4)
         else:
             model_elpd_a[m] = None
-        c_lpds, folds_use = [], proto_c_folds if len(direct_recs) == len(records) else cl_folds
-        for tr, va in folds_use:
-            dr_tr, _ = _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=set_a_seed, n_draws=64, n_chains=2, warmup=40, n_leapfrog=4)  # noqa: E501
-            c_lpds.append(_eval_cluster_lpd(m, dr_tr, d_all[va], y_all[va], c_all[va]))
+        folds_use = proto_c_folds if len(direct_recs) == len(records) else cl_folds
+        c_lpds = [
+            _eval_cluster_lpd(m, _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=set_a_seed, n_draws=64, n_chains=2, warmup=40, n_leapfrog=4)[0], d_all[va], y_all[va], c_all[va])  # noqa: E501
+            for tr, va in folds_use
+        ]
         cat_c = np.concatenate(c_lpds, axis=0)
         model_elpd_c[m] = round(float(np.mean(cat_c)), 4)
         lpd_c_clusters.append(cat_c)
-        cl_lpds = []
-        for tr, va in cl_folds:
-            dr_tr, _ = _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=set_a_seed, n_draws=64, n_chains=2, warmup=40, n_leapfrog=4)  # noqa: E501
-            cl_lpds.append(_eval_cluster_lpd(m, dr_tr, d_all[va], y_all[va], c_all[va]))
+        cl_lpds = [
+            _eval_cluster_lpd(m, _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=set_a_seed, n_draws=64, n_chains=2, warmup=40, n_leapfrog=4)[0], d_all[va], y_all[va], c_all[va])  # noqa: E501
+            for tr, va in cl_folds
+        ]
         model_elpd_cl[m] = round(float(np.mean(np.concatenate(cl_lpds, axis=0))), 4)
 
     lpd_mat = np.stack(lpd_c_clusters, axis=1)
@@ -299,7 +300,7 @@ def fit_and_stack_survival_models(
     diag_a, diag_b = _strip_diag(diag_a_raw), _strip_diag(diag_b_raw)
     per_model_diag: dict[str, dict[str, Any]] = {"LQ": {"set_a": diag_a, "set_b": diag_b}}
 
-    st_a_parts, st_b_parts = [], []
+    st_a_parts, st_b_parts, idx_b_parts = [], [], []
     for i, m in enumerate(_MODELS):
         if w_stack[i] <= 1e-4:
             continue
@@ -313,14 +314,17 @@ def fit_and_stack_survival_models(
             per_model_diag[m] = {"set_a": d_a_m, "set_b": d_b_m}
             for dk, dv in ((diag_a, d_a_m), (diag_b, d_b_m)):
                 dk["split_rhat_max"] = max(dk["split_rhat_max"], dv["split_rhat_max"])
-                dk["bulk_ess_min"] = min(dk["bulk_ess_min"], dv["bulk_ess_min"])
-                dk["tail_ess_min"] = min(dk["tail_ess_min"], dv["tail_ess_min"])
-                dk["ess_min"] = min(dk["ess_min"], dv["ess_min"])
+                for mn in ("bulk_ess_min", "tail_ess_min", "ess_min", "e_bfmi_min"):
+                    dk[mn] = min(dk[mn], dv[mn])
                 dk["n_divergences"] += dv["n_divergences"]
-                dk["e_bfmi_min"] = min(dk["e_bfmi_min"], dv["e_bfmi_min"])
         st_a_parts.append(da_m[:na_m])
         st_b_parts.append(db_m[:nb_m])
-    stacked_a, stacked_b = np.concatenate(st_a_parts, axis=0)[:n_draws], np.concatenate(st_b_parts, axis=0)[:n_draws_b_max]  # noqa: E501
+        idx_b_parts.append(np.full(nb_m, i, dtype=np.int64))
+    perm_a = np.random.default_rng(set_a_seed + 99).permutation(sum(len(p) for p in st_a_parts))
+    perm_b = np.random.default_rng(set_b_seed + 99).permutation(sum(len(p) for p in st_b_parts))
+    stacked_a = np.concatenate(st_a_parts, axis=0)[perm_a][:n_draws]
+    stacked_b = np.concatenate(st_b_parts, axis=0)[perm_b][:n_draws_b_max]
+    stacked_idx_b = np.concatenate(idx_b_parts, axis=0)[perm_b][:n_draws_b_max]
     derived_ab = [float(r.alpha_gy_inv) for r in derived_recs if r.alpha_gy_inv is not None]
     return {
         "sampler_engine": f"rfie_torch_cluster_hmc_v4 (torch=={torch.__version__})",
@@ -333,11 +337,9 @@ def fit_and_stack_survival_models(
         "data_informed_params": ["alpha_in_vitro_shift", "tau_exp", "sigma_obs"],
         "provisional_prior_params": ["beta", "T_half_T", "T_k", "lambda_repop", "f_h", "oer_h", "rho_clon"],  # noqa: E501
         "transfer_scale_sensitivity": [0.15, 0.25, 0.40],
-        "models": {
-            m: {"uses_geff_approximation": (m != "LQ"), "elpd_proto_a": model_elpd_a[m], "elpd_proto_c_cluster": model_elpd_c[m], "elpd_proto_c_cellline": model_elpd_cl[m], "stacking_weight": round(float(w_stack[i]), 6), "stacking_ci95": list(w_cis[i])}  # noqa: E501
-            for i, m in enumerate(_MODELS)
-        },
+        "models": {m: {"uses_geff_approximation": (m != "LQ"), "elpd_proto_a": model_elpd_a[m], "elpd_proto_c_cluster": model_elpd_c[m], "elpd_proto_c_cellline": model_elpd_cl[m], "stacking_weight": round(float(w_stack[i]), 6), "stacking_ci95": list(w_cis[i])} for i, m in enumerate(_MODELS)},  # noqa: E501
         "mcmc_diagnostics": {"set_a": diag_a, "set_b": diag_b, "per_model": per_model_diag},
         "lq_posterior_summary": summarize_ab(draws_a), "stacked_posterior_summary": summarize_ab(stacked_a),  # noqa: E501
         "lq_draws_set_a": stacked_a, "lq_draws_set_b": stacked_b,
+        "stacked_model_index_set_b": stacked_idx_b, "stacking_weights_vec": w_stack.tolist(), "model_names": list(_MODELS),  # noqa: E501
     }

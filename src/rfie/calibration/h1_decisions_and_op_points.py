@@ -197,16 +197,23 @@ def evaluate_set_b_h1_decisions(
             _, _, dj = _h1_indicators(j, mat_b, 0, tau_map)
             union_vec |= dj
             st_dj = compute_chain_binary_mcse(dj.reshape(-1, 4).T)
+            role_j = "h1b_champion" if j == 1 else ("best_h1a" if j == 2 else "h1a_candidate")
+            max_oar_j = float(np.mean(np.max(np.stack([v[j] for v in mat_b.oar_ntcps.values()], axis=0), axis=0)))  # noqa: E501
             ind_h1a_probs.append({
-                "schedule_id": cands[j].schedule_id,
-                "k_success": int(st_dj["k_success"]),
+                "schedule_id": cands[j].schedule_id, "role": role_j,
+                "k_success": int(st_dj["k_success"]), "k_success_Dj": int(st_dj["k_success"]),
                 "n_draws": int(st_dj["n_draws"]),
                 "p_setB_Dj": st_dj["p_hat"],
-                "ess_binary": st_dj["ess_binary"],
+                "ess_binary": st_dj["ess_binary"], "ess_binary_Dj": st_dj["ess_binary"],
                 "mcse_Dj": st_dj["mcse_ess"],
-                "ci95_low": st_dj["ci95_low"],
-                "ci95_high": st_dj["ci95_high"],
+                "ci95_low": st_dj["ci95_low"], "ci95_high": st_dj["ci95_high"],
+                "ci95_low_Dj": st_dj["ci95_low"], "ci95_high_Dj": st_dj["ci95_high"],
                 "mcse_effective": st_dj["mcse_effective"],
+                "e_setB_tcp": round(float(np.mean(mat_b.tcp_eot[j])), 6),
+                "e_setB_p_plus": round(float(np.mean(mat_b.p_plus_indep[j])), 6),
+                "e_setB_delta_tcp": round(float(np.mean(mat_b.tcp_eot[j] - mat_b.tcp_eot[0])), 6),
+                "e_setB_delta_p_plus": round(float(np.mean(mat_b.p_plus_indep[j] - mat_b.p_plus_indep[0])), 6),  # noqa: E501
+                "e_setB_max_oar_ntcp": round(max_oar_j, 6),
             })
         st_h1a = compute_chain_binary_mcse(union_vec.reshape(-1, 4).T)
         p_h1b, mcse_h1b = st_h1b["p_hat"], st_h1b["mcse_ess"]
@@ -244,8 +251,13 @@ def evaluate_set_b_h1_decisions(
         "h1a_mcse_effective": st_h1a["mcse_effective"],
         "h1a_confirmed": h1a_ok,
         "h1a_individual_Dj": ind_h1a_probs,
-        "e_setB_delta_p_plus": round(float(np.mean(mat_b.p_plus_indep[1] - mat_b.p_plus_indep[0])), 6),  # noqa: E501
-        "e_setB_delta_tcp": round(float(np.mean(mat_b.tcp_eot[1] - mat_b.tcp_eot[0])), 6),
+        "e_setB_delta_p_plus": ind_h1a_probs[0]["e_setB_delta_p_plus"],
+        "e_setB_delta_p_plus_h1b_champion": ind_h1a_probs[0]["e_setB_delta_p_plus"],
+        "e_setB_delta_p_plus_best_h1a": (
+            ind_h1a_probs[1]["e_setB_delta_p_plus"]
+            if len(ind_h1a_probs) > 1 else ind_h1a_probs[0]["e_setB_delta_p_plus"]
+        ),
+        "e_setB_delta_tcp": ind_h1a_probs[0]["e_setB_delta_tcp"],
         "n47_e_setB_p_plus": (
             round(float(np.mean(mat_b.n47_p_plus_mean[1])), 6)
             if mat_b.n47_p_plus_mean is not None else None

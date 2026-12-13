@@ -14,6 +14,10 @@
       "relpath": "results/phase4/phase4a_stacking_and_cv_summary.json",
       "sha256": "da4e9bb6b011ca97a4ff629e03a270f02270ef8968cbad93b4e69719d4c1be5f"
     },
+    "phase4a_stacked_posterior_draws_npz": {
+      "relpath": "results/phase4/phase4a_stacked_posterior_draws.npz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
     "clinical_ntcp_registry_csv": {
       "relpath": "manifests/clinical_ntcp_registry.csv",
       "sha256": "02bfdda024d17ebf14f7e9b9867daf86f337b102f44acf4a13a4abdda8c55d96"

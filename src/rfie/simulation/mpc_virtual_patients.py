@@ -12,11 +12,14 @@ import numpy as np
 from scipy import stats
 
 from rfie.calibration.bayesian_models import (
-    _extract_sf_arrays,
-    _run_adaptive_hmc,
+    _extract_direct_sf_arrays,
+    _run_cluster_hmc,
     sample_site_posterior_draws,
 )
-from rfie.calibration.calibration_data import load_in_vitro_calibration_records
+from rfie.calibration.calibration_data import (
+    load_in_vitro_calibration_records,
+    split_direct_vs_derived_records,
+)
 from rfie.calibration.posterior_eval_cuda import _get_hnscc_n31_n47_indices
 from rfie.config import MANIFEST_DIR, REPO_ROOT
 from rfie.physics.ntcp_cuda import load_ntcp_registry_specs
@@ -62,13 +65,17 @@ def correlated_copula_uniforms(z_indep: np.ndarray, rho_event: float) -> np.ndar
     return np.asarray(stats.norm.cdf(w), dtype=np.float64)
 
 
-def load_and_verify_phase4b_lock(lock_path: Path | None = None) -> dict[str, Any]:
-    """Verify all 6 consumed Phase 4A/manifest SHA-256 hashes against phase4b_input_lock.json."""
+def load_and_verify_phase4b_lock(
+    lock_path: Path | None = None, *, smoke: bool = False
+) -> dict[str, Any]:
+    """Verify all consumed Phase 4A/manifest SHA-256 hashes against phase4b_input_lock.json."""
     lp = lock_path or DEFAULT_PHASE4B_LOCK
     if not lp.is_file():
         raise RuntimeError(f"Missing Phase 4B input lock: {lp}")
     lock = dict(json.loads(lp.read_text(encoding="utf-8")))
     for k, meta in lock["consumed_inputs"].items():
+        if smoke and k == "phase4a_stacked_posterior_draws_npz":
+            continue
         p = REPO_ROOT / str(meta["relpath"])
         if not p.is_file():
             raise RuntimeError(f"Missing Phase 4B consumed input {k}: {p}")
@@ -79,13 +86,70 @@ def load_and_verify_phase4b_lock(lock_path: Path | None = None) -> dict[str, Any
 
 
 def get_phase4b_posterior_draws(
-    *, n_draws: int = 1000, seed: int = 4202
+    *,
+    n_draws: int = 1000,
+    seed: int = 4202,
+    npz_path: Path | None = None,
+    lock: dict[str, Any] | None = None,
+    smoke: bool = False,
+    meta_out: dict[str, Any] | None = None,
 ) -> np.ndarray:
-    """Draw IndRep stacked posterior (alpha, beta) draws for Phase 4B VP/particle priors."""
+    """Load Phase 4A experiment-clustered stacked posterior draws (or clustered smoke)."""
+    target_npz = npz_path or (
+        REPO_ROOT / "results" / "phase4" / "phase4a_stacked_posterior_draws.npz"
+    )
+    if not smoke:
+        if not target_npz.is_file():
+            raise FileNotFoundError(
+                f"Missing Phase 4A stacked posterior NPZ: {target_npz}"
+            )
+        if lock is not None:
+            exp = lock.get("consumed_inputs", {}).get("phase4a_stacked_posterior_draws_npz")
+            if exp is not None:
+                sha = hashlib.sha256(target_npz.read_bytes()).hexdigest()
+                if sha != str(exp["sha256"]):
+                    raise RuntimeError(
+                        f"Phase 4A stacked posterior SHA-256 mismatch: {sha} != {exp['sha256']}"
+                    )
+        with np.load(target_npz, allow_pickle=False) as zf:
+            draws_all = np.asarray(zf["draws_set_b"], dtype=np.float64)
+            m_idx = np.asarray(zf["model_index"], dtype=np.int64)
+            m_names = [str(x) for x in zf["model_names"].tolist()]
+            w_vec = np.asarray(zf["stacking_weights"], dtype=np.float64)
+        rng = np.random.default_rng(seed)
+        sel = rng.choice(draws_all.shape[0], size=n_draws, replace=(n_draws > draws_all.shape[0]))
+        if meta_out is not None:
+            counts = {
+                nm: int(np.sum(m_idx[sel] == i)) for i, nm in enumerate(m_names)
+            }
+            meta_out.update({
+                "posterior_provenance": "PHASE4A_EXPERIMENT_CLUSTERED_STACKED_POSTERIOR",
+                "provisional_site_priors_separated": True,
+                "model_draw_counts": counts,
+                "stacking_weights": {
+                    nm: round(float(w_vec[i]), 6) for i, nm in enumerate(m_names)
+                },
+            })
+        return draws_all[sel]
+
     _, recs = load_in_vitro_calibration_records()
-    d_all, y_all = _extract_sf_arrays(recs)
-    draws, _ = _run_adaptive_hmc("IndRep", d_all, y_all, seed=seed, n_draws=n_draws)
-    return draws
+    direct_recs, _ = split_direct_vs_derived_records(recs)
+    d_all, y_all, c_all, _ = _extract_direct_sf_arrays(direct_recs[:240])
+    d_lq, _ = _run_cluster_hmc("LQ", d_all, y_all, c_all, seed=seed, n_draws=max(8, n_draws // 4))
+    d_usc, _ = _run_cluster_hmc("USC", d_all, y_all, c_all, seed=seed + 2, n_draws=n_draws)
+    n_lq = max(4, n_draws // 4)
+    n_usc = n_draws - n_lq
+    rng = np.random.default_rng(seed)
+    comb = np.concatenate([d_lq[:n_lq], d_usc[:n_usc]], axis=0)
+    perm = rng.permutation(comb.shape[0])
+    if meta_out is not None:
+        meta_out.update({
+            "posterior_provenance": "PHASE4A_EXPERIMENT_CLUSTERED_STACKED_POSTERIOR_SMOKE",
+            "provisional_site_priors_separated": True,
+            "model_draw_counts": {"LQ": n_lq, "LQL": 0, "USC": n_usc, "IndRep": 0},
+            "stacking_weights": {"LQ": 0.25, "LQL": 0.0, "USC": 0.75, "IndRep": 0.0},
+        })
+    return comb[perm]
 
 
 def get_config_organ_specs(config_id: str) -> list[dict[str, Any]]:

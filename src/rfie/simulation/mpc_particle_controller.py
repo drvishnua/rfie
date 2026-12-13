@@ -27,9 +27,10 @@ from rfie.simulation.mpc_particle_filter import (
 from rfie.simulation.mpc_temporal_actions import (
     ACTION_SPECS,
     build_temporal_candidate_batch,
+    is_temporal_schedule_feasible,
     select_safe_action_with_fallback,
 )
-from rfie.simulation.mpc_virtual_patients import PairedVirtualCohort
+from rfie.simulation.mpc_virtual_patients import PairedVirtualCohort, correlated_copula_uniforms
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,8 @@ class MpcSimulationResult:
     temporal_action_counts: dict[str, int] = field(default_factory=dict)
     fallback_count: int = 0
     total_decisions: int = 0
+    mean_pred_comp_corr: float = 0.0
+    mean_pred_comp_indep: float = 0.0
 
 
 def _eval_ode_chunked(
@@ -140,10 +143,15 @@ def run_mpc_simulation(
         torch.tensor(mp_s, dtype=torch.bool, device=dev).expand(v, -1),
         case_t, cohort, dev, apply_inner_re=False, guard_mode=True,
     )
-    comp_std_guard = 1.0 - (1.0 - nt_std_guard).prod(dim=1)
+    u_pred_np = correlated_copula_uniforms(
+        np.random.default_rng(seed + 555).normal(size=(64, len(vp.organ_specs))), rho_event=0.25
+    )
+    u_pred_t = torch.tensor(u_pred_np, dtype=torch.float64, device=dev)
+    comp_std_guard = (nt_std_guard.unsqueeze(1) > u_pred_t.unsqueeze(0)).any(dim=2).to(torch.float64).mean(dim=1)  # noqa: E501
     comp_cap = torch.minimum(torch.full_like(comp_std_guard, 0.085), comp_std_guard + 0.005)
     ser_cap = torch.minimum(torch.full_like(nt_std_guard, 0.005), nt_std_guard + 0.002)
     oar_cap_per_vp = torch.where(is_serial.unsqueeze(0), ser_cap, tau_vec.unsqueeze(0))
+    pred_corr_acc, pred_indep_acc, pred_n = 0.0, 0.0, 0
 
     act_counts: dict[str, int] = {nm: 0 for nm, _, _ in ACTION_SPECS}
     fallback_cnt, total_dec = 0, 0
@@ -200,9 +208,19 @@ def run_mpc_simulation(
             vp, d_flat, t_flat, dr_flat, m_flat, c_flat, cohort, dev,
             apply_inner_re=False, guard_mode=True,
         ).view(v, n_act, len(vp.organ_specs))
-        p_comp_pred = 1.0 - (1.0 - oar_nt).prod(dim=2)
+        p_comp_indep = 1.0 - (1.0 - oar_nt).prod(dim=2)
+        p_comp_pred = (oar_nt.unsqueeze(2) > u_pred_t.view(1, 1, 64, -1)).any(dim=3).to(torch.float64).mean(dim=2)  # noqa: E501
+        pred_corr_acc += float(p_comp_pred.mean().item())
+        pred_indep_acc += float(p_comp_indep.mean().item())
+        pred_n += 1
         feas_act = (oar_nt <= oar_cap_per_vp.unsqueeze(1)).all(dim=2) & (p_comp_pred <= comp_cap.unsqueeze(1))  # noqa: E501
         feas_np = feas_act.cpu().numpy()
+        for vi_f in range(v):
+            for ai_f in range(n_act):
+                if feas_np[vi_f, ai_f] and not is_temporal_schedule_feasible(
+                    d_cands[vi_f, ai_f], t_cands[vi_f, ai_f], dr_cands[vi_f, ai_f], m_cands[vi_f, ai_f]  # noqa: E501
+                ):
+                    feas_np[vi_f, ai_f] = False
 
         # Full-posterior expectation across ALL N_particles (zero top-K truncation) for feasible actions.  # noqa: E501
         e_tcp = np.zeros((v, n_act), dtype=np.float64)
@@ -267,4 +285,6 @@ def run_mpc_simulation(
         tox_std=tox_s, tox_mpc=tox_m, tox_ol=tox_o, ntcp_std=nt_s, ntcp_mpc=nt_m,
         d_delivered_mpc=d_mpc, t_delivered_mpc=t_mpc, dr_delivered_mpc=dr_mpc, m_delivered_mpc=m_mpc,  # noqa: E501
         temporal_action_counts=act_counts, fallback_count=fallback_cnt, total_decisions=total_dec,
+        mean_pred_comp_corr=round(pred_corr_acc / max(pred_n, 1), 6),
+        mean_pred_comp_indep=round(pred_indep_acc / max(pred_n, 1), 6),
     )

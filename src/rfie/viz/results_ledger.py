@@ -33,6 +33,22 @@ def build_master_results_summary(
     loaded = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in sources.items()}
     source_sha = {k: _lf_sha256(p) for k, p in sources.items()}
 
+    p3 = loaded["phase3_tier2_audit"]
+    l3_p = REPO_ROOT / "results" / "phase3" / "lens3_dynamic_isotcp_summary.csv"
+    l3_counts: dict[str, int] = {}
+    if l3_p.is_file():
+        import csv
+        for r in csv.DictReader(l3_p.open(encoding="utf-8")):
+            reg = str(r.get("estimand_regime", "UNKNOWN"))
+            l3_counts[reg] = l3_counts.get(reg, 0) + 1
+    t2_summary = {
+        c: {
+            "nsga3": p3.get("nsga3", {}).get(c, {}),
+            "map_elites": p3.get("map_elites", {}).get(c, {}),
+            "convex_qp": p3.get("convex_benchmark", {}).get("configs", {}).get(c, {}),
+        }
+        for c in p3.get("nsga3", {})
+    }
     bm = loaded["phase4a_stacking_cv"]["bayesian_models"]
     diag = bm["mcmc_diagnostics"]
     diag_a = diag.get("set_a", diag)
@@ -52,10 +68,12 @@ def build_master_results_summary(
             "direct_sf_count": n_calib,
         },
         "phase3_optimization": {
-            "tier2_elapsed_sec": loaded["phase3_tier2_audit"].get("elapsed_sec"),
-            "convex_qp_status": loaded["phase3_tier2_audit"].get("convex_qp_status", "CONVERGED_CVX_QP"),  # noqa: E501
-            "lens3_estimand_regime": loaded["phase3_tier2_audit"].get("lens3_estimand_regime", "DUAL_REGIME_TCP_AND_LOG10NSURV"),  # noqa: E501
-            "tier2_configs_summary": loaded["phase3_tier2_audit"].get("configs", {}),
+            "tier2_elapsed_sec": p3.get("elapsed_sec"),
+            "hv_estimator": p3.get("hv_estimator"),
+            "vault_summary": p3.get("vault_summary"),
+            "convex_qp_status": p3.get("convex_benchmark", {}).get("benchmark_scope", "CONVERGED_CVX_QP"),  # noqa: E501
+            "lens3_estimand_regime_counts": l3_counts,
+            "tier2_configs_summary": t2_summary,
         },
         "phase4a_calibration_and_h1": {
             "direct_sf_count": n_calib,

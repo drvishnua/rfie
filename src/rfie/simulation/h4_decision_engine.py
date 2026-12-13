@@ -32,8 +32,8 @@ ERROR_CONTROL_QUAL = (
 )
 
 
-def exact_wilcoxon_log10p(diff: np.ndarray) -> tuple[float, float, str]:
-    """Return (p_float, log10_p, p_display) for two-sided paired Wilcoxon without 0.0 underflow."""
+def asymptotic_wilcoxon_log10p(diff: np.ndarray) -> tuple[float, float, str]:
+    """Return (p_float, log10_p, p_display) via tie-corrected asymptotic normal Wilcoxon."""
     d_nz = diff[np.abs(diff) > 1e-15]
     n_nz = int(d_nz.size)
     if n_nz == 0:
@@ -59,6 +59,9 @@ def exact_wilcoxon_log10p(diff: np.ndarray) -> tuple[float, float, str]:
     mant = 10.0 ** (lp - exp_i)
     disp = f"{mant:.2f}e{exp_i:+d}"
     return p_val, lp, disp
+
+
+exact_wilcoxon_log10p = asymptotic_wilcoxon_log10p
 
 
 def size_from_blinded_pilot(
@@ -218,6 +221,7 @@ def evaluate_site_h4_safety_and_efficacy(
         "median_p_plus_mpc": round(float(np.median(sim.p_plus_mpc)), 6),
         "median_delta_p_plus_vs_std": round(float(np.median(diff_std)), 6),
         "mean_delta_p_plus_vs_std": round(float(np.mean(diff_std)), 6),
+        "wilcoxon_method": "TIE_CORRECTED_ASYMPTOTIC_NORMAL_APPROXIMATION_FOR_LARGE_N",
         "wilcoxon_p_vs_std": w_p_std, "log10_p_wilcoxon_vs_std": round(lp_w_std, 4),
         "p_wilcoxon_vs_std_display": disp_w_std,
         "median_delta_p_plus_vs_ol": round(float(np.median(diff_ol)), 6),
