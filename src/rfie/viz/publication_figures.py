@@ -92,7 +92,7 @@ def _fig1_pareto(out_dir: Path, locked_a: dict[str, Any]) -> list[str]:
     df1 = pq.read_table(REPO_ROOT / "results" / "phase3" / "tier1_pareto_seeds.parquet", columns=cols).to_pandas()  # noqa: E501
     df2 = pq.read_table(REPO_ROOT / "results" / "phase3" / "tier2_nsga3_pareto_fronts.parquet", columns=cols).to_pandas()  # noqa: E501
     fig, axes = plt.subplots(2, 3, figsize=(13.5, 8.8))
-    fig.subplots_adjust(top=0.83, bottom=0.08, left=0.06, right=0.89, hspace=0.34, wspace=0.25)
+    fig.subplots_adjust(top=0.83, bottom=0.08, left=0.06, right=0.89, hspace=0.34, wspace=0.34)
     sc = None
     for ax, cid in zip(axes.flat, _CFG_ORDER, strict=True):
         s1 = df1[(df1["site_config"] == cid) & (df1["domain"] == "primary_le_8Gy")]
@@ -182,7 +182,7 @@ def _fig2_mechanistic(out_dir: Path) -> list[str]:
             ax2.text(bar.get_x() + bar.get_width() / 2.0, h + 0.4, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.5)  # noqa: E501
     ax2.set_xticks(x, [_SHORT[c] for c in _CFG_ORDER], rotation=20, ha="right", fontsize=8.5)
     ax2.set_ylim(0.0, max(max_red) * 1.18)
-    ax2.set_title("B. Lens 3 Dynamic Iso-TCP Total-Dose Reduction vs S_std", fontsize=10, fontweight="bold")  # noqa: E501
+    ax2.set_title("B. Lens 3 Iso-TCP / Iso-Burden Dose Reduction (52/60 Sched-Feas; 60/60 OAR-Feas)", fontsize=9.2, fontweight="bold")  # noqa: E501
     ax2.set_ylabel("Total-Dose Reduction vs S_std (%)")
     ax2.legend(fontsize=8, loc="upper left")
     ax2.grid(axis="y", alpha=0.25)
@@ -204,7 +204,7 @@ def _fig3_phase4a(out_dir: Path, stack_s: dict[str, Any], setb: dict[str, Any]) 
     ax1.bar(x, d_elpd, color=[_OKABE_ITO[2] if w > 0.5 else _OKABE_ITO[0] for w in w_s], alpha=0.88)
     ax1.axhline(0.0, color="#333333", lw=0.9)
     ax1.set_xticks(x, m_names)
-    ax1.set_ylim(min(d_elpd) * 1.25 - 1.0, max(d_elpd) * 1.25 + 1.0)
+    ax1.set_ylim(min(min(d_elpd) * 1.25 - 4.0, -6.0), max(d_elpd) * 1.25 + 1.0)
     ax1.set_title("A. Protocol C Total ΔELPD vs LQ & Weights", fontsize=10, fontweight="bold")
     ax1.set_ylabel(f"Total ΔELPD vs LQ (N = {int(n_obs):,})")
     for xi, yi, wi in zip(x, d_elpd, w_s, strict=True):

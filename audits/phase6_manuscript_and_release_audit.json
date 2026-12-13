@@ -13,17 +13,17 @@
       "fig1_pareto_frontiers.png": {
         "width": 3899,
         "height": 2581,
-        "sha256": "0e21f3a42e098d8c224a61db749ea6b0536e5081c395b9aa976a67f46f59337b"
+        "sha256": "0e6c04a7e1271bc1b6d1a75d4aa08aed7b27b9926fd38fd3607e5a5cebf1686b"
       },
       "fig2_lens2_lens3_mechanistic.png": {
-        "width": 3784,
+        "width": 3820,
         "height": 1504,
-        "sha256": "8dd435bae7879ac143c73e49e536db0996753028bc3be7363b6949f64259435e"
+        "sha256": "8ff70354c6e7f938c77ae51b3a5a4fda3d610cffade818aafe6807de88f12298"
       },
       "fig3_phase4a_calibration_h1.png": {
         "width": 4384,
         "height": 1506,
-        "sha256": "a96b7aab72fdb8b6c38e5140a25f181b4e6dbcae776e7c4e02325985554c487d"
+        "sha256": "478be0617f7565a74c860136d21bc9d2cbcf92339f62cb77c999321d4e3cd838"
       },
       "fig4_phase4b_h4_adaptive_mpc.png": {
         "width": 4084,
@@ -33,13 +33,13 @@
       "fig5_phase5_sensitivity_suite.png": {
         "width": 4080,
         "height": 2734,
-        "sha256": "74edfa0c9388603dfacd607befae038df24ab8ad06e27d9b563776a807736b70"
+        "sha256": "0476796df65fd2e5d1e16999bee57bfaa139c5c536131c7e711b446468952061"
       }
     },
     "clean_git_archive_import_ok": true
   },
   "manuscript_audit": {
-    "generated_utc": "2026-12-13T18:46:15.876350+00:00",
+    "generated_utc": "2026-12-13T19:01:04.130585+00:00",
     "manuscript_checked": "manuscript/green_journal/manuscript_main_green_journal.md",
     "tables_verified": [
       "table1_six_configurations_and_ntcp_registry.md",

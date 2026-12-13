@@ -52,7 +52,7 @@ def _fig1_mechanistic_framework(out_dir: Path) -> list[str]:
         (0.05, 0.80, 0.90, 0.14, "#EEEEEE", "#555555", "Baseline: Standard Uniform RT (2 Gy/fx, Mon-Fri, 6-7 wks)"),  # noqa: E501
         (0.05, 0.60, 0.90, 0.14, "#E6F4F1", _OKABE_ITO[2], "1. Accelerated Escalating BID (HNSCC, NSCLC, GBM): counters Tk"),  # noqa: E501
         (0.05, 0.41, 0.90, 0.14, "#EBF3FA", _OKABE_ITO[0], "2. Moderately Hypofractionated Weekday (HNSCC+Dysphagia): 20-25 fx"),  # noqa: E501
-        (0.05, 0.22, 0.90, 0.14, "#FFF4E5", _OKABE_ITO[1], r"3. Spaced Escalating 7-fx (Prostate): exploits low $\alpha/\beta$=1.8 Gy"),  # noqa: E501
+        (0.05, 0.22, 0.90, 0.14, "#FFF4E5", _OKABE_ITO[1], "3. Spaced Escalating 7-fx (Prostate): exploits low \u03b1/\u03b2 = 1.5 Gy"),  # noqa: E501
         (0.05, 0.03, 0.90, 0.14, "#F9EBF2", _OKABE_ITO[4], "4. Weekly Biologically Adaptive RT: tracks volume & hypoxia"),  # noqa: E501
     ]
     for x, y, w, h, fc, ec, txt in boxes_l:
@@ -61,26 +61,30 @@ def _fig1_mechanistic_framework(out_dir: Path) -> list[str]:
 
     ax2.set_title("B. Modelled Radiobiological & Normal-Tissue Mechanisms", fontsize=10.2, fontweight="bold")  # noqa: E501
     r_items = [
-        "1. DNA Damage Repair (T1/2, sublethal damage)",
-        "2. Accelerated Repopulation (lag Tk, doubling Teff)",
-        "3. Hypoxia & Reoxygenation (f_h, OER)",
-        r"4. Intrinsic Radiosensitivity ($\alpha/\beta$ tumour vs OAR)",
-        r"5. Clonogen Burden ($\rho_{\mathrm{clon}}$)",
-        r"6. OAR Dose-Volume Tolerance (EQD2 / Phys. Dose, $\tau_O$)",
+        "1. DNA Damage Repair (T\u2081/\u2082, sublethal damage)",
+        "2. Accelerated Repopulation (lag T\u2096, doubling T\u2091ff)",
+        "3. Hypoxia & Reoxygenation (f\u2095, OER)",
+        "4. Intrinsic Radiosensitivity (\u03b1/\u03b2 tumour vs OAR)",
+        "5. Clonogen Burden (\u03c1_clon)",
+        "6. OAR Dose-Volume Tolerance (EQD2 / Phys. Dose, \u03c4_O)",
     ]
     for idx, txt in enumerate(r_items):
         yy = 0.85 - idx * 0.13
         ax2.add_patch(mpatches.FancyBboxPatch((0.04, yy), 0.45, 0.095, boxstyle="round,pad=0.015", fc="#F4F6F8", ec=_OKABE_ITO[0], lw=1.1))  # noqa: E501
         ax2.text(0.265, yy + 0.047, txt, ha="center", va="center", fontsize=7.6, color="#111111")
-    ax2.annotate("", xy=(0.56, 0.56), xytext=(0.50, 0.56), arrowprops={"arrowstyle": "->", "lw": 2.0, "color": "#333333"})  # noqa: E501
+        target_y = 0.785 if idx < 5 else 0.505
+        ax2.annotate("", xy=(0.56, target_y), xytext=(0.495, yy + 0.047), arrowprops={"arrowstyle": "->", "lw": 1.1, "color": "#555555", "alpha": 0.75})  # noqa: E501
+    ax2.annotate("", xy=(0.56, 0.505), xytext=(0.495, 0.64), arrowprops={"arrowstyle": "->", "lw": 1.1, "color": "#555555", "alpha": 0.75})  # noqa: E501
     outputs = [
-        (0.57, 0.69, _OKABE_ITO[2], "Tumour LQ/USC + Repop.\nBED -> Clonogen SF -> TCP"),
-        (0.57, 0.41, _OKABE_ITO[3], "OAR Markov Repair\nDVH EQD2 -> LKB / Logistic NTCP"),
-        (0.57, 0.14, "#333333", r"Composite Therapeutic Score" + "\n" + r"$P^+_{\mathrm{indep}} = \mathrm{TCP} \times \Pi(1 - \mathrm{NTCP}_O)$"),  # noqa: E501
+        (0.57, 0.69, _OKABE_ITO[2], "Tumour LQ/USC + Repop.\nBED \u2192 Clonogen SF \u2192 TCP"),
+        (0.57, 0.41, _OKABE_ITO[3], "OAR Markov Repair\nDVH EQD2 \u2192 LKB / Logistic NTCP"),
+        (0.57, 0.14, "#333333", "Composite Therapeutic Score\nP\u207a_indep = TCP \u00d7 \u220f(1 \u2212 NTCP_O)"),  # noqa: E501
     ]
     for x, y, ec, txt in outputs:
         ax2.add_patch(mpatches.FancyBboxPatch((x, y), 0.39, 0.19, boxstyle="round,pad=0.02", fc="#FFFFFF", ec=ec, lw=1.5))  # noqa: E501
         ax2.text(x + 0.195, y + 0.095, txt, ha="center", va="center", fontsize=7.8, fontweight="bold", color="#111111")  # noqa: E501
+    ax2.annotate("", xy=(0.765, 0.34), xytext=(0.765, 0.405), arrowprops={"arrowstyle": "->", "lw": 1.6, "color": "#333333"})  # noqa: E501
+    ax2.annotate("", xy=(0.91, 0.34), xytext=(0.91, 0.685), arrowprops={"arrowstyle": "->", "lw": 1.4, "color": _OKABE_ITO[2], "connectionstyle": "arc3,rad=-0.22"})  # noqa: E501
     ax2.text(
         0.50, 0.02,
         "Note: Cell-cycle redistribution and immune reactivation are NOT explicitly modelled in RFIE v3.4.9a.",  # noqa: E501
@@ -122,10 +126,15 @@ def _fig2_calendar_gallery(out_dir: Path, metrics: dict[str, Any]) -> list[str]:
 def _fig3_sf_and_oar(out_dir: Path, metrics: dict[str, Any]) -> list[str]:
     sites = [
         ("1A_HNSCC_Pure", "HNSCC (Standard OARs)"),
-        ("2A_NSCLC_Belderbos_RT", "NSCLC (RT-Alone)"),
+        ("2A_NSCLC_Belderbos_RT", "NSCLC (KROG/Belderbos LKB)"),
         ("3_PROSTATE", "Localized Prostate"),
         ("4_GBM", "Glioblastoma"),
     ]
+    oar_lbls = {
+        "esophagus_acute_rt_alone_belderbos2005": "Esophagus (Belderbos LKB)",
+        "parotid_contralateral": "Contralat. Parotid",
+        "femoral_head_worst": "Worst Femoral Head",
+    }
     fig, axes = plt.subplots(4, 2, figsize=(13.6, 12.6), constrained_layout=True)
     for row_i, (cid, lbl) in enumerate(sites):
         ax_l, ax_r = axes[row_i, 0], axes[row_i, 1]
@@ -157,7 +166,7 @@ def _fig3_sf_and_oar(out_dir: Path, metrics: dict[str, Any]) -> list[str]:
                 for o in oars
             ]
             ax_r.bar(xo + (k_i - 1) * w, vals, width=w, color=col)
-        ax_r.set_xticks(xo, [o.replace("_", " ").title() for o in oars], rotation=15, ha="right", fontsize=7.5)  # noqa: E501
+        ax_r.set_xticks(xo, [oar_lbls.get(o, o.replace("_", " ").title()) for o in oars], rotation=15, ha="right", fontsize=7.5)  # noqa: E501
         ax_r.set_ylabel("Per-Bin DVH LKB EQD2 (Gy)")
         ax_r.set_title(f"{lbl}: Exact Per-Bin DVH LKB EQD2", fontsize=9.5, fontweight="bold")
         ax_r.grid(axis="y", alpha=0.25)

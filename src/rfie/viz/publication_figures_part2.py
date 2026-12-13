@@ -191,7 +191,7 @@ def fig5_phase5(
     ax3.bar(xc + 0.18, exp_d, width=0.35, color=_OKABE_ITO[3], label="Exploratory >8 Gy/fx")
     ax3.set_xticks(xc, [_SHORT[c] for c in _CFG_ORDER], rotation=20, ha="right", fontsize=8.5)
     ax3.set_ylabel("Max |ΔNTCP| (LQL vs LQ)")
-    ax3.set_title("C. LQL High-Dose OAR Audit (G_eff Approximation)", fontsize=10, fontweight="bold")  # noqa: E501
+    ax3.set_title("C. LQL High-Dose OAR Audit (LKB OARs Only; Logistic N/A)", fontsize=9.6, fontweight="bold")  # noqa: E501
     ax3.legend(fontsize=8)
     ax3.grid(axis="y", alpha=0.25)
 
@@ -216,7 +216,7 @@ def fig5_phase5(
     ax4.set_xticks(xi, [lbl for lbl, _ in geo_cohorts], rotation=18, ha="right", fontsize=8)
     ax4.set_ylim(0.0, 1.16)
     ax4.set_ylabel("Cap Feasibility P(all NTCP <= tau_O)")
-    ax4.set_title("D. Geometry Sensitivity Cap Feasibility (Indep. Tier B + N=167)", fontsize=10, fontweight="bold")  # noqa: E501
+    ax4.set_title("D. Geometry Sensitivity Cap Feasibility (Indep. Tier B + N=167 Overlapping OpenKBP)", fontsize=9.0, fontweight="bold")  # noqa: E501
     ax4.legend(fontsize=7.5, loc="upper right")
     ax4.grid(axis="y", alpha=0.25)
 

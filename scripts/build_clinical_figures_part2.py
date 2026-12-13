@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 from collections.abc import Callable
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import matplotlib
@@ -26,7 +27,7 @@ _P4B_ORDER: tuple[str, ...] = (
 _CLIN_SHORT: dict[str, str] = {
     "1A_HNSCC_Pure": "HNSCC\n(Std OARs)",
     "1B_HNSCC_Hybrid": "HNSCC\n(+Dysphagia)",
-    "2A_NSCLC_Belderbos_RT": "NSCLC\n(RT-Alone)",
+    "2A_NSCLC_Belderbos_RT": "NSCLC\n(Belderbos LKB)",
     "2B_NSCLC_Huang_CRT": "NSCLC\n(Conc CRT)",
     "3_PROSTATE": "Prostate\n(Localized)",
     "4_GBM": "GBM\n(Primary)",
@@ -74,6 +75,8 @@ def fig4_open_loop_vs_adaptive(
     ax2.set_xticks(x, labels, fontsize=8)
     ax2.set_ylabel("Simulated Composite Toxicity (%)")
     ax2.set_title("B. Weekly Adaptive Composite Toxicity vs 10% Cap", fontsize=10, fontweight="bold")  # noqa: E501
+    gbm_i = cids.index("4_GBM")
+    ax2.text(gbm_i, max(p_std[gbm_i], p_mpc[gbm_i]) + 1.2, "0.00%\u21920.05%", ha="center", va="bottom", fontsize=6.9, color="#333333")  # noqa: E501
     ax2.legend(fontsize=7.8, loc="upper left")
     ax2.grid(axis="y", alpha=0.25)
 
@@ -90,7 +93,8 @@ def fig4_open_loop_vs_adaptive(
     ax3.set_title("C. Weekly Adaptive Composite Score Gain", fontsize=10, fontweight="bold")
     for b, c, val in zip(bars_c, cids, med_dp, strict=True):
         if eff.get(c, False):
-            lbl = f"+{val:.3f}*"
+            v_hu = Decimal(str(val)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+            lbl = f"+{v_hu}*"
         elif sites[c]["iut_components"]["i_veto"]:
             lbl = "Vetoed (>10%)"
         elif c == "4_GBM":
@@ -106,9 +110,10 @@ def fig4_open_loop_vs_adaptive(
 
     # Panel D: Clinical Adaptation Actions Used (Stacked Horizontal)
     groups = [
-        ("Standard Cadence", ("STD_0.80", "STD_0.90", "STD_1.00", "STD_1.10"), _OKABE_ITO[0]),
+        ("De-escalated (0.80\u20130.90\u00d7)", ("STD_0.80", "STD_0.90", "BREAK_0.85"), _OKABE_ITO[3]),  # noqa: E501
+        ("Standard Cadence (1.00\u20131.10\u00d7)", ("STD_1.00", "STD_1.10"), _OKABE_ITO[0]),
         ("Accelerated", ("ACCEL_0.90", "ACCEL_1.00", "ACCEL_1.10"), _OKABE_ITO[2]),
-        ("Break / Hypo", ("BREAK_0.85", "BREAK_1.00", "BREAK_1.10", "HYPO_FEWER_FX", "EARLY_STOP"), _OKABE_ITO[1]),  # noqa: E501
+        ("Break / Hypo", ("BREAK_1.00", "BREAK_1.10", "HYPO_FEWER_FX", "EARLY_STOP"), _OKABE_ITO[1]),  # noqa: E501
     ]
     y = np.arange(len(cids))
     left = np.zeros(len(cids))
