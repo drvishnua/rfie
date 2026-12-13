@@ -53,6 +53,33 @@ class PairedVirtualCohort:
     mask_h: np.ndarray            # [V, 12] bool (10% MCAR missingness)
 
 
+def slice_virtual_cohort(vp: PairedVirtualCohort, i0: int, i1: int) -> PairedVirtualCohort:
+    """Slice a PairedVirtualCohort along patient axis [i0:i1] without altering RNG draws."""
+    v_sub = int(i1 - i0)
+    st_sub = vp.stratum_idx[i0:i1]
+    if vp.strata_n.size == 1:
+        strata_n_sub = np.array([v_sub], dtype=np.int64)
+    else:
+        strata_n_sub = np.array([int(np.sum(st_sub == s)) for s in range(vp.strata_n.size)], dtype=np.int64)  # noqa: E501
+    return PairedVirtualCohort(
+        config_id=vp.config_id,
+        site_id=vp.site_id,
+        v_patients=v_sub,
+        strata_n=strata_n_sub,
+        stratum_idx=st_sub,
+        case_idx=vp.case_idx[i0:i1],
+        kinetics={k: arr[i0:i1] for k, arr in vp.kinetics.items()},
+        organ_specs=vp.organ_specs,
+        inner_re={o: {p: arr[i0:i1] for p, arr in d.items()} for o, d in vp.inner_re.items()},
+        z_tox_indep=vp.z_tox_indep[i0:i1],
+        u_tox=vp.u_tox[i0:i1],
+        obs_noise_v_log=vp.obs_noise_v_log[i0:i1],
+        obs_noise_h_logit=vp.obs_noise_h_logit[i0:i1],
+        mask_v=vp.mask_v[i0:i1],
+        mask_h=vp.mask_h[i0:i1],
+    )
+
+
 def correlated_copula_uniforms(z_indep: np.ndarray, rho_event: float) -> np.ndarray:
     """Map [V, K] independent N(0,1) draws to Gaussian-copula U(0,1) with corr rho_event."""
     k = int(z_indep.shape[1])

@@ -188,6 +188,7 @@ def run_phase5(*, smoke: bool = False) -> int:
         git_sha, git_tree, src_clean = _git_out("rev-parse", "HEAD"), _git_out("rev-parse", "HEAD^{tree}"), _source_tree_clean()  # noqa: E501
         audit_obj = {
             "generated_utc": datetime.now(timezone.utc).isoformat(),
+            "producing_git_sha": git_sha, "producing_git_tree_sha": git_tree,
             "git_sha": git_sha, "git_tree_sha": git_tree, "source_tree_clean": src_clean,
             "device": dev_name, "elapsed_sec": elapsed,
             "peak_vram_gb": round(peak_vram_gb, 6), "peak_rss_mb": round(peak_rss_mb, 2),

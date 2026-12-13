@@ -241,3 +241,26 @@ def test_1a_std080_4h_gap_qmc_smoothness_and_protective_fallback() -> None:
         sched_feas=np.ones((1, n_act), dtype=bool),
     )
     assert bool(fb[0]) and int(best_a[0]) == 0
+
+
+def test_vp_chunk_size_bit_identical_parity() -> None:
+    """Chunked run_mpc_simulation (vp_chunk_size=4) must match unchunked (16) bit-identically."""
+    from rfie.simulation.mpc_virtual_patients import generate_paired_virtual_cohort
+
+    post = np.tile(
+        np.array([[0.30, 10.0, 672.0, 200.0, 1.0, 0.70, 2.5, 2.7, 0.7, 0.2, 0.1, 1e7]], dtype=np.float64),  # noqa: E501
+        (128, 1),
+    )
+    g_std = standard_clinical_genome("3_PROSTATE")
+    vp = generate_paired_virtual_cohort("3_PROSTATE", 16, post, seed=941)
+    sim_full = run_mpc_simulation(
+        vp, g_std, g_std, post, n_particles=32, seed=942, device=torch.device("cpu"), vp_chunk_size=16,  # noqa: E501
+    )
+    sim_chunk = run_mpc_simulation(
+        vp, g_std, g_std, post, n_particles=32, seed=942, device=torch.device("cpu"), vp_chunk_size=4,  # noqa: E501
+    )
+    assert np.array_equal(sim_chunk.d_delivered_mpc, sim_full.d_delivered_mpc)
+    assert np.array_equal(sim_chunk.t_delivered_mpc, sim_full.t_delivered_mpc)
+    assert sim_chunk.temporal_action_counts == sim_full.temporal_action_counts
+    assert sim_chunk.fallback_count == sim_full.fallback_count
+    assert np.allclose(sim_chunk.tcp_mpc, sim_full.tcp_mpc, atol=1e-11, rtol=1e-11)
