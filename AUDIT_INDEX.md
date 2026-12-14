@@ -1,9 +1,9 @@
-# RFIE Protocol v3.4.9a — Master Audit & Artifact Index (`as-of 2026-12-13`)
+# RFIE Protocol v3.4.9a — Master Audit & Artifact Index (`as-of 2026-12-14`)
 
-> **LIVE POST-REMEDIATION STATE (`as-of 2026-12-13`):**
+> **LIVE POST-REMEDIATION STATE (`as-of 2026-12-14`):**
 > - **Phases 0–3 Step 1b (Immutable Tier 1 Baseline):** Frozen at `de55a8c` (`CODE_SHA`) / `HANDOVER_SHA` (verified by `scripts/verify_checkpoint_audit.py`).
-> - **Phase 3 Step 2 (`--reuse-nsga3-me` on `8927995`, NSGA-III/ME on `507e48b`):** Sealed below in Section 11.
-> - **Phase 4A (R6 — Clean-Tree Production on `8927995`) & Phases 4B, 5 (R6D — Clean-Tree Production on `3695ddc`):** Sealed below in Section 11 (`REMED_R6_PROD_SHA`).
+> - **Phase 3 Step 2 (`--reuse-nsga3-me` on `8927995`, NSGA-III/ME on `507e48b`) & Phase 4A (`8927995`):** Sealed in Section 11.
+> - **Phases 4B & 5 (R8 — Clean-Tree Production on `4c796f3`):** Sealed below in Section 12 (`REMED_R8_PROD_SHA`).
 >
 > **NON-CLINICAL RESEARCH DISCLAIMER:** Pure in-silico radiobiological modeling research software; not a medical device and not validated for clinical treatment delivery. Core repository is MIT-licensed with zero GPL-3.0 source/imports (`anqif/opt_frac@2798c60` runs strictly out-of-tree via JSON-over-stdout subprocess in Gate 9).
 
@@ -230,3 +230,17 @@ python scripts/verify_checkpoint_audit.py
   - [phase5_sensitivity_viz_audit.json](audits/phase5_sensitivity_viz_audit.json): `163bd582a2eb413bd3a6cdf9947053f24c5d6464a615cdefd77f024facf078e9`
   - [phase5_handover_artifact_manifest.json](results/phase5/phase5_handover_artifact_manifest.json): `b1a85bf389e321c15e30cac771885beb95c0e6daa0edda90750e826075419684`
   - [results_summary.json](results/phase5/results_summary.json): `16d051f8fe6cbd6db1f3ae02bd7bc9a38d3988a5ccd0f07a1bfc924b59fd7e9a`
+
+---
+
+## 12. Post-R8 Clean-Tree Production Cascade (`507e48b` -> `8927995` -> `4c796f3` -> `REMED_R8_PROD_SHA`)
+
+- **Phase 4B (`4c796f3ce74e19aba67683e6e122ad1030cefca9`, `0.638268 GB` VRAM, `phase4b_pass: true`):**
+  - [phase4b_h4_mpc_audit.json](audits/phase4b_h4_mpc_audit.json): `78cc66b27051f149c3ffa0c2c9f94f43e75099983870a9609d1346e8832785c8`
+  - [phase4b_handover_artifact_manifest.json](results/phase4/phase4b_handover_artifact_manifest.json): `8a9b8732e02726a4e81038cc65b6ecd9bd1e67c1236f524770a737ea0dbcf0df`
+  - [phase4b_h4_primary_safety_efficacy.json](results/phase4/phase4b_h4_primary_safety_efficacy.json): `0bf6ef1eb0eb8ec4123886d285d422463515ff5c023fd37306271234cd992daf`
+- **Phase 5 (`4c796f3ce74e19aba67683e6e122ad1030cefca9`, `0.513473 GB` VRAM, `n_boot = 2000`, `phase5_pass: true`):**
+  - [phase5_sensitivity_viz_audit.json](audits/phase5_sensitivity_viz_audit.json): `eb75e7a8cc9411ab10a397f45c666698046474fbf3aec9959c84c9610a919669`
+  - [phase5_handover_artifact_manifest.json](results/phase5/phase5_handover_artifact_manifest.json): `a694aa956db37963311be05ba379f7e2759c2dc8bf182f7770099b3aaaaccf9d`
+  - [phase5_global_sensitivity.json](results/phase5/phase5_global_sensitivity.json): `8bbe8eb81058e6e95afb34ebe5b56aa4669e8b4791e6bc9f544ace61f884e635`
+  - [results_summary.json](results/phase5/results_summary.json): `9e52e4591760c7e78c387808fb3b8d5907e567cfdf015676516e9bbf36acf9e0`

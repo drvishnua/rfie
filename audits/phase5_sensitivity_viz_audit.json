@@ -1,14 +1,14 @@
 {
-  "generated_utc": "2026-12-13T18:31:10.571197+00:00",
-  "producing_git_sha": "3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae",
-  "producing_git_tree_sha": "238423e179ca38c528ab145ee2c2682ef7263782",
-  "git_sha": "3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae",
-  "git_tree_sha": "238423e179ca38c528ab145ee2c2682ef7263782",
+  "generated_utc": "2026-12-14T07:38:59.352565+00:00",
+  "producing_git_sha": "4c796f3ce74e19aba67683e6e122ad1030cefca9",
+  "producing_git_tree_sha": "442c7d934970006cdaa31be4ae2a2704c5edad40",
+  "git_sha": "4c796f3ce74e19aba67683e6e122ad1030cefca9",
+  "git_tree_sha": "442c7d934970006cdaa31be4ae2a2704c5edad40",
   "source_tree_clean": true,
   "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
-  "elapsed_sec": 248.961,
+  "elapsed_sec": 258.465,
   "peak_vram_gb": 0.513473,
-  "peak_rss_mb": 1828.38,
+  "peak_rss_mb": 1795.84,
   "figures": {
     "fig1": [
       "fig1_pareto_frontiers.png",

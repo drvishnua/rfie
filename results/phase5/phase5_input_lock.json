@@ -35,11 +35,11 @@
     },
     "phase4b_handover_artifact_manifest_json": {
       "relpath": "results/phase4/phase4b_handover_artifact_manifest.json",
-      "sha256": "16a52d62611d4d600fa234e1ce70f8e986948fb753e51c1db3a75fb42759057b"
+      "sha256": "8a9b8732e02726a4e81038cc65b6ecd9bd1e67c1236f524770a737ea0dbcf0df"
     },
     "phase4b_h4_primary_safety_efficacy_json": {
       "relpath": "results/phase4/phase4b_h4_primary_safety_efficacy.json",
-      "sha256": "32b11692c62842abb6710641494d1abb504dcbf75327e4571589e4cd8b970154"
+      "sha256": "0bf6ef1eb0eb8ec4123886d285d422463515ff5c023fd37306271234cd992daf"
     },
     "phase4b_h4_secondary_outer_r50_json": {
       "relpath": "results/phase4/phase4b_h4_secondary_outer_r50.json",

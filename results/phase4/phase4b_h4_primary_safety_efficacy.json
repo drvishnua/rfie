@@ -96,7 +96,7 @@
         "p_thresh_breach_mpc": 0.0
       },
       "temporal_action_distribution": {
-        "STD_0.80": 1879,
+        "STD_0.80": 1880,
         "STD_0.90": 844,
         "STD_1.00": 4676,
         "STD_1.10": 2425,
@@ -107,9 +107,18 @@
         "BREAK_1.00": 0,
         "BREAK_1.10": 0,
         "HYPO_FEWER_FX": 651,
-        "EARLY_STOP": 1
+        "EARLY_STOP": 0
       },
       "fallback_rate": 0.099943,
+      "no_safe_action_count": 1047,
+      "no_safe_action_rate": 0.099943,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "no_safe_non_worsening_deesc_count": 1047,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 85,
+      "n_all_fail_sched_feas": 0,
       "iut_components": {
         "log10_p_c1": -50.443176,
         "p_c1": 3.6043235320379215e-51,
@@ -238,6 +247,15 @@
         "EARLY_STOP": 0
       },
       "fallback_rate": 0.332472,
+      "no_safe_action_count": 3087,
+      "no_safe_action_rate": 0.332472,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "no_safe_non_worsening_deesc_count": 3087,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 1029,
+      "n_all_fail_sched_feas": 0,
       "iut_components": {
         "log10_p_c1": -60.033606,
         "p_c1": 9.255378051930894e-61,
@@ -374,6 +392,15 @@
         "EARLY_STOP": 0
       },
       "fallback_rate": 0.0,
+      "no_safe_action_count": 0,
+      "no_safe_action_rate": 0.0,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "no_safe_non_worsening_deesc_count": 0,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 0,
+      "n_all_fail_sched_feas": 0,
       "iut_components": {
         "log10_p_c1": -9.421867,
         "p_c1": 3.7855881116834216e-10,
@@ -502,6 +529,15 @@
         "EARLY_STOP": 0
       },
       "fallback_rate": 0.0,
+      "no_safe_action_count": 0,
+      "no_safe_action_rate": 0.0,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "no_safe_non_worsening_deesc_count": 0,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 0,
+      "n_all_fail_sched_feas": 0,
       "iut_components": {
         "log10_p_c1": -9.629596,
         "p_c1": 2.3464123698978307e-10,
@@ -656,6 +692,15 @@
         "EARLY_STOP": 0
       },
       "fallback_rate": 0.24565,
+      "no_safe_action_count": 4913,
+      "no_safe_action_rate": 0.24565,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "no_safe_non_worsening_deesc_count": 4913,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 0,
+      "n_all_fail_sched_feas": 0,
       "iut_components": {
         "log10_p_c1": -170.466207,
         "p_c1": 3.418167382349488e-171,
@@ -784,6 +829,15 @@
         "EARLY_STOP": 0
       },
       "fallback_rate": 1.0,
+      "no_safe_action_count": 3571,
+      "no_safe_action_rate": 1.0,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "no_safe_non_worsening_deesc_count": 3571,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 3571,
+      "n_all_fail_sched_feas": 0,
       "iut_components": {
         "log10_p_c1": -93.98411,
         "p_c1": 1.0372658830622218e-94,

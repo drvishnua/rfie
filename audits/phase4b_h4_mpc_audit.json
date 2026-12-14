@@ -1,14 +1,14 @@
 {
-  "generated_utc": "2026-12-13T18:26:57.888706+00:00",
-  "producing_git_sha": "3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae",
-  "producing_git_tree_sha": "238423e179ca38c528ab145ee2c2682ef7263782",
-  "git_sha": "3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae",
-  "git_tree_sha": "238423e179ca38c528ab145ee2c2682ef7263782",
+  "generated_utc": "2026-12-14T07:34:37.146544+00:00",
+  "producing_git_sha": "4c796f3ce74e19aba67683e6e122ad1030cefca9",
+  "producing_git_tree_sha": "442c7d934970006cdaa31be4ae2a2704c5edad40",
+  "git_sha": "4c796f3ce74e19aba67683e6e122ad1030cefca9",
+  "git_tree_sha": "442c7d934970006cdaa31be4ae2a2704c5edad40",
   "source_tree_clean": true,
   "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
-  "elapsed_sec": 689.428,
-  "peak_vram_gb": 0.616952,
-  "peak_rss_mb": 1264.2,
+  "elapsed_sec": 774.423,
+  "peak_vram_gb": 0.638268,
+  "peak_rss_mb": 1264.89,
   "posterior_provenance": "PHASE4A_EXPERIMENT_CLUSTERED_STACKED_POSTERIOR",
   "provisional_site_priors_separated": true,
   "model_draw_counts": {
@@ -22,6 +22,68 @@
     "LQL": 0.0,
     "USC": 0.796693,
     "IndRep": 0.0
+  },
+  "no_safe_action_summary": {
+    "1A_HNSCC_Pure": {
+      "no_safe_action_count": 1047,
+      "no_safe_action_rate": 0.099943,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 85,
+      "n_all_fail_sched_feas": 0
+    },
+    "2A_NSCLC_Belderbos_RT": {
+      "no_safe_action_count": 3087,
+      "no_safe_action_rate": 0.332472,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 1029,
+      "n_all_fail_sched_feas": 0
+    },
+    "3_PROSTATE": {
+      "no_safe_action_count": 0,
+      "no_safe_action_rate": 0.0,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 0,
+      "n_all_fail_sched_feas": 0
+    },
+    "4_GBM": {
+      "no_safe_action_count": 0,
+      "no_safe_action_rate": 0.0,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 0,
+      "n_all_fail_sched_feas": 0
+    },
+    "1B_HNSCC_Hybrid": {
+      "no_safe_action_count": 4913,
+      "no_safe_action_rate": 0.24565,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 0,
+      "n_all_fail_sched_feas": 0
+    },
+    "2B_NSCLC_Huang_CRT": {
+      "no_safe_action_count": 3571,
+      "no_safe_action_rate": 1.0,
+      "residual_guard_breach_count": 0,
+      "residual_guard_breach_rate": 0.0,
+      "no_sched_feas_halt_count": 0,
+      "n_all_fail_oar_cap": 0,
+      "n_all_fail_comp_guard": 3571,
+      "n_all_fail_sched_feas": 0
+    }
   },
   "holm_summary": {
     "safety_holm_alpha": 0.025,

@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-12-13T18:26:57.888706+00:00",
-  "producing_git_sha": "3695ddc5a6940d16d88e994a1aeb2ed4cb3595ae",
-  "producing_git_tree_sha": "238423e179ca38c528ab145ee2c2682ef7263782",
+  "generated_utc": "2026-12-14T07:34:37.146544+00:00",
+  "producing_git_sha": "4c796f3ce74e19aba67683e6e122ad1030cefca9",
+  "producing_git_tree_sha": "442c7d934970006cdaa31be4ae2a2704c5edad40",
   "source_tree_clean": true,
   "source_files_sha256": {
-    "scripts/run_phase4b_h4_adaptive_mpc.py": "f6d8de85bd85dd5441656986a02a156986b36485c30ee5a5c1a4f539eabd1d9d",
+    "scripts/run_phase4b_h4_adaptive_mpc.py": "37f854c69973cb0ddfbb7c52ec36fc77a71520cac7fc7f8641ab94011e46776d",
     "src/rfie/calibration/__init__.py": "52af81995576fc2b95c59769be7593b90d2083ad1f4d423727b5d3bfc9708637",
     "src/rfie/calibration/bayesian_models.py": "d7d7fc882e5d90b9227fd30f4de78c5614dcac26daf8f7f4eb310adfe9e1fd0e",
     "src/rfie/calibration/calibration_data.py": "869593204ce95cd1306020d8cb0c59abb989c510193cfbf4a3776340d39045cd",
@@ -24,24 +24,24 @@
     "src/rfie/physics/tumor_ode_posterior_cuda.py": "99853437aa98ae52ea223dfec5b233d09651386898304659fefb3bc014eaabb6",
     "src/rfie/physics/windows_cuda.py": "47b77e9caec21bfde85288ca89a52254fcbc21248ab26a4b7ba3ad7987494d20",
     "src/rfie/simulation/__init__.py": "aefdf55f226efe1e92d2045cc05d7c3bbd018113206b9059e0652bcedd6e0c24",
-    "src/rfie/simulation/h4_decision_engine.py": "778f06a651326ae2494ea92e1f8076f074dc7a92b7a84012726f9e567eeb5461",
+    "src/rfie/simulation/h4_decision_engine.py": "67b906ea9a2a54659bca7b27cfd7dbb857f2e712d7cbee346aa67fe24f39951d",
     "src/rfie/simulation/h4_oc_suite.py": "23dfc70450c8e274f3c15619f16e5aaa3b93c5eaf0f5baa8090488f2ba0d6890",
-    "src/rfie/simulation/mpc_particle_controller.py": "695d39b4b40314a194bc881d5b8049b7104dd9c432db3379d9ff7d6fc6f7ed82",
+    "src/rfie/simulation/mpc_particle_controller.py": "d1155469d7bced8004fbef334a6bb61451eb3e04601045bbaecd94fcca20f39b",
     "src/rfie/simulation/mpc_particle_filter.py": "0a8439febf5af7f67198896a9066fdc17d0fb8cc7634ea7cb8e19ba129164f07",
-    "src/rfie/simulation/mpc_temporal_actions.py": "69dca3df3803858281a97b4f3c09941a3eba036cf1feeec1987156c6c05d1e36",
+    "src/rfie/simulation/mpc_temporal_actions.py": "1e3cdb557bceba63c8107fa6de352bb17f594b4726d5cf2cc3518f47f551ee9b",
     "src/rfie/simulation/mpc_virtual_patients.py": "78065efa61fa5d72d8b7a320e1dd008c720b203235236f1161378955cb626b9d",
     "src/rfie/simulation/stratified_vp.py": "7698b004da5fa83a8a5e989fff8692d06c0f46fd78a1b2aff34dd3fc959e95f1",
     "src/rfie/stats/__init__.py": "e891acaac0a10ca01650745228d4b1338c57e2e9c53e35f1003403aa075ac566",
     "src/rfie/stats/copula.py": "9162cc4787830eb4977c4b4373bfa17fc3871ebd31b7e31ace561280b31e2e25",
     "src/rfie/stats/geometry_sensitivity.py": "592491e004c5bd4ee419c55a26901dfe61d92e0b0850637fc0df7f2ea8c778a8",
-    "src/rfie/stats/global_sensitivity.py": "31127e94d68109605141357258169fb5d9de81e8dba158e86e99b802a778a9f4",
+    "src/rfie/stats/global_sensitivity.py": "67ad1fdf2bdc0ad9c9c21245d2d38a6367bcaab72375bc10e0524991993bfe08",
     "src/rfie/stats/level1_ntcp_overlay.py": "e5285e665ad5c281176965bef149b900da4374c63a9ff90a7293688316940167",
     "src/rfie/stats/ntcp_and_lql_audits.py": "90e2325acbf62f2a1881548fdf59cce290392757617514f054272f6632ed2db1"
   },
   "artifacts": {
-    "phase4b_h4_mpc_audit_json": "5e33d93756c6616bfe95075369ecfae32d7c79e8046830f232cd22cdcc1b9b4b",
+    "phase4b_h4_mpc_audit_json": "78cc66b27051f149c3ffa0c2c9f94f43e75099983870a9609d1346e8832785c8",
     "phase4b_h4_pilot_sizing_json": "011a5e8b6c3f34ceb4865d1a0fa5c0734224672a2c989b6c3dfc70eca02d09bd",
-    "phase4b_h4_primary_safety_efficacy_json": "32b11692c62842abb6710641494d1abb504dcbf75327e4571589e4cd8b970154",
+    "phase4b_h4_primary_safety_efficacy_json": "0bf6ef1eb0eb8ec4123886d285d422463515ff5c023fd37306271234cd992daf",
     "phase4b_h4_secondary_outer_r50_json": "3fd04cebab478336cd7a7457c39011bd4b1acb3857922c3d5f3aa0180381eb79"
   }
 }
