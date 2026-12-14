@@ -223,6 +223,10 @@ def run_phase4b(*, smoke: bool = False) -> int:
             "device": dev_name, "elapsed_sec": elapsed,
             "peak_vram_gb": round(peak_vram_gb, 6), "peak_rss_mb": round(peak_rss_mb, 2),
             **post_meta,
+            "no_safe_action_summary": {
+                k: {f: site_results[k].get(f, 0) for f in ("no_safe_action_count", "no_safe_action_rate", "residual_guard_breach_count", "residual_guard_breach_rate", "no_sched_feas_halt_count", "n_all_fail_oar_cap", "n_all_fail_comp_guard", "n_all_fail_sched_feas")}  # noqa: E501
+                for k in site_results
+            },
             "holm_summary": holm, "phase4b_pass": (peak_vram_gb < 4.5 and len(site_results) == 6),
         }
         AUDIT_DIR.mkdir(parents=True, exist_ok=True)

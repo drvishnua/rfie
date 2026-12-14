@@ -318,7 +318,7 @@ def run_convex_benchmark_all_configs(
             allow_synthetic_hnscc_smoke=True, build_reason_strings=False,
         )
         clin_feas = bool(res_sol.is_feasible[0])
-        verified = bool(opt.success) and (min_eig > 0.0) and (primal_viol <= 1e-6) and (kkt_res <= 1e-5) and clin_feas  # noqa: E501
+        verified = bool(opt.success) and (min_eig > 0.0) and (primal_viol <= 1e-6) and (kkt_res <= 1e-5) and (post_primal <= 1e-6) and (post_kkt <= 1e-6) and clin_feas  # noqa: E501
         tcp_v = float(res_sol.tcp_eot[0])
         log10_v = math.log10(max(-math.log(max(tcp_v, 1e-300)), 1e-300)) if tcp_v > 0.0 else 6.0
         tum_bed = round(float(np.sum(d_sol + (d_sol ** 2) / rho_t)), 4)

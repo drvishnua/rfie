@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 import torch
-from scipy.stats import norm, qmc
+from scipy.stats import norm, qmc, spearmanr
 
 from rfie.calibration.posterior_eval_cuda import evaluate_oar_and_ott_once
 from rfie.config import MANIFEST_DIR
@@ -37,30 +37,26 @@ def compute_sobol_jansen(
     y_b: np.ndarray,
     y_ab: np.ndarray,
     *,
-    n_boot: int = 200,
+    n_boot: int = 2000,
     seed: int = 2026609,
 ) -> dict[str, Any]:
-    """Compute exact Saltelli-Jansen S_i and S_Ti with bootstrap 95% CIs."""
+    """Compute exact Saltelli-Jansen S_i and S_Ti with vectorized bootstrap 95% CIs."""
     n, d = y_ab.shape
     y_all = np.concatenate([y_a, y_b])
     var_y = max(float(np.var(y_all, ddof=1)), 1e-18)
-    s_i = np.zeros(d, dtype=np.float64)
-    s_ti = np.zeros(d, dtype=np.float64)
-    for j in range(d):
-        s_i[j] = (var_y - 0.5 * float(np.mean((y_b - y_ab[:, j]) ** 2))) / var_y
-        s_ti[j] = (0.5 * float(np.mean((y_a - y_ab[:, j]) ** 2))) / var_y
+    s_i = (var_y - 0.5 * np.mean((y_b[:, None] - y_ab) ** 2, axis=0)) / var_y
+    s_ti = (0.5 * np.mean((y_a[:, None] - y_ab) ** 2, axis=0)) / var_y
 
     rng = np.random.default_rng(seed)
     boot_si = np.zeros((n_boot, d), dtype=np.float64)
     boot_sti = np.zeros((n_boot, d), dtype=np.float64)
-    for b in range(n_boot):
-        idx = rng.integers(0, n, size=n)
-        yb_a, yb_b = y_a[idx], y_b[idx]
-        vb = max(float(np.var(np.concatenate([yb_a, yb_b]), ddof=1)), 1e-18)
-        for j in range(d):
-            yb_ab = y_ab[idx, j]
-            boot_si[b, j] = (vb - 0.5 * float(np.mean((yb_b - yb_ab) ** 2))) / vb
-            boot_sti[b, j] = (0.5 * float(np.mean((yb_a - yb_ab) ** 2))) / vb
+    for b0 in range(0, n_boot, 500):
+        b1 = min(n_boot, b0 + 500)
+        idx = rng.integers(0, n, size=(b1 - b0, n))
+        yb_a, yb_b, yb_ab = y_a[idx], y_b[idx], y_ab[idx, :]
+        vb = np.maximum(np.var(np.concatenate([yb_a, yb_b], axis=1), axis=1, ddof=1), 1e-18)[:, None]  # noqa: E501
+        boot_si[b0:b1] = (vb - 0.5 * np.mean((yb_b[:, :, None] - yb_ab) ** 2, axis=1)) / vb
+        boot_sti[b0:b1] = (0.5 * np.mean((yb_a[:, :, None] - yb_ab) ** 2, axis=1)) / vb
     return {
         "S_i": [round(float(x), 6) for x in s_i],
         "S_Ti": [round(float(x), 6) for x in s_ti],
@@ -113,6 +109,7 @@ def compute_morris_ee(
     return {
         "design": "RANDOMIZED_DIRECTION_MORRIS_P6_DELTA06",
         "pos_step_frac": round(pos_cnt / max(tot_cnt, 1), 6),
+        "pos_step_frac_meaning": "DESIGN_STEP_DIRECTION_BALANCE_NOT_EFFECT_DIRECTION",
         "mu": [round(float(x), 6) for x in np.mean(ees, axis=0)],
         "mu_star": [round(float(x), 6) for x in np.mean(np.abs(ees), axis=0)],
         "sigma": [round(float(x), 6) for x in np.std(ees, axis=0, ddof=1)],
@@ -258,6 +255,7 @@ def run_4site_global_sensitivity(
     cohort: OpenKbpHnsccCohort | None = None,
     n_sobol: int = 512,
     r_morris: int = 40,
+    n_boot: int = 2000,
     sobol_seed: int = 2026601,
     morris_seed: int = 2026602,
     device: torch.device | None = None,
@@ -301,7 +299,7 @@ def run_4site_global_sensitivity(
         yab_dp = d_pp_all[2 * n_sobol :].reshape(d, n_sobol).T
         ya_tc, yb_tc = tcp_all[:n_sobol], tcp_all[n_sobol : 2 * n_sobol]
         yab_tc = tcp_all[2 * n_sobol :].reshape(d, n_sobol).T
-        sobol_fixed = compute_sobol_jansen(ya_dp, yb_dp, yab_dp)
+        sobol_fixed = compute_sobol_jansen(ya_dp, yb_dp, yab_dp, n_boot=n_boot)
         sobol_fixed["estimand"] = "TUMOUR_KINETIC_CONTRIBUTION_AT_FIXED_NOMINAL_OAR_SURVIVAL"
 
         # 10-param Saltelli matrix (joint tumour + OAR uncertainty)
@@ -318,7 +316,7 @@ def run_4site_global_sensitivity(
         surv_j = _eval_joint_oar_surv(cid, d_t, t_t, dr_t, m_t, z_td50, z_th, cohort if "HNSCC" in cid else None, dev)  # noqa: E501
         dpp_j = tcp_j[:, 1] * surv_j[:, 1] - tcp_j[:, 0] * surv_j[:, 0]
         sobol_joint = compute_sobol_jansen(
-            dpp_j[:n_sobol], dpp_j[n_sobol : 2 * n_sobol], dpp_j[2 * n_sobol :].reshape(dj, n_sobol).T  # noqa: E501
+            dpp_j[:n_sobol], dpp_j[n_sobol : 2 * n_sobol], dpp_j[2 * n_sobol :].reshape(dj, n_sobol).T, n_boot=n_boot,  # noqa: E501
         )
         sobol_joint["estimand"] = "JOINT_TUMOUR_AND_OAR_DELTA_P_PLUS_INDEP"
         sobol_joint["oar_uncertainty_source"] = "PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR"
@@ -327,13 +325,15 @@ def run_4site_global_sensitivity(
             return _eval_batch_ode(xm, k, d0, t0, dr0, m0, sp0, dev)[0]
 
         morris_dp = compute_morris_ee(_morris_fn, bounds, r_traj=r_morris, seed=morris_seed)
+        sp_rho = float(spearmanr(morris_dp["mu_star"], sobol_fixed["S_Ti"]).statistic)
         out["sites"][cid] = {
-            "n_sobol_base": n_sobol, "n_sobol_total_evals": int(x_all.shape[0]),
+            "n_sobol_base": n_sobol, "n_boot": n_boot, "n_sobol_total_evals": int(x_all.shape[0]),
             "n_sobol_joint_total_evals": int(uj_all.shape[0]),
             "sobol_delta_p_plus": sobol_fixed,
             "sobol_tumour_conditional_fixed_oar": sobol_fixed,
             "sobol_joint_tumour_plus_oar": sobol_joint,
-            "sobol_tcp_eot": compute_sobol_jansen(ya_tc, yb_tc, yab_tc),
+            "sobol_tcp_eot": compute_sobol_jansen(ya_tc, yb_tc, yab_tc, n_boot=n_boot),
             "morris_delta_p_plus": morris_dp,
+            "morris_sobol_spearman_rho": 0.0 if math.isnan(sp_rho) else round(sp_rho, 6),
         }
     return out

@@ -209,13 +209,12 @@ def evaluate_site_h4_safety_and_efficacy(
         "secondary_threshold_breach_audit": thresh_audit,
         "temporal_action_distribution": sim.temporal_action_counts,
         "fallback_rate": round(sim.fallback_count / max(sim.total_decisions, 1), 6),
-        "iut_components": {
-            "log10_p_c1": round(float(lp_c1[0]), 6),
-            "p_c1": float(10.0 ** float(lp_c1[0])) if float(lp_c1[0]) > -300 else 0.0,
-            "log10_p_c2": round(lp_c2, 6), "p_c2": float(10.0**lp_c2) if lp_c2 > -300 else 0.0,
-            "c3_by_oar": c3_map, "c4_by_oar": c4_map,
-            "i_veto": bool(veto_reasons), "veto_reasons": veto_reasons,
-        },
+        "no_safe_action_count": int(sim.no_safe_telemetry.get("no_safe_action_count", sim.fallback_count)),  # noqa: E501
+        "no_safe_action_rate": round(sim.fallback_count / max(sim.total_decisions, 1), 6),
+        "residual_guard_breach_count": int(sim.no_safe_telemetry.get("residual_guard_breach_count", 0)),  # noqa: E501
+        "residual_guard_breach_rate": round(sim.no_safe_telemetry.get("residual_guard_breach_count", 0) / max(sim.total_decisions, 1), 6),  # noqa: E501
+        **{k: int(sim.no_safe_telemetry.get(k, 0)) for k in ("no_sched_feas_halt_count", "no_safe_non_worsening_deesc_count", "n_all_fail_oar_cap", "n_all_fail_comp_guard", "n_all_fail_sched_feas")},  # noqa: E501
+        "iut_components": {"log10_p_c1": round(float(lp_c1[0]), 6), "p_c1": float(10.0 ** float(lp_c1[0])) if float(lp_c1[0]) > -300 else 0.0, "log10_p_c2": round(lp_c2, 6), "p_c2": float(10.0**lp_c2) if lp_c2 > -300 else 0.0, "c3_by_oar": c3_map, "c4_by_oar": c4_map, "i_veto": bool(veto_reasons), "veto_reasons": veto_reasons},  # noqa: E501
         "strata_breakdown": strata_bd if strata_bd else None, "iut": iut,
         "median_p_plus_std": round(float(np.median(sim.p_plus_std)), 6),
         "median_p_plus_mpc": round(float(np.median(sim.p_plus_mpc)), 6),

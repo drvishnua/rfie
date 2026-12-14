@@ -134,6 +134,7 @@ def run_phase5(*, smoke: bool = False) -> int:
         h1a_g, cohort=cohort,
         n_sobol=16 if smoke else int(gs_cfg["n_sobol_base"]),
         r_morris=6 if smoke else int(gs_cfg["r_morris"]),
+        n_boot=200 if smoke else 2000,
         sobol_seed=int(gs_cfg["sobol_seed"]), morris_seed=int(gs_cfg["morris_seed"]), device=dev,
     )
     pos_str = ", ".join(

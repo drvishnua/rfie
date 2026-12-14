@@ -63,6 +63,7 @@ class MpcSimulationResult:
     total_decisions: int = 0
     mean_pred_comp_corr: float = 0.0
     mean_pred_comp_indep: float = 0.0
+    no_safe_telemetry: dict[str, int] = field(default_factory=dict)
 
 
 def _eval_ode_chunked(
@@ -166,6 +167,7 @@ def run_mpc_simulation(
     u_pred_t = torch.tensor(correlated_copula_uniforms(stats.norm.ppf(np.clip(u_sobol, 1e-9, 1.0 - 1e-9)), rho_event=0.25), dtype=torch.float64, device=dev)  # noqa: E501
 
     act_counts: dict[str, int] = {nm: 0 for nm, _, _ in ACTION_SPECS}
+    no_safe_tel: dict[str, int] = {}
     fallback_cnt, total_dec, n_act = 0, 0, len(ACTION_SPECS)
     pred_corr_sum, pred_indep_sum, pred_weight_sum = 0.0, 0.0, 0
     tcp_s_all, tcp_m_all, tcp_o_all = np.empty(v_tot), np.empty(v_tot), np.empty(v_tot)
@@ -239,6 +241,13 @@ def run_mpc_simulation(
                     liu_west_rejuvenate(pf_t, w_pf, r_one, np.array([int(lv)]), rng_lv, delta=0.98)
                 log_w[rows] = -math.log(n_particles)
                 w_pf[rows] = 1.0 / n_particles
+                rows_t = torch.tensor(rows, dtype=torch.long, device=dev)
+                p_rejuv = torch.repeat_interleave(rows_t * n_particles, n_particles) + torch.arange(n_particles, device=dev).repeat(int(rows.shape[0]))  # noqa: E501
+                _, _, tcp_rejuv = _eval_ode_chunked(
+                    d_pre, t_pre, dr_pre, m_pre, torch.repeat_interleave(rows_t, n_particles),
+                    base_kin, {k: arr[p_rejuv] for k, arr in pf_t.items()}, dev,
+                )
+                tcp_pf_w.view(v, n_particles)[rows_t] = tcp_rejuv.view(int(rows.shape[0]), n_particles)  # noqa: E501
 
             e_tcp_w = np.sum(tcp_pf_w.cpu().numpy().reshape(v, n_particles) * w_pf, axis=1)
             d_cands, t_cands, dr_cands, m_cands, early_ok = build_temporal_candidate_batch(d_mpc, t_mpc, dr_mpc, m_mpc, end_k, e_tcp_w)  # noqa: E501
@@ -252,7 +261,9 @@ def run_mpc_simulation(
             pred_corr_sum += float(p_comp_pred.mean().item()) * v
             pred_indep_sum += float(p_comp_indep.mean().item()) * v
             pred_weight_sum += v
-            feas_act = (oar_nt <= oar_cap_per_vp.unsqueeze(1)).all(dim=2) & (p_comp_pred <= comp_cap.unsqueeze(1))  # noqa: E501
+            oar_ok = (oar_nt <= oar_cap_per_vp.unsqueeze(1)).all(dim=2)
+            comp_ok = p_comp_pred <= comp_cap.unsqueeze(1)
+            feas_act = oar_ok & comp_ok
             sched_feas_np = np.ones((v, n_act), dtype=bool)
             for vi_f in range(v):
                 for ai_f in range(n_act):
@@ -281,7 +292,9 @@ def run_mpc_simulation(
                 e_tcp[va_pairs[:, 0], va_pairs[:, 1]] = (tcp_sub.view(va_pairs.shape[0], n_particles) * torch.tensor(w_pf, dtype=torch.float64, device=dev)[v_ids]).sum(dim=1).cpu().numpy()  # noqa: E501
 
             best_a, fb_used = select_safe_action_with_fallback(
-                feas_np, e_tcp, p_comp_pred.cpu().numpy(), comp_std_guard.cpu().numpy(), early_ok, sched_feas=sched_feas_np,  # noqa: E501
+                feas_np, e_tcp, p_comp_pred.cpu().numpy(), comp_std_guard.cpu().numpy(), early_ok,
+                sched_feas=sched_feas_np, oar_ok=oar_ok.cpu().numpy(),
+                comp_ok=comp_ok.cpu().numpy(), telemetry_out=no_safe_tel,
             )
             fallback_cnt += int(np.sum(fb_used))
             total_dec += v
@@ -315,4 +328,5 @@ def run_mpc_simulation(
         temporal_action_counts=act_counts, fallback_count=fallback_cnt, total_decisions=total_dec,
         mean_pred_comp_corr=round(pred_corr_sum / max(pred_weight_sum, 1), 6),
         mean_pred_comp_indep=round(pred_indep_sum / max(pred_weight_sum, 1), 6),
+        no_safe_telemetry=no_safe_tel,
     )

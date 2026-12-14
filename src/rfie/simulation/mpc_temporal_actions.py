@@ -160,37 +160,65 @@ def select_safe_action_with_fallback(
     early_ok: np.ndarray,
     *,
     sched_feas: np.ndarray | None = None,
+    oar_ok: np.ndarray | None = None,
+    comp_ok: np.ndarray | None = None,
+    telemetry_out: dict[str, int] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Select max E[P+] among feasible actions, or lowest-risk protective fallback."""
+    """Select max E[P+] among guarded-safe actions, or explicit NO_SAFE_FEASIBLE_ACTION."""
     v, n_act = feas_act.shape
-    std_idx = 2   # STD_1.00
     stop_idx = n_act - 1  # EARLY_STOP
-    non_esc_idxs = [i for i, (_, _, mult) in enumerate(ACTION_SPECS) if i != stop_idx and mult <= 1.0 + 1e-9]  # noqa: E501
+    non_esc_idxs = [
+        i for i, (_, _, mult) in enumerate(ACTION_SPECS) if i != stop_idx and mult <= 1.0 + 1e-9
+    ]
     best_a = np.zeros(v, dtype=np.int64)
     fb_used = np.zeros(v, dtype=bool)
+    tel: dict[str, int] = {
+        "no_safe_action_count": 0,
+        "residual_guard_breach_count": 0,
+        "no_sched_feas_halt_count": 0,
+        "no_safe_non_worsening_deesc_count": 0,
+        "n_all_fail_oar_cap": 0,
+        "n_all_fail_comp_guard": 0,
+        "n_all_fail_sched_feas": 0,
+    }
     for vi in range(v):
         f_row = feas_act[vi].copy()
+        if sched_feas is not None:
+            f_row &= sched_feas[vi]
         if not early_ok[vi]:
             f_row[stop_idx] = False
         if np.any(f_row):
             sc = np.where(f_row, e_tcp[vi] * (1.0 - p_comp_pred[vi]), -1.0)
             best_a[vi] = int(np.argmax(sc))
+            continue
+
+        fb_used[vi] = True
+        tel["no_safe_action_count"] += 1
+        if oar_ok is not None and not np.any(oar_ok[vi]):
+            tel["n_all_fail_oar_cap"] += 1
+        if comp_ok is not None and not np.any(comp_ok[vi]):
+            tel["n_all_fail_comp_guard"] += 1
+        if sched_feas is not None and not np.any(sched_feas[vi]):
+            tel["n_all_fail_sched_feas"] += 1
+
+        cand_ne = [i for i in non_esc_idxs if (sched_feas is None or bool(sched_feas[vi, i]))]
+        if not cand_ne:
+            best_a[vi] = stop_idx
+            tel["no_sched_feas_halt_count"] += 1
+            continue
+
+        best_ne = min(
+            cand_ne,
+            key=lambda i: (round(float(p_comp_pred[vi, i]), 9), float(ACTION_SPECS[i][2])),
+        )
+        best_a[vi] = int(best_ne)
+        oar_pass = True if oar_ok is None else bool(oar_ok[vi, best_ne])
+        if float(p_comp_pred[vi, best_ne]) <= float(comp_std_guard[vi]) + 1e-9 and oar_pass:
+            tel["no_safe_non_worsening_deesc_count"] += 1
         else:
-            fb_used[vi] = True
-            cand_ne = [
-                i for i in non_esc_idxs if (sched_feas is None or bool(sched_feas[vi, i]))
-            ]
-            if not cand_ne:
-                cand_ne = [std_idx]
-            min_ne = min(
-                cand_ne,
-                key=lambda i: (round(float(p_comp_pred[vi, i]), 9), float(ACTION_SPECS[i][2])),
-            )
-            if (
-                float(p_comp_pred[vi, min_ne]) <= float(comp_std_guard[vi]) + 1e-9
-                or not early_ok[vi]
-            ):
-                best_a[vi] = int(min_ne)
-            else:
-                best_a[vi] = stop_idx
+            tel["residual_guard_breach_count"] += 1
+
+    if telemetry_out is not None:
+        for k, val in tel.items():
+            telemetry_out[k] = telemetry_out.get(k, 0) + val
     return best_a, fb_used
