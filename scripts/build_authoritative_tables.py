@@ -163,7 +163,10 @@ def _build_table4(rs: dict[str, Any], p4b_raw: dict[str, Any]) -> tuple[list[str
         "Safety Holm",
         "Med dP+ vs S_std",
         "log10(p_W)",
-        "Efficacy Holm",
+        "p_wilcoxon",
+        "Composite Efficacy Gate",
+        "no_safe_action_rate",
+        "residual_guard_breach_rate",
         "R=50 Pass",
     ]
     holm = rs["phase4b_h4_adaptive_mpc"]["holm"]
@@ -202,7 +205,10 @@ def _build_table4(rs: dict[str, Any], p4b_raw: dict[str, Any]) -> tuple[list[str
             str(saf),
             f"{float(s['median_delta_p_plus_vs_std']):+.4f}",
             f"{float(s['log10_p_wilcoxon_vs_std']):.2f}",
+            f"{float(s.get('wilcoxon_p_vs_std', 0.0)):.3e}",
             str(eff),
+            f"{float(s.get('no_safe_action_rate', s.get('fallback_rate', 0.0))):.4f}",
+            f"{float(s.get('residual_guard_breach_rate', 0.0)):.4f}",
             r50_str,
         ])
     return headers, rows
@@ -213,7 +219,9 @@ def _build_table5(
 ) -> tuple[list[str], list[list[str]]]:
     headers = [
         "Config",
-        "Top Sobol S_Ti (dP+)",
+        "n_boot",
+        "Morris-Sobol rho",
+        "Top Joint Sobol S_Ti (dP+)",
         "LQL max|dNTCP| <=8Gy",
         "LQL max|dNTCP| >8Gy",
         "W_95/5 (best_h1a)",
@@ -234,12 +242,14 @@ def _build_table5(
         "3_PROSTATE",
         "4_GBM",
     ):
-        top_s = "N/A (primary 4 sites only)"
+        top_s, nb_s, rho_s = "N/A (primary 4 sites only)", "N/A", "N/A"
         if cid in sob:
-            params = p5["global_sensitivity"]["parameters"]
-            sti = sob[cid]["sobol_delta_p_plus"]["S_Ti"]
+            params = p5["global_sensitivity"].get("joint_parameters", p5["global_sensitivity"]["parameters"])  # noqa: E501
+            sti = sob[cid].get("sobol_joint_tumour_plus_oar", sob[cid]["sobol_delta_p_plus"])["S_Ti"]  # noqa: E501
             idx_max = max(range(len(sti)), key=lambda i: float(sti[i]))
             top_s = f"{params[idx_max]} ({float(sti[idx_max]):.3f})"
+            nb_s = str(sob[cid].get("n_boot", 2000))
+            rho_s = f"{float(sob[cid].get('morris_sobol_spearman_rho', 0.0)):.4f}"
         l_row = lql.get(cid, {})
         le8 = l_row.get("primary_le_8Gy", {}).get("max_abs_delta_ntcp_lkb_only")
         gt8 = l_row.get("exploratory_gt_8Gy", {}).get("max_abs_delta_ntcp_lkb_only")
@@ -256,7 +266,7 @@ def _build_table5(
         else:
             b_val = csm["configs"][cid]["roles"]["best_h1a"]["e_setB_p_plus"]
             g_s = f"{float(b_val):.4f} (N=31 OpenKBP)"
-        rows.append([cid, top_s, le8_s, gt8_s, w_s, g_s])
+        rows.append([cid, nb_s, rho_s, top_s, le8_s, gt8_s, w_s, g_s])
     return headers, rows
 
 

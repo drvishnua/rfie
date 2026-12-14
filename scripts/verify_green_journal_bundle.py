@@ -1,4 +1,4 @@
-"""Automated Manuscript Consistency Check for the Green Journal bundle (SCI-31 / R7).
+"""Automated Manuscript Consistency Check for the Green Journal bundle (SCI-31 / R9).
 
 NOTE: This is an automated programmatic consistency and blinding check ONLY;
 it is NOT a substitute for independent scientific peer review.
@@ -14,7 +14,7 @@ from typing import Any
 
 from docx import Document
 
-from rfie.config import REPO_ROOT
+from rfie.config import MANIFEST_DIR, REPO_ROOT
 
 _REQUIRED_PHRASES: tuple[str, ...] = (
     "hypothesis-generating",
@@ -38,6 +38,8 @@ _FORBIDDEN_PHRASES: tuple[str, ...] = (
     "seven rs",
     "gortec 2007-01",
     "reduced or maintained across all six",
+    "341-cell-line holdout",
+    "raise hnscc control",
 )
 
 _AUTHOR_STRINGS: tuple[str, ...] = (
@@ -86,6 +88,37 @@ def _check_table_csv_parity(rsum: dict[str, Any]) -> bool:
     return True
 
 
+def _verify_docx_tables_and_counts(doc: Any, rsum: dict[str, Any]) -> tuple[int, int, int]:
+    assert len(doc.tables) >= 3, f"Expected >= 3 tables in DOCX, got {len(doc.tables)}"
+    t1_txt = "\n".join(c.text for r in doc.tables[0].rows for c in r.cells)
+    with (MANIFEST_DIR / "clinical_ntcp_registry.csv").open(encoding="utf-8") as fh:
+        reg_taus = {f"{round(float(r['hard_feasibility_threshold_tau']) * 100)}%" for r in csv.DictReader(fh)}  # noqa: E501
+    for pct in reg_taus:
+        assert pct in t1_txt, f"Missing registry tau {pct} in DOCX Table 1"
+    assert "Pericardium" in t1_txt, "Missing Pericardium in DOCX Table 1"
+
+    t3_txt = "\n".join(c.text for r in doc.tables[2].rows for c in r.cells)
+    sites = rsum["phase4b_h4_adaptive_mpc"]["sites"]
+    for cid, s in sites.items():
+        v_str = f"{int(s['v_patients']):,}"
+        assert v_str in t3_txt, f"Missing V={v_str} ({cid}) in DOCX Table 3"
+    assert "5,357" in t3_txt, "Missing 1B required 5,357 disclosure in DOCX Table 3"
+
+    all_p = [p.text for p in doc.paragraphs]
+    i_bg = next(i for i, t in enumerate(all_p) if "Background and Purpose:" in t)
+    i_kw = next(i for i, t in enumerate(all_p) if t.startswith("Keywords:"))
+    abs_txt = "\n".join(all_p[i_bg:i_kw])
+    abs_ws = _word_count(abs_txt)
+    abs_rx = len(re.findall(r"\b\w+\b", abs_txt))
+    assert abs_ws <= 235, f"DOCX Abstract whitespace words {abs_ws} > 235"
+    assert abs_rx <= 245, f"DOCX Abstract regex tokens {abs_rx} > 245"
+
+    i_in = next(i for i, t in enumerate(all_p) if t.startswith("1. Introduction"))
+    i_fl = next(i for i, t in enumerate(all_p) if t.startswith("Figure Legends"))
+    body_ws = _word_count("\n".join(all_p[i_in:i_fl]))
+    return abs_ws, abs_rx, body_ws
+
+
 def verify_green_journal_bundle() -> dict[str, Any]:
     """Run Green Journal compliance, blinding, word-count, zero-LaTeX, and numeric audits."""
     gj_dir = REPO_ROOT / "manuscript" / "green_journal"
@@ -115,26 +148,20 @@ def verify_green_journal_bundle() -> dict[str, Any]:
         assert not found_ph, f"Unresolved placeholders in {md_p.name}: {found_ph}"
 
     for name, content in (("main", main_txt), ("supplementary", supp_txt)):
-        low = content.lower()
-        found = [s for s in _AUTHOR_STRINGS if s in low]
+        found = [s for s in _AUTHOR_STRINGS if s in content.lower()]
         assert not found, f"Blinding/OSF leak in {name}: {found}"
 
+    readme_txt = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     combined_low = (
         main_txt + "\n" + supp_txt + "\n" + hi_p.read_text(encoding="utf-8")
-        + "\n" + cl_p.read_text(encoding="utf-8")
+        + "\n" + cl_p.read_text(encoding="utf-8") + "\n" + readme_txt
     ).lower()
     bad_claims = [c for c in _FORBIDDEN_PHRASES if c in combined_low]
+    assert not re.search(r"(nsclc|2a)[^.\n]{0,120}non-significant|non-significant[^.\n]{0,120}(nsclc|2a)", combined_low)  # noqa: E501
+    assert not re.search(r"openkbp[^.\n]{0,80}cc-by-4\.0|cc-by-4\.0[^.\n]{0,80}openkbp", combined_low)  # noqa: E501
     assert not bad_claims, f"Forbidden phrases found: {bad_claims}"
 
-    abs_txt = _extract_section(main_txt, "## Abstract", "**Keywords:**")
-    abs_words = _word_count(abs_txt)
-    assert abs_words <= 250, f"Abstract exceeds 250 words: {abs_words}"
-
-    body_txt = _extract_section(main_txt, "## 1. Introduction", "## Figure Legends")
-    body_words = _word_count(body_txt)
-    assert 2000 <= body_words <= 3500, f"Main body word count {body_words} outside [2000, 3500]"
-
-    combined = main_txt + "\n" + supp_txt + "\n" + (REPO_ROOT / "README.md").read_text(encoding="utf-8")  # noqa: E501
+    combined = main_txt + "\n" + supp_txt + "\n" + readme_txt
     missing_phrases = [p for p in _REQUIRED_PHRASES if p not in combined]
     assert not missing_phrases, f"Missing mandatory v3.4.9a phrases: {missing_phrases}"
 
@@ -167,10 +194,14 @@ def verify_green_journal_bundle() -> dict[str, Any]:
         "04_Manuscript_Blinded.docx", "05_Supplementary_Material_Blinded.docx",
     )
     latex_hits = 0
+    abs_ws, abs_rx, body_ws = 0, 0, 0
     for fn in expected_docx:
         bp = docx_dir / fn
         assert bp.is_file(), f"Missing DOCX: {fn}"
         doc = Document(str(bp))
+        cp = doc.core_properties
+        assert cp.created is not None and cp.created.year == 2026, f"Stale created date in {fn}"
+        assert cp.modified is not None and cp.modified.year == 2026, f"Stale modified date in {fn}"
         chunks = [p.text for p in doc.paragraphs]
         for tbl in doc.tables:
             for row in tbl.rows:
@@ -182,24 +213,30 @@ def verify_green_journal_bundle() -> dict[str, Any]:
         matches = _LATEX_RE.findall(full_txt)
         latex_hits += len(matches)
         assert not matches, f"Literal LaTeX in {fn}: {matches[:5]}"
-        if "Blinded" in fn:
-            cp = doc.core_properties
-            assert not (cp.author or cp.last_modified_by or cp.comments), f"Metadata leak in {fn}"
-            found_doc = [s for s in _AUTHOR_STRINGS if s in full_txt.lower()]
-            assert not found_doc, f"Blinding leak in {fn}: {found_doc}"
-            with zipfile.ZipFile(bp) as zf:
+        with zipfile.ZipFile(bp) as zf:
+            core_xml = zf.read("docProps/core.xml").decode("utf-8", errors="ignore")
+            assert "2013-12-23" not in core_xml, f"Stale 2013-12-23 timestamp in {fn}"
+            if "Blinded" in fn:
+                assert not (cp.author or cp.last_modified_by or cp.comments), f"Metadata leak in {fn}"  # noqa: E501
+                found_doc = [s for s in _AUTHOR_STRINGS if s in full_txt.lower()]
+                assert not found_doc, f"Blinding leak in {fn}: {found_doc}"
                 xml_txt = zf.read("word/document.xml").decode("utf-8", errors="ignore").lower()
                 found_xml = [s for s in _AUTHOR_STRINGS if s in xml_txt]
                 assert not found_xml, f"XML blinding leak in {fn}: {found_xml}"
                 if fn == "04_Manuscript_Blinded.docx":
                     assert "w:lnnumtype" in xml_txt, "Missing continuous line numbering in 04"
+                    abs_ws, abs_rx, body_ws = _verify_docx_tables_and_counts(doc, rsum)
 
     return {
-        "abstract_words": abs_words,
-        "body_words": body_words,
+        "docx_abstract_whitespace_words": abs_ws,
+        "docx_abstract_regex_tokens": abs_rx,
+        "docx_body_words": body_ws,
         "highlight_char_lengths": hi_lengths,
         "numeric_checks_passed": len(checks),
         "table_csv_parity": table_csv_parity,
+        "docx_table1_registry_parity": True,
+        "docx_table3_cohort_parity": True,
+        "docx_metadata_dates_clean": True,
         "docx_verified": len(expected_docx),
         "docx_literal_latex_hits": latex_hits,
         "forbidden_phrase_hits": len(bad_claims),

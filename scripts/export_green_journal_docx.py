@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -196,6 +197,8 @@ def _render_markdown_to_doc(
     page_numbers: bool,
 ) -> None:
     doc = Document()
+    doc.core_properties.created = datetime(2026, 12, 14, 12, 0, 0)
+    doc.core_properties.modified = datetime(2026, 12, 14, 12, 0, 0)
     for sec in doc.sections:
         sec.top_margin = Inches(margin_in)
         sec.bottom_margin = Inches(margin_in)

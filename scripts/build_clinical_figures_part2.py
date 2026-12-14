@@ -102,7 +102,7 @@ def fig4_open_loop_vs_adaptive(
         elif c == "1B_HNSCC_Hybrid":
             lbl = f"{val:+.3f} (Expl.)"
         else:
-            lbl = "0.000 (NS)"
+            lbl = "0.000 (Med\u22640)"
         y_pos = val + 0.005 if val >= 0 else val - 0.006
         va_pos = "bottom" if val >= 0 else "top"
         ax3.text(b.get_x() + b.get_width() / 2.0, y_pos, lbl, ha="center", va=va_pos, fontsize=7.0, fontweight="bold" if eff.get(c, False) else "normal")  # noqa: E501

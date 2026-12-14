@@ -39,7 +39,7 @@
     "clean_git_archive_import_ok": true
   },
   "manuscript_audit": {
-    "generated_utc": "2026-12-13T19:01:04.130585+00:00",
+    "generated_utc": "2026-12-14T07:50:38.868458+00:00",
     "manuscript_checked": "manuscript/green_journal/manuscript_main_green_journal.md",
     "tables_verified": [
       "table1_six_configurations_and_ntcp_registry.md",
@@ -49,17 +49,21 @@
       "table5_phase5_sensitivity_audits.md"
     ],
     "green_journal_bundle": {
-      "abstract_words": 245,
-      "body_words": 2577,
+      "docx_abstract_whitespace_words": 215,
+      "docx_abstract_regex_tokens": 245,
+      "docx_body_words": 2537,
       "highlight_char_lengths": [
         79,
-        82,
+        77,
         81,
         81,
         78
       ],
       "numeric_checks_passed": 7,
       "table_csv_parity": true,
+      "docx_table1_registry_parity": true,
+      "docx_table3_cohort_parity": true,
+      "docx_metadata_dates_clean": true,
       "docx_verified": 5,
       "docx_literal_latex_hits": 0,
       "forbidden_phrase_hits": 0,

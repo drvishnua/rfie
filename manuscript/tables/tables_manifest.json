@@ -1,9 +1,9 @@
 {
   "source_artifacts_sha256": {
-    "results_summary.json": "16d051f8fe6cbd6db1f3ae02bd7bc9a38d3988a5ccd0f07a1bfc924b59fd7e9a",
+    "results_summary.json": "9e52e4591760c7e78c387808fb3b8d5907e567cfdf015676516e9bbf36acf9e0",
     "clinical_schedule_metrics.json": "80d49956e82c8f8915ba37ffa347cf3a319c794bf138f3eb83b967b58a77cd81",
     "lens3_dynamic_isotcp_summary.csv": "1b54f48374001b654d6d2bd09afc4eb06d66dfe3426656e240eed7385830df68",
-    "phase4b_h4_primary_safety_efficacy.json": "32b11692c62842abb6710641494d1abb504dcbf75327e4571589e4cd8b970154"
+    "phase4b_h4_primary_safety_efficacy.json": "0bf6ef1eb0eb8ec4123886d285d422463515ff5c023fd37306271234cd992daf"
   },
   "generated_tables_sha256": {
     "table1_six_configurations_and_ntcp_registry.csv": "f173e33f3e13225989afd57a1f6bd1647a7b3157fc8f377b6fe12228bb4dfc95",
@@ -12,9 +12,9 @@
     "table2_phase3_lens1_lens2_lens3_summary.md": "0ce7b67cd3f85ce51d3035eef9f0d2ea3b775925446ee639d7659087ace1e5d1",
     "table3_phase4a_calibration_and_h1_verdicts.csv": "ef752562c9c4e2fb2d2d85d05efb18e71e0af6bd5bb799dfff7d038b0eb9b54d",
     "table3_phase4a_calibration_and_h1_verdicts.md": "f21862978ec98e9f3a46ef3368f00d4cd45e9a8222bda1f735a49c034f81cc58",
-    "table4_phase4b_h4_adaptive_mpc_results.csv": "ca5b21647155e6e99604e13a75bacae449550124f6062e6c4c00373424eb4abc",
-    "table4_phase4b_h4_adaptive_mpc_results.md": "486f31fdff6ccc71c6f45771d8dd1c866a8e6a988c571b033b0b3ada2002bdab",
-    "table5_phase5_sensitivity_audits.csv": "f288dca177293b7254c9be5f0b3c4249c38cceec70ad0889b3d365b7ce423adf",
-    "table5_phase5_sensitivity_audits.md": "0dd70d1fa87663a7af6695d5bb6450bfa49d847ac198c8887f6e9665dfa77be8"
+    "table4_phase4b_h4_adaptive_mpc_results.csv": "cd148398819a2bc68297d04195e961df44e9ed1d11e34861425832e15f9f7669",
+    "table4_phase4b_h4_adaptive_mpc_results.md": "0a101b33be818545148eb1e94ef3720ec6534b36b908c8307bd0f3f226863b77",
+    "table5_phase5_sensitivity_audits.csv": "d78cd516301acddfd013c0bc715106f7f630bdc0c0d7aca2b936faefe474602b",
+    "table5_phase5_sensitivity_audits.md": "59ae866c64a9f5707ea6a50572c6d6e9f1761da0edc37852ccd9dff2d90f4aa5"
   }
 }
