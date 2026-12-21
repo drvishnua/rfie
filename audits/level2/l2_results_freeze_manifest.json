@@ -1,0 +1,63 @@
+{
+  "generated_utc": "2026-12-21T14:39:58.954980+00:00",
+  "vault_total_rows": 153742,
+  "vault_feasible_rows": 23072,
+  "files": {
+    "results/level2/l2_phase3_search_summary.json": {
+      "bytes": 150351,
+      "sha256": "6a8be8e81f761049a36b096a162544cfb642dc5eca892a0bf9f040587e54263c"
+    },
+    "results/level2/l2_phase4a_calibration_summary.json": {
+      "bytes": 13415,
+      "sha256": "24331eec41007627683bd23264b27699ef174aa14dcd915ac94d7ab6e04da208"
+    },
+    "results/level2/l2_phase4b_mpc_summary.json": {
+      "bytes": 28215,
+      "sha256": "4be014b32d2a74a9f0aee0446c666988f809eb674489ae9576f01d55040cf693"
+    },
+    "results/level2/l2_phase5_sensitivity_summary.json": {
+      "bytes": 9919,
+      "sha256": "ee6b2878d04dd1b7cc304c459764bf316a3c91e007f1cb704a619524a0fd9b0b"
+    },
+    "results/level2/l2_stacked_posterior_draws.npz": {
+      "bytes": 158041,
+      "sha256": "71dc274ac15737636bb941e01e14115f775404b02144f63047b90d206cccf828"
+    },
+    "results/level2/l2_manuscript_ledger.json": {
+      "bytes": 219998,
+      "sha256": "c275b1d6119e5190504f764c71353234891145e01f7e2453216bb75a055b4cc2"
+    },
+    "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
+      "bytes": 34090,
+      "sha256": "5cafa607bd73644896bcd6c514403f28669cc207815e0a45e211d203ecf3a958"
+    },
+    "results/level2/l2_winning_schedules_calendars.csv": {
+      "bytes": 41225,
+      "sha256": "b472999df1c8f0886df415076f5ff4e2813c5d95b1b97f1f40d2819162eba76c"
+    },
+    "data/vault/level2/tier1_exhaustive_1A_HNSCC_Pure.parquet": {
+      "bytes": 1864841,
+      "sha256": "def45201c0158e32ff58c940218f7bcf69eafff0e7f105359d8cde1e6d7c66e7"
+    },
+    "data/vault/level2/tier1_exhaustive_1B_HNSCC_Hybrid.parquet": {
+      "bytes": 1864855,
+      "sha256": "d9279e580392a53effb4f53cdd0c6b3ee7bf66ba0ae7ce88137d5e57224867d9"
+    },
+    "data/vault/level2/tier1_exhaustive_2A_NSCLC_Belderbos_RT.parquet": {
+      "bytes": 1825510,
+      "sha256": "ab2fb39971cc20b712f81717a7a4be4c7d4d57a9061e9c7ffc3f4caf857411ae"
+    },
+    "data/vault/level2/tier1_exhaustive_2B_NSCLC_Huang_CRT.parquet": {
+      "bytes": 1666360,
+      "sha256": "f176bbd82d2601d35f33c49d5737c00d079f077b955421986d715213726a1ac9"
+    },
+    "data/vault/level2/tier1_exhaustive_3_PROSTATE.parquet": {
+      "bytes": 1863788,
+      "sha256": "a752547dde4462952690c281706ddbc8469b8e1d995c413f0e64662ac2813564"
+    },
+    "data/vault/level2/tier1_exhaustive_4_GBM.parquet": {
+      "bytes": 1814335,
+      "sha256": "e69239f8433ca79393fdac7674645337c2606df21e4a40f253a2f92ea9846587"
+    }
+  }
+}
