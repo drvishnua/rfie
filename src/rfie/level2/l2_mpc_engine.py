@@ -183,7 +183,7 @@ def run_l2_mpc_simulation(
     mhd_np = cohort.mhd_ratio.detach().cpu().numpy() if cohort.mhd_ratio is not None else None
 
     act_counts = {nm: 0 for nm, _, _ in ACTION_SPECS}
-    edic_rej, fb_cnt, tot_dec, halt_cnt = 0, 0, 0, 0
+    edic_rej, fb_cnt, breach_cnt, tot_dec, halt_cnt = 0, 0, 0, 0, 0
     n_act = len(ACTION_SPECS)
     tcp_s_all, tcp_m_all, tcp_o_all = np.empty(v_tot), np.empty(v_tot), np.empty(v_tot)
     pp_s_all, pp_m_all, pp_o_all = np.empty(v_tot), np.empty(v_tot), np.empty(v_tot)
@@ -263,20 +263,19 @@ def run_l2_mpc_simulation(
             p_cp = (oar_nt.unsqueeze(2) > u_pred_t.view(1, 1, 1024, -1)).any(dim=3).to(torch.float64).mean(dim=2)  # noqa: E501
             feas_np = ((oar_nt <= oar_cap.unsqueeze(1)).all(dim=2) & (p_cp <= comp_cap.unsqueeze(1))).cpu().numpy()  # noqa: E501
             sc_ok = np.ones((v, n_act), dtype=bool)
+            ed_ok = np.ones((v, n_act), dtype=bool)
             for vi_f in range(v):
                 pi = int(vp_c.case_idx[vi_f])
                 for ai_f in range(n_act):
                     ok_t = is_temporal_schedule_feasible(d_c[vi_f, ai_f], t_c[vi_f, ai_f], dr_c[vi_f, ai_f], m_c[vi_f, ai_f], action_name=ACTION_SPECS[ai_f][0])  # noqa: E501
-                    if ok_t and cohort.site_id == "NSCLC" and bvol_np is not None and mld_np is not None and mhd_np is not None and mbd_np is not None:  # noqa: E501
-                        ed_s = 0.12 * (mld_np[pi] * d_std_tot) + 0.08 * (mhd_np[pi] * d_std_tot) + f_std * (mbd_np[pi] * d_std_tot * bvol_np[pi] / JIN_BODY_VOLUME_CC)  # noqa: E501
-                        nf_try = int(np.sum(m_c[vi_f, ai_f]))
-                        dt_try = float(np.sum(d_c[vi_f, ai_f, m_c[vi_f, ai_f]]))
-                        ok_ed, _, _ = check_l2_edic_ceiling(nf_try, dt_try, mld_np[pi], mhd_np[pi], mbd_np[pi], bvol_np[pi], ed_s)  # noqa: E501
-                        if not ok_ed:
-                            ok_t = False
-                            edic_rej += 1
                     sc_ok[vi_f, ai_f] = ok_t
-            feas_np = feas_np & sc_ok
+                    if cohort.site_id == "NSCLC" and bvol_np is not None and mld_np is not None and mhd_np is not None and mbd_np is not None:  # noqa: E501
+                        ed_s = 0.12 * (mld_np[pi] * d_std_tot) + 0.08 * (mhd_np[pi] * d_std_tot) + f_std * (mbd_np[pi] * d_std_tot * bvol_np[pi] / JIN_BODY_VOLUME_CC)  # noqa: E501
+                        ok_e, _, _ = check_l2_edic_ceiling(int(np.sum(m_c[vi_f, ai_f])), float(np.sum(d_c[vi_f, ai_f, m_c[vi_f, ai_f]])), mld_np[pi], mhd_np[pi], mbd_np[pi], bvol_np[pi], ed_s)  # noqa: E501
+                        ed_ok[vi_f, ai_f] = ok_e
+                        if ok_t and not ok_e:
+                            edic_rej += 1
+            feas_np = feas_np & sc_ok & ed_ok
             e_tcp = np.repeat(e_tcp_w[:, None], n_act, axis=1)
             oar_ok_np = (oar_nt <= oar_cap.unsqueeze(1)).all(dim=2).cpu().numpy()
             comp_ok_np = (p_cp <= comp_cap.unsqueeze(1)).cpu().numpy()
@@ -286,6 +285,7 @@ def run_l2_mpc_simulation(
                 sched_feas=sc_ok, oar_ok=oar_ok_np, comp_ok=comp_ok_np, telemetry_out=tel_w,
             )
             fb_cnt += int(np.sum(fb_used))
+            breach_cnt += int(tel_w.get("residual_guard_breach_count", 0))
             tot_dec += v
             halt_cnt += int(tel_w.get("no_sched_feas_halt_count", 0))
             for vi in range(v):
@@ -334,7 +334,7 @@ def run_l2_mpc_simulation(
     return L2MpcTelemetry(
         sim=sim, vp=vp, edic_guard_reject_count=edic_rej,
         no_safe_action_rate=fb_cnt / max(tot_dec, 1),
-        residual_guard_breach_rate=float(np.mean(np.any(tox_m_all, axis=1) & (np.max(nt_m_all, axis=1) > 0.10))),  # noqa: E501
+        residual_guard_breach_rate=breach_cnt / max(tot_dec, 1),
         no_sched_feas_halt_count=halt_cnt,
         edic_std_median_gy=ed_s_med, edic_mpc_median_gy=ed_m_med,
         pct_edic_std_gt_4gy=pct_s4, pct_edic_mpc_gt_4gy=pct_m4,

@@ -57,6 +57,15 @@ def test_live_edic_ceiling_blocks_unsafe_escalation() -> None:
     ok_bad, ed_b, _ = check_l2_edic_ceiling(45, 78.0, 0.20, 0.08, 0.10, 45000.0, edic_std=3.0)
     assert not ok_bad and ed_b > 4.0
 
+    # Regression: residual_guard_breach_rate comes from tel_w & EDIC never mutates sc_ok
+    from rfie.config import REPO_ROOT
+
+    eng_src = (REPO_ROOT / "src" / "rfie" / "level2" / "l2_mpc_engine.py").read_text(encoding="utf-8")  # noqa: E501
+    assert 'tel_w.get("residual_guard_breach_count", 0)' in eng_src
+    assert "feas_np = feas_np & sc_ok & ed_ok" in eng_src
+    assert "sc_ok[vi_f, ai_f] = ok_t" in eng_src
+    assert "np.any(tox_m_all" not in eng_src
+
 
 def test_track_a_and_b_roles_populated() -> None:
     """Track A/B NSGA-III returns all 3 named Track A roles + Track B cross-evaluation."""
