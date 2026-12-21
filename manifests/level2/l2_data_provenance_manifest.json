@@ -1,0 +1,44 @@
+{
+  "hf_repo": "PortPy-Project/PortPy_Dataset",
+  "hf_revision": "336b356c4b3066ece5136ccd099c80f270b4f8c4",
+  "license": "cc-by-nc-4.0",
+  "non_redistribution_notice": "Raw PortPy.AI CC-BY-NC-4.0 files stay strictly in git-ignored data/raw/portpy_selected/ and are never redistributed.",
+  "sites": {
+    "NSCLC": {
+      "inspected_count": 201,
+      "ingested_count": 96,
+      "excluded_reasons": {
+        "missing_required_nsclc_oar": 102,
+        "alignment_sanity_failed_lung": 3
+      },
+      "output_parquet": "data\\processed\\level2\\portpy_nsclc_20bin_dvhs.parquet",
+      "output_parquet_sha256": "8dd35c54a4e92fd73798d63bb0f6b99149eee027fe4d48a2b480b4d1d66e8e4f",
+      "mbd_ratio_summary": {
+        "min": 0.01865,
+        "median": 0.06029,
+        "mean": 0.07566,
+        "max": 0.19992
+      },
+      "mld_ratio_median": 0.13722,
+      "mhd_ratio_median": 0.02592,
+      "s_std_2a_feasible_count": 96,
+      "s_std_2b_feasible_count": 91
+    },
+    "PROSTATE": {
+      "inspected_count": 129,
+      "ingested_count": 115,
+      "excluded_reasons": {
+        "missing_required_prostate_oar": 14
+      },
+      "output_parquet": "data\\processed\\level2\\portpy_prostate_20bin_dvhs.parquet",
+      "output_parquet_sha256": "600e35a39b7281541e421f184c0c30d7fdbd8483e07676963145a662b4a86c47",
+      "mbd_ratio_summary": {
+        "min": 0.03098,
+        "median": 0.05786,
+        "mean": 0.05864,
+        "max": 0.09936
+      },
+      "s_std_3_feasible_count": 115
+    }
+  }
+}
