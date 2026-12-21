@@ -50,11 +50,12 @@ _PLACEHOLDER_TOKENS: tuple[str, ...] = ("[ADD", "[CITE", "[ANONYMIZED")
 _LATEX_RE = re.compile(r"\\[A-Za-z]+|\$|_\{|\^\{")
 
 _CLINICAL_FIGS: tuple[str, ...] = (
-    "fig1_mechanistic_fractionation_framework",
-    "fig2_top_schedules_calendar_gallery",
-    "fig3_surviving_fraction_and_oar_eqd2",
-    "fig4_open_loop_vs_adaptive_clinical_outcomes",
-    "fig5_sensitivity_and_guardrails",
+    "fig1_study_design_and_radiobiology",
+    "fig2_winning_vs_losing_taxonomy",
+    "fig3_top_schedules_calendar_gallery",
+    "fig4_kinetics_and_oar_eqd2",
+    "fig5_open_loop_vs_adaptive_outcomes",
+    "fig6_cell_cycle_immune_and_guardrails",
 )
 
 
@@ -95,7 +96,7 @@ def _verify_docx_tables_and_counts(doc: Any, rsum: dict[str, Any]) -> tuple[int,
         reg_taus = {f"{round(float(r['hard_feasibility_threshold_tau']) * 100)}%" for r in csv.DictReader(fh)}  # noqa: E501
     for pct in reg_taus:
         assert pct in t1_txt, f"Missing registry tau {pct} in DOCX Table 1"
-    assert "Pericardium" in t1_txt, "Missing Pericardium in DOCX Table 1"
+    assert "1.8 Gy" in t1_txt and "Pericardium" in t1_txt, "Missing Prostate 1.8 Gy or Pericardium in DOCX Table 1"  # noqa: E501
 
     t3_txt = "\n".join(c.text for r in doc.tables[2].rows for c in r.cells)
     sites = rsum["phase4b_h4_adaptive_mpc"]["sites"]
@@ -193,6 +194,7 @@ def verify_green_journal_bundle() -> dict[str, Any]:
         "01_Cover_Letter.docx", "02_Title_Page.docx", "03_Highlights.docx",
         "04_Manuscript_Blinded.docx", "05_Supplementary_Material_Blinded.docx",
     )
+    bold_hits = 0
     latex_hits = 0
     abs_ws, abs_rx, body_ws = 0, 0, 0
     for fn in expected_docx:
@@ -213,6 +215,9 @@ def verify_green_journal_bundle() -> dict[str, Any]:
         matches = _LATEX_RE.findall(full_txt)
         latex_hits += len(matches)
         assert not matches, f"Literal LaTeX in {fn}: {matches[:5]}"
+        b_cnt = full_txt.count("**")
+        bold_hits += b_cnt
+        assert b_cnt == 0, f"Literal markdown bold '**' in {fn}: {b_cnt}"
         with zipfile.ZipFile(bp) as zf:
             core_xml = zf.read("docProps/core.xml").decode("utf-8", errors="ignore")
             assert "2013-12-23" not in core_xml, f"Stale 2013-12-23 timestamp in {fn}"
@@ -227,6 +232,9 @@ def verify_green_journal_bundle() -> dict[str, Any]:
                     assert "w:lnnumtype" in xml_txt, "Missing continuous line numbering in 04"
                     abs_ws, abs_rx, body_ws = _verify_docx_tables_and_counts(doc, rsum)
 
+    tp_txt = tp_p.read_text(encoding="utf-8")
+    yuva_ok = "0009-0003-1576-1988" in tp_txt and "0009-0003-1576-1988" in cl_p.read_text(encoding="utf-8")  # noqa: E501
+    assert yuva_ok, "Missing Dr. Yuvalakshmi Ilango ORCID in title_page or cover_letter"
     return {
         "docx_abstract_whitespace_words": abs_ws,
         "docx_abstract_regex_tokens": abs_rx,
@@ -239,6 +247,8 @@ def verify_green_journal_bundle() -> dict[str, Any]:
         "docx_metadata_dates_clean": True,
         "docx_verified": len(expected_docx),
         "docx_literal_latex_hits": latex_hits,
+        "docx_literal_markdown_bold_hits": bold_hits,
+        "yuvalakshmi_orcid_present": yuva_ok,
         "forbidden_phrase_hits": len(bad_claims),
         "blinding_clean": True,
     }

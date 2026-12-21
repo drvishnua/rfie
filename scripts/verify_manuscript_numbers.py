@@ -22,7 +22,7 @@ def audit_manuscript_and_tables() -> dict[str, Any]:
     gj = verify_green_journal_bundle()
     t_dir = REPO_ROOT / "manuscript" / "tables"
     tables = sorted(p.name for p in t_dir.glob("table*.md"))
-    assert len(tables) == 5, f"Expected 5 tables, got {tables}"
+    assert len(tables) == 6, f"Expected 6 tables, got {tables}"
     for t_name in tables:
         lines = (t_dir / t_name).read_text(encoding="utf-8").splitlines()
         assert len(lines) >= 6, f"Table {t_name} unexpectedly short ({len(lines)} lines)"

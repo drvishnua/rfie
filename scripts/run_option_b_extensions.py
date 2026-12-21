@@ -197,10 +197,35 @@ def main() -> int:
                 "1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE", "4_GBM"
             ):
                 gap_lbl = sc.schedule_name.replace("PrimeBoost_gap", "").replace("h", "")
+                cc_cons = simulate_cell_cycle_sync(
+                    d_np, t_np, dr_np, alpha=alpha, beta=beta, t_peak_arrest_h=12.0,
+                    t_cycle_h=24.0, a_max=0.20, t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
+                    baseline_tcp_eot=tcp_b,
+                )
+                cc_mod = simulate_cell_cycle_sync(
+                    d_np, t_np, dr_np, alpha=alpha, beta=beta, t_peak_arrest_h=12.0,
+                    t_cycle_h=24.0, a_max=0.40, t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
+                    baseline_tcp_eot=tcp_b,
+                )
+                cc_idea = simulate_cell_cycle_sync(
+                    d_np, t_np, dr_np, alpha=alpha, beta=beta, t_peak_arrest_h=12.0,
+                    t_cycle_h=24.0, a_max=0.70, t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
+                    baseline_tcp_eot=tcp_b,
+                )
                 g2m_rows.append({
                     "config": cid, "gap_h": int(gap_lbl), "n_fx": len(sc.doses),
                     "total_dose_gy": row["total_dose_gy"],
                     "tcp_eot_baseline": row["tcp_eot_baseline"],
+                    "tcp_eot_brenner_redistr": row["tcp_eot_brenner_redistr"],
+                    "tcp_eot_cons_a020": round(cc_cons.tcp_eot_sync, 6),
+                    "delta_tcp_cons_a020": round(cc_cons.tcp_eot_sync - tcp_b, 6),
+                    "peak_g2m_cons_a020": round(cc_cons.peak_g2m_fraction, 4),
+                    "tcp_eot_mod_a040": round(cc_mod.tcp_eot_sync, 6),
+                    "delta_tcp_mod_a040": round(cc_mod.tcp_eot_sync - tcp_b, 6),
+                    "peak_g2m_mod_a040": round(cc_mod.peak_g2m_fraction, 4),
+                    "tcp_eot_ideal_a070": round(cc_idea.tcp_eot_sync, 6),
+                    "delta_tcp_ideal_a070": round(cc_idea.tcp_eot_sync - tcp_b, 6),
+                    "peak_g2m_ideal_a070": round(cc_idea.peak_g2m_fraction, 4),
                     "tcp_eot_g2m_sync": row["tcp_eot_g2m_sync"],
                     "delta_tcp_g2m_vs_base": row["delta_tcp_g2m_vs_base"],
                     "delta_log10_sf_g2m": round(cc.delta_log10_sf, 5),

@@ -15,10 +15,9 @@ from docx.shared import Inches, Pt
 
 from rfie.config import REPO_ROOT
 
-_INLINE_RE = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)")
-_MATH_RE = re.compile(
-    r"(\$\$[^$]+\$\$|\*\*\$[^$\n]+\$\*\*|\$[^$\n]+\$|\\\([^)]+\\\)|\\\[[^\]]+\\\])"
-)
+_BOLD_RE = re.compile(r"\*\*([\s\S]+?)\*\*")
+_INLINE_RE = re.compile(r"(\*[^*\n]+\*|`[^`\n]+`)")
+_MATH_RE = re.compile(r"(\$\$[^$]+\$\$|\$[^$\n]+\$|\\\([^)]+\\\)|\\\[[^\]]+\\\])")
 _LATEX_MAP: tuple[tuple[str, str], ...] = (
     (r"\hat{R}", "R\u0302"), (r"\Delta", "\u0394"), (r"\alpha", "\u03b1"), (r"\beta", "\u03b2"),
     (r"\tau", "\u03c4"), (r"\rho", "\u03c1"), (r"\mu", "\u03bc"), (r"\lambda", "\u03bb"), (r"\nu", "\u03bd"),  # noqa: E501
@@ -101,51 +100,63 @@ def _render_math_runs(
         i = j
 
 
-def _add_inline_runs(p: Any, text: str, font_pt: float, base_italic: bool = False) -> None:
+def _add_inline_runs(
+    p: Any, text: str, font_pt: float, base_italic: bool = False, *, base_bold: bool = False
+) -> None:
+    """Render bold spans outer-first so math/code inside **...** never leaks literal asterisks."""
+    pos = 0
+    for bm in _BOLD_RE.finditer(text):
+        if bm.start() > pos:
+            _emit_math_and_inline(p, text[pos : bm.start()], font_pt, base_italic, bold=base_bold)
+        _emit_math_and_inline(p, bm.group(1), font_pt, base_italic, bold=True)
+        pos = bm.end()
+    if pos < len(text):
+        _emit_math_and_inline(p, text[pos:], font_pt, base_italic, bold=base_bold)
+
+
+def _emit_math_and_inline(
+    p: Any, text: str, font_pt: float, base_italic: bool, *, bold: bool = False
+) -> None:
     pos = 0
     for mm in _MATH_RE.finditer(text):
         if mm.start() > pos:
-            _emit_text_only(p, text[pos : mm.start()], font_pt, base_italic)
+            _emit_text_only(p, text[pos : mm.start()], font_pt, base_italic, bold=bold)
         tok = mm.group(0)
-        bold_m = tok.startswith("**$") and tok.endswith("$**")
-        inner = tok[3:-3] if bold_m else (tok[2:-2] if (tok.startswith("$$") or tok.startswith("\\")) else tok[1:-1])  # noqa: E501
-        _render_math_runs(p, inner.strip(), font_pt, base_italic, bold=bold_m)
+        inner = tok[2:-2] if (tok.startswith("$$") or tok.startswith("\\")) else tok[1:-1]
+        _render_math_runs(p, inner.strip(), font_pt, base_italic, bold=bold)
         pos = mm.end()
     if pos < len(text):
-        _emit_text_only(p, text[pos:], font_pt, base_italic)
+        _emit_text_only(p, text[pos:], font_pt, base_italic, bold=bold)
 
 
-def _emit_text_only(p: Any, clean: str, font_pt: float, base_italic: bool) -> None:
+def _emit_text_only(
+    p: Any, clean: str, font_pt: float, base_italic: bool, *, bold: bool = False
+) -> None:
     pos = 0
     for m in _INLINE_RE.finditer(clean):
         if m.start() > pos:
-            _emit_plain_run(p, clean[pos : m.start()], font_pt, italic=base_italic)
+            _emit_plain_run(p, clean[pos : m.start()], font_pt, bold=bold, italic=base_italic)
         tok = m.group(0)
-        inner = tok[2:-2] if tok.startswith("**") else tok[1:-1]
-        if tok.startswith("**"):
-            _emit_plain_run(p, inner, font_pt, bold=True, italic=base_italic)
-        elif tok.startswith("*"):
-            _emit_plain_run(p, inner, font_pt, italic=True)
+        inner = tok[1:-1]
+        if tok.startswith("*"):
+            _emit_plain_run(p, inner, font_pt, bold=bold, italic=True)
         else:
-            _emit_plain_run(p, inner, font_pt, italic=base_italic)
+            _emit_plain_run(p, inner, font_pt, bold=bold, italic=base_italic)
         pos = m.end()
     if pos < len(clean):
-        _emit_plain_run(p, clean[pos:], font_pt, italic=base_italic)
+        _emit_plain_run(p, clean[pos:], font_pt, bold=bold, italic=base_italic)
 
 
 def _style_booktabs_table(tbl: Any, ncols: int, width_in: float, cell_pt: float) -> None:
     tbl.autofit = False
     col_w = Inches(width_in / max(1, ncols))
-    tbl_pr = tbl._tbl.tblPr
-    borders = parse_xml(
+    tbl._tbl.tblPr.append(parse_xml(
         f'<w:tblBorders {nsdecls("w")}>'
         '<w:top w:val="single" w:sz="12" w:space="0" w:color="000000"/>'
         '<w:bottom w:val="single" w:sz="12" w:space="0" w:color="000000"/>'
         '<w:insideH w:val="none"/><w:left w:val="none"/>'
-        '<w:right w:val="none"/><w:insideV w:val="none"/>'
-        "</w:tblBorders>"
-    )
-    tbl_pr.append(borders)
+        '<w:right w:val="none"/><w:insideV w:val="none"/></w:tblBorders>'
+    ))
     for r_idx, row in enumerate(tbl.rows):
         tr_pr = row._tr.get_or_add_trPr()
         tr_pr.append(OxmlElement("w:cantSplit"))
@@ -156,20 +167,15 @@ def _style_booktabs_table(tbl: Any, ncols: int, width_in: float, cell_pt: float)
             tc_pr = cell._tc.get_or_add_tcPr()
             if r_idx == 0:
                 tc_pr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="EAEAEA"/>'))
-                tc_pr.append(
-                    parse_xml(
-                        f'<w:tcBorders {nsdecls("w")}>'
-                        '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
-                        "</w:tcBorders>"
-                    )
-                )
+                tc_pr.append(parse_xml(
+                    f'<w:tcBorders {nsdecls("w")}><w:bottom w:val="single" w:sz="6" '
+                    'w:space="0" w:color="000000"/></w:tcBorders>'
+                ))
             for p in cell.paragraphs:
                 p.paragraph_format.line_spacing = 1.0
-                p.paragraph_format.space_before = Pt(1)
-                p.paragraph_format.space_after = Pt(1)
+                p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(1)
                 for run in p.runs:
-                    run.font.name = "Times New Roman"
-                    run.font.size = Pt(cell_pt)
+                    run.font.name, run.font.size = "Times New Roman", Pt(cell_pt)
                     if r_idx == 0:
                         run.bold = True
 
@@ -197,8 +203,8 @@ def _render_markdown_to_doc(
     page_numbers: bool,
 ) -> None:
     doc = Document()
-    doc.core_properties.created = datetime(2026, 12, 14, 12, 0, 0)
-    doc.core_properties.modified = datetime(2026, 12, 14, 12, 0, 0)
+    doc.core_properties.created = datetime(2026, 12, 21, 12, 0, 0)
+    doc.core_properties.modified = datetime(2026, 12, 21, 12, 0, 0)
     for sec in doc.sections:
         sec.top_margin = Inches(margin_in)
         sec.bottom_margin = Inches(margin_in)
@@ -255,7 +261,7 @@ def _render_markdown_to_doc(
             p.paragraph_format.line_spacing = line_spacing
             p.paragraph_format.space_before = Pt(8 if lvl <= 2 else 5)
             p.paragraph_format.space_after = Pt(3)
-            _add_inline_runs(p, f"**{txt}**", font_pt + (2.0 if lvl == 1 else 0.5))
+            _add_inline_runs(p, txt, font_pt + (2.0 if lvl == 1 else 0.5), base_bold=True)
             i += 1
             continue
         if s.startswith("> "):
@@ -283,7 +289,10 @@ def _render_markdown_to_doc(
             buf.append(lines[i].strip())
         p = doc.add_paragraph()
         p.paragraph_format.line_spacing = line_spacing
-        _add_inline_runs(p, " ".join(buf), font_pt)
+        joined = " ".join(buf)
+        if re.match(r"^(?:\*\*)?(?:Supplementary )?Table\s+(?:S?\d+)", joined):
+            p.paragraph_format.keep_with_next = True
+        _add_inline_runs(p, joined, font_pt)
         i += 1
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -295,31 +304,16 @@ def export_all_docx() -> list[Path]:
     gj = REPO_ROOT / "manuscript" / "green_journal"
     out = gj / "docx"
     specs: list[tuple[str, str, dict[str, Any]]] = [
-        (
-            "cover_letter_green_journal.md",
-            "01_Cover_Letter.docx",
-            dict(font_pt=11.0, line_spacing=1.0, margin_in=1.0, table_pt=9.5, blinded=False, line_numbers=False, page_numbers=False),  # noqa: E501
-        ),
-        (
-            "title_page.md",
-            "02_Title_Page.docx",
-            dict(font_pt=11.0, line_spacing=1.5, margin_in=1.0, table_pt=9.5, blinded=False, line_numbers=False, page_numbers=False),  # noqa: E501
-        ),
-        (
-            "highlights.md",
-            "03_Highlights.docx",
-            dict(font_pt=11.0, line_spacing=1.0, margin_in=1.0, table_pt=9.5, blinded=False, line_numbers=False, page_numbers=False),  # noqa: E501
-        ),
-        (
-            "manuscript_main_green_journal.md",
-            "04_Manuscript_Blinded.docx",
-            dict(font_pt=12.0, line_spacing=2.0, margin_in=1.0, table_pt=9.5, blinded=True, line_numbers=True, page_numbers=True),  # noqa: E501
-        ),
-        (
-            "supplementary_material_green_journal.md",
-            "05_Supplementary_Material_Blinded.docx",
-            dict(font_pt=11.0, line_spacing=1.15, margin_in=0.85, table_pt=9.0, blinded=True, line_numbers=False, page_numbers=True),  # noqa: E501
-        ),
+        ("cover_letter_green_journal.md", "01_Cover_Letter.docx",
+         dict(font_pt=11.0, line_spacing=1.0, margin_in=1.0, table_pt=9.5, blinded=False, line_numbers=False, page_numbers=False)),  # noqa: E501
+        ("title_page.md", "02_Title_Page.docx",
+         dict(font_pt=11.0, line_spacing=1.5, margin_in=1.0, table_pt=9.5, blinded=False, line_numbers=False, page_numbers=False)),  # noqa: E501
+        ("highlights.md", "03_Highlights.docx",
+         dict(font_pt=11.0, line_spacing=1.0, margin_in=1.0, table_pt=9.5, blinded=False, line_numbers=False, page_numbers=False)),  # noqa: E501
+        ("manuscript_main_green_journal.md", "04_Manuscript_Blinded.docx",
+         dict(font_pt=12.0, line_spacing=2.0, margin_in=1.0, table_pt=9.5, blinded=True, line_numbers=True, page_numbers=True)),  # noqa: E501
+        ("supplementary_material_green_journal.md", "05_Supplementary_Material_Blinded.docx",
+         dict(font_pt=11.0, line_spacing=1.15, margin_in=0.85, table_pt=9.0, blinded=True, line_numbers=False, page_numbers=True)),  # noqa: E501
     ]
     written: list[Path] = []
     for src_name, dst_name, kw in specs:

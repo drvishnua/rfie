@@ -1,8 +1,8 @@
 # Title Page
 
-**Title:** Exploring Non-Uniform Temporal Fractionation and Biologically Adaptive Radiotherapy Across Four Solid Tumours: A Preregistered Multi-Site In Silico Study
+**Title:** Non-Uniform Temporal Fractionation and Biologically Adaptive Radiotherapy Across Four Solid Tumours: A Multi-Site Radiobiological Modelling Study
 
-**Short Running Title:** Non-Uniform & Adaptive Radiotherapy In Silico
+**Short Running Title:** Non-Uniform & Adaptive Radiotherapy Modelling
 
 **Article Type:** Full Length Article (*Radiotherapy and Oncology*)
 
@@ -12,11 +12,12 @@
 
 1. **Dr. Vishnu Alagarsamy, MD** *(Corresponding Author)*  
    - **Affiliation:** Independent Researcher, Chennai, Tamil Nadu, India  
-   - **ORCID:** `0009-0006-1420-9042`  
+   - **ORCID:** `https://orcid.org/0009-0006-1420-9042`  
    - **Email:** `drvishnu.a.245@gmail.com`
 
 2. **Dr. Yuvalakshmi Ilango, MD**  
    - **Affiliation:** Independent Researcher, Chennai, Tamil Nadu, India  
+   - **ORCID:** `https://orcid.org/0009-0003-1576-1988`  
    - **Email:** `yuvalakshmi.ilango@gmail.com`
 
 ---
@@ -36,7 +37,7 @@
 - **Non-Clinical Research Disclaimer:** Hypothesis-generating computational research software only; not a medical device and not validated for clinical treatment planning or delivery.
 - **Declaration of Generative AI and AI-Assisted Technologies:** During the preparation of this work, the authors used AI-assisted coding and editorial tools to accelerate software verification, programmatic table generation, and manuscript formatting. After using these tools, the authors reviewed, verified against SHA-256-locked outputs, and edited all content and take full responsibility for the publication.
 - **Data, Protocol, & Code Availability:**
-  - **OSF Preregistration:** `https://osf.io/b7nwa/` (Protocol v3.4.9a; post-registration addenda `OSF_Deviation_001` and `OSF_Deviation_002` timestamped on OSF).
+  - **OSF Preregistration:** `https://osf.io/b7nwa/` (Protocol v3.4.9a; post-registration addenda `OSF_Deviation_001` and `OSF_Deviation_002` timestamped on OSF; exploratory extension `OSF_Deviation_003_Option_B` documented in the Supplementary Material).
   - **Public Source Code & Audit Archive (MIT License):** `https://github.com/drvishnua/rfie`
   - **Zenodo Reproducibility Archive:** `https://doi.org/10.5281/zenodo.25137473` (contains code and derived aggregate summaries/metrics only; no raw TCIA CT images or raw OpenKBP files are redistributed).
 
@@ -44,9 +45,8 @@
 
 ## Manuscript Counts
 
-- **Abstract:** 215 whitespace words / 245 regex word tokens (`<= 250` words limit)
-- **Main Body Text (Introduction through Conclusion, excluding Abstract, Tables, Figure Legends, and References):** 2,537 words
-- **Highlights:** 5 bullets (`<= 85` characters each including spaces)
+- **Abstract:** Structured, ≤ 250 words
+- **Highlights:** 5 bullets (`≤ 85` characters each including spaces)
 - **Main Tables:** 3
-- **Main Figures:** 5
-- **Supplementary Material:** Technical Appendix (Sections S1–S7, Supplementary Tables S1–S6, Supplementary Figures S1–S4)
+- **Main Figures:** 6
+- **Supplementary Material:** Technical Appendix (Sections S1–S8, Supplementary Tables S1–S3 including complete 221-schedule catalogue & 3-tier G2/M arrest sensitivity, Supplementary Figures S1–S4)

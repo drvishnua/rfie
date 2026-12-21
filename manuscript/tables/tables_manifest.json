@@ -3,7 +3,8 @@
     "results_summary.json": "9e52e4591760c7e78c387808fb3b8d5907e567cfdf015676516e9bbf36acf9e0",
     "clinical_schedule_metrics.json": "80d49956e82c8f8915ba37ffa347cf3a319c794bf138f3eb83b967b58a77cd81",
     "lens3_dynamic_isotcp_summary.csv": "1b54f48374001b654d6d2bd09afc4eb06d66dfe3426656e240eed7385830df68",
-    "phase4b_h4_primary_safety_efficacy.json": "0bf6ef1eb0eb8ec4123886d285d422463515ff5c023fd37306271234cd992daf"
+    "phase4b_h4_primary_safety_efficacy.json": "0bf6ef1eb0eb8ec4123886d285d422463515ff5c023fd37306271234cd992daf",
+    "complete_schedule_taxonomy.csv": "eca8746a8e3e1baba30ba225b92b457463032899be4a18e6ae617eae21f87ab9"
   },
   "generated_tables_sha256": {
     "table1_six_configurations_and_ntcp_registry.csv": "f173e33f3e13225989afd57a1f6bd1647a7b3157fc8f377b6fe12228bb4dfc95",
@@ -15,6 +16,8 @@
     "table4_phase4b_h4_adaptive_mpc_results.csv": "cd148398819a2bc68297d04195e961df44e9ed1d11e34861425832e15f9f7669",
     "table4_phase4b_h4_adaptive_mpc_results.md": "0a101b33be818545148eb1e94ef3720ec6534b36b908c8307bd0f3f226863b77",
     "table5_phase5_sensitivity_audits.csv": "d78cd516301acddfd013c0bc715106f7f630bdc0c0d7aca2b936faefe474602b",
-    "table5_phase5_sensitivity_audits.md": "59ae866c64a9f5707ea6a50572c6d6e9f1761da0edc37852ccd9dff2d90f4aa5"
+    "table5_phase5_sensitivity_audits.md": "59ae866c64a9f5707ea6a50572c6d6e9f1761da0edc37852ccd9dff2d90f4aa5",
+    "table6_option_b_taxonomy_summary.csv": "71eb1b1c834f8c7e05e27e2a40a59dc4f3e00f8fc0b2bd57798bfee173b1638e",
+    "table6_option_b_taxonomy_summary.md": "941075e6a1eb5478ed55ebfab87baff2f3807b959e3fe78fc4ad971b9a26dc35"
   }
 }

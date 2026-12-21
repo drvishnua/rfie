@@ -45,13 +45,8 @@ def _build_table1() -> tuple[list[str], list[list[str]]]:
     with (MANIFEST_DIR / "clinical_ntcp_registry.csv").open(encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             rows.append([
-                r["site_id"],
-                r["mode_scope"],
-                r["organ_id"],
-                r["model_family"],
-                r["hard_feasibility_threshold_tau"],
-                r["outer_param_source"],
-                r["source_doi"],
+                r["site_id"], r["mode_scope"], r["organ_id"], r["model_family"],
+                r["hard_feasibility_threshold_tau"], r["outer_param_source"], r["source_doi"],
             ])
     return headers, rows
 
@@ -60,26 +55,16 @@ def _build_table2(
     rs: dict[str, Any], l3_rows: list[dict[str, str]], t1_aud: dict[str, Any]
 ) -> tuple[list[str], list[list[str]]]:
     headers = [
-        "Config",
-        "NSGA-III Stop Gen",
-        "Pareto Size",
-        "Champ n_fx",
-        "Champ max_d (Gy)",
-        "Champ P+_indep",
-        "Lens3 min lambda*",
-        "Lens2 H2b Shift Range",
+        "Config", "NSGA-III Stop Gen", "Pareto Size", "Champ n_fx",
+        "Champ max_d (Gy)", "Champ P+_indep", "Lens3 min lambda*", "Lens2 H2b Shift Range",
     ]
     t2 = rs["phase3_optimization"]["tier2_configs_summary"]
     mat = t1_aud["lens2_h2b"]["matrix_3x3"]
     shifts = [float(v["shift_pct"]) for pat in mat.values() for v in pat.values()]
     h2b_range = f"[{min(shifts):+.2f}%, {max(shifts):+.2f}%]"
     cfgs = [
-        "1A_HNSCC_Pure",
-        "1B_HNSCC_Hybrid",
-        "2A_NSCLC_Belderbos_RT",
-        "2B_NSCLC_Huang_CRT",
-        "3_PROSTATE",
-        "4_GBM",
+        "1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",
+        "2B_NSCLC_Huang_CRT", "3_PROSTATE", "4_GBM",
     ]
     rows: list[list[str]] = []
     for cid in cfgs:
@@ -107,18 +92,9 @@ def _build_table2(
 
 def _build_table3(rs: dict[str, Any], l1_raw: dict[str, Any]) -> tuple[list[str], list[list[str]]]:
     headers = [
-        "Config-Stratum",
-        "Role",
-        "N_B",
-        "P(H1b)",
-        "MCSE_H1b",
-        "H1b OK",
-        "P(H1a union)",
-        "MCSE_H1a",
-        "H1a OK",
-        "E[dP+] (h1b_champ)",
-        "E[dP+] (best_h1a)",
-        "Lvl1 P(H1b best_h1a)",
+        "Config-Stratum", "Role", "N_B", "P(H1b)", "MCSE_H1b", "H1b OK",
+        "P(H1a union)", "MCSE_H1a", "H1a OK", "E[dP+] (h1b_champ)",
+        "E[dP+] (best_h1a)", "Lvl1 P(H1b best_h1a)",
     ]
     ver = rs["phase4a_calibration_and_h1"]["set_b_h1_verdicts"]
     l1_map: dict[str, float] = {}
@@ -153,20 +129,9 @@ def _build_table3(rs: dict[str, Any], l1_raw: dict[str, Any]) -> tuple[list[str]
 
 def _build_table4(rs: dict[str, Any], p4b_raw: dict[str, Any]) -> tuple[list[str], list[list[str]]]:
     headers = [
-        "Cohort",
-        "V_site",
-        "p_comp_std",
-        "p_comp_mpc",
-        "d_comp",
-        "log10(p_IUT)",
-        "I_veto",
-        "Safety Holm",
-        "Med dP+ vs S_std",
-        "log10(p_W)",
-        "p_wilcoxon",
-        "Composite Efficacy Gate",
-        "no_safe_action_rate",
-        "residual_guard_breach_rate",
+        "Cohort", "V_site", "p_comp_std", "p_comp_mpc", "d_comp", "log10(p_IUT)",
+        "I_veto", "Safety Holm", "Med dP+ vs S_std", "log10(p_W)", "p_wilcoxon",
+        "Composite Efficacy Gate", "no_safe_action_rate", "residual_guard_breach_rate",
         "R=50 Pass",
     ]
     holm = rs["phase4b_h4_adaptive_mpc"]["holm"]
@@ -270,6 +235,36 @@ def _build_table5(
     return headers, rows
 
 
+def _build_table6(tax_rows: list[dict[str, str]]) -> tuple[list[str], list[list[str]]]:
+    headers = [
+        "Config", "Family", "N_Sched", "N_Feas", "Best Schedule",
+        "n_fx", "Total Gy", "OTT (d)", "TCP_EoT", "Max OAR NTCP", "P+_indep", "R_blood",
+    ]
+    cfgs = (
+        "1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",
+        "2B_NSCLC_Huang_CRT", "3_PROSTATE", "4_GBM",
+    )
+    rows: list[list[str]] = []
+    for cid in cfgs:
+        sub = [r for r in tax_rows if r["config"] == cid]
+        fams = sorted({r["family"] for r in sub})
+        for fam in fams:
+            fs = [r for r in sub if r["family"] == fam]
+            feas = [r for r in fs if r["oar_feasible"] == "True"]
+            pool = feas if feas else fs
+            best = max(pool, key=lambda x: float(x["p_plus_indep_baseline"] or 0.0))
+            tcp = f"{float(best['tcp_eot_baseline']):.4f}" if best["tcp_eot_baseline"] else "N/A"
+            ott = f"{float(best['ott_days']):.1f}" if best["ott_days"] else "Var"
+            rb = f"{float(best['r_blood_vs_std']):.3f}" if best["r_blood_vs_std"] else "N/A"
+            rows.append([
+                cid, fam, str(len(fs)), str(len(feas)), best["schedule_name"],
+                best["n_fx"], f"{float(best['total_dose_gy']):.2f}", ott, tcp,
+                f"{float(best['max_oar_ntcp']):.4f}",
+                f"{float(best['p_plus_indep_baseline']):.4f}", rb,
+            ])
+    return headers, rows
+
+
 def main() -> int:
     p_rs = REPO_ROOT / "results" / "phase5" / "results_summary.json"
     p_csm = REPO_ROOT / "manuscript" / "green_journal" / "clinical_schedule_metrics.json"
@@ -277,6 +272,7 @@ def main() -> int:
     p_4b = REPO_ROOT / "results" / "phase4" / "phase4b_h4_primary_safety_efficacy.json"
     p_t1 = REPO_ROOT / "audits" / "phase3_step1_tier1_audit.json"
     p_l1 = REPO_ROOT / "results" / "phase4" / "phase4a_level1_ntcp_sensitivity.json"
+    p_tax = REPO_ROOT / "results" / "option_b" / "complete_schedule_taxonomy.csv"
 
     rs = json.loads(p_rs.read_text(encoding="utf-8"))
     csm = json.loads(p_csm.read_text(encoding="utf-8"))
@@ -285,6 +281,8 @@ def main() -> int:
     l1_raw = json.loads(p_l1.read_text(encoding="utf-8"))
     with p_l3.open(encoding="utf-8") as fh:
         l3_rows = list(csv.DictReader(fh))
+    with p_tax.open(encoding="utf-8") as fh:
+        tax_rows = list(csv.DictReader(fh))
 
     specs = [
         ("table1_six_configurations_and_ntcp_registry", *_build_table1()),
@@ -292,6 +290,7 @@ def main() -> int:
         ("table3_phase4a_calibration_and_h1_verdicts", *_build_table3(rs, l1_raw)),
         ("table4_phase4b_h4_adaptive_mpc_results", *_build_table4(rs, p4b_raw)),
         ("table5_phase5_sensitivity_audits", *_build_table5(rs, csm)),
+        ("table6_option_b_taxonomy_summary", *_build_table6(tax_rows)),
     ]
     out_hashes: dict[str, str] = {}
     for stem, hdr, rws in specs:
@@ -305,6 +304,7 @@ def main() -> int:
             "clinical_schedule_metrics.json": _sha256(p_csm),
             "lens3_dynamic_isotcp_summary.csv": _sha256(p_l3),
             "phase4b_h4_primary_safety_efficacy.json": _sha256(p_4b),
+            "complete_schedule_taxonomy.csv": _sha256(p_tax),
         },
         "generated_tables_sha256": out_hashes,
     }
