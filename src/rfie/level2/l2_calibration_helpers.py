@@ -82,7 +82,13 @@ def eval_set_b_role(
     oar_c, oar_s = float(ev_c.max_oar_ntcp.item()), float(ev_s.max_oar_ntcp.item())
     imm_c, imm_s = float(ev_c.immune_exposure.item()), float(ev_s.immune_exposure.item())
     dp = (tcp_c * (1.0 - oar_c)) - (tcp_s * (1.0 - oar_s))
-    strict_nw = bool(oar_c <= oar_s + 1e-6)
+    # Match Phase 3 exact per-organ strict non-worsening check (all organs <= S_std + 1e-6).
+    strict_nw = all(
+        float(ev_c.oar_ntcp_by_organ[sp.organ_id].item())
+        <= float(ev_s.oar_ntcp_by_organ[sp.organ_id].item()) + 1e-6
+        for sp in cohort.oar_specs
+    )
+    max_oar_nw = bool(oar_c <= oar_s + 1e-6)
     return {
         "n_draws": n_draws,
         "p_h1b_strict_nw": round(float(np.mean(dp > 0.0)) if strict_nw else 0.0, 6),
@@ -90,6 +96,9 @@ def eval_set_b_role(
         "e_delta_p_plus": round(float(np.mean(dp)), 6),
         "e_delta_immune_exposure": round(imm_c - imm_s, 6),
         "strict_oar_le_std": strict_nw,
+        "max_oar_le_std": max_oar_nw,
+        "max_oar_cand": round(oar_c, 6),
+        "max_oar_std": round(oar_s, 6),
         "immune_cand": round(imm_c, 5),
         "immune_std": round(imm_s, 5),
     }

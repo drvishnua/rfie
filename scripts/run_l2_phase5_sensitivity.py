@@ -9,6 +9,7 @@ import time
 from typing import Any
 
 import numpy as np
+import pandas as pd  # type: ignore[import-untyped]
 import torch
 from scipy import stats
 from scipy.stats import qmc
@@ -18,10 +19,12 @@ from rfie.level2.l2_cohorts import ALL_L2_CONFIGS, load_l2_cohort
 from rfie.level2.l2_physics_core import compute_l2_immune_metrics, evaluate_l2_batch
 from rfie.physics.ntcp_cuda import eval_lkb_from_qeff_cuda
 from rfie.physics.repair_cuda import markov_lea_catcheside_cuda
+from rfie.physics.tumor_ode_fused_cuda import simulate_tumor_ode_fused_cuda
 from rfie.physics.tumor_ode_posterior_cuda import simulate_tumor_ode_batched_params_cuda
 
 _OUT_DIR = REPO_ROOT / "results" / "level2"
 _AUDIT_DIR = REPO_ROOT / "audits" / "level2"
+_OPENKBP_167 = REPO_ROOT / "data" / "processed" / "openkbp_hnscc_phase5_3oar_sensitivity_20bin_dvhs.parquet"  # noqa: E501
 
 
 def _joint_sobol_morris(
@@ -145,6 +148,79 @@ def _lql_and_dose_rate_audit(cid: str, champ: dict[str, Any], dev: torch.device)
     }
 
 
+def _eval_openkbp_n167_sensitivity(p3: dict[str, Any], dev: torch.device) -> dict[str, Any]:
+    """Evaluate OpenKBP N=167 overlapping 3-OAR sensitivity (never pooled with N=31 primary)."""
+    if not _OPENKBP_167.is_file():
+        return {"status": "FILE_MISSING", "path": str(_OPENKBP_167.relative_to(REPO_ROOT))}
+    coh = load_l2_cohort("1A_HNSCC_Pure", dev)
+    oars_3 = ("spinal_cord", "brainstem", "parotid_contralateral")
+    specs_3 = {sp.organ_id: sp for sp in coh.oar_specs if sp.organ_id in oars_3}
+    df = pd.read_parquet(_OPENKBP_167)
+    n_pts = len(df)
+    s_mats: dict[str, torch.Tensor] = {}
+    v_mats: dict[str, torch.Tensor] = {}
+    for oid in oars_3:
+        s_rows, v_rows = [], []
+        for js in df["oars_json"].tolist():
+            d = json.loads(js)[oid]
+            s_rows.append(d["s_Ok"])
+            v_rows.append(d["v_Ok"])
+        s_mats[oid] = torch.tensor(s_rows, dtype=torch.float64, device=dev)
+        v_mats[oid] = torch.tensor(v_rows, dtype=torch.float64, device=dev)
+
+    d_std = np.full(coh.n_std, coh.d_std_gy, dtype=np.float64)
+    t_std = np.array([((i // 5) * 7 + (i % 5)) * 24.0 for i in range(coh.n_std)], dtype=np.float64)
+    scheds: dict[str, tuple[np.ndarray, np.ndarray, float]] = {"S_std": (d_std, t_std, 360.0)}
+    roles = p3["configs"].get("1A_HNSCC_Pure", {}).get("candidate_roles", {})
+    for rn in ("track_a_max_control", "track_a_oar_sparing"):
+        ch = roles.get(rn)
+        if ch is not None:
+            scheds[rn] = (
+                np.asarray(ch["doses"], dtype=np.float64),
+                np.asarray(ch["starts_h"], dtype=np.float64),
+                float(ch.get("dose_rate_gy_h", 360.0)),
+            )
+
+    out_roles: dict[str, Any] = {}
+    for rname, (d_a, t_a, dr_val) in scheds.items():
+        d_t = torch.tensor(d_a[None, :], dtype=torch.float64, device=dev)
+        t_t = torch.tensor(t_a[None, :], dtype=torch.float64, device=dev)
+        dr_t = torch.full((1, d_a.size), dr_val, dtype=torch.float64, device=dev)
+        m_t = torch.ones((1, d_a.size), dtype=torch.bool, device=dev)
+        tcp_v = float(simulate_tumor_ode_fused_cuda(d_t, t_t, dr_t, coh.kinetics, mask=m_t).tcp_eot[0])  # noqa: E501
+        d_tot = torch.full((1, 1, 1), float(np.sum(d_a)), dtype=torch.float64, device=dev)
+        surv_prod = torch.ones((n_pts,), dtype=torch.float64, device=dev)
+        pat_feas = torch.ones((n_pts,), dtype=torch.bool, device=dev)
+        per_oar_max: dict[str, float] = {}
+        for oid in oars_3:
+            sp = specs_3[oid]
+            rep = markov_lea_catcheside_cuda(d_t, t_t, dr_t, sp.t_half_o_h, m_t)
+            nt, _, _ = eval_lkb_from_qeff_cuda(
+                d_tot, rep.q_eff_total.view(1, 1),
+                s_mats[oid].unsqueeze(0), v_mats[oid].unsqueeze(0),
+                float(sp.td50_gy or 1.0), float(sp.m_val or 0.1),
+                float(sp.n_val or 1.0), float(sp.rho_o_gy),
+            )
+            nt_p = nt.reshape(n_pts)
+            per_oar_max[oid] = round(float(nt_p.max().item()), 6)
+            pat_feas = pat_feas & (nt_p <= float(sp.tau))
+            surv_prod = surv_prod * (1.0 - nt_p)
+        out_roles[rname] = {
+            "tcp_eot": round(tcp_v, 6),
+            "mean_p_plus_3oar": round(float(tcp_v * surv_prod.mean().item()), 6),
+            "cohort_all_3oar_feasible": bool(pat_feas.all().item()),
+            "pct_patients_3oar_feasible": round(100.0 * float(pat_feas.to(torch.float64).mean().item()), 3),  # noqa: E501
+            "worst_ntcp_by_oar": per_oar_max,
+        }
+    return {
+        "status": "EVALUATED",
+        "scope_tag": "EXPLORATORY_3OAR_GEOMETRY_SENSITIVITY_NEVER_POOLED_WITH_N31_PRIMARY",
+        "n_patients": n_pts,
+        "oars_evaluated": list(oars_3),
+        "roles": out_roles,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
@@ -182,6 +258,7 @@ def main() -> int:
             if cid in p4b["sites"]:
                 rho_sweep[cid] = p4b["sites"][cid].get("rho_event_sensitivity", {})
 
+    okbp_167 = _eval_openkbp_n167_sensitivity(p3, dev)
     peak_vram = float(torch.cuda.max_memory_allocated(dev)) / (1024**3) if dev.type == "cuda" else 0.0  # noqa: E501
     out = {
         "smoke": bool(args.smoke),
@@ -189,6 +266,7 @@ def main() -> int:
         "global_sensitivity_joint_8plus2": sobol_out,
         "lql_dose_rate_edic_audit": lql_dr_out,
         "rho_event_sensitivity": rho_sweep,
+        "openkbp_n167_sensitivity": okbp_167,
         "openkbp_n167_note": "EXPLORATORY_3OAR_GEOMETRY_SENSITIVITY_NEVER_POOLED_WITH_N31_PRIMARY",
         "elapsed_sec": round(time.perf_counter() - t0, 2), "peak_vram_gb": round(peak_vram, 4),
     }

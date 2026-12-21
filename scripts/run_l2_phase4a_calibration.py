@@ -50,12 +50,56 @@ def _sha256_raw(path: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--reuse-posterior", action="store_true")
     args = ap.parse_args()
 
     t0 = time.perf_counter()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if dev.type == "cuda":
         torch.cuda.reset_peak_memory_stats(dev)
+
+    _OUT_DIR.mkdir(parents=True, exist_ok=True)
+    npz_p = _OUT_DIR / ("l2_stacked_posterior_draws_smoke.npz" if args.smoke else "l2_stacked_posterior_draws.npz")  # noqa: E501
+    out_p = _OUT_DIR / ("l2_phase4a_smoke.json" if args.smoke else "l2_phase4a_calibration_summary.json")  # noqa: E501
+    p3_p = _OUT_DIR / ("l2_phase3_smoke.json" if args.smoke else "l2_phase3_search_summary.json")
+
+    if args.reuse_posterior:
+        src_npz = _OUT_DIR / "l2_stacked_posterior_draws.npz"
+        if not src_npz.is_file():
+            raise FileNotFoundError(f"--reuse-posterior requested but missing {src_npz}")
+        data_npz = np.load(src_npz, allow_pickle=False)
+        st_b = np.asarray(data_npz["set_b"], dtype=np.float64)
+        prev = json.loads(out_p.read_text(encoding="utf-8")) if out_p.is_file() else {}
+        prev_sha = prev.get("stacked_posterior_sha256")
+        cur_sha = _sha256_raw(src_npz)
+        if prev_sha and not args.smoke and prev_sha != cur_sha:
+            raise RuntimeError(f"Posterior SHA-256 mismatch: {cur_sha} != {prev_sha}")
+        set_b_eval: dict[str, Any] = {}
+        if p3_p.is_file():
+            p3 = json.loads(p3_p.read_text(encoding="utf-8"))
+            for cid in ALL_L2_CONFIGS:
+                if cid not in p3["configs"]:
+                    continue
+                roles = p3["configs"][cid].get("candidate_roles", {})
+                c_eval: dict[str, Any] = {}
+                for r_i, (rname, champ) in enumerate(roles.items()):
+                    if champ is not None:
+                        c_eval[rname] = eval_set_b_role(cid, champ, st_b, dev, n_draws=32 if args.smoke else int(st_b.shape[0]), seed=7000 + r_i)  # noqa: E501
+                set_b_eval[cid] = c_eval
+        peak_vram = float(torch.cuda.max_memory_allocated(dev)) / (1024**3) if dev.type == "cuda" else 0.0  # noqa: E501
+        out = dict(prev) if prev else {}
+        out.update({
+            "smoke": bool(args.smoke),
+            "reused_posterior": True,
+            "stacked_posterior_npz": str(src_npz.relative_to(REPO_ROOT)),
+            "stacked_posterior_sha256": cur_sha,
+            "set_b_role_evaluations": set_b_eval,
+            "elapsed_sec": round(time.perf_counter() - t0, 2),
+            "peak_vram_gb": round(peak_vram, 4),
+        })
+        out_p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+        print(f"L2 Phase 4A (--reuse-posterior) done in {out['elapsed_sec']:.2f}s | peak_vram={peak_vram:.4f} GB -> {out_p.name}")  # noqa: E501
+        return 0
 
     df = pd.read_parquet(_IN_V2)
     direct = df[df["strict_photon_confirmed"].astype(bool) & df["surviving_fraction"].notna()].copy()  # noqa: E501
@@ -120,26 +164,24 @@ def main() -> int:
 
     st_a, st_b, cnt_a, cnt_b = stack_all_four_models(_MODELS, draws_a_by_m, draws_b_by_m, w_c, fn_draws, seed=2026)  # noqa: E501
     _OUT_DIR.mkdir(parents=True, exist_ok=True)
-    npz_p = _OUT_DIR / ("l2_stacked_posterior_draws_smoke.npz" if args.smoke else "l2_stacked_posterior_draws.npz")  # noqa: E501
     np.savez_compressed(
         npz_p, set_a=st_a, set_b=st_b,
         stacking_weights_proto_c=w_c, stacking_weights_proto_a=w_a, stacking_weights_cell_line=w_cl,
         model_names=np.asarray(_MODELS),
     )
 
-    p3_p = _OUT_DIR / ("l2_phase3_smoke.json" if args.smoke else "l2_phase3_search_summary.json")
-    set_b_eval: dict[str, Any] = {}
+    set_b_eval_full: dict[str, Any] = {}
     if p3_p.is_file():
         p3 = json.loads(p3_p.read_text(encoding="utf-8"))
         for cid in ALL_L2_CONFIGS:
             if cid not in p3["configs"]:
                 continue
             roles = p3["configs"][cid].get("candidate_roles", {})
-            c_eval: dict[str, Any] = {}
+            c_eval = {}
             for r_i, (rname, champ) in enumerate(roles.items()):
                 if champ is not None:
                     c_eval[rname] = eval_set_b_role(cid, champ, st_b, dev, n_draws=32 if args.smoke else 2400, seed=7000 + r_i)  # noqa: E501
-            set_b_eval[cid] = c_eval
+            set_b_eval_full[cid] = c_eval
 
     peak_vram = float(torch.cuda.max_memory_allocated(dev)) / (1024**3) if dev.type == "cuda" else 0.0  # noqa: E501
     out = {
@@ -153,10 +195,9 @@ def main() -> int:
         "stacked_posterior_npz": str(npz_p.relative_to(REPO_ROOT)),
         "stacked_posterior_sha256": _sha256_raw(npz_p),
         "model_draw_counts_set_a": cnt_a, "model_draw_counts_set_b": cnt_b,
-        "set_b_role_evaluations": set_b_eval,
+        "set_b_role_evaluations": set_b_eval_full,
         "elapsed_sec": round(time.perf_counter() - t0, 2), "peak_vram_gb": round(peak_vram, 4),
     }
-    out_p = _OUT_DIR / ("l2_phase4a_smoke.json" if args.smoke else "l2_phase4a_calibration_summary.json")  # noqa: E501
     out_p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"L2 Phase 4A done in {out['elapsed_sec']:.2f}s | peak_vram={peak_vram:.4f} GB -> {out_p.name}")  # noqa: E501
     return 0

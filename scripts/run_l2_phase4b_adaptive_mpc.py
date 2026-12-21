@@ -48,6 +48,8 @@ def main() -> int:
 
     p3_p = _OUT_DIR / ("l2_phase3_smoke.json" if args.smoke else "l2_phase3_search_summary.json")
     p4a_npz = _OUT_DIR / ("l2_stacked_posterior_draws_smoke.npz" if args.smoke else "l2_stacked_posterior_draws.npz")  # noqa: E501
+    if args.smoke and not p4a_npz.is_file():
+        p4a_npz = _OUT_DIR / "l2_stacked_posterior_draws.npz"
     p3 = json.loads(p3_p.read_text(encoding="utf-8"))
     npz_data = np.load(p4a_npz, allow_pickle=False)
     set_a_draws = np.asarray(npz_data["set_a"], dtype=np.float64)
@@ -77,9 +79,15 @@ def main() -> int:
             "n_real_anatomies": coh.n_patients,
             "data_source": coh.data_source,
             "edic_guard_reject_count": tel.edic_guard_reject_count,
-            "no_safe_action_rate": round(tel.no_safe_action_rate, 5),
-            "residual_guard_breach_rate": round(tel.residual_guard_breach_rate, 5),
+            "no_safe_action_count": tel.no_safe_action_count,
+            "total_decision_points": tel.total_decision_points,
+            "no_safe_action_rate": round(tel.no_safe_action_rate, 6),
+            "residual_guard_breach_rate": round(tel.residual_guard_breach_rate, 6),
             "no_sched_feas_halt_count": tel.no_sched_feas_halt_count,
+            "no_safe_non_worsening_deesc_count": tel.no_safe_non_worsening_deesc_count,
+            "n_all_fail_oar_cap": tel.n_all_fail_oar_cap,
+            "n_all_fail_comp_guard": tel.n_all_fail_comp_guard,
+            "n_all_fail_sched_feas": tel.n_all_fail_sched_feas,
             "edic_std_median_gy": tel.edic_std_median_gy,
             "edic_mpc_median_gy": tel.edic_mpc_median_gy,
             "pct_edic_std_gt_4gy": tel.pct_edic_std_gt_4gy,

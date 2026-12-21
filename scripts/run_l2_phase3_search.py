@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import pandas as pd  # type: ignore[import-untyped]
 import torch
-from scipy import optimize
+from scipy import optimize, stats
 
 from rfie.config import REPO_ROOT
 from rfie.level2.l2_cohorts import ALL_L2_CONFIGS, L2Cohort, load_l2_cohort
@@ -28,19 +28,25 @@ from rfie.physics.tumor_ode_fused_cuda import simulate_tumor_ode_fused_cuda
 
 
 def _solve_l2_convex_qp(cohort: L2Cohort, dev: torch.device) -> dict[str, Any]:
-    """Convex OAR-BED QP benchmark using exact E[s^2] and post-round primal checks."""
-    n_fx, rho_t = cohort.n_std, cohort.kinetics.rho_t_gy
+    """Fixed-total-dose convex OAR-BED QP using exact E[s^2] & post-round primal checks."""
+    n_fx, rho_t, d_std = cohort.n_std, cohort.kinetics.rho_t_gy, cohort.d_std_gy
+    d_target = float(n_fx * d_std)
     d_lo, d_hi = 0.5, 8.0
     lkb_specs = [sp for sp in cohort.oar_specs if sp.model_family == "LKB"]
-    # Build exact E[s^2] quadratic constraint coefficients per OAR (patient worst-case)
+    # Exact E[s] and E[s^2] quadratic constraint coefficients per OAR (patient worst-case).
     oar_quads: list[tuple[float, float, float]] = []
     for sp in lkb_specs:
         s_np = cohort.s_bins[sp.organ_id].detach().cpu().numpy()
         v_np = cohort.v_bins[sp.organ_id].detach().cpu().numpy()
         s_m = float(np.max(np.sum(v_np * s_np, axis=1)))
         s2_m = float(np.max(np.sum(v_np * (s_np ** 2), axis=1)))
-        bed_cap = float(sp.td50_gy or 50.0) * (1.0 + 2.0 / max(sp.rho_o_gy, 1e-6)) * 0.90
-        oar_quads.append((s_m, s2_m / max(sp.rho_o_gy, 1e-6), bed_cap))
+        rho_o = max(float(sp.rho_o_gy), 1e-6)
+        bed_std_o = s_m * d_target + (s2_m / rho_o) * (n_fx * d_std * d_std)
+        z_tau = float(stats.norm.ppf(min(max(float(sp.tau), 1e-6), 1.0 - 1e-6)))
+        eud_tau = max(0.0, float(sp.td50_gy or 50.0) * (1.0 + float(sp.m_val or 0.1) * z_tau))
+        bed_at_tau_o = eud_tau * (1.0 + 2.0 / rho_o)
+        bed_cap_o = max(bed_std_o, bed_at_tau_o)
+        oar_quads.append((s_m, s2_m / rho_o, bed_cap_o))
 
     def _obj(d: np.ndarray) -> float:
         return -float(np.sum(d) + np.sum(d * d) / max(rho_t, 1e-6))
@@ -48,21 +54,40 @@ def _solve_l2_convex_qp(cohort: L2Cohort, dev: torch.device) -> dict[str, Any]:
     def _jac(d: np.ndarray) -> np.ndarray:
         return -(1.0 + 2.0 * d / max(rho_t, 1e-6))
 
-    cons = [
-        {"type": "ineq", "fun": lambda d, a=a, b=b, c=c: c - (a * float(np.sum(d)) + b * float(np.sum(d * d)))}  # noqa: E501
-        for a, b, c in oar_quads
+    cons: list[dict[str, Any]] = [
+        {"type": "eq", "fun": lambda d: float(np.sum(d)) - d_target, "jac": lambda d: np.ones_like(d)}  # noqa: E501
     ]
+    cons.extend(
+        {
+            "type": "ineq",
+            "fun": lambda d, a=a, b=b, c=c: c - (a * float(np.sum(d)) + b * float(np.sum(d * d))),
+            "jac": lambda d, a=a, b=b: -(a + 2.0 * b * d),
+        }
+        for a, b, c in oar_quads
+    )
     res = optimize.minimize(
-        _obj, np.full(n_fx, cohort.d_std_gy), jac=_jac, method="SLSQP",
-        bounds=[(d_lo, d_hi)] * n_fx, constraints=cons, options={"maxiter": 120, "ftol": 1e-9},
+        _obj, np.full(n_fx, d_std), jac=_jac, method="SLSQP",
+        bounds=[(d_lo, d_hi)] * n_fx, constraints=cons, options={"maxiter": 200, "ftol": 1e-10},
     )
     d_sol = np.clip(np.asarray(res.x, dtype=np.float64), d_lo, d_hi)
-    d_round = np.round(d_sol * 4.0) / 4.0
-    prim_viol = max((max(0.0, a * float(np.sum(d_sol)) + b * float(np.sum(d_sol * d_sol)) - c) for a, b, c in oar_quads), default=0.0)  # noqa: E501
-    # Evaluate rounded solution with single-owner LKB
+    d_round = np.clip(np.round(d_sol * 4.0) / 4.0, d_lo, d_hi)
+    # Enforce exact post-round primal checks strictly on d_round.
+    eq_viol = abs(float(np.sum(d_round)) - d_target)
+    oar_bed_viol = max(
+        (max(0.0, a * float(np.sum(d_round)) + b * float(np.sum(d_round * d_round)) - c) for a, b, c in oar_quads),  # noqa: E501
+        default=0.0,
+    )
+    prim_viol = max(eq_viol, oar_bed_viol)
+    # Projected gradient residual for sum(d)=d_target on [d_lo, d_hi] at d_round.
+    g = _jac(d_round)
+    free = (d_round > d_lo + 1e-9) & (d_round < d_hi - 1e-9)
+    lam_eq = float(np.mean(g[free])) if np.any(free) else float(np.mean(g))
+    kkt_res = float(np.max(np.abs(d_round - np.clip(d_round - (g - lam_eq), d_lo, d_hi))))
+    # Evaluate rounded solution with single-owner LKB.
     d_tot = torch.tensor([[float(np.sum(d_round))]], dtype=torch.float64, device=dev)
     q_eff = torch.tensor([float(np.sum(d_round * d_round))], dtype=torch.float64, device=dev)
     max_nt = 0.0
+    oar_feas_round = True
     for sp in lkb_specs:
         nt, _, _ = eval_lkb_from_qeff_cuda(
             d_tot, q_eff, cohort.s_bins[sp.organ_id].unsqueeze(0),
@@ -70,11 +95,19 @@ def _solve_l2_convex_qp(cohort: L2Cohort, dev: torch.device) -> dict[str, Any]:
             float(sp.td50_gy or 1.0), float(sp.m_val or 0.1),
             float(sp.n_val or 1.0), float(sp.rho_o_gy),
         )
-        max_nt = max(max_nt, float(nt.max().item()))
+        nt_v = float(nt.max().item())
+        max_nt = max(max_nt, nt_v)
+        if nt_v > float(sp.tau) + 1e-9:
+            oar_feas_round = False
     return {
         "qp_success": bool(res.success),
-        "post_round_primal_violation": round(float(prim_viol), 8),
+        "d_target_gy": round(d_target, 3),
         "d_total_rounded_gy": round(float(np.sum(d_round)), 3),
+        "d_total_eq_violation": round(float(eq_viol), 8),
+        "post_round_oar_bed_violation": round(float(oar_bed_viol), 8),
+        "post_round_primal_violation": round(float(prim_viol), 8),
+        "post_round_kkt_residual": round(float(kkt_res), 8),
+        "post_round_oar_feasible": bool(oar_feas_round),
         "rounded_max_oar_ntcp": round(max_nt, 6),
         "n_fx": n_fx,
     }

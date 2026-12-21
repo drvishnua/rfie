@@ -6,6 +6,7 @@ src/rfie/physics/ without duplicating core radiobiology equations.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -63,6 +64,8 @@ class L2BatchEval:
     immune_exposure: Tensor      # [B] EDIC_itdv med (NSCLC), D_blood med (Pros), R_blood (HN/GBM)
     feasible_oar: Tensor         # [B] bool (worst-case across cohort <= tau_O)
     binding_oar_idx: Tensor      # [B] int64 index into cohort.oar_specs
+    cohort_p50_max_oar_ntcp: Tensor  # [B] median-over-patients worst-OAR NTCP
+    pct_patients_oar_feasible: Tensor  # [B] % of patients meeting all OAR tau_O
 
 
 def compute_l2_immune_metrics(
@@ -199,6 +202,8 @@ def evaluate_l2_batch(
     ntcp_by_org: dict[str, Tensor] = {}
     surv_prod = torch.ones((b_sz, cohort.n_patients), dtype=d_gy.dtype, device=d_gy.device)
     feas = torch.ones((b_sz,), dtype=torch.bool, device=d_gy.device)
+    pat_feas = torch.ones((b_sz, cohort.n_patients), dtype=torch.bool, device=d_gy.device)
+    pat_max_oar = torch.zeros((b_sz, cohort.n_patients), dtype=d_gy.dtype, device=d_gy.device)
     ratio_stack: list[Tensor] = []
 
     for sp in cohort.oar_specs:
@@ -241,6 +246,8 @@ def evaluate_l2_batch(
         org_max = nt_bn.amax(dim=1)
         ntcp_by_org[sp.organ_id] = org_max
         feas = feas & (org_max <= sp.tau)
+        pat_feas = pat_feas & (nt_bn <= sp.tau)
+        pat_max_oar = torch.maximum(pat_max_oar, nt_bn)
         ratio_stack.append(org_max / max(sp.tau, 1e-12))
         surv_prod = surv_prod * (1.0 - nt_bn)
 
@@ -249,11 +256,14 @@ def evaluate_l2_batch(
     mean_oar = all_max_stack.mean(dim=1)
     binding_idx = torch.stack(ratio_stack, dim=1).argmax(dim=1)
     p_plus = tcp * surv_prod.mean(dim=1)
+    p50_oar = torch.quantile(pat_max_oar, 0.5, dim=1)
+    pct_pat_feas = 100.0 * pat_feas.to(dtype=d_gy.dtype).mean(dim=1)
     imm_vec = _immune_exposure_vector(d_tot, n_act, cohort)
     return L2BatchEval(
         tcp_eot=tcp, log10_n_surv=log10_ns, max_oar_ntcp=max_oar, mean_oar_ntcp=mean_oar,
         oar_ntcp_by_organ=ntcp_by_org, p_plus_indep=p_plus, ott_days=ott_days,
         immune_exposure=imm_vec, feasible_oar=feas, binding_oar_idx=binding_idx,
+        cohort_p50_max_oar_ntcp=p50_oar, pct_patients_oar_feasible=pct_pat_feas,
     )
 
 
@@ -269,6 +279,7 @@ def eval_g2m_anchored_batch(
     t_k_h: float,
     t_eff_h: float,
     b_arrest: float = 1.8,
+    log10_n_surv_base_np: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Evaluate 24h-anchored 3-compartment G2/M ODE and Brenner (1995) across B schedules."""
     b_sz = d_gy_np.shape[0]
@@ -283,14 +294,21 @@ def eval_g2m_anchored_batch(
             continue
         db, tb, drb = d_gy_np[b, mk], t_start_h_np[b, mk], dr_gy_h_np[b, mk]
         tb_val = float(tcp_base_np[b])
+        lns_b = (
+            float(log10_n_surv_base_np[b]) * math.log(10.0)
+            if log10_n_surv_base_np is not None and math.isfinite(float(log10_n_surv_base_np[b]))
+            else None
+        )
         cc = simulate_cell_cycle_sync(
             db, tb, drb, alpha=alpha, beta=beta, t_cycle_h=24.0,
             b_arrest=b_arrest, tau_block_h=8.0, t_k_h=t_k_h, t_eff_h=t_eff_h,
-            baseline_tcp_eot=tb_val if 0.0 < tb_val < 1.0 else None,
+            baseline_tcp_eot=tb_val if (lns_b is None and 0.0 < tb_val < 1.0) else None,
+            baseline_log_nsurv=lns_b,
         )
         br = compute_brenner_resensitization(
             db, tb, drb, alpha=alpha, beta=beta, t_k_h=t_k_h, t_eff_h=t_eff_h,
-            baseline_tcp_eot=tb_val if 0.0 < tb_val < 1.0 else None,
+            baseline_tcp_eot=tb_val if (lns_b is None and 0.0 < tb_val < 1.0) else None,
+            baseline_log_nsurv=lns_b,
         )
         tcp_g2m[b] = cc.tcp_eot_sync
         d_kill[b] = cc.delta_log_kill_vs_24h

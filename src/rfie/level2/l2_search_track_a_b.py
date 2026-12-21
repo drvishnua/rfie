@@ -35,14 +35,14 @@ def _clamp_genome(
     g: FreeFormGenome, d_lo: float, d_hi: float, max_ott_h: float = 56.0 * 24.0
 ) -> FreeFormGenome:
     d = np.clip(g.doses, d_lo, d_hi)
-    gaps = np.clip(g.gaps_h, 4.0, 168.0)
+    gaps = np.clip(g.gaps_h, 4.001, 168.0)
     ott = float(np.sum(gaps) + np.sum(d[:-1]) / max(g.dose_rate, 1e-6))
     if ott > max_ott_h and float(np.sum(gaps)) > 0.0:
-        min_gaps = 4.0 * gaps.size
+        min_gaps = 4.001 * gaps.size
         avail = max(max_ott_h - float(np.sum(d[:-1])) / max(g.dose_rate, 1e-6) - min_gaps, 0.0)
-        excess = np.maximum(gaps - 4.0, 0.0)
+        excess = np.maximum(gaps - 4.001, 0.0)
         if float(np.sum(excess)) > 0.0:
-            gaps = 4.0 + excess * (avail / float(np.sum(excess)))
+            gaps = 4.001 + excess * (avail / float(np.sum(excess)))
     return FreeFormGenome(d, gaps, g.dose_rate)
 
 
@@ -148,6 +148,8 @@ def _eval_s_std_baseline(cohort: L2Cohort, dev: torch.device) -> dict[str, Any]:
     )
     return {
         "max_oar_ntcp": float(ev.max_oar_ntcp.item()),
+        "cohort_p50_max_oar_ntcp": float(ev.cohort_p50_max_oar_ntcp.item()),
+        "pct_patients_oar_feasible": float(ev.pct_patients_oar_feasible.item()),
         "immune_exposure": float(ev.immune_exposure.item()),
         "p_plus_indep": float(ev.p_plus_indep.item()),
         "tcp_eot": float(ev.tcp_eot.item()),
@@ -181,27 +183,41 @@ def run_l2_track_nsga3(
         d_t, t_t, dr_t, m_t = _pack_genomes(cand, dev)
         ev = evaluate_l2_batch(d_t, t_t, dr_t, m_t, cohort)
         tcp_np = ev.tcp_eot.detach().cpu().numpy()
+        lns_np = ev.log10_n_surv.detach().cpu().numpy()
         ott_np = ev.ott_days.detach().cpu().numpy()
         imm_np = ev.immune_exposure.detach().cpu().numpy()
         mo_np = ev.max_oar_ntcp.detach().cpu().numpy()
+        p50_np = ev.cohort_p50_max_oar_ntcp.detach().cpu().numpy()
+        pctf_np = ev.pct_patients_oar_feasible.detach().cpu().numpy()
         pp_np = ev.p_plus_indep.detach().cpu().numpy()
         fe_np = ev.feasible_oar.detach().cpu().numpy()
         org_np = {k: v.detach().cpu().numpy() for k, v in ev.oar_ntcp_by_organ.items()}
         tcp_eff = tcp_np
+        dk_np = np.zeros_like(tcp_np)
+        pk_np = np.full_like(tcp_np, 0.15)
+        pp_g2m_np = pp_np
         if track == "B":
-            tcp_eff, _, _, _ = eval_g2m_anchored_batch(
+            tcp_eff, dk_np, pk_np, _ = eval_g2m_anchored_batch(
                 d_t.detach().cpu().numpy(), t_t.detach().cpu().numpy(),
                 dr_t.detach().cpu().numpy(), m_t.detach().cpu().numpy(),
                 tcp_np, alpha=cohort.kinetics.alpha_s, beta=beta_s,
                 t_k_h=cohort.kinetics.t_k_h, t_eff_h=cohort.kinetics.t_eff_h, b_arrest=1.8,
+                log10_n_surv_base_np=lns_np,
             )
+            # Compute consistent survival-weighted P+_G2M (never 0.0 when tcp_eff > 0).
+            surv_ratio = np.where(tcp_np > 1e-12, pp_np / np.maximum(tcp_np, 1e-12), 1.0 - mo_np)
+            pp_g2m_np = tcp_eff * np.clip(surv_ratio, 0.0, 1.0)
         objs = np.column_stack([-tcp_eff, mo_np, ott_np / 56.0, imm_np])
         cv = np.zeros(len(cand), dtype=np.float64)
         for sp in cohort.oar_specs:
             cv += np.maximum(org_np[sp.organ_id] - sp.tau, 0.0)
+        if track == "B":
+            cv += np.maximum(4.0 - ott_np, 0.0)
         return objs, cv, fe_np, {
-            "tcp_base": tcp_np, "tcp_eff": tcp_eff, "p_plus": pp_np,
-            "ott_days": ott_np, "imm": imm_np, "max_oar": mo_np, "org_np": org_np,
+            "tcp_base": tcp_np, "lns": lns_np, "tcp_eff": tcp_eff, "p_plus": pp_np,
+            "p_plus_g2m": pp_g2m_np, "dk": dk_np, "pk_g2m": pk_np,
+            "ott_days": ott_np, "imm": imm_np, "max_oar": mo_np,
+            "p50_oar": p50_np, "pct_pat_feas": pctf_np, "org_np": org_np,
         }
 
     for sd_i in range(n_seeds):
@@ -218,22 +234,31 @@ def run_l2_track_nsga3(
                 if not bool(feas[i]):
                     continue
                 key = _archive_4d_key(combined[i], float(extra["ott_days"][i]), float(extra["imm"][i]), imm_scale)  # noqa: E501
-                score = float(extra["p_plus"][i]) if track == "A" else float(extra["tcp_eff"][i]) * (1.0 - float(extra["max_oar"][i]))  # noqa: E501
+                score = float(extra["p_plus"][i]) if track == "A" else float(extra["p_plus_g2m"][i])
                 if key not in me_archive or score > me_archive[key]["score"]:
                     all_le_std = all(float(extra["org_np"][sp.organ_id][i]) <= s_std["oar_ntcp_by_organ"][sp.organ_id] + 1e-6 for sp in cohort.oar_specs)  # noqa: E501
+                    min_gap = float(np.min(combined[i].gaps_h)) if combined[i].gaps_h.size > 0 else 24.0  # noqa: E501
+                    pp_base = float(extra["p_plus"][i])
+                    pp_eff = float(extra["p_plus_g2m"][i])
                     me_archive[key] = {
-                        "score": score, "p_plus": float(extra["p_plus"][i]),
+                        "score": score, "p_plus": pp_base if track == "A" else pp_eff,
+                        "p_plus_track_a_base": pp_base, "p_plus_g2m": pp_eff,
                         "tcp_base": float(extra["tcp_base"][i]), "tcp_eff": float(extra["tcp_eff"][i]),  # noqa: E501
+                        "log10_n_surv_base": float(extra["lns"][i]),
+                        "delta_log_kill_vs_24h": round(float(extra["dk"][i]), 6),
+                        "peak_g2m_fraction": round(float(extra["pk_g2m"][i]), 5),
                         "max_oar_ntcp": float(extra["max_oar"][i]),
-                        "ott_days": float(extra["ott_days"][i]),
+                        "cohort_p50_max_oar_ntcp": float(extra["p50_oar"][i]),
+                        "pct_patients_oar_feasible": round(float(extra["pct_pat_feas"][i]), 3),
+                        "ott_days": float(extra["ott_days"][i]), "min_dark_gap_h": round(min_gap, 6),  # noqa: E501
                         "immune_exposure": float(extra["imm"][i]),
                         "strict_oar_le_std": bool(all_le_std),
                         "n_fx": int(combined[i].doses.size),
                         "total_dose_gy": round(float(np.sum(combined[i].doses)), 4),
                         "max_dose_gy": round(float(np.max(combined[i].doses)), 4),
                         "dose_rate_gy_h": float(combined[i].dose_rate),
-                        "doses": [round(float(x), 4) for x in combined[i].doses],
-                        "starts_h": [round(float(x), 3) for x in combined[i].starts_h()],
+                        "doses": [round(float(x), 6) for x in combined[i].doses],
+                        "starts_h": [round(float(x), 6) for x in combined[i].starts_h()],
                     }
             cur_best = max((e["score"] for e in me_archive.values()), default=0.0)
             stale = stale + 1 if cur_best <= best_seen + 1e-5 else 0
@@ -253,17 +278,20 @@ def run_l2_track_nsga3(
 
     track_b_xval: dict[str, Any] | None = None
     if track == "B" and elites:
-        ch_b = max(elites, key=lambda e: (e["tcp_eff"], e["p_plus"]))
+        b_elig = [e for e in elites if e["ott_days"] >= 4.0 and e["min_dark_gap_h"] >= 4.0] or elites  # noqa: E501
+        ch_b = max(b_elig, key=lambda e: (e["p_plus_g2m"], e["tcp_eff"]))
         d_c = np.asarray(ch_b["doses"], dtype=np.float64)
         t_c = np.asarray(ch_b["starts_h"], dtype=np.float64)
         dr_c = np.full(d_c.size, ch_b["dose_rate_gy_h"], dtype=np.float64)
         m_c, tb_c = np.ones(d_c.size, dtype=bool), np.array([ch_b["tcp_base"]], dtype=np.float64)
+        lns_c = np.array([ch_b["log10_n_surv_base"]], dtype=np.float64)
         track_b_xval = {"b_00_tcp": float(ch_b["tcp_base"])}
         for lbl, bv in (("b_08", 0.8), ("b_18", 1.8), ("b_35", 3.5)):
             t_g, dk, pk, tbr = eval_g2m_anchored_batch(
                 d_c[None, :], t_c[None, :], dr_c[None, :], m_c[None, :], tb_c,
                 alpha=cohort.kinetics.alpha_s, beta=beta_s,
                 t_k_h=cohort.kinetics.t_k_h, t_eff_h=cohort.kinetics.t_eff_h, b_arrest=bv,
+                log10_n_surv_base_np=lns_c,
             )
             track_b_xval[lbl] = {"tcp": float(t_g[0]), "delta_log_kill": float(dk[0]), "peak_g2m": float(pk[0])}  # noqa: E501
             track_b_xval["brenner_tcp"] = float(tbr[0])
