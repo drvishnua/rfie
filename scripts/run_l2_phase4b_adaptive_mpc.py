@@ -1,0 +1,127 @@
+"""Level 2 Phase 4B CLI: real GPU blind EDIC-guarded adaptive MPC + IUT/Holm tests."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import time
+from typing import Any
+
+import numpy as np
+import torch
+
+from rfie.config import REPO_ROOT
+from rfie.level2.l2_cohorts import ALL_L2_CONFIGS, load_l2_cohort
+from rfie.level2.l2_mpc_engine import build_l2_virtual_cohort, run_l2_mpc_simulation
+from rfie.simulation.h4_decision_engine import (
+    apply_holm_families,
+    evaluate_site_h4_safety_and_efficacy,
+)
+
+_OUT_DIR = REPO_ROOT / "results" / "level2"
+_PROD_V: dict[str, int] = {
+    "1A_HNSCC_Pure": 2619, "2A_NSCLC_Belderbos_RT": 3095, "3_PROSTATE": 2000,
+    "4_GBM": 2000, "1B_HNSCC_Hybrid": 5000, "2B_NSCLC_Huang_CRT": 3571,
+}
+_SERIAL_OARS: dict[str, list[str]] = {
+    "1A_HNSCC_Pure": ["spinal_cord", "brainstem"],
+    "1B_HNSCC_Hybrid": ["spinal_cord", "brainstem"],
+    "2A_NSCLC_Belderbos_RT": ["spinal_cord"],
+    "2B_NSCLC_Huang_CRT": ["spinal_cord"],
+    "3_PROSTATE": [],
+    "4_GBM": ["brainstem", "optic_pathway"],
+}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--n-particles", type=int, default=2000)
+    ap.add_argument("--vp-chunk-size", type=int, default=500)
+    args = ap.parse_args()
+
+    t0 = time.perf_counter()
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if dev.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(dev)
+
+    p3_p = _OUT_DIR / ("l2_phase3_smoke.json" if args.smoke else "l2_phase3_search_summary.json")
+    p4a_npz = _OUT_DIR / ("l2_stacked_posterior_draws_smoke.npz" if args.smoke else "l2_stacked_posterior_draws.npz")  # noqa: E501
+    if args.smoke and not p4a_npz.is_file():
+        p4a_npz = _OUT_DIR / "l2_stacked_posterior_draws.npz"
+    p3 = json.loads(p3_p.read_text(encoding="utf-8"))
+    npz_data = np.load(p4a_npz, allow_pickle=False)
+    set_a_draws = np.asarray(npz_data["set_a"], dtype=np.float64)
+    w_c = np.asarray(npz_data["stacking_weights_proto_c"], dtype=np.float64)
+    m_names = [str(x) for x in npz_data["model_names"].tolist()]
+    npz_sha = hashlib.sha256(p4a_npz.read_bytes()).hexdigest()
+
+    n_p = 64 if args.smoke else args.n_particles
+    sites_out: dict[str, Any] = {}
+    site_evals: dict[str, dict[str, Any]] = {}
+    for idx, cid in enumerate(ALL_L2_CONFIGS):
+        coh = load_l2_cohort(cid, dev)
+        v_n = 24 if args.smoke else _PROD_V[cid]
+        roles = p3["configs"][cid]["candidate_roles"]
+        ol_sched = roles.get("track_a_immune_sparing") or roles.get("track_a_oar_sparing") or roles["track_a_max_control"]  # noqa: E501
+        vp = build_l2_virtual_cohort(coh, set_a_draws, v_patients=v_n, seed=8200 + idx)
+        tel = run_l2_mpc_simulation(
+            coh, vp, ol_sched, set_a_draws,
+            n_particles=n_p, vp_chunk_size=args.vp_chunk_size, seed=9200 + idx, device=dev,
+        )
+        ev = evaluate_site_h4_safety_and_efficacy(
+            vp, tel.sim, _SERIAL_OARS[cid], safety_only=(cid == "4_GBM")
+        )
+        site_evals[cid] = ev
+        ev_out = dict(ev)
+        ev_out.update({
+            "n_real_anatomies": coh.n_patients,
+            "data_source": coh.data_source,
+            "edic_guard_reject_count": tel.edic_guard_reject_count,
+            "no_safe_action_count": tel.no_safe_action_count,
+            "total_decision_points": tel.total_decision_points,
+            "no_safe_action_rate": round(tel.no_safe_action_rate, 6),
+            "residual_guard_breach_rate": round(tel.residual_guard_breach_rate, 6),
+            "no_sched_feas_halt_count": tel.no_sched_feas_halt_count,
+            "no_safe_non_worsening_deesc_count": tel.no_safe_non_worsening_deesc_count,
+            "n_all_fail_oar_cap": tel.n_all_fail_oar_cap,
+            "n_all_fail_comp_guard": tel.n_all_fail_comp_guard,
+            "n_all_fail_sched_feas": tel.n_all_fail_sched_feas,
+            "edic_std_median_gy": tel.edic_std_median_gy,
+            "edic_mpc_median_gy": tel.edic_mpc_median_gy,
+            "pct_edic_std_gt_4gy": tel.pct_edic_std_gt_4gy,
+            "pct_edic_mpc_gt_4gy": tel.pct_edic_mpc_gt_4gy,
+            "d_blood_std_median_gy": tel.d_blood_std_median_gy,
+            "d_blood_mpc_median_gy": tel.d_blood_mpc_median_gy,
+            "temporal_action_distribution": tel.action_counts,
+        })
+        sites_out[cid] = ev_out
+        print(f"[{cid}] N={coh.n_patients} V={v_n} tox={ev['hat_p_comp_std']:.3f}->{ev['hat_p_comp_mpc']:.3f} med_dP={ev['median_delta_p_plus_vs_std']:+.4f} edic_rej={tel.edic_guard_reject_count} no_safe={tel.no_safe_action_rate:.3f}", flush=True)  # noqa: E501
+
+    holm = apply_holm_families(
+        site_evals,
+        safety_sites=["1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE", "4_GBM"],
+        efficacy_sites=["1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE"],
+    )
+    peak_vram = float(torch.cuda.max_memory_allocated(dev)) / (1024**3) if dev.type == "cuda" else 0.0  # noqa: E501
+    out = {
+        "smoke": bool(args.smoke),
+        "params": {"v_patients_map": _PROD_V if not args.smoke else {c: 24 for c in ALL_L2_CONFIGS}, "n_particles": n_p, "vp_chunk_size": args.vp_chunk_size},  # noqa: E501
+        "posterior_provenance": {
+            "npz_path": str(p4a_npz.relative_to(REPO_ROOT)),
+            "npz_sha256": npz_sha,
+            "model_names": m_names,
+            "stacking_weights_proto_c": [round(float(x), 6) for x in w_c.tolist()],
+        },
+        "holm": holm, "sites": sites_out,
+        "elapsed_sec": round(time.perf_counter() - t0, 2), "peak_vram_gb": round(peak_vram, 4),
+    }
+    out_p = _OUT_DIR / ("l2_phase4b_smoke.json" if args.smoke else "l2_phase4b_mpc_summary.json")
+    out_p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    print(f"L2 Phase 4B done in {out['elapsed_sec']:.2f}s | peak_vram={peak_vram:.4f} GB -> {out_p.name}")  # noqa: E501
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

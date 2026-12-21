@@ -67,6 +67,7 @@ def compute_brenner_resensitization(
     t_k_h: float = 672.0,
     t_eff_h: float = 72.0,
     baseline_tcp_eot: float | None = None,
+    baseline_log_nsurv: float | None = None,
 ) -> BrennerResensResult:
     """Evaluate Brenner (1995) resensitization variance term over dark inter-fraction gaps."""
     d = np.asarray(d_gy, dtype=np.float64)
@@ -96,7 +97,10 @@ def compute_brenner_resensitization(
 
     log_sf_lq = -alpha * d_tot - beta * d_sq + repop
     log_sf_br = log_sf_lq + var_term
-    if baseline_tcp_eot is not None and 0.0 < baseline_tcp_eot < 1.0:
+    if baseline_log_nsurv is not None and math.isfinite(baseline_log_nsurv):
+        tcp_lq = math.exp(-min(math.exp(min(baseline_log_nsurv, 50.0)), 700.0))
+        tcp_br = math.exp(-min(math.exp(min(baseline_log_nsurv + var_term, 50.0)), 700.0))
+    elif baseline_tcp_eot is not None and 0.0 < baseline_tcp_eot < 1.0:
         base_nsurv = -math.log(baseline_tcp_eot)
         tcp_lq = baseline_tcp_eot
         tcp_br = math.exp(-min(base_nsurv * math.exp(var_term), 700.0))
@@ -219,6 +223,7 @@ def simulate_cell_cycle_sync(
     t_k_h: float = 672.0,
     t_eff_h: float = 72.0,
     baseline_tcp_eot: float | None = None,
+    baseline_log_nsurv: float | None = None,
 ) -> CellCycleSyncResult:
     """Evaluate 24h-anchored 3-compartment G1/S/G2M synchronization ODE."""
     d = np.asarray(d_gy, dtype=np.float64)
@@ -249,7 +254,11 @@ def simulate_cell_cycle_sync(
     ott_h = max(0.0, float(t_end[-1] - t[0]))
     repop = (math.log(2.0) / max(t_eff_h, 1e-6)) * max(0.0, ott_h - t_k_h)
     log_sf_eq = float(-alpha * np.sum(d) - beta * np.sum(d * d) + repop)
-    if baseline_tcp_eot is not None and 0.0 < baseline_tcp_eot < 1.0:
+    if baseline_log_nsurv is not None and math.isfinite(baseline_log_nsurv):
+        d_clamped = max(-50.0, min(50.0, delta_kill))
+        tcp_eq = math.exp(-min(math.exp(min(baseline_log_nsurv, 50.0)), 700.0))
+        tcp_sync = math.exp(-min(math.exp(min(baseline_log_nsurv - d_clamped, 50.0)), 700.0))
+    elif baseline_tcp_eot is not None and 0.0 < baseline_tcp_eot < 1.0:
         base_nsurv = -math.log(baseline_tcp_eot)
         tcp_eq = baseline_tcp_eot
         tcp_sync = math.exp(-min(base_nsurv * math.exp(-max(-50.0, min(50.0, delta_kill))), 700.0))
