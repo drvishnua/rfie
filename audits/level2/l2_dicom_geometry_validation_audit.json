@@ -1,0 +1,11 @@
+{
+  "total_dicoms_audited": 263,
+  "valid_count": 263,
+  "failure_count": 0,
+  "gfov_modes": {
+    "RELATIVE_OFFSET": 263
+  },
+  "reversed_slice_count": 0,
+  "non_identity_iop_count": 0,
+  "failures": {}
+}

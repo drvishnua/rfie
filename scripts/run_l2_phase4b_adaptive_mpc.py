@@ -14,6 +14,7 @@ import torch
 from rfie.config import REPO_ROOT
 from rfie.level2.l2_cohorts import ALL_L2_CONFIGS, load_l2_cohort
 from rfie.level2.l2_mpc_engine import build_l2_virtual_cohort, run_l2_mpc_simulation
+from rfie.level2.l2_mpc_guards import compute_anatomy_clustered_inference
 from rfie.simulation.h4_decision_engine import (
     apply_holm_families,
     evaluate_site_h4_safety_and_efficacy,
@@ -74,20 +75,33 @@ def main() -> int:
             vp, tel.sim, _SERIAL_OARS[cid], safety_only=(cid == "4_GBM")
         )
         site_evals[cid] = ev
+        anat_inf = compute_anatomy_clustered_inference(
+            vp.case_idx, tel.sim.p_plus_std, tel.sim.p_plus_mpc,
+            np.any(tel.sim.tox_std, axis=1), np.any(tel.sim.tox_mpc, axis=1),
+            n_boot=1000 if args.smoke else 10000, seed=9500 + idx,
+        )
         ev_out = dict(ev)
         ev_out.update({
             "n_real_anatomies": coh.n_patients,
             "data_source": coh.data_source,
+            "stats_scope_label": "SIMULATION_CONDITIONAL_VP_STATS_NOT_CLINICAL_POPULATION_PROOF",
+            "c2_c4_test_method": "ONE_SIDED_EXACT_BINOMIAL_LOWER_TAIL_AT_P0_0.12_AND_0.015",
+            "anatomy_clustered_inference": anat_inf,
             "edic_guard_reject_count": tel.edic_guard_reject_count,
             "no_safe_action_count": tel.no_safe_action_count,
             "total_decision_points": tel.total_decision_points,
             "no_safe_action_rate": round(tel.no_safe_action_rate, 6),
+            "residual_guard_breach_count": tel.residual_guard_breach_count,
             "residual_guard_breach_rate": round(tel.residual_guard_breach_rate, 6),
+            "edic_residual_breach_count": tel.edic_residual_breach_count,
+            "edic_no_safe_halt_count": tel.edic_no_safe_halt_count,
             "no_sched_feas_halt_count": tel.no_sched_feas_halt_count,
             "no_safe_non_worsening_deesc_count": tel.no_safe_non_worsening_deesc_count,
             "n_all_fail_oar_cap": tel.n_all_fail_oar_cap,
             "n_all_fail_comp_guard": tel.n_all_fail_comp_guard,
             "n_all_fail_sched_feas": tel.n_all_fail_sched_feas,
+            "n_all_fail_edic_guard": tel.n_all_fail_edic_guard,
+            "lookahead_top64_vs_2000_audit": tel.lookahead_truncation_audit,
             "edic_std_median_gy": tel.edic_std_median_gy,
             "edic_mpc_median_gy": tel.edic_mpc_median_gy,
             "pct_edic_std_gt_4gy": tel.pct_edic_std_gt_4gy,

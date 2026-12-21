@@ -175,6 +175,8 @@ def _compute_chrono_split(df_direct: pd.DataFrame) -> dict[str, Any]:
         if best is None or cand["_score"] < best["_score"]:
             best = cand
     assert best is not None, "Could not compute chronological split"
+    assert best["doi_overlap_count"] == 0, f"DOI overlap in chrono split: {best['doi_overlap_count']}"  # noqa: E501
+    assert best["experiment_key_overlap_count"] == 0, f"Exp overlap in chrono split: {best['experiment_key_overlap_count']}"  # noqa: E501
     best.pop("_score")
     return best
 
@@ -204,8 +206,9 @@ def main() -> int:
     # 3. CLARIFi Zenodo release year
     clarifi_year = _fetch_zenodo_year("20710748")
 
-    # Assign verified year & provenance per row
+    # Assign verified source-paper year separately from compilation release year (M-02).
     years_out: list[int | None] = []
+    comp_years_out: list[int | None] = []
     srcs_out: list[str] = []
     is_comp: list[bool] = []
     discrepancies: list[dict[str, Any]] = []
@@ -215,6 +218,7 @@ def main() -> int:
         reg = str(r["source_registry"])
         sid = str(r["source_doi_or_id"] or "")
         yr: int | None = None
+        c_yr: int | None = None
         ys = "UNRESOLVED"
         comp = False
         if reg == "matsui_2019" and sid.lower().startswith("pmid:"):
@@ -236,13 +240,16 @@ def main() -> int:
                 yr, ys = y_xl, "STOREDB_EXCEL_ROW4"
         elif reg == "clarifi":
             comp = True
+            # Never mix compilation release year into publication_year_verified!
             if clarifi_year is not None:
-                yr, ys = clarifi_year, "ZENODO_COMPILATION"
+                c_yr, ys = clarifi_year, "ZENODO_COMPILATION_RELEASE_ONLY"
         years_out.append(yr)
+        comp_years_out.append(c_yr)
         srcs_out.append(ys)
         is_comp.append(comp)
 
     df["publication_year_verified"] = pd.Series(years_out, dtype="Int64")
+    df["compilation_release_year"] = pd.Series(comp_years_out, dtype="Int64")
     df["year_source"] = srcs_out
     df["is_single_compilation_release"] = is_comp
 
@@ -270,13 +277,18 @@ def main() -> int:
             "year_sources": g["year_source"].value_counts().to_dict(),
         }
 
+    n_source_dated = int(d_df["publication_year_verified"].notna().sum())
+    n_comp_only = int(d_df["is_single_compilation_release"].sum())
     audit = {
         "input_parquet": str(_IN_PARQUET.relative_to(REPO_ROOT)),
         "output_parquet": str(_OUT_PARQUET.relative_to(REPO_ROOT)),
         "total_rows": len(df),
         "direct_sf_rows": len(d_df),
-        "direct_sf_with_year": int(d_df["publication_year_verified"].notna().sum()),
-        "direct_sf_coverage_pct": round(100.0 * float(d_df["publication_year_verified"].notna().mean()), 2),  # noqa: E501
+        "source_paper_dated_n": n_source_dated,
+        "compilation_release_only_n": n_comp_only,
+        "direct_sf_with_year": n_source_dated,
+        "direct_sf_coverage_pct": round(100.0 * n_source_dated / max(len(d_df), 1), 2),
+        "source_paper_dated_coverage_pct": round(100.0 * n_source_dated / max(len(d_df) - n_comp_only, 1), 2),  # noqa: E501
         "clarifi_zenodo_year": clarifi_year,
         "coverage_by_source": cov_by_src,
         "storedb_excel_vs_crossref_discrepancies": discrepancies,

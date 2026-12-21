@@ -19,6 +19,10 @@ from scipy.stats import qmc
 
 from rfie.calibration.bayesian_models import sample_site_posterior_draws
 from rfie.level2.l2_cohorts import L2Cohort
+from rfie.level2.l2_mpc_guards import (
+    audit_top_k_lookahead_truncation,
+    select_safe_action_l2_with_edic,
+)
 from rfie.level2.l2_mpc_helpers import (
     build_l2_virtual_cohort,
     check_l2_edic_ceiling,
@@ -39,7 +43,6 @@ from rfie.simulation.mpc_temporal_actions import (
     ACTION_SPECS,
     build_temporal_candidate_batch,
     is_temporal_schedule_feasible,
-    select_safe_action_with_fallback,
 )
 from rfie.simulation.mpc_virtual_patients import (
     PairedVirtualCohort,
@@ -66,12 +69,16 @@ class L2MpcTelemetry:
     no_safe_action_count: int
     total_decision_points: int
     no_safe_action_rate: float
+    residual_guard_breach_count: int
     residual_guard_breach_rate: float
+    edic_residual_breach_count: int
+    edic_no_safe_halt_count: int
     no_sched_feas_halt_count: int
     no_safe_non_worsening_deesc_count: int
     n_all_fail_oar_cap: int
     n_all_fail_comp_guard: int
     n_all_fail_sched_feas: int
+    n_all_fail_edic_guard: int
     edic_std_median_gy: float | None
     edic_mpc_median_gy: float | None
     pct_edic_std_gt_4gy: float | None
@@ -79,6 +86,7 @@ class L2MpcTelemetry:
     d_blood_std_median_gy: float | None
     d_blood_mpc_median_gy: float | None
     action_counts: dict[str, int]
+    lookahead_truncation_audit: dict[str, float]
 
 
 def _pack_sched(
@@ -142,7 +150,9 @@ def run_l2_mpc_simulation(
 
     act_counts = {nm: 0 for nm, _, _ in ACTION_SPECS}
     edic_rej = fb_cnt = breach_cnt = tot_dec = halt_cnt = 0
+    edic_br_cnt = edic_halt_cnt = n_fail_edic = 0
     nsa_deesc_cnt = n_fail_oar = n_fail_comp = n_fail_sched = 0
+    trunc_audit: dict[str, float] = {}
     n_act = len(ACTION_SPECS)
     tcp_s_all, tcp_m_all, tcp_o_all = np.empty(v_tot), np.empty(v_tot), np.empty(v_tot)
     pp_s_all, pp_m_all, pp_o_all = np.empty(v_tot), np.empty(v_tot), np.empty(v_tot)
@@ -256,19 +266,29 @@ def run_l2_mpc_simulation(
                             edic_rej += 1
             feas_np = feas_np & sc_ok & ed_ok
 
-            # True remaining-horizon posterior-weighted E[TCP] per (vp, action) — zero oracle!
+            # Top-K weighted particle look-ahead E[TCP] approximation per (vp, action); zero oracle.
             e_tcp = predict_remaining_horizon_etcp(
                 d_c, t_c, dr_c, m_c, feas_np, e_tcp_w, pf_t, w_pf, base_kin, dev,
                 m_pred=m_pred_lookahead,
             )
+            if not trunc_audit and i0 == 0 and w_i == 0:
+                n_aud = min(v, 4)
+                trunc_audit = audit_top_k_lookahead_truncation(
+                    d_c[:n_aud], t_c[:n_aud], dr_c[:n_aud], m_c[:n_aud], e_tcp_w[:n_aud],
+                    {k: arr[: n_aud * n_particles] for k, arr in pf_t.items()},
+                    w_pf[:n_aud], base_kin, dev, m_pred=m_pred_lookahead,
+                )
             tel_w: dict[str, int] = {}
-            best_a, fb_used = select_safe_action_with_fallback(
+            best_a, fb_used = select_safe_action_l2_with_edic(
                 feas_np, e_tcp, p_cp.cpu().numpy(), comp_std_g.cpu().numpy(), early_ok,
-                sched_feas=sc_ok, oar_ok=oar_ok_t.cpu().numpy(),
+                sched_feas=sc_ok, ed_ok=ed_ok, oar_ok=oar_ok_t.cpu().numpy(),
                 comp_ok=comp_ok_t.cpu().numpy(), telemetry_out=tel_w,
             )
             fb_cnt += int(np.sum(fb_used))
             breach_cnt += int(tel_w.get("residual_guard_breach_count", 0))
+            edic_br_cnt += int(tel_w.get("edic_residual_breach_count", 0))
+            edic_halt_cnt += int(tel_w.get("edic_no_safe_halt_count", 0))
+            n_fail_edic += int(tel_w.get("n_all_fail_edic_guard", 0))
             halt_cnt += int(tel_w.get("no_sched_feas_halt_count", 0))
             nsa_deesc_cnt += int(tel_w.get("no_safe_non_worsening_deesc_count", 0))
             n_fail_oar += int(tel_w.get("n_all_fail_oar_cap", 0))
@@ -309,17 +329,17 @@ def run_l2_mpc_simulation(
         sim=sim, vp=vp, edic_guard_reject_count=edic_rej,
         no_safe_action_count=fb_cnt, total_decision_points=tot_dec,
         no_safe_action_rate=fb_cnt / max(tot_dec, 1),
+        residual_guard_breach_count=breach_cnt,
         residual_guard_breach_rate=breach_cnt / max(tot_dec, 1),
-        no_sched_feas_halt_count=halt_cnt,
-        no_safe_non_worsening_deesc_count=nsa_deesc_cnt,
-        n_all_fail_oar_cap=n_fail_oar,
-        n_all_fail_comp_guard=n_fail_comp,
-        n_all_fail_sched_feas=n_fail_sched,
+        edic_residual_breach_count=edic_br_cnt, edic_no_safe_halt_count=edic_halt_cnt,
+        no_sched_feas_halt_count=halt_cnt, no_safe_non_worsening_deesc_count=nsa_deesc_cnt,
+        n_all_fail_oar_cap=n_fail_oar, n_all_fail_comp_guard=n_fail_comp,
+        n_all_fail_sched_feas=n_fail_sched, n_all_fail_edic_guard=n_fail_edic,
         edic_std_median_gy=ed_sum["edic_std_median_gy"],
         edic_mpc_median_gy=ed_sum["edic_mpc_median_gy"],
         pct_edic_std_gt_4gy=ed_sum["pct_edic_std_gt_4gy"],
         pct_edic_mpc_gt_4gy=ed_sum["pct_edic_mpc_gt_4gy"],
         d_blood_std_median_gy=ed_sum["d_blood_std_median_gy"],
         d_blood_mpc_median_gy=ed_sum["d_blood_mpc_median_gy"],
-        action_counts=act_counts,
+        action_counts=act_counts, lookahead_truncation_audit=trunc_audit,
     )

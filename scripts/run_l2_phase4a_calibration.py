@@ -47,6 +47,47 @@ def _sha256_raw(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _build_paper_cluster_ids(dois: np.ndarray, exps: np.ndarray) -> np.ndarray:
+    """Connected components over (source_doi_or_id, experiment_identity_key) (M-03)."""
+    n = len(dois)
+    parent = list(range(n))
+
+    def _find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def _union(a: int, b: int) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    seen_doi: dict[str, int] = {}
+    seen_exp: dict[str, int] = {}
+    for i in range(n):
+        d_s, e_s = str(dois[i]).strip(), str(exps[i]).strip()
+        if d_s and d_s != "nan":
+            if d_s in seen_doi:
+                _union(i, seen_doi[d_s])
+            else:
+                seen_doi[d_s] = i
+        if e_s and e_s != "nan":
+            if e_s in seen_exp:
+                _union(i, seen_exp[e_s])
+            else:
+                seen_exp[e_s] = i
+    return np.asarray([f"PC_{_find(i)}" for i in range(n)], dtype=object)
+
+
+def _assert_zero_group_overlap(
+    folds: list[tuple[np.ndarray, np.ndarray]], groups: np.ndarray, label: str
+) -> None:
+    for fi, (tr, va) in enumerate(folds):
+        ov = set(groups[tr].tolist()) & set(groups[va].tolist())
+        assert not ov, f"{label} fold {fi} group overlap: {len(ov)}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
@@ -110,8 +151,25 @@ def main() -> int:
 
     tr_a = np.flatnonzero(direct["protocol_a_chrono_split"] == "TRAIN")
     va_a = np.flatnonzero(direct["protocol_a_chrono_split"] == "TEST")
-    folds_c = _make_group_folds(direct["experiment_identity_key"].to_numpy(), n_folds=2 if args.smoke else 5, seed=2026)  # noqa: E501
-    folds_cl = _make_group_folds(direct["cell_line_or_cohort"].to_numpy(), n_folds=2 if args.smoke else 5, seed=2027)  # noqa: E501
+    doi_arr = direct["source_doi_or_id"].astype(str).to_numpy()
+    exp_arr = direct["experiment_identity_key"].astype(str).to_numpy()
+    cl_arr = direct["cell_line_or_cohort"].astype(str).to_numpy()
+    paper_grp = _build_paper_cluster_ids(doi_arr, exp_arr)
+    assert not (set(doi_arr[tr_a]) & set(doi_arr[va_a])), "Protocol A DOI overlap!"
+    assert not (set(exp_arr[tr_a]) & set(exp_arr[va_a])), "Protocol A experiment overlap!"
+    n_folds = 2 if args.smoke else 5
+    folds_c = _make_group_folds(paper_grp, n_folds=n_folds, seed=2026)
+    folds_cl = _make_group_folds(cl_arr, n_folds=n_folds, seed=2027)
+    _assert_zero_group_overlap(folds_c, paper_grp, "protocol_c_paper_clustered")
+    _assert_zero_group_overlap(folds_c, doi_arr, "protocol_c_doi")
+    _assert_zero_group_overlap(folds_c, exp_arr, "protocol_c_exp")
+    _assert_zero_group_overlap(folds_cl, cl_arr, "cell_line_5fold")
+    group_counts = {
+        "n_unique_papers": len(set(paper_grp.tolist())),
+        "n_unique_dois": len(set(doi_arr.tolist())),
+        "n_unique_experiments": len(set(exp_arr.tolist())),
+        "n_unique_cell_lines": len(set(cl_arr.tolist())),
+    }
 
     cv_ch, cv_warm, cv_draws, cv_leap = (2, 16, 24, 3) if args.smoke else (4, 200, 400, 8)
     fn_ch, fn_warm, fn_draws, fn_leap = (2, 20, 32, 4) if args.smoke else (4, 300, 2400, 10)
@@ -188,8 +246,9 @@ def main() -> int:
         "smoke": bool(args.smoke),
         "params": {"cv_chains": cv_ch, "cv_warmup": cv_warm, "cv_draws": cv_draws, "final_chains": fn_ch, "final_warmup": fn_warm, "final_draws_per_set": fn_draws, "n_boot": n_boot},  # noqa: E501
         "direct_sf_n": len(direct),
+        "cv_group_counts": group_counts,
         "protocol_a_chronological": {"train_n": int(tr_a.size), "test_n": int(va_a.size), "elpd": elpd_a, "weights": {m: round(float(w_a[i]), 5) for i, m in enumerate(_MODELS)}, "ci95": {m: ci_a[i] for i, m in enumerate(_MODELS)}},  # noqa: E501
-        "protocol_c_experiment_clustered": {"elpd": elpd_c, "weights": {m: round(float(w_c[i]), 5) for i, m in enumerate(_MODELS)}, "ci95": {m: ci_c[i] for i, m in enumerate(_MODELS)}},  # noqa: E501
+        "protocol_c_experiment_clustered": {"grouping": "HIERARCHICAL_PAPER_AND_EXPERIMENT_CONNECTED_COMPONENTS", "elpd": elpd_c, "weights": {m: round(float(w_c[i]), 5) for i, m in enumerate(_MODELS)}, "ci95": {m: ci_c[i] for i, m in enumerate(_MODELS)}},  # noqa: E501
         "cell_line_5fold": {"elpd": elpd_cl, "weights": {m: round(float(w_cl[i]), 5) for i, m in enumerate(_MODELS)}, "ci95": {m: ci_cl[i] for i, m in enumerate(_MODELS)}},  # noqa: E501
         "per_model_diagnostics": per_model_diag,
         "stacked_posterior_npz": str(npz_p.relative_to(REPO_ROOT)),

@@ -52,6 +52,8 @@ class CellCycleSyncResult:
     delta_tcp: float
     peak_g2m_fraction: float
     mean_eff_sens_mult: float
+    max_pre_clip_negative: float = 0.0
+    max_mass_drift: float = 0.0
 
 
 def compute_brenner_resensitization(
@@ -131,17 +133,20 @@ def _integrate_gap_rk4(
     b_arrest: float,
     d_prev: float,
     tau_block_h: float,
-) -> tuple[float, float, float, float]:
-    """Integrate 3-compartment G1/S/G2M ODE over gap dt_h with 0.25 h RK4 steps."""
+    step_h: float = 0.25,
+) -> tuple[float, float, float, float, float, float]:
+    """Integrate 3-compartment G1/S/G2M ODE over gap dt_h with step_h RK4 steps."""
     if dt_h <= 0.0:
-        return p0, p1, p2, p2
+        return p0, p1, p2, p2, 0.0, 0.0
     eq0, eq1, eq2 = EQ_PHASES
     inv_tc = 1.0 / max(t_cycle_h, 1.0)
     block_amp = max(b_arrest, 0.0) * (1.0 - math.exp(-max(d_prev, 0.0) / 2.0))
     inv_tb = 1.0 / max(tau_block_h, 1e-6)
-    n_steps = max(1, math.ceil(dt_h / 0.25))
+    n_steps = max(1, math.ceil(dt_h / max(step_h, 1e-4)))
     h = dt_h / float(n_steps)
     peak_g2m = p2
+    max_neg = 0.0
+    max_drift = 0.0
 
     def _rhs(t_loc: float, y0: float, y1: float, y2: float) -> tuple[float, float, float]:
         k3_eff = k2 / (1.0 + block_amp * math.exp(-t_loc * inv_tb))
@@ -159,13 +164,15 @@ def _integrate_gap_rk4(
         p0 += (h / 6.0) * (a0 + 2.0 * b0 + 2.0 * c0 + e0)
         p1 += (h / 6.0) * (a1 + 2.0 * b1 + 2.0 * c1 + e1)
         p2 += (h / 6.0) * (a2 + 2.0 * b2 + 2.0 * c2 + e2)
+        max_neg = max(max_neg, -min(p0, p1, p2, 0.0))
+        max_drift = max(max_drift, abs((p0 + p1 + p2) - 1.0))
         p0, p1, p2 = max(p0, 0.0), max(p1, 0.0), max(p2, 0.0)
         s = max(p0 + p1 + p2, 1e-18)
         p0, p1, p2 = p0 / s, p1 / s, p2 / s
         if p2 > peak_g2m:
             peak_g2m = p2
         t_cur += h
-    return p0, p1, p2, peak_g2m
+    return p0, p1, p2, peak_g2m, max_neg, max_drift
 
 
 def _run_3comp_raw(
@@ -177,8 +184,9 @@ def _run_3comp_raw(
     t_cycle_h: float,
     b_arrest: float,
     tau_block_h: float,
-) -> tuple[float, float, float]:
-    """Return (total_log_kill, peak_g2m_fraction, mean_eff_sens_mult) for 3-compartment ODE."""
+    step_h: float = 0.25,
+) -> tuple[float, float, float, float, float]:
+    """Return (total_log_kill, peak_g2m, mean_eff_sens_mult, max_neg, max_mass_drift)."""
     m0, m1, m2 = PHASE_MULT
     p0, p1, p2 = EQ_PHASES
     k0 = (1.0 / max(t_cycle_h, 1.0)) / EQ_PHASES[0]
@@ -187,16 +195,19 @@ def _run_3comp_raw(
     total_kill = 0.0
     peak_g2m = p2
     mult_acc = 0.0
+    max_neg = 0.0
+    max_drift = 0.0
 
     for i in range(d.size):
         if i > 0:
-            p0, p1, p2, pg = _integrate_gap_rk4(
+            p0, p1, p2, pg, mn, md = _integrate_gap_rk4(
                 p0, p1, p2, float(gaps_h[i - 1]),
                 k0=k0, k1=k1, k2=k2, t_cycle_h=t_cycle_h,
-                b_arrest=b_arrest, d_prev=float(d[i - 1]), tau_block_h=tau_block_h,
+                b_arrest=b_arrest, d_prev=float(d[i - 1]), tau_block_h=tau_block_h, step_h=step_h,
             )
-            if pg > peak_g2m:
-                peak_g2m = pg
+            peak_g2m = max(peak_g2m, pg)
+            max_neg = max(max_neg, mn)
+            max_drift = max(max_drift, md)
         di = float(d[i])
         l_base = max(0.0, alpha * di + beta * di * di)
         mult_acc += p0 * m0 + p1 * m1 + p2 * m2
@@ -206,7 +217,7 @@ def _run_3comp_raw(
         sf_cc = max(p0 * s0 + p1 * s1 + p2 * s2, 1e-300)
         total_kill += -math.log(sf_cc)
         p0, p1, p2 = (p0 * s0) / sf_cc, (p1 * s1) / sf_cc, (p2 * s2) / sf_cc
-    return total_kill, peak_g2m, mult_acc / max(d.size, 1)
+    return total_kill, peak_g2m, mult_acc / max(d.size, 1), max_neg, max_drift
 
 
 def simulate_cell_cycle_sync(
@@ -229,8 +240,8 @@ def simulate_cell_cycle_sync(
     d = np.asarray(d_gy, dtype=np.float64)
     t = np.asarray(t_start_h, dtype=np.float64)
     dr = np.asarray(dose_rate_gy_h, dtype=np.float64)
-    order = np.argsort(t)
-    d, t, dr = d[order], t[order], dr[order]
+    if t.size > 1 and np.any(np.diff(t) < 0.0):
+        raise ValueError("starts_h must be sorted non-decreasing (m-01)")
     n = d.size
     if n == 0:
         tcp0 = math.exp(-n0)
@@ -241,15 +252,15 @@ def simulate_cell_cycle_sync(
     gaps = np.maximum(0.0, t[1:] - t_end[:-1]) if n > 1 else np.zeros(0, dtype=np.float64)
     gaps_24 = np.full(max(0, n - 1), 24.0, dtype=np.float64)
 
-    l_3c, peak_g2m, mean_mult = _run_3comp_raw(
+    l_3c, peak_g2m, mean_mult, max_neg, max_drift = _run_3comp_raw(
         d, gaps, alpha=alpha, beta=beta, t_cycle_h=t_cycle_h,
         b_arrest=b_arrest, tau_block_h=tau_block_h,
     )
-    l_24, _, _ = _run_3comp_raw(
+    l_24, _, _, _, _ = _run_3comp_raw(
         d, gaps_24, alpha=alpha, beta=beta, t_cycle_h=t_cycle_h,
         b_arrest=b_arrest, tau_block_h=tau_block_h,
     )
-    delta_kill = 0.0 if (n > 1 and np.allclose(gaps, 24.0, atol=1e-9)) else (l_3c - l_24)
+    delta_kill = 0.0 if (n > 1 and np.allclose(gaps, 24.0, rtol=0.0, atol=1e-9)) else (l_3c - l_24)
 
     ott_h = max(0.0, float(t_end[-1] - t[0]))
     repop = (math.log(2.0) / max(t_eff_h, 1e-6)) * max(0.0, ott_h - t_k_h)
@@ -276,4 +287,6 @@ def simulate_cell_cycle_sync(
         delta_tcp=tcp_sync - tcp_eq,
         peak_g2m_fraction=peak_g2m,
         mean_eff_sens_mult=mean_mult,
+        max_pre_clip_negative=max_neg,
+        max_mass_drift=max_drift,
     )

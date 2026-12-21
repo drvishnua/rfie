@@ -123,14 +123,18 @@ def build_exhaustive_catalog(config_id: str, *, smoke: bool = False) -> list[Sch
     w_std = _STD_WEEKS[config_id]
     specs: list[ScheduleSpec] = []
     seen: set[str] = set()
+    n_merged_by_rounding = 0
 
     def _add(sc: ScheduleSpec) -> None:
+        nonlocal n_merged_by_rounding
         if not sc.doses or len(sc.doses) > 70:
             return
         sid = _schedule_sha256(sc)
         if sid not in seen:
             seen.add(sid)
             specs.append(sc)
+        else:
+            n_merged_by_rounding += 1
 
     wk_list: tuple[int, ...] = (w_std,) if smoke else (5, 6, 7, 8)
     if smoke:
@@ -159,7 +163,12 @@ def build_exhaustive_catalog(config_id: str, *, smoke: bool = False) -> list[Sch
     _add(ScheduleSpec("B", "B_Clinical_Std", "S_std", d, t, drs))
     if config_id.startswith("1"):
         _add(ScheduleSpec("B", "B_Clinical_Std", "RTOG9003_Hyperfx", tuple([1.2] * 68), tuple(i * 12.0 if i % 2 else (i // 2) * 24.0 for i in range(68)), tuple([360.0] * 68)))  # noqa: E501
-        _add(ScheduleSpec("B", "B_Clinical_Std", "DAHANCA_6fx", *_repeat_weekday((2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 0.0)[:5], 7)))  # noqa: E501
+        # True DAHANCA 6 fx/wk Mon-Sat (Overgaard, Lancet 2003): 66 Gy / 33 fx, 48h Sun gap.
+        t_dah6 = tuple(float(((i // 6) * 7 + (i % 6)) * 24.0) for i in range(33))
+        _add(ScheduleSpec("B", "B_Clinical_Std", "DAHANCA_6fx", tuple([2.0] * 33), t_dah6, tuple([360.0] * 33)))  # noqa: E501
+        # Direct trial comparator DAHANCA 5 fx/week Mon-Fri: 66 Gy / 33 fx, 6.5 weeks.
+        t_dah5 = tuple(float(((i // 5) * 7 + (i % 5)) * 24.0) for i in range(33))
+        _add(ScheduleSpec("B", "B_Clinical_Std", "DAHANCA_5fx", tuple([2.0] * 33), t_dah5, tuple([360.0] * 33)))  # noqa: E501
     if config_id.startswith("3"):
         _add(ScheduleSpec("B", "B_Clinical_Std", "CHHiP_60Gy_20fx", *_repeat_weekday((3.0, 3.0, 3.0, 3.0, 3.0), 4)))  # noqa: E501
         _add(ScheduleSpec("B", "B_Clinical_Std", "HYPO_RT_PC_42.7Gy_7fx", *_build_spaced(7, 42.7, 56.0, "uniform")))  # noqa: E501

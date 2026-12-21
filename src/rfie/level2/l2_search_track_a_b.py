@@ -231,7 +231,7 @@ def run_l2_track_nsga3(
             pop = [combined[i] for i in sel]
             imm_scale = max(float(np.percentile(extra["imm"], 95)), 1e-6)
             for i in sel:
-                if not bool(feas[i]):
+                if not bool(feas[i]) or float(cv[i]) > 1e-12:
                     continue
                 key = _archive_4d_key(combined[i], float(extra["ott_days"][i]), float(extra["imm"][i]), imm_scale)  # noqa: E501
                 score = float(extra["p_plus"][i]) if track == "A" else float(extra["p_plus_g2m"][i])
@@ -277,28 +277,35 @@ def run_l2_track_nsga3(
     ch_imm = max(imm_pool, key=lambda e: e["p_plus"]) if imm_pool else (min(elites, key=lambda e: (e["immune_exposure"], -e["p_plus"])) if elites else None)  # noqa: E501
 
     track_b_xval: dict[str, Any] | None = None
-    if track == "B" and elites:
-        b_elig = [e for e in elites if e["ott_days"] >= 4.0 and e["min_dark_gap_h"] >= 4.0] or elites  # noqa: E501
-        ch_b = max(b_elig, key=lambda e: (e["p_plus_g2m"], e["tcp_eff"]))
-        d_c = np.asarray(ch_b["doses"], dtype=np.float64)
-        t_c = np.asarray(ch_b["starts_h"], dtype=np.float64)
-        dr_c = np.full(d_c.size, ch_b["dose_rate_gy_h"], dtype=np.float64)
-        m_c, tb_c = np.ones(d_c.size, dtype=bool), np.array([ch_b["tcp_base"]], dtype=np.float64)
-        lns_c = np.array([ch_b["log10_n_surv_base"]], dtype=np.float64)
-        track_b_xval = {"b_00_tcp": float(ch_b["tcp_base"])}
-        for lbl, bv in (("b_08", 0.8), ("b_18", 1.8), ("b_35", 3.5)):
-            t_g, dk, pk, tbr = eval_g2m_anchored_batch(
-                d_c[None, :], t_c[None, :], dr_c[None, :], m_c[None, :], tb_c,
-                alpha=cohort.kinetics.alpha_s, beta=beta_s,
-                t_k_h=cohort.kinetics.t_k_h, t_eff_h=cohort.kinetics.t_eff_h, b_arrest=bv,
-                log10_n_surv_base_np=lns_c,
-            )
-            track_b_xval[lbl] = {"tcp": float(t_g[0]), "delta_log_kill": float(dk[0]), "peak_g2m": float(pk[0])}  # noqa: E501
-            track_b_xval["brenner_tcp"] = float(tbr[0])
-        ch_max = ch_b
+    track_b_status = "OK" if track != "B" else "NO_FEASIBLE_TRACK_B_SCHEDULE"
+    if track == "B":
+        b_elig = [e for e in elites if e["ott_days"] >= 4.0 and e["min_dark_gap_h"] >= 4.0]
+        if b_elig:
+            ch_b = max(b_elig, key=lambda e: (e["p_plus_g2m"], e["tcp_eff"]))
+            d_c = np.asarray(ch_b["doses"], dtype=np.float64)
+            t_c = np.asarray(ch_b["starts_h"], dtype=np.float64)
+            dr_c = np.full(d_c.size, ch_b["dose_rate_gy_h"], dtype=np.float64)
+            m_c = np.ones(d_c.size, dtype=bool)
+            tb_c = np.array([ch_b["tcp_base"]], dtype=np.float64)
+            lns_c = np.array([ch_b["log10_n_surv_base"]], dtype=np.float64)
+            track_b_xval = {"b_00_tcp": float(ch_b["tcp_base"])}
+            for lbl, bv in (("b_08", 0.8), ("b_18", 1.8), ("b_35", 3.5)):
+                t_g, dk, pk, tbr = eval_g2m_anchored_batch(
+                    d_c[None, :], t_c[None, :], dr_c[None, :], m_c[None, :], tb_c,
+                    alpha=cohort.kinetics.alpha_s, beta=beta_s,
+                    t_k_h=cohort.kinetics.t_k_h, t_eff_h=cohort.kinetics.t_eff_h, b_arrest=bv,
+                    log10_n_surv_base_np=lns_c,
+                )
+                track_b_xval[lbl] = {"tcp": float(t_g[0]), "delta_log_kill": float(dk[0]), "peak_g2m": float(pk[0])}  # noqa: E501
+                track_b_xval["brenner_tcp"] = float(tbr[0])
+            ch_max = ch_b
+            track_b_status = "OK"
+        else:
+            ch_max = None
+            track_b_status = "NO_FEASIBLE_TRACK_B_SCHEDULE"
 
     return {
-        "config_id": cohort.config_id, "track": track, "n_seeds": n_seeds,
+        "config_id": cohort.config_id, "track": track, "status": track_b_status, "n_seeds": n_seeds,
         "gens_run_per_seed": gens_run_per_seed, "map_elites_cells": len(me_archive),
         "s_std_baseline": s_std, "champion_max_control": ch_max,
         "champion_oar_sparing": ch_oar, "champion_immune_sparing": ch_imm,

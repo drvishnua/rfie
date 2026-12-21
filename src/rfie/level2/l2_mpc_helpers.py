@@ -177,7 +177,7 @@ def build_l2_virtual_cohort(
 def select_posterior_lookahead_subset(
     w_pf: np.ndarray, m_pred: int = 64
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Select M_pred posterior particles per patient (top-K or stratified) & renormalize weights."""
+    """Select top-K weighted posterior particle approximation (NOT exact expectation; M-08)."""
     v, n_p = w_pf.shape
     k = max(1, min(int(m_pred), n_p))
     if k == n_p:
@@ -212,7 +212,7 @@ def predict_remaining_horizon_etcp(
     m_pred: int = 64,
     chunk_evals: int = 262144,
 ) -> np.ndarray:
-    """Compute true remaining-horizon posterior-weighted E[TCP] per (vp, action) without oracle."""
+    """Top-K weighted particle look-ahead E[TCP] approximation per (vp, action); zero oracle."""
     v, n_act, n_fx = d_c.shape
     n_p = w_pf.shape[1]
     e_tcp = np.zeros((v, n_act), dtype=np.float64)

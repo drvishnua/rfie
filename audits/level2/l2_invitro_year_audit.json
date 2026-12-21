@@ -3,16 +3,19 @@
   "output_parquet": "data\\processed\\level2\\in_vitro_registry_v2.parquet",
   "total_rows": 3149,
   "direct_sf_rows": 2853,
-  "direct_sf_with_year": 2853,
-  "direct_sf_coverage_pct": 100.0,
+  "source_paper_dated_n": 2568,
+  "compilation_release_only_n": 285,
+  "direct_sf_with_year": 2568,
+  "direct_sf_coverage_pct": 90.01,
+  "source_paper_dated_coverage_pct": 100.0,
   "clarifi_zenodo_year": 2024,
   "coverage_by_source": {
     "clarifi": {
       "n_rows": 285,
-      "n_with_year": 285,
-      "coverage_pct": 100.0,
+      "n_with_year": 0,
+      "coverage_pct": 0.0,
       "year_sources": {
-        "ZENODO_COMPILATION": 285
+        "ZENODO_COMPILATION_RELEASE_ONLY": 285
       }
     },
     "matsui_2019": {
