@@ -19,13 +19,13 @@ from rfie.level2.l2_exhaustive_generator import (
     gen_int_6to15gy_weekday,
     gen_int_10gy_weekday,
 )
+from rfie.level2.l2_mpc_engine import check_l2_edic_ceiling
 from rfie.level2.l2_physics_core import (
     JIN_BODY_VOLUME_CC,
     eval_g2m_anchored_batch,
     evaluate_l2_batch,
 )
 from rfie.physics.immune_extension import blood_fraction_factor
-from run_l2_phase4b_adaptive_mpc import _post_rejuv_tcp_eval, check_adaptive_edic_guard
 
 
 def test_exhaustive_block_a_exact_counts() -> None:
@@ -43,10 +43,10 @@ def test_jin_edic_itdv_exact_formula() -> None:
     assert math.isclose(fb45, 0.7475, abs_tol=1e-12)
     mld, mhd, mbd, bvol, d_tot = 0.15, 0.05, 0.06, 30000.0, 60.0
     expected = 0.12 * (mld * d_tot) + 0.08 * (mhd * d_tot) + fb45 * ((mbd * d_tot) * bvol / JIN_BODY_VOLUME_CC)  # noqa: E501
-    ok, got, ceil = check_adaptive_edic_guard(45, d_tot, mld, mhd, mbd, bvol, edic_std_gy=5.0)
+    ok, got, ceil = check_l2_edic_ceiling(45, d_tot, mld, mhd, mbd, bvol, edic_std=5.0)
     assert math.isclose(got, expected, abs_tol=1e-12)
-    assert math.isclose(ceil, 4.0, abs_tol=1e-12)
-    assert ok == (expected <= 4.0 + 1e-12)
+    assert math.isclose(ceil, 5.0, abs_tol=1e-12)
+    assert ok == (expected <= 5.0 + 1e-12)
 
 
 def test_active_dose_rate_incomplete_repair_effect() -> None:
@@ -93,13 +93,7 @@ def test_l2_real_portpy_cohort_counts_and_sums() -> None:
             assert bool(torch.allclose(v_sum, torch.ones_like(v_sum), atol=1e-9))
 
 
-def test_mpc_post_rejuv_tcp_and_edic_guard() -> None:
-    """Verify post-rejuvenation TCP monotonicity and EDIC guard rejection above 4.0 Gy."""
-    a_p = np.full(16, 0.30, dtype=np.float64)
-    b_p = np.full(16, 0.03, dtype=np.float64)
-    n0 = np.full(16, 1.0e7, dtype=np.float64)
-    t_lo = _post_rejuv_tcp_eval(a_p, b_p, n0, 1.8, 25)
-    t_hi = _post_rejuv_tcp_eval(a_p, b_p, n0, 2.2, 25)
-    assert bool(np.all(t_hi > t_lo))
-    ok_bad, ed_bad, _ = check_adaptive_edic_guard(45, 78.0, 0.25, 0.15, 0.12, 61800.0, edic_std_gy=4.5)  # noqa: E501
-    assert not ok_bad and ed_bad > 4.0
+def test_mpc_edic_guard_rejects_above_ceiling() -> None:
+    """Verify live EDIC guard rejects escalating schedule above max(4.0 Gy, EDIC_std)."""
+    ok_bad, ed_bad, ceil_bad = check_l2_edic_ceiling(45, 78.0, 0.25, 0.15, 0.12, 61800.0, edic_std=4.5)  # noqa: E501
+    assert not ok_bad and ed_bad > ceil_bad

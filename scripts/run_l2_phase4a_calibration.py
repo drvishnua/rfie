@@ -1,10 +1,12 @@
-"""Level 2 Phase 4A: Protocol A chronological CV, Protocol C & cell-line CV, Set A/B eval."""
+"""Level 2 Phase 4A: Full 4-model HMC calibration, Protocol A/C/cell-line CV & Set A/B eval."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -19,108 +21,30 @@ from rfie.calibration.bayesian_models import (
     optimize_stacking_weights,
 )
 from rfie.config import REPO_ROOT
-from rfie.level2.l2_cohorts import ALL_L2_CONFIGS, load_l2_cohort
-from rfie.level2.l2_physics_core import evaluate_l2_batch
-from rfie.physics.tumor_ode_posterior_cuda import simulate_tumor_ode_batched_params_cuda
+from rfie.level2.l2_calibration_helpers import eval_set_b_role, stack_all_four_models
+from rfie.level2.l2_cohorts import ALL_L2_CONFIGS
 
 _IN_V2 = REPO_ROOT / "data" / "processed" / "level2" / "in_vitro_registry_v2.parquet"
 _OUT_DIR = REPO_ROOT / "results" / "level2"
 
 
-def _make_group_folds(groups: np.ndarray, n_folds: int = 5, seed: int = 42) -> list[tuple[np.ndarray, np.ndarray]]:  # noqa: E501
+def _make_group_folds(
+    groups: np.ndarray, n_folds: int = 5, seed: int = 42
+) -> list[tuple[np.ndarray, np.ndarray]]:
     uniq = sorted(set(str(g) for g in groups))
     rng = np.random.default_rng(seed)
     order = np.asarray(uniq, dtype=object)
     rng.shuffle(order)
     buckets = [set(order[i::n_folds].tolist()) for i in range(n_folds)]
-    folds: list[tuple[np.ndarray, np.ndarray]] = []
     g_str = np.asarray([str(g) for g in groups], dtype=object)
-    for b in buckets:
-        va = np.flatnonzero([g in b for g in g_str])
-        tr = np.flatnonzero([g not in b for g in g_str])
-        if va.size > 0 and tr.size > 0:
-            folds.append((tr, va))
-    return folds
+    return [
+        (np.flatnonzero([g not in b for g in g_str]), np.flatnonzero([g in b for g in g_str]))
+        for b in buckets
+    ]
 
 
-def _eval_set_b_champion(
-    cid: str,
-    champ: dict[str, Any],
-    lq_draws: np.ndarray,
-    dev: torch.device,
-    *,
-    n_draws: int,
-    seed: int,
-) -> dict[str, Any]:
-    cohort = load_l2_cohort(cid, dev)
-    d_c = np.asarray(champ["doses"], dtype=np.float64)
-    t_c = np.asarray(champ["starts_h"], dtype=np.float64)
-    dr_c = np.full(d_c.size, float(champ.get("dose_rate_gy_h", 360.0)), dtype=np.float64)
-    m_c = np.ones(d_c.size, dtype=bool)
-    # Standard comparator
-    d_std = np.full(cohort.n_std, cohort.d_std_gy, dtype=np.float64)
-    t_std = np.array([((i // 5) * 7 + (i % 5)) * 24.0 for i in range(cohort.n_std)], dtype=np.float64)  # noqa: E501
-    dr_std = np.full(cohort.n_std, 360.0, dtype=np.float64)
-    m_std = np.ones(cohort.n_std, dtype=bool)
-
-    rng = np.random.default_rng(seed)
-    idx = np.arange(n_draws) % lq_draws.shape[0]
-    a_shift = np.clip(lq_draws[idx, 0] - float(np.mean(lq_draws[:, 0])), -0.05, 0.05)
-    kin = cohort.kinetics
-    alpha_v = np.clip(kin.alpha_s + 0.25 * a_shift, 0.08, 0.65)
-    rho_v = np.clip(kin.rho_t_gy * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 1.0, 15.0)
-    tk_v = np.clip(kin.t_k_h * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 168.0, 1344.0)
-    te_v = np.clip(kin.t_eff_h * np.exp(rng.normal(0.0, 0.08, size=n_draws)), 48.0, 720.0)
-    th_v = np.clip(kin.t_half_t_h * np.exp(rng.normal(0.0, 0.40, size=n_draws)), 0.25, 3.0)
-    comp = rng.dirichlet([6.5, 1.5, 2.0], size=n_draws)
-    n0_v = np.clip((10.0 ** rng.uniform(5.0, 7.0, size=n_draws)) * kin.v0_cc, 1e6, 1e9)
-
-    def _run_draws(da: np.ndarray, ta: np.ndarray, dra: np.ndarray, ma: np.ndarray) -> np.ndarray:
-        res = simulate_tumor_ode_batched_params_cuda(
-            torch.tensor(da[None, :], dtype=torch.float64, device=dev),
-            torch.tensor(ta[None, :], dtype=torch.float64, device=dev),
-            torch.tensor(dra[None, :], dtype=torch.float64, device=dev),
-            torch.tensor(ma[None, :], dtype=torch.bool, device=dev),
-            torch.zeros(n_draws, dtype=torch.int64, device=dev),
-            kin,
-            n0=torch.tensor(n0_v, dtype=torch.float64, device=dev),
-            alpha_s=torch.tensor(alpha_v, dtype=torch.float64, device=dev),
-            rho_t_gy=torch.tensor(rho_v, dtype=torch.float64, device=dev),
-            t_k_h=torch.tensor(tk_v, dtype=torch.float64, device=dev),
-            t_eff_h=torch.tensor(te_v, dtype=torch.float64, device=dev),
-            t_half_t_h=torch.tensor(th_v, dtype=torch.float64, device=dev),
-            oer_alpha=torch.full((n_draws,), kin.oer_alpha, dtype=torch.float64, device=dev),
-            oer_beta=torch.full((n_draws,), kin.oer_beta, dtype=torch.float64, device=dev),
-            f_s0=torch.tensor(comp[:, 0], dtype=torch.float64, device=dev),
-            f_r0=torch.tensor(comp[:, 1], dtype=torch.float64, device=dev),
-            f_h0=torch.tensor(comp[:, 2], dtype=torch.float64, device=dev),
-        )
-        return np.asarray(res.tcp_eot.reshape(-1).detach().cpu().numpy(), dtype=np.float64)
-
-    tcp_c = _run_draws(d_c, t_c, dr_c, m_c)
-    tcp_s = _run_draws(d_std, t_std, dr_std, m_std)
-    ev_c = evaluate_l2_batch(
-        torch.tensor(d_c[None, :], dtype=torch.float64, device=dev),
-        torch.tensor(t_c[None, :], dtype=torch.float64, device=dev),
-        torch.tensor(dr_c[None, :], dtype=torch.float64, device=dev),
-        torch.tensor(m_c[None, :], dtype=torch.bool, device=dev), cohort,
-    )
-    ev_s = evaluate_l2_batch(
-        torch.tensor(d_std[None, :], dtype=torch.float64, device=dev),
-        torch.tensor(t_std[None, :], dtype=torch.float64, device=dev),
-        torch.tensor(dr_std[None, :], dtype=torch.float64, device=dev),
-        torch.tensor(m_std[None, :], dtype=torch.bool, device=dev), cohort,
-    )
-    surv_c = 1.0 - float(ev_c.max_oar_ntcp.item())
-    surv_s = 1.0 - float(ev_s.max_oar_ntcp.item())
-    dp = (tcp_c * surv_c) - (tcp_s * surv_s)
-    return {
-        "n_draws": n_draws,
-        "p_h1a_tcp_gain": round(float(np.mean(dp > 0.0)), 6),
-        "e_delta_p_plus": round(float(np.mean(dp)), 6),
-        "immune_cand": round(float(ev_c.immune_exposure.item()), 5),
-        "immune_std": round(float(ev_s.immune_exposure.item()), 5),
-    }
+def _sha256_raw(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main() -> int:
@@ -140,90 +64,98 @@ def main() -> int:
     y_all = -np.log(np.clip(direct["surviving_fraction"].to_numpy(dtype=np.float64), 1e-12, 1.0))
     _, c_all = np.unique(direct["experiment_identity_key"].astype(str).to_numpy(), return_inverse=True)  # noqa: E501
 
-    # 1. Protocol A chronological split (per-paper registries only: <=2013 vs 2014-2021)
     tr_a = np.flatnonzero(direct["protocol_a_chrono_split"] == "TRAIN")
     va_a = np.flatnonzero(direct["protocol_a_chrono_split"] == "TEST")
-    # 2. Protocol C experiment-clustered 5-fold CV
     folds_c = _make_group_folds(direct["experiment_identity_key"].to_numpy(), n_folds=2 if args.smoke else 5, seed=2026)  # noqa: E501
-    # 3. 5-fold cell-line-grouped CV
     folds_cl = _make_group_folds(direct["cell_line_or_cohort"].to_numpy(), n_folds=2 if args.smoke else 5, seed=2027)  # noqa: E501
 
-    n_hmc = 24 if args.smoke else 64
-    n_ch = 2
-    warm = 16 if args.smoke else 40
-    leap = 3 if args.smoke else 4
+    cv_ch, cv_warm, cv_draws, cv_leap = (2, 16, 24, 3) if args.smoke else (4, 200, 400, 8)
+    fn_ch, fn_warm, fn_draws, fn_leap = (2, 20, 32, 4) if args.smoke else (4, 300, 2400, 10)
+    n_boot = 200 if args.smoke else 2000
 
-    elpd_a: dict[str, float] = {}
-    elpd_c: dict[str, float] = {}
-    elpd_cl: dict[str, float] = {}
-    lpd_a_cols, lpd_c_cols = [], []
+    elpd_a, elpd_c, elpd_cl = {}, {}, {}
+    lpd_a_cols, lpd_c_cols, lpd_cl_cols = [], [], []
     for m in _MODELS:
-        da, _ = _run_cluster_hmc(m, d_all[tr_a], y_all[tr_a], c_all[tr_a], seed=4201, n_draws=n_hmc, n_chains=n_ch, warmup=warm, n_leapfrog=leap)  # noqa: E501
+        da, _ = _run_cluster_hmc(m, d_all[tr_a], y_all[tr_a], c_all[tr_a], seed=4201, n_draws=cv_draws, n_chains=cv_ch, warmup=cv_warm, n_leapfrog=cv_leap)  # noqa: E501
         la = _eval_cluster_lpd(m, da, d_all[va_a], y_all[va_a], c_all[va_a])
         elpd_a[m] = round(float(np.mean(la)), 4)
         lpd_a_cols.append(la)
 
         lc = np.concatenate([
-            _eval_cluster_lpd(m, _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=4201, n_draws=n_hmc, n_chains=n_ch, warmup=warm, n_leapfrog=leap)[0], d_all[va], y_all[va], c_all[va])  # noqa: E501
+            _eval_cluster_lpd(m, _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=4201, n_draws=cv_draws, n_chains=cv_ch, warmup=cv_warm, n_leapfrog=cv_leap)[0], d_all[va], y_all[va], c_all[va])  # noqa: E501
             for tr, va in folds_c
         ])
         elpd_c[m] = round(float(np.mean(lc)), 4)
         lpd_c_cols.append(lc)
 
         lcl = np.concatenate([
-            _eval_cluster_lpd(m, _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=4201, n_draws=n_hmc, n_chains=n_ch, warmup=warm, n_leapfrog=leap)[0], d_all[va], y_all[va], c_all[va])  # noqa: E501
+            _eval_cluster_lpd(m, _run_cluster_hmc(m, d_all[tr], y_all[tr], c_all[tr], seed=4201, n_draws=cv_draws, n_chains=cv_ch, warmup=cv_warm, n_leapfrog=cv_leap)[0], d_all[va], y_all[va], c_all[va])  # noqa: E501
             for tr, va in folds_cl
         ])
         elpd_cl[m] = round(float(np.mean(lcl)), 4)
+        lpd_cl_cols.append(lcl)
 
-    w_a = optimize_stacking_weights(np.stack(lpd_a_cols, axis=1))
-    w_c = optimize_stacking_weights(np.stack(lpd_c_cols, axis=1))
-    ci_c = _cluster_bootstrap_stacking_cis(np.stack(lpd_c_cols, axis=1), n_boot=100 if args.smoke else 500, seed=42)  # noqa: E501
+    mat_a, mat_c, mat_cl = np.stack(lpd_a_cols, 1), np.stack(lpd_c_cols, 1), np.stack(lpd_cl_cols, 1)  # noqa: E501
+    w_a, w_c, w_cl = optimize_stacking_weights(mat_a), optimize_stacking_weights(mat_c), optimize_stacking_weights(mat_cl)  # noqa: E501
+    ci_a = _cluster_bootstrap_stacking_cis(mat_a, n_boot=n_boot, seed=41)
+    ci_c = _cluster_bootstrap_stacking_cis(mat_c, n_boot=n_boot, seed=42)
+    ci_cl = _cluster_bootstrap_stacking_cis(mat_cl, n_boot=n_boot, seed=43)
 
-    n_final = 32 if args.smoke else 2400
-    lq_draws, lq_diag = _run_cluster_hmc(
-        "LQ", d_all, y_all, c_all, seed=4202, n_draws=n_final,
-        n_chains=2 if args.smoke else 4, warmup=20 if args.smoke else 240, n_leapfrog=4 if args.smoke else 10,  # noqa: E501
+    # Full 4-model final posterior (Set A & Set B independent MCMC chains)
+    draws_a_by_m: dict[str, np.ndarray] = {}
+    draws_b_by_m: dict[str, np.ndarray] = {}
+    per_model_diag: dict[str, dict[str, Any]] = {}
+    for idx_m, m in enumerate(_MODELS):
+        da_m, dga = _run_cluster_hmc(m, d_all, y_all, c_all, seed=5100 + idx_m, n_draws=fn_draws, n_chains=fn_ch, warmup=fn_warm, n_leapfrog=fn_leap)  # noqa: E501
+        db_m, dgb = _run_cluster_hmc(m, d_all, y_all, c_all, seed=6100 + idx_m, n_draws=fn_draws, n_chains=fn_ch, warmup=fn_warm, n_leapfrog=fn_leap)  # noqa: E501
+        draws_a_by_m[m], draws_b_by_m[m] = da_m, db_m
+        per_model_diag[m] = {
+            "set_a_rhat": round(float(dga.get("split_rhat_max", 0.0)), 4),
+            "set_a_ess": round(float(dga.get("ess_min", 0.0)), 1),
+            "set_a_div": int(dga.get("n_divergences", 0)),
+            "set_b_rhat": round(float(dgb.get("split_rhat_max", 0.0)), 4),
+            "set_b_ess": round(float(dgb.get("ess_min", 0.0)), 1),
+            "set_b_div": int(dgb.get("n_divergences", 0)),
+        }
+
+    st_a, st_b, cnt_a, cnt_b = stack_all_four_models(_MODELS, draws_a_by_m, draws_b_by_m, w_c, fn_draws, seed=2026)  # noqa: E501
+    _OUT_DIR.mkdir(parents=True, exist_ok=True)
+    npz_p = _OUT_DIR / ("l2_stacked_posterior_draws_smoke.npz" if args.smoke else "l2_stacked_posterior_draws.npz")  # noqa: E501
+    np.savez_compressed(
+        npz_p, set_a=st_a, set_b=st_b,
+        stacking_weights_proto_c=w_c, stacking_weights_proto_a=w_a, stacking_weights_cell_line=w_cl,
+        model_names=np.asarray(_MODELS),
     )
 
-    # Evaluate Track A/B champions if Phase 3 summary exists
-    p3_name = "l2_phase3_smoke.json" if args.smoke else "l2_phase3_search_summary.json"
-    p3_path = _OUT_DIR / p3_name
+    p3_p = _OUT_DIR / ("l2_phase3_smoke.json" if args.smoke else "l2_phase3_search_summary.json")
     set_b_eval: dict[str, Any] = {}
-    if p3_path.is_file():
-        p3 = json.loads(p3_path.read_text(encoding="utf-8"))
+    if p3_p.is_file():
+        p3 = json.loads(p3_p.read_text(encoding="utf-8"))
         for cid in ALL_L2_CONFIGS:
             if cid not in p3["configs"]:
                 continue
-            ch_a = p3["configs"][cid]["track_a"].get("champion_max_control")
-            ch_b = p3["configs"][cid]["track_b"].get("champion_max_control")
-            row_e: dict[str, Any] = {}
-            if ch_a:
-                row_e["track_a_max_control"] = _eval_set_b_champion(cid, ch_a, lq_draws, dev, n_draws=32 if args.smoke else 1000, seed=7001)  # noqa: E501
-            if ch_b:
-                row_e["track_b_max_control"] = _eval_set_b_champion(cid, ch_b, lq_draws, dev, n_draws=32 if args.smoke else 1000, seed=7002)  # noqa: E501
-            set_b_eval[cid] = row_e
+            roles = p3["configs"][cid].get("candidate_roles", {})
+            c_eval: dict[str, Any] = {}
+            for r_i, (rname, champ) in enumerate(roles.items()):
+                if champ is not None:
+                    c_eval[rname] = eval_set_b_role(cid, champ, st_b, dev, n_draws=32 if args.smoke else 2400, seed=7000 + r_i)  # noqa: E501
+            set_b_eval[cid] = c_eval
 
     peak_vram = float(torch.cuda.max_memory_allocated(dev)) / (1024**3) if dev.type == "cuda" else 0.0  # noqa: E501
     out = {
         "smoke": bool(args.smoke),
+        "params": {"cv_chains": cv_ch, "cv_warmup": cv_warm, "cv_draws": cv_draws, "final_chains": fn_ch, "final_warmup": fn_warm, "final_draws_per_set": fn_draws, "n_boot": n_boot},  # noqa: E501
         "direct_sf_n": len(direct),
-        "protocol_a_chrono_train_n": int(tr_a.size),
-        "protocol_a_chrono_test_n": int(va_a.size),
-        "models": list(_MODELS),
-        "elpd_protocol_a_chrono": elpd_a,
-        "elpd_protocol_c_experiment_cv": elpd_c,
-        "elpd_cell_line_cv": elpd_cl,
-        "stacking_weights_protocol_a_chrono": {m: round(float(w_a[i]), 5) for i, m in enumerate(_MODELS)},  # noqa: E501
-        "stacking_weights_protocol_c": {m: round(float(w_c[i]), 5) for i, m in enumerate(_MODELS)},
-        "stacking_cis_protocol_c": {m: ci_c[i] for i, m in enumerate(_MODELS)},
-        "lq_final_split_rhat_max": float(lq_diag.get("split_rhat_max", lq_diag.get("rank_split_rhat_max", 0.0))),  # noqa: E501
-        "lq_final_bulk_ess_min": float(lq_diag.get("ess_min", lq_diag.get("bulk_ess_min", 0.0))),
-        "set_b_eval": set_b_eval,
-        "elapsed_sec": round(time.perf_counter() - t0, 2),
-        "peak_vram_gb": round(peak_vram, 4),
+        "protocol_a_chronological": {"train_n": int(tr_a.size), "test_n": int(va_a.size), "elpd": elpd_a, "weights": {m: round(float(w_a[i]), 5) for i, m in enumerate(_MODELS)}, "ci95": {m: ci_a[i] for i, m in enumerate(_MODELS)}},  # noqa: E501
+        "protocol_c_experiment_clustered": {"elpd": elpd_c, "weights": {m: round(float(w_c[i]), 5) for i, m in enumerate(_MODELS)}, "ci95": {m: ci_c[i] for i, m in enumerate(_MODELS)}},  # noqa: E501
+        "cell_line_5fold": {"elpd": elpd_cl, "weights": {m: round(float(w_cl[i]), 5) for i, m in enumerate(_MODELS)}, "ci95": {m: ci_cl[i] for i, m in enumerate(_MODELS)}},  # noqa: E501
+        "per_model_diagnostics": per_model_diag,
+        "stacked_posterior_npz": str(npz_p.relative_to(REPO_ROOT)),
+        "stacked_posterior_sha256": _sha256_raw(npz_p),
+        "model_draw_counts_set_a": cnt_a, "model_draw_counts_set_b": cnt_b,
+        "set_b_role_evaluations": set_b_eval,
+        "elapsed_sec": round(time.perf_counter() - t0, 2), "peak_vram_gb": round(peak_vram, 4),
     }
-    _OUT_DIR.mkdir(parents=True, exist_ok=True)
     out_p = _OUT_DIR / ("l2_phase4a_smoke.json" if args.smoke else "l2_phase4a_calibration_summary.json")  # noqa: E501
     out_p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"L2 Phase 4A done in {out['elapsed_sec']:.2f}s | peak_vram={peak_vram:.4f} GB -> {out_p.name}")  # noqa: E501
