@@ -32,4 +32,4 @@
 - **Data licensing:** Lung and prostate clinical treatment plans were obtained from the Memorial Sloan Kettering Cancer Center PortPy.AI dataset under CC-BY-NC-4.0 and are not redistributed. Head and neck benchmark plans were obtained from OpenKBP under CC-BY-4.0.
 - **Protocol preregistration:** Preregistered with timestamped methodological amendments at `https://osf.io/b7nwa/`.
 - **Publishing route:** Hybrid subscription (zero article-processing charge).
-- **Word counts:** Main text body ~2,950 words (excluding structured abstract, tables, figure legends, and references); Structured abstract ~225 words; 5 Highlights (≤ 85 characters each); 6 main figures and 4 main tables (plus 4 supplementary figures and 2 supplementary tables).
+- **Word counts:** Main text body 2,831 words (excluding structured abstract, tables, figure legends, and references); Structured abstract 217 words; 5 Highlights (≤ 85 characters each); 6 main figures and 4 main tables (plus 4 supplementary figures and 2 supplementary tables).

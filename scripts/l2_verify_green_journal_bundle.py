@@ -37,7 +37,7 @@ _BLIND_FORBIDDEN = (
     "0009-0006-1420-9042", "0009-0003-1576-1988", "Chennai", "Tamil Nadu",
     "Title Page", "github.com/drvishnua",
 )
-_ALLOWED_PLAIN_CAPS = {"DNA", "RNA", "MR", "II", "III", "IV", "MU", "QA", "CT", "RT"}
+_ALLOWED_PLAIN_CAPS = {"DNA", "RNA", "MR", "II", "III", "IV", "MU"}
 
 
 def _extract_docx_text(path: Path) -> str:
@@ -219,7 +219,7 @@ def main() -> int:
         abs_ws <= 235
         and abs_re <= 248
         and not unexp
-        and 2400 <= body_words <= 3500
+        and 2400 <= body_words <= 3000
         and len(hl_bullets) == 5
         and all(ln <= 85 for ln in hl_lens)
         and latex_hits == 0
