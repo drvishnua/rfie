@@ -39,7 +39,7 @@
     "clean_git_archive_import_ok": true
   },
   "manuscript_audit": {
-    "generated_utc": "2026-12-21T09:00:07.995020+00:00",
+    "generated_utc": "2026-12-21T09:25:59.017189+00:00",
     "manuscript_checked": "manuscript/green_journal/manuscript_main_green_journal.md",
     "tables_verified": [
       "table1_six_configurations_and_ntcp_registry.md",
@@ -50,15 +50,16 @@
       "table6_option_b_taxonomy_summary.md"
     ],
     "green_journal_bundle": {
-      "docx_abstract_whitespace_words": 189,
-      "docx_abstract_regex_tokens": 224,
-      "docx_body_words": 2351,
+      "docx_abstract_whitespace_words": 210,
+      "docx_abstract_regex_tokens": 247,
+      "abstract_unexpanded_acronyms": [],
+      "docx_body_words": 2524,
       "highlight_char_lengths": [
-        72,
-        71,
-        67,
         77,
-        72
+        74,
+        75,
+        71,
+        76
       ],
       "numeric_checks_passed": 7,
       "table_csv_parity": true,

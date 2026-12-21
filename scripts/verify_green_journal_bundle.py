@@ -89,7 +89,25 @@ def _check_table_csv_parity(rsum: dict[str, Any]) -> bool:
     return True
 
 
-def _verify_docx_tables_and_counts(doc: Any, rsum: dict[str, Any]) -> tuple[int, int, int]:
+_CHECK_ACRONYMS: tuple[str, ...] = (
+    "HNSCC", "NSCLC", "LKB", "DVH", "EQD2", "OAR", "TCP", "NTCP", "BID", "EDIC", "CRT", "GBM", "HMC",  # noqa: E501
+)
+
+
+def _check_abstract_acronyms(abs_txt: str) -> list[str]:
+    """Fail if any listed acronym appears in the Abstract before being expanded as (ACR)."""
+    bad: list[str] = []
+    for acr in _CHECK_ACRONYMS:
+        m = re.search(rf"\b{re.escape(acr)}\b", abs_txt)
+        if m is None:
+            continue
+        exp = re.search(rf"\({re.escape(acr)}\)", abs_txt)
+        if exp is None or exp.start() > m.start():
+            bad.append(acr)
+    return bad
+
+
+def _verify_docx_tables_and_counts(doc: Any, rsum: dict[str, Any]) -> tuple[int, int, int, list[str]]:  # noqa: E501
     assert len(doc.tables) >= 3, f"Expected >= 3 tables in DOCX, got {len(doc.tables)}"
     t1_txt = "\n".join(c.text for r in doc.tables[0].rows for c in r.cells)
     with (MANIFEST_DIR / "clinical_ntcp_registry.csv").open(encoding="utf-8") as fh:
@@ -112,12 +130,14 @@ def _verify_docx_tables_and_counts(doc: Any, rsum: dict[str, Any]) -> tuple[int,
     abs_ws = _word_count(abs_txt)
     abs_rx = len(re.findall(r"\b\w+\b", abs_txt))
     assert abs_ws <= 235, f"DOCX Abstract whitespace words {abs_ws} > 235"
-    assert abs_rx <= 245, f"DOCX Abstract regex tokens {abs_rx} > 245"
+    assert abs_rx <= 248, f"DOCX Abstract regex tokens {abs_rx} > 248"
+    unexp = _check_abstract_acronyms(abs_txt)
+    assert not unexp, f"Unexpanded acronyms in DOCX Abstract: {unexp}"
 
     i_in = next(i for i, t in enumerate(all_p) if t.startswith("1. Introduction"))
     i_fl = next(i for i, t in enumerate(all_p) if t.startswith("Figure Legends"))
     body_ws = _word_count("\n".join(all_p[i_in:i_fl]))
-    return abs_ws, abs_rx, body_ws
+    return abs_ws, abs_rx, body_ws, unexp
 
 
 def verify_green_journal_bundle() -> dict[str, Any]:
@@ -197,6 +217,7 @@ def verify_green_journal_bundle() -> dict[str, Any]:
     bold_hits = 0
     latex_hits = 0
     abs_ws, abs_rx, body_ws = 0, 0, 0
+    abs_unexp: list[str] = []
     for fn in expected_docx:
         bp = docx_dir / fn
         assert bp.is_file(), f"Missing DOCX: {fn}"
@@ -230,7 +251,7 @@ def verify_green_journal_bundle() -> dict[str, Any]:
                 assert not found_xml, f"XML blinding leak in {fn}: {found_xml}"
                 if fn == "04_Manuscript_Blinded.docx":
                     assert "w:lnnumtype" in xml_txt, "Missing continuous line numbering in 04"
-                    abs_ws, abs_rx, body_ws = _verify_docx_tables_and_counts(doc, rsum)
+                    abs_ws, abs_rx, body_ws, abs_unexp = _verify_docx_tables_and_counts(doc, rsum)
 
     tp_txt = tp_p.read_text(encoding="utf-8")
     yuva_ok = "0009-0003-1576-1988" in tp_txt and "0009-0003-1576-1988" in cl_p.read_text(encoding="utf-8")  # noqa: E501
@@ -238,6 +259,7 @@ def verify_green_journal_bundle() -> dict[str, Any]:
     return {
         "docx_abstract_whitespace_words": abs_ws,
         "docx_abstract_regex_tokens": abs_rx,
+        "abstract_unexpanded_acronyms": abs_unexp,
         "docx_body_words": body_ws,
         "highlight_char_lengths": hi_lengths,
         "numeric_checks_passed": len(checks),

@@ -1,7 +1,7 @@
 # Highlights
 
-- Uniform 2 Gy/fx leaves biological gains untapped across 4 solid tumours.
-- Accelerated BID boosts HNSCC and NSCLC scores within OAR safety limits.
-- Spaced escalating 7-fx schedules exploit prostate low α/β = 1.8 Gy.
-- Weekly adaptive RT cuts toxicity; HNSCC and prostate gain on composite score.
-- NSCLC requires protective de-escalation (33.25%); global efficacy fails.
+- Uniform 2 Gy/day radiotherapy leaves site-specific biological gains untapped.
+- Repeating 4-2-2-1-1 Gy patterns fail HNSCC OAR caps; accelerated BID wins.
+- Dysphagia shifts HNSCC to 20-25 fx; spaced 7-fx prostate halves blood dose.
+- G2/M synchronization peaks at 8-12 h but remains bounded by OAR repair.
+- Adaptive RT passes 4-site safety; HNSCC & prostate gain, NSCLC de-escalates.

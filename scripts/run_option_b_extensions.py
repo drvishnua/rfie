@@ -162,8 +162,9 @@ def main() -> int:
                 baseline_tcp_eot=tcp_b,
             )
             cc = simulate_cell_cycle_sync(
-                d_np, t_np, dr_np, alpha=alpha, beta=beta, t_peak_arrest_h=12.0,
-                t_cycle_h=24.0, a_max=0.45, t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
+                d_np, t_np, dr_np, alpha=alpha, beta=beta,
+                t_cycle_h=24.0, b_arrest=1.8, tau_block_h=8.0,
+                t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
                 baseline_tcp_eot=tcp_b,
             )
             im = evaluate_immune_audit(
@@ -198,18 +199,21 @@ def main() -> int:
             ):
                 gap_lbl = sc.schedule_name.replace("PrimeBoost_gap", "").replace("h", "")
                 cc_cons = simulate_cell_cycle_sync(
-                    d_np, t_np, dr_np, alpha=alpha, beta=beta, t_peak_arrest_h=12.0,
-                    t_cycle_h=24.0, a_max=0.20, t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
+                    d_np, t_np, dr_np, alpha=alpha, beta=beta,
+                    t_cycle_h=24.0, b_arrest=0.8, tau_block_h=8.0,
+                    t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
                     baseline_tcp_eot=tcp_b,
                 )
                 cc_mod = simulate_cell_cycle_sync(
-                    d_np, t_np, dr_np, alpha=alpha, beta=beta, t_peak_arrest_h=12.0,
-                    t_cycle_h=24.0, a_max=0.40, t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
+                    d_np, t_np, dr_np, alpha=alpha, beta=beta,
+                    t_cycle_h=24.0, b_arrest=1.8, tau_block_h=8.0,
+                    t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
                     baseline_tcp_eot=tcp_b,
                 )
                 cc_idea = simulate_cell_cycle_sync(
-                    d_np, t_np, dr_np, alpha=alpha, beta=beta, t_peak_arrest_h=12.0,
-                    t_cycle_h=24.0, a_max=0.70, t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
+                    d_np, t_np, dr_np, alpha=alpha, beta=beta,
+                    t_cycle_h=24.0, b_arrest=3.5, tau_block_h=8.0,
+                    t_k_h=float(kin.t_k_h), t_eff_h=float(kin.t_eff_h),
                     baseline_tcp_eot=tcp_b,
                 )
                 g2m_rows.append({
@@ -217,15 +221,18 @@ def main() -> int:
                     "total_dose_gy": row["total_dose_gy"],
                     "tcp_eot_baseline": row["tcp_eot_baseline"],
                     "tcp_eot_brenner_redistr": row["tcp_eot_brenner_redistr"],
-                    "tcp_eot_cons_a020": round(cc_cons.tcp_eot_sync, 6),
-                    "delta_tcp_cons_a020": round(cc_cons.tcp_eot_sync - tcp_b, 6),
-                    "peak_g2m_cons_a020": round(cc_cons.peak_g2m_fraction, 4),
-                    "tcp_eot_mod_a040": round(cc_mod.tcp_eot_sync, 6),
-                    "delta_tcp_mod_a040": round(cc_mod.tcp_eot_sync - tcp_b, 6),
-                    "peak_g2m_mod_a040": round(cc_mod.peak_g2m_fraction, 4),
-                    "tcp_eot_ideal_a070": round(cc_idea.tcp_eot_sync, 6),
-                    "delta_tcp_ideal_a070": round(cc_idea.tcp_eot_sync - tcp_b, 6),
-                    "peak_g2m_ideal_a070": round(cc_idea.peak_g2m_fraction, 4),
+                    "delta_log_kill_cons_b08": round(cc_cons.delta_log_kill_vs_24h, 5),
+                    "tcp_eot_cons_b08": round(cc_cons.tcp_eot_sync, 6),
+                    "delta_tcp_cons_b08": round(cc_cons.tcp_eot_sync - tcp_b, 6),
+                    "peak_g2m_cons_b08": round(cc_cons.peak_g2m_fraction, 4),
+                    "delta_log_kill_mod_b18": round(cc_mod.delta_log_kill_vs_24h, 5),
+                    "tcp_eot_mod_b18": round(cc_mod.tcp_eot_sync, 6),
+                    "delta_tcp_mod_b18": round(cc_mod.tcp_eot_sync - tcp_b, 6),
+                    "peak_g2m_mod_b18": round(cc_mod.peak_g2m_fraction, 4),
+                    "delta_log_kill_ideal_b35": round(cc_idea.delta_log_kill_vs_24h, 5),
+                    "tcp_eot_ideal_b35": round(cc_idea.tcp_eot_sync, 6),
+                    "delta_tcp_ideal_b35": round(cc_idea.tcp_eot_sync - tcp_b, 6),
+                    "peak_g2m_ideal_b35": round(cc_idea.peak_g2m_fraction, 4),
                     "tcp_eot_g2m_sync": row["tcp_eot_g2m_sync"],
                     "delta_tcp_g2m_vs_base": row["delta_tcp_g2m_vs_base"],
                     "delta_log10_sf_g2m": round(cc.delta_log10_sf, 5),

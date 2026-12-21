@@ -8,13 +8,13 @@
 
 ## Abstract
 
-**Background and Purpose:** Uniform daily 2.0 Gy radiotherapy ignores evolving tumour repopulation, repair, and hypoxia. We tested whether non-uniform temporal fractionation and weekly biologically adaptive radiotherapy improve modelled outcomes across four solid tumours.
+**Background and Purpose:** Uniform 2.0 Gy/day radiotherapy ignores evolving repopulation, repair, and hypoxia. We tested whether non-uniform and weekly adaptive schedules improve modelled outcomes across four solid tumours.
 
-**Materials and Methods:** Six non-pooled configurations—HNSCC (standard and dysphagia-constrained), NSCLC (Belderbos LKB and concurrent chemoradiotherapy logistic), localized prostate, and glioblastoma—used published kinetics (prostate α/β = 1.8 Gy; repopulation lags 28, 21, 42, and 14 days), per-bin DVH-averaged EQD2 normal-tissue models, and Bayesian calibration across 2,853 direct surviving-fraction records. A 221-schedule taxonomy, multi-objective optimization, and paired weekly adaptive simulations were evaluated under organ-at-risk (OAR) caps.
+**Materials and Methods:** Six non-pooled configurations—head and neck squamous cell carcinoma (HNSCC), standard and dysphagia-constrained; non-small cell lung cancer (NSCLC), non-concurrent and concurrent; localized prostate; and glioblastoma—were modelled using published kinetics (prostate α/β = 1.8 Gy), per-bin equivalent dose in 2 Gy fractions (EQD2) normal-tissue complication probability (NTCP), and Bayesian calibration (2,853 records) across 221 schedules and weekly adaptive simulations.
 
-**Results:** Distinct archetypes emerged: accelerated twice-daily schedules favoured HNSCC and glioblastoma, 20–25 fraction hypofractionation favoured dysphagia-constrained HNSCC, and spaced 7-fraction schedules exploited prostate α/β = 1.8 Gy. Open-loop superiority probability reached 99.88% in HNSCC and 69.12% in prostate. All four primary adaptive cohorts passed Holm-adjusted safety (0.0% residual breach): HNSCC (+0.1065) and prostate (+0.1558) gained, whereas NSCLC required protective de-escalation (33.25% no-safe-action rate), failing the three-site efficacy family globally.
+**Results:** Repeating 4–2–2–1–1 Gy patterns failed organ-at-risk (OAR) limits in HNSCC (larynx), yielded zero control in NSCLC, and remained feasible in prostate. Single-champion strict non-worsening was 0%; portfolio dominance reached 99.88% (HNSCC standard), 98.92% (HNSCC dysphagia), and 69.13% (prostate). Spaced 7-fraction prostate schedules halved blood exposure (−53% to −61%) inside the 6–10 Gy immunogenic window; 45–68-fraction twice-daily regimens raised blood dose. Synchronization at 8–12 h gave modest kill gains over 24 h, bounded by OAR repair. All four adaptive cohorts passed Holm safety (0.0% breach): HNSCC (+0.107) and prostate (+0.156) gained, while NSCLC de-escalated (33.25%), failing global efficacy.
 
-**Conclusion:** Biologically tailored non-uniform and adaptive schedules yield hypothesis-generating gains in HNSCC and prostate cancer while defining NSCLC toxicity boundaries requiring prospective validation.
+**Conclusion:** Tailored non-uniform and adaptive schedules yield hypothesis-generating tumour control probability (TCP) and NTCP gains in HNSCC and prostate while defining NSCLC toxicity boundaries.
 
 **Keywords:** Radiotherapy fractionation; Biologically adaptive radiotherapy; Tumour control probability; Normal tissue complication probability; Linear-quadratic model; Hypofractionation.
 
@@ -89,7 +89,7 @@ Across the 221-schedule taxonomy (Figure 2, Supplementary Table S2), model-optim
 
 ### 3.2 Bayesian Calibration and Open-Loop Posterior Evaluation
 
-Table 2 summarizes open-loop Set B posterior performance (*N* = 2,400 draws, rank split R̂ = 1.0008, bulk ESS = 2,400.0). Non-uniform candidates achieved high posterior superiority probability *P*(H1a) in HNSCC (Std OARs: 99.88%; +Dysphagia: 98.92%) and localized prostate (69.12%), modest probability in NSCLC Belderbos LKB (22.08%), and near-zero probability in glioblastoma (0.25%).
+Table 2 summarizes open-loop Set B posterior performance (*N* = 2,400 draws, rank split R̂ = 1.0008, bulk ESS = 2,400.0). Non-uniform candidates achieved high posterior superiority probability *P*(H1a) in HNSCC (Std OARs: 99.88%; +Dysphagia: 98.92%) and localized prostate (69.13%), modest probability in NSCLC Belderbos LKB (22.08%), and near-zero probability in glioblastoma (0.25%).
 
 **Table 2.** Open-loop Set B posterior evaluation comparing locked OAR-sparing and max-control candidates against standard uniform delivery (*N* = 2,400 draws per configuration).
 
@@ -97,7 +97,7 @@ Table 2 summarizes open-loop Set B posterior performance (*N* = 2,400 draws, ran
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | HNSCC (Std OARs) | Primary | 99.88% | +0.3036 | +0.3431 | Accelerated escalating BID (38–45 fx) |
 | NSCLC (Belderbos LKB) | Primary | 22.08% | +0.0189 | +0.4445 | Accelerated BID (45 fx, esophagus-limited) |
-| Localized Prostate | Primary | 69.12% | +0.1696 | +0.5291 | Spaced escalating 7-fx (α/β = 1.8 Gy) |
+| Localized Prostate | Primary | 69.13% | +0.1696 | +0.5291 | Spaced escalating 7-fx (α/β = 1.8 Gy) |
 | Glioblastoma | Primary | 0.25% | +0.0001 | +0.0966 | Accelerated 34-fx (baseline TCP ≈ 0) |
 | HNSCC (+Dysphagia) | Exploratory | 98.92% | +0.1796 | +0.2309 | Moderate hypofractionation (20–25 fx) |
 | NSCLC (Conc. CRT, Mod.) | Exploratory | 13.75% | +0.0042 | +0.1717 | Baseline > 5% risk; cross-cohort caveat |
@@ -125,7 +125,7 @@ In paired virtual-patient simulations (Figure 5, Table 3), **all four primary sa
 
 ### 3.4 Exploratory Cell-Cycle, Blood-Dose, Sensitivity, and High-Dose Guardrails
 
-Exploratory three-tier G2/M checkpoint arrest sweeps (Figure 6A, Supplementary Table S3) showed strong model dependence. In HNSCC, priming-boost schedules exceeded larynx/parotid caps and were OAR-infeasible; baseline TCP was already high (0.9806–0.9843), Brenner continuous redistribution *reduced* TCP (0.8968–0.9270), and transient arrest saturated at 1.0000. In OAR-feasible NSCLC (≥ 6 h gaps) and glioblastoma, even the conservative arrest amplitude (a_max = 0.20) produced steep theoretical TCP increases (0.0070 → 0.9964 in NSCLC at 12 h; 0.0000 → 0.9548 in glioblastoma at 12 h), whereas Brenner redistribution remained near 0.0000. These sweeps remain strictly exploratory sensitivity bounds rather than clinical control predictions.
+Exploratory three-tier 24 h-anchored 3-compartment G2/M cell-cycle ODE sweeps (Figure 6A, Supplementary Table S3) yielded biologically realistic peak G2/M accumulation (19.0–21.0% for conservative *b* = 0.8, 22.1–24.5% for moderate *b* = 1.8, and 25.8–28.7% for idealized *b* = 3.5) with maximal differential kill consistently peaking at 10 h priming-to-boost intervals. At 10 h, conservative-to-idealized Δ log-kill versus the 24 h clinical baseline reached +0.233 to +0.906 logs in HNSCC (TCP 0.9807 → 0.9846–0.9921; OAR-infeasible), +0.177 to +0.686 logs in OAR-feasible NSCLC (TCP 0.0067 → 0.0151–0.0804), +0.208 to +0.849 logs in prostate (TCP 0.9614 → 0.9686–0.9833; OAR-infeasible), and +0.165 to +0.635 logs in OAR-feasible glioblastoma (baseline and synchronized TCP both 0.0000). Thus, G2/M synchronization delivers modest, interval-specific gains constrained by OAR incomplete repair and cannot overcome intrinsic radioresistance in glioblastoma.
 
 Circulating blood-dose ratios (*R*_blood; Figure 6B) favoured fewer fractions: in HNSCC, RTOG 9003 hyperfractionation (68 fx) raised *R*_blood to 1.335 versus 0.968 for the 38-fx OAR-sparing candidate. In localized prostate, hypofractionated 5–7 fx regimens dropped *R*_blood to 0.351–0.473 and fell within the exploratory 6–10 Gy immunogenic priming window. In NSCLC, standard 30-fx delivery yielded mid-EDIC = 6.12 Gy versus 7.98 Gy for 45-fx accelerated delivery (`INTEGRAL_BODY_DOSE_PARAMETRIC_SENSITIVITY_NO_WHOLE_BODY_CT`).
 
@@ -145,7 +145,14 @@ Several limitations must be stated candidly. First, this is a **hypothesis-gener
 
 ## 5. Conclusion
 
-Biologically guided non-uniform temporal fractionation and weekly adaptive radiotherapy yield distinct, site-specific, hypothesis-generating advantages in head and neck and localized prostate cancer when evaluated within published normal-tissue tolerance limits, whereas acute esophageal constraints in NSCLC and intrinsic radioresistance in glioblastoma define clear boundaries where aggressive temporal modulation alone is insufficient. These modelling results provide concrete, testable candidate archetypes and safety guardrails to inform future preclinical validation and early-phase adaptive radiotherapy trial design.
+From this preregistered multi-site radiobiological modelling study, specific site-tailored non-uniform temporally modulated schedules yield a higher predicted therapeutic ratio—combining higher tumour control probability with lower or maintained normal-tissue complication probability and favorable circulating-lymphocyte sparing—than uniform 2 Gy/day radiotherapy:
+
+- **HNSCC (standard OARs):** Accelerated, gently escalating twice-daily delivery (38–45 fx, OTT 29–32 d) overcomes repopulation while sparing larynx and parotid caps, provided excessive fraction counts (which elevate circulating-blood exposure) are capped.
+- **HNSCC (+dysphagia OARs):** Adding swallowing-structure constraints shifts the optimum to moderately hypofractionated 20–25 fx weekday schedules (60.0–62.5 Gy), lowering blood-pool exposure while preserving control.
+- **Localized prostate cancer (α/β = 1.8 Gy):** Spaced escalating 7-fraction hypofractionation (47.25 Gy, OTT 31.8 d) strongly outperforms uniform and repeating weekday schedules while halving circulating-lymphocyte exposure (−53% to −61%) within the 6–10 Gy immunogenic priming window.
+- **Weekly biologically adaptive delivery:** Causal volume- and hypoxia-guided adaptation improves composite outcomes in HNSCC (+0.1065) and localized prostate (+0.1558) with 0.00% residual guard breaches.
+
+By contrast, intuitive repeating weekday modulation (e.g., 4–2–2–1–1 Gy) fails larynx OAR caps in high-α/β HNSCC, steep thoracic oesophageal tolerance forces protective de-escalation (33.25%) in NSCLC (causing global three-site efficacy to fail), and intrinsic radioresistance keeps baseline TCP near zero in glioblastoma. These hypothesis-generating archetypes and safety guardrails define concrete, testable candidates for preclinical kinetic validation and early-phase adaptive radiotherapy trials.
 
 ---
 

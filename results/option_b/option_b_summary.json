@@ -1,13 +1,13 @@
 {
   "extension_id": "OSF_Deviation_003_Option_B",
-  "producing_git_sha": "eb337f7f274d4c49d9310cd0949d522dabe572c4",
-  "elapsed_sec": 172.661,
+  "producing_git_sha": "fc35ed6ac53796c3efd0693a83f4fa0c7b23804f",
+  "elapsed_sec": 176.719,
   "cell_cycle_tag": "EXPLORATORY_OPTION_B_CELL_CYCLE_EXTENSION",
   "edic_tag": "INTEGRAL_BODY_DOSE_PARAMETRIC_SENSITIVITY_NO_WHOLE_BODY_CT",
   "g4_lymphopenia_threshold_gy": 4.0,
   "total_taxonomy_rows": 221,
   "total_g2m_sweep_rows": 28,
   "validated_sources_sha256": "c9d044ba8b20a4e2ac7a66e342f1ad47e4d89d7043a28409ea97d5e464b9e74f",
-  "taxonomy_csv_sha256": "eca8746a8e3e1baba30ba225b92b457463032899be4a18e6ae617eae21f87ab9",
-  "g2m_sweep_csv_sha256": "3d6e3d9fbe1438840a1fa22a42862ea4463bdd4671f7a473ba47e2b634fe2da0"
+  "taxonomy_csv_sha256": "42735c50ac785903077dab17d155c67caf77ef2952bab29594688b11bc0d3dd1",
+  "g2m_sweep_csv_sha256": "e31a37ebc3896f1e10b1dbe42791fbefeccc0f84e927fbb46bb341f9bb7e28e9"
 }

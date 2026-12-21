@@ -45,7 +45,8 @@
 
 ## Manuscript Counts
 
-- **Abstract:** Structured, ≤ 250 words
+- **Abstract:** Structured, 210 whitespace words / 247 regex tokens (≤ 250 words)
+- **Main Body Text (Introduction through Conclusion, excluding Abstract, Tables, Figure Legends, and References):** 2,524 words
 - **Highlights:** 5 bullets (`≤ 85` characters each including spaces)
 - **Main Tables:** 3
 - **Main Figures:** 6

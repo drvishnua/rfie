@@ -149,17 +149,17 @@ def fig6_cell_cycle_immune_guardrails(
 
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(14.0, 9.4), constrained_layout=True)
 
-    # Panel A: 3-tier G2/M arrest sensitivity for HNSCC (1A_HNSCC_Pure)
+    # Panel A: 24h-anchored 3-compartment G2/M arrest sensitivity for HNSCC (1A_HNSCC_Pure)
     h_rows = sorted([r for r in g2m_rows if r["config"] == "1A_HNSCC_Pure"], key=lambda x: int(x["gap_h"]))  # noqa: E501
     gaps = [int(r["gap_h"]) for r in h_rows]
-    ax1.plot(gaps, [float(r["delta_tcp_cons_a020"]) for r in h_rows], marker="o", lw=1.8, color=_OKABE_ITO[0], label="Conservative (aₘₐₓ = 0.20)")  # noqa: E501
-    ax1.plot(gaps, [float(r["delta_tcp_mod_a040"]) for r in h_rows], marker="s", lw=1.8, color=_OKABE_ITO[1], label="Moderate (aₘₐₓ = 0.40)")  # noqa: E501
-    ax1.plot(gaps, [float(r["delta_tcp_ideal_a070"]) for r in h_rows], marker="^", lw=1.8, color=_OKABE_ITO[2], label="Idealized Sync (aₘₐₓ = 0.70)")  # noqa: E501
+    ax1.plot(gaps, [float(r["delta_log_kill_cons_b08"]) for r in h_rows], marker="o", lw=1.8, color=_OKABE_ITO[0], label="Conservative (b = 0.8)")  # noqa: E501
+    ax1.plot(gaps, [float(r["delta_log_kill_mod_b18"]) for r in h_rows], marker="s", lw=1.8, color=_OKABE_ITO[1], label="Moderate (b = 1.8)")  # noqa: E501
+    ax1.plot(gaps, [float(r["delta_log_kill_ideal_b35"]) for r in h_rows], marker="^", lw=1.8, color=_OKABE_ITO[2], label="Idealized Sync (b = 3.5)")  # noqa: E501
     ax1.axhline(0.0, color="#333333", ls=":", lw=1.0)
     ax1.set_xticks(gaps)
     ax1.set_xlabel("Priming-to-Boost Inter-Fraction Interval (h)")
-    ax1.set_ylabel("ΔTCP vs Baseline (G2/M Extension)")
-    ax1.set_title("A. Exploratory HNSCC G2/M Arrest Sensitivity", fontsize=9.8, fontweight="bold")
+    ax1.set_ylabel("Δ Log-Kill vs 24 h Baseline")
+    ax1.set_title("A. 24 h-Anchored HNSCC G2/M Synchronization", fontsize=9.8, fontweight="bold")
     ax1.legend(fontsize=7.6, loc="best")
     ax1.grid(alpha=0.25)
 

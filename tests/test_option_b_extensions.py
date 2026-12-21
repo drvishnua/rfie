@@ -22,32 +22,42 @@ from rfie.physics.immune_extension import (
 
 
 def test_cell_cycle_equilibrium_exact_lq_recovery() -> None:
-    """When arrest a_max=0, 3-phase ODE recovers equilibrium LQ within 1e-12."""
+    """Equilibrium multipliers average to 1.0 and 24h anchor yields exact zero differential."""
     eq_mean = sum(p * m for p, m in zip(EQ_PHASES, PHASE_MULT, strict=True))
     assert abs(eq_mean - 1.0) < 1e-12
 
     d = np.array([2.0] * 10, dtype=np.float64)
-    t = np.array([i * 24.0 for i in range(10)], dtype=np.float64)
     dr = np.full(10, 60.0, dtype=np.float64)
-    res = simulate_cell_cycle_sync(d, t, dr, alpha=0.35, beta=0.035, a_max=0.0)
-    assert abs(res.log_sf_sync - res.log_sf_eq_lq) < 1e-12
+    t = np.array([i * (24.0 + 2.0 / 60.0) for i in range(10)], dtype=np.float64)
+    res = simulate_cell_cycle_sync(d, t, dr, alpha=0.35, beta=0.035, b_arrest=1.8)
+    assert abs(res.delta_log_kill_vs_24h) < 1e-12
     assert abs(res.tcp_eot_sync - res.tcp_eot_eq_lq) < 1e-12
     assert abs(res.delta_log10_sf) < 1e-12
 
 
 def test_g2m_synchronization_peak_in_8_to_16h() -> None:
-    """Under G2/M checkpoint arrest, 8-16 h priming-boost gaps yield stronger G2/M peak."""
+    """3-compartment G2/M block peaks at 8-12 h (< 0.40) and b=0 is monotone resensitizing."""
     dr = np.array([60.0, 60.0], dtype=np.float64)
-    d = np.array([2.0, 2.0], dtype=np.float64)
-    peaks: dict[float, float] = {}
-    for gap_h in (4.0, 8.0, 12.0, 16.0, 24.0):
-        t = np.array([0.0, d[0] / dr[0] + gap_h], dtype=np.float64)
-        res = simulate_cell_cycle_sync(
-            d, t, dr, alpha=0.35, beta=0.035, t_peak_arrest_h=12.0, t_cycle_h=24.0, a_max=0.45
-        )
-        peaks[gap_h] = res.peak_g2m_fraction
-    assert max(peaks[8.0], peaks[12.0], peaks[16.0]) > peaks[4.0]
-    assert max(peaks[8.0], peaks[12.0], peaks[16.0]) >= peaks[24.0] - 1e-6
+    d = np.array([2.5, 2.5], dtype=np.float64)
+    for b_tier in (0.8, 1.8, 3.5):
+        kills: dict[float, float] = {}
+        for gap_h in (4.0, 8.0, 12.0, 16.0, 24.0):
+            t = np.array([0.0, d[0] / dr[0] + gap_h], dtype=np.float64)
+            res = simulate_cell_cycle_sync(
+                d, t, dr, alpha=0.35, beta=0.035, t_cycle_h=24.0, b_arrest=b_tier
+            )
+            assert res.peak_g2m_fraction < 0.40
+            kills[gap_h] = res.delta_log_kill_vs_24h
+        assert abs(kills[24.0]) < 1e-12
+        assert max(kills[8.0], kills[12.0]) > kills[4.0]
+        assert max(kills[8.0], kills[12.0]) > kills[24.0]
+
+    # b_arrest = 0.0 matches Brenner-like monotonic resensitization (4 h < 24 h)
+    t4 = np.array([0.0, d[0] / dr[0] + 4.0], dtype=np.float64)
+    t24 = np.array([0.0, d[0] / dr[0] + 24.0], dtype=np.float64)
+    r4 = simulate_cell_cycle_sync(d, t4, dr, alpha=0.35, beta=0.035, b_arrest=0.0)
+    r24 = simulate_cell_cycle_sync(d, t24, dr, alpha=0.35, beta=0.035, b_arrest=0.0)
+    assert r4.log_kill_3comp < r24.log_kill_3comp
 
 
 def test_brenner_resensitization_monotone_with_gap() -> None:
