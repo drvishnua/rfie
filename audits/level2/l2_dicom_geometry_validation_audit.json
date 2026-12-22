@@ -5,6 +5,7 @@
   "non_empty_frame_of_ref_uid_count": 263,
   "ct_bbox_verified_count": 263,
   "ct_meta_missing_count": 0,
+  "ingested_complete_oar_roi_ge_99pct_count": 211,
   "min_dose_inside_ct_bbox_frac": 0.886131,
   "median_dose_inside_ct_bbox_frac": 0.941176,
   "for_uid_pairing_modes": {

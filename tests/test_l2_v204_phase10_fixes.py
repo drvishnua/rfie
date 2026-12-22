@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd  # type: ignore[import-untyped]
+import pydicom
+from pydicom.dataset import FileDataset, FileMetaDataset
+from pydicom.uid import ExplicitVRLittleEndian, generate_uid
 
 from rfie.config import REPO_ROOT
 from rfie.simulation.h4_oc_suite import (
@@ -17,7 +21,11 @@ from rfie.simulation.h4_oc_suite import (
 
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from l2_build_invitro_v2 import _compute_chrono_split
-from l2_rtdose_geometry import load_validated_rtdose, verify_ct_h5_to_rtdose_bbox
+from l2_rtdose_geometry import (
+    audit_cached_portpy_dicoms,
+    load_validated_rtdose,
+    verify_ct_h5_to_rtdose_bbox,
+)
 
 
 def _fake_rtdose() -> SimpleNamespace:
@@ -95,3 +103,43 @@ def test_m05_ndarray_lengths_and_sequential_holm_fwer() -> None:
     ih = res["site_level_iut_holm_procedure"]
     assert ih["four_site_holm_global_null_fwer_check"]["with_veto_pct"] <= 2.5
     assert ih["four_site_holm_mixed_null_fwer_check"]["with_veto_pct"] <= 2.5
+
+
+def test_m01_missing_ct_metadata_fails_closed(tmp_path: Path) -> None:
+    """M-01: Missing CT_MetaData.json fails closed (never counted as valid)."""
+    dcm_path = tmp_path / "Patient_X" / "DicomFiles" / "rt_dose_echo_imrt.dcm"
+    dcm_path.parent.mkdir(parents=True, exist_ok=True)
+    meta = FileMetaDataset()
+    meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.481.2"  # type: ignore[assignment]
+    meta.MediaStorageSOPInstanceUID = generate_uid()
+    meta.TransferSyntaxUID = ExplicitVRLittleEndian
+    ds = FileDataset(str(dcm_path), {}, file_meta=meta, preamble=b"\0" * 128)
+    ds.SOPClassUID = meta.MediaStorageSOPClassUID
+    ds.SOPInstanceUID = meta.MediaStorageSOPInstanceUID
+    ds.Modality = "RTDOSE"
+    ds.DoseUnits = "GY"
+    ds.DoseGridScaling = 0.01
+    ds.FrameOfReferenceUID = generate_uid()
+    ds.ImagePositionPatient = [0.0, 0.0, 0.0]
+    ds.PixelSpacing = [2.0, 2.0]
+    ds.ImageOrientationPatient = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+    ds.GridFrameOffsetVector = [0.0, 2.0]
+    ds.Rows = 3
+    ds.Columns = 4
+    ds.NumberOfFrames = 2
+    ds.BitsAllocated = 16
+    ds.BitsStored = 16
+    ds.HighBit = 15
+    ds.PixelRepresentation = 0
+    ds.SamplesPerPixel = 1
+    ds.PhotometricInterpretation = "MONOCHROME2"
+    ds.PixelData = np.zeros((2, 3, 4), dtype=np.uint16).tobytes()
+    pydicom.dcmwrite(str(dcm_path), ds, write_like_original=False)
+
+    res = audit_cached_portpy_dicoms(tmp_path)
+    assert res["total_dicoms_audited"] == 1
+    assert res["failure_count"] == 1
+    assert res["valid_count"] == 0
+    assert res["ct_meta_missing_count"] == 1
+    assert res["ct_bbox_verified_count"] == 0
+    assert "MISSING_CT_METADATA" in res["failures"].values()

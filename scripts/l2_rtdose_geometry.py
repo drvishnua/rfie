@@ -277,7 +277,8 @@ def audit_cached_portpy_dicoms(raw_dir: Path | None = None) -> dict[str, Any]:
         ct_p = p.parent.parent / "CT_MetaData.json"
         if not ct_p.is_file():
             ct_missing += 1
-            pairing_modes[vd.for_uid_pairing_mode] = pairing_modes.get(vd.for_uid_pairing_mode, 0) + 1  # noqa: E501
+            fails[rel_k] = "MISSING_CT_METADATA"
+            pairing_modes["MISSING_CT_METADATA"] = pairing_modes.get("MISSING_CT_METADATA", 0) + 1
             continue
         bb = verify_ct_h5_to_rtdose_bbox(vd, json.loads(ct_p.read_text(encoding="utf-8")))
         if not bb["bbox_overlap_ok"]:
@@ -288,10 +289,16 @@ def audit_cached_portpy_dicoms(raw_dir: Path | None = None) -> dict[str, Any]:
         pm = str(bb["pairing_status"])
         pairing_modes[pm] = pairing_modes.get(pm, 0) + 1
         per_pat.append({"patient_id": p.parent.parent.name, "dose_inside_ct_bbox_frac": bb["dose_inside_ct_bbox_frac"], "ct_inside_dose_bbox_frac": bb["ct_inside_dose_bbox_frac"], "ct_bbox_min_mm": bb["ct_bbox_min_mm"], "ct_bbox_max_mm": bb["ct_bbox_max_mm"], "rtdose_bbox_min_mm": bb["rtdose_bbox_min_mm"], "rtdose_bbox_max_mm": bb["rtdose_bbox_max_mm"]})  # noqa: E501
+    roi_ge99_n: int | None = None
+    ing_aud = REPO_ROOT / "audits" / "level2" / "l2_phase1_ingestion_audit.json"
+    if ing_aud.is_file():
+        sites_i = json.loads(ing_aud.read_text(encoding="utf-8")).get("sites", {})
+        roi_ge99_n = int(sites_i.get("NSCLC", {}).get("ingested_count", 0)) + int(sites_i.get("PROSTATE", {}).get("ingested_count", 0))  # noqa: E501
     return {
         "total_dicoms_audited": len(dcms), "valid_count": len(dcms) - len(fails),
         "failure_count": len(fails), "non_empty_frame_of_ref_uid_count": non_empty_for_count,
         "ct_bbox_verified_count": ct_verified, "ct_meta_missing_count": ct_missing,
+        "ingested_complete_oar_roi_ge_99pct_count": roi_ge99_n,
         "min_dose_inside_ct_bbox_frac": round(min(d_in_ct_vals), 6) if d_in_ct_vals else None,
         "median_dose_inside_ct_bbox_frac": round(float(np.median(d_in_ct_vals)), 6) if d_in_ct_vals else None,  # noqa: E501
         "for_uid_pairing_modes": pairing_modes, "gfov_modes": modes,

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-22T11:02:06.743686+00:00",
+  "generated_utc": "2026-12-22T11:22:12.640821+00:00",
   "vault_total_rows": 153746,
   "vault_feasible_rows": 23076,
   "complete_tracked_file_count": 18,
@@ -26,7 +26,7 @@
     },
     "results/level2/l2_manuscript_ledger.json": {
       "bytes": 243830,
-      "sha256": "ac225f9fd7c28cf18bed42aed46fb2d5bdb381b38a5647a0698ddd472cdfb794"
+      "sha256": "684e503850f017d5c8afa1e4121a7698d2157803e5d524ac34468230b27fdb0f"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
       "bytes": 34830,
@@ -37,8 +37,8 @@
       "sha256": "633c0852e6e4bec7d4e63c3bc19ec2c84a4bc79bd0a66f93fc3bbb5e36b0e8b0"
     },
     "audits/level2/l2_dicom_geometry_validation_audit.json": {
-      "bytes": 132857,
-      "sha256": "713329c27dbdbfc6b13031eeb610cd2ed08f7c6d81e887d42a454913abbd630c"
+      "bytes": 132909,
+      "sha256": "5885f81e3dd2cbb054869a8ccb410bdc70b80ba76b7ea87ef6ec12e7050790e1"
     },
     "audits/level2/l2_invitro_year_audit.json": {
       "bytes": 1924,
