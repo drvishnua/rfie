@@ -32,4 +32,4 @@
 - **Data licensing:** PortPy.AI clinical lung and prostate plans are governed by CC-BY-NC-4.0 (never redistributed; distinct from PortPy code's Apache 2.0 + Commons Clause non-commercial terms). OpenKBP synthetic head and neck plans are governed by the OpenKBP challenge repository terms and upstream collection-specific TCIA data usage policies.
 - **Protocol preregistration:** Timestamped open-science protocol at `https://osf.io/b7nwa/`.
 - **Publishing route:** Hybrid subscription (zero article-processing charge); single-anonymized peer review.
-- **Word counts:** Main text body 2,756 words (excluding structured abstract, tables, figure legends, and references); Structured abstract 218 words; 5 Highlights (≤ 85 characters each); 4 main figures and 2 main tables (6 combined main visual items; plus 5 supplementary figures and 5 supplementary tables).
+- **Word counts:** Main text body 2,756 words (excluding structured abstract, tables, figure legends, and references); Structured abstract 217 words; 5 Highlights (≤ 85 characters each); 4 main figures and 2 main tables (6 combined main visual items; plus 5 supplementary figures and 5 supplementary tables).
