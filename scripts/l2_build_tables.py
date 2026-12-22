@@ -212,10 +212,21 @@ def _build_supp_tables(led: dict[str, Any]) -> None:
         tr = led["phase4b_mpc_summary"]["sites"][cid]["lookahead_top64_vs_2000_audit"]
         sd = p5["global_sensitivity_joint_8plus2"].get(cid)
         s_txt = ", ".join(f"{_PARAM_LBL.get(x['param'], x['param'])}={x['S_Ti']:.3f}" for x in sd["all_parameters"]) if sd else "—"  # noqa: E501
+        if tr.get("status") != "EVALUATED" or tr.get("action_agreement_rate") is None:
+            tr_txt = "Not evaluated (no multi-action feasible set; n=0)"
+        else:
+            st_lbl = "PASS" if tr.get("regret_gate_passed") else "FAIL"
+            tr_txt = (
+                f"n={int(tr['n_decisions_audited'])} ({int(tr['n_chunks_audited'])} chunks, "
+                f"{int(tr['n_unique_anatomies_covered'])} anatomies), "
+                f"agree={tr['action_agreement_rate'] * 100:.2f}%, "
+                f"regret mean={tr['mean_chosen_etcp_regret']:.2e} / "
+                f"max={tr['max_chosen_etcp_regret']:.4f} ({st_lbl})"
+            )
         rows_s2.append([
             _CLIN_LBL[cid],
             f"LQL |ΔNTCP|={ld['max_abs_delta_ntcp_lql_vs_lq'] * 100:.2f}%; DR 60→1440: {dr['60_gy_h']['tcp_eot']:.4f}→{dr['1440_gy_h']['tcp_eot']:.4f}",  # noqa: E501
-            f"n={int(tr.get('n_decisions_audited', 0))}, agree={tr.get('action_agreement_rate', 1.0) * 100:.2f}%, regret mean={tr.get('mean_chosen_etcp_regret', 0.0):.2e} / max={tr.get('max_chosen_etcp_regret', 0.0):.4f}, |err| mean={tr['mean_abs_err']:.4f} / max={tr['max_abs_err']:.4f}",  # noqa: E501
+            tr_txt,
             f"Sobol S_Ti: {s_txt}",
         ])
     _write_csv_md("supp_table_s2_calibration_sensitivity", hdr_s2, rows_s2)

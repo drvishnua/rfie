@@ -20,7 +20,7 @@ All core statistical thresholds, non-pooled cohort boundaries, safety rules, and
 
 ## Section S4. Multi-Axis Calibration, All-10 Sensitivity, and Multi-Week Look-Ahead Audit
 
-**Supplementary Table S2.** Full three-axis Bayesian stacking weights, Hamiltonian Monte Carlo diagnostics (all split-R̂ ≤ 1.0051, zero divergences), all-10 joint Sobol total-order sensitivity indices, LQL high-dose guardrails, active dose-rate shifts, and stratified multi-chunk top-64 versus all-2,000 particle look-ahead action agreement and chosen-action E[TCP] regret audits.
+**Supplementary Table S2.** Full three-axis Bayesian stacking weights, Hamiltonian Monte Carlo diagnostics (all split-R̂ ≤ 1.0051, zero divergences), all-10 joint Sobol total-order sensitivity indices, LQL high-dose guardrails, active dose-rate shifts, and stratified 256-decision multi-chunk top-64 versus all-2,000 particle look-ahead audits (action agreement 79.3%–99.6% across 30/31 HNSCC, 25/31 dysphagia-HNSCC, 85/96 NSCLC, 110/115 prostate, and 3/3 GBM unique anatomies; mean regret ≤ 3.2 × 10⁻⁵ [threshold 0.005], max regret ≤ 0.0083 [threshold 0.025], 5/5 passed; concurrent CRT not evaluated due to zero multi-action feasible decision sets).
 
 {{TABLE:supp_table_s2_calibration_sensitivity}}
 

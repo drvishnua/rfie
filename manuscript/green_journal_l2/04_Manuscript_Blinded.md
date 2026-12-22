@@ -96,7 +96,7 @@ With the hard non-bypassable EDIC stop enforced, weekly adaptive delivery record
 - **Localized prostate (*N* = 115, *V* = 2,000):** Anatomy-clustered median Δ*P*+_indep reached **+0.1971** [+0.188, +0.215] (*p* = 1.33 × 10⁻²⁰; *V* median +0.1783), toxicity stayed 2.05% → 2.35%, and blood-pool dose fell **43.1%** (1.252 → 0.713 Gy; **Figure 3C2**).
 - **Exploratory cohorts:** Dysphagia-constrained HNSCC (*N* = 31, *V* = 5,000) dropped toxicity 20.06% → 8.74% at anatomy-level Δ*P*+_indep **−0.1273** [−0.230, −0.048] (32.2% de-escalation). Concurrent-CRT NSCLC (*N* = 91 subset, *V* = 3,571) triggered 100.0% protective de-escalation (1,674 EDIC rejections; EDIC > 4.0 Gy 14.45% → 7.08%) and remained vetoed above the 10% cap (22.65%). Synthetic GBM (*N* = 3 archetypes; not cluster-testable at α = 0.025) stayed safety-clean under secondary virtual-patient checks (0.00% → 0.35%; *p* = 0.25, exact).
 
-Multi-week 64-decision top-64 versus all-2,000 particle look-ahead audits achieved **75.0–100.0% action agreement**, with mean chosen-action E[TCP] regret ≤ 4.0 × 10⁻⁵ and max regret ≤ 0.0023 (Supplementary Table S2).
+Stratified 256-decision look-ahead audits across all chunks/weeks (30/31 HNSCC, 25/31 dysphagia-HNSCC, 85/96 NSCLC, 110/115 prostate, 3/3 GBM anatomies) achieved **79.3%–99.6% action agreement**, with mean E[TCP] regret ≤ 3.2 × 10⁻⁵ (threshold 0.005) and max regret ≤ 0.0083 (threshold 0.025; 5/5 passed; CRT not evaluated, zero multi-action sets; Supplementary Table S2).
 
 **Table 2.** Weekly biologically adaptive outcomes leading with primary anatomy-clustered Holm gates (3/3 multi-patient cohorts; 10,000-replicate bootstrap 95% CIs) alongside secondary simulation-conditional virtual-patient summaries.
 
