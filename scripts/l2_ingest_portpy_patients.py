@@ -121,7 +121,13 @@ def _process_patient(
 
     try:
         ct_m = json.loads(p_ct.read_text(encoding="utf-8"))
-        if not np.allclose(ct_m.get("direction", [1, 0, 0, 0, 1, 0, 0, 0, 1]), [1, 0, 0, 0, 1, 0, 0, 0, 1], atol=1e-3):  # noqa: E501
+        dir_raw = ct_m.get("direction")
+        if dir_raw is None:
+            return None, None, "missing_ct_direction"
+        dir_arr = np.asarray([float(v) for v in dir_raw], dtype=np.float64)
+        if dir_arr.shape != (9,) or not np.all(np.isfinite(dir_arr)):
+            return None, None, "invalid_ct_direction"
+        if not np.allclose(dir_arr, [1, 0, 0, 0, 1, 0, 0, 0, 1], atol=1e-3):
             return None, None, "non_axial_direction"
         ox, oy, oz = (float(v) for v in ct_m["origin_xyz_mm"])
         rx, ry, rz = (float(v) for v in ct_m["resolution_xyz_mm"])

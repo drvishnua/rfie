@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -47,8 +48,13 @@ def _sha256_raw(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _normalize_doi(raw: str) -> str:
+    s = str(raw).strip().lower()
+    return re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", s)
+
+
 def _build_paper_cluster_ids(dois: np.ndarray, exps: np.ndarray) -> np.ndarray:
-    """Connected components over (source_doi_or_id, experiment_identity_key) (M-03)."""
+    """Connected components over normalized (source_doi_or_id, experiment_identity_key) (M-03)."""
     n = len(dois)
     parent = list(range(n))
 
@@ -66,7 +72,7 @@ def _build_paper_cluster_ids(dois: np.ndarray, exps: np.ndarray) -> np.ndarray:
     seen_doi: dict[str, int] = {}
     seen_exp: dict[str, int] = {}
     for i in range(n):
-        d_s, e_s = str(dois[i]).strip(), str(exps[i]).strip()
+        d_s, e_s = _normalize_doi(str(dois[i])), str(exps[i]).strip()
         if d_s and d_s != "nan":
             if d_s in seen_doi:
                 _union(i, seen_doi[d_s])

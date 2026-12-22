@@ -43,11 +43,12 @@ def test_c01_edic_fallback_never_silently_bypasses() -> None:
     comp_ok = np.ones((2, n_act), dtype=bool)
 
     tel: dict[str, int] = {}
-    _, fb = select_safe_action_l2_with_edic(
+    best_a, fb = select_safe_action_l2_with_edic(
         feas, e_tcp, p_cp, comp_std, early_ok,
         sched_feas=sched_feas, ed_ok=ed_ok, oar_ok=oar_ok, comp_ok=comp_ok, telemetry_out=tel,
     )
     assert bool(np.all(fb))
+    assert int(best_a[0]) == n_act - 1 and int(best_a[1]) == n_act - 1
     assert tel["n_all_fail_edic_guard"] == 2
     assert tel["edic_no_safe_halt_count"] == 2
     assert tel["edic_residual_breach_count"] == 2
@@ -146,16 +147,37 @@ def test_m04_m05_anatomy_clustered_stats_and_tango_null() -> None:
     assert res["delta_p_plus_wilcoxon_branch"] in ("EXACT", "TIE_CORRECTED_ASYMPTOTIC_NORMAL")
     assert res["median_delta_p_plus_ci95"][0] > 0.0
 
-    # Boundary-null Monte Carlo check for stratified MaxSafe Tango at delta_NI = 0.02, alpha=0.025
-    n_mc = 1000
-    strata_n = np.array([200, 200], dtype=np.int64)
-    p10 = np.array([0.05, 0.06])
-    p01 = p10 - 0.02
-    n10 = rng.binomial(strata_n[None, :], p10[None, :], size=(n_mc, 2))
-    n01 = rng.binomial(strata_n[None, :], p01[None, :], size=(n_mc, 2))
-    p_vals, _ = stratified_maxsafe_tango_logp_and_p(n10, n01, strata_n, d0=0.02)
-    emp_type1 = float(np.mean(p_vals <= 0.025))
-    assert emp_type1 <= 0.045, f"Inflated Tango Type I error: {emp_type1}"
+    # Paired subject-level multinomial boundary-null checks (n_mc=4,000, alpha=0.025 -> <= 0.032)
+    from scipy import stats as sp_stats
+
+    n_mc = 4000
+    scenarios = (
+        ("balanced_2str_mod", np.array([500, 500], np.int64), [(0.05, 0.06, 0.04, 0.85)] * 2),
+        ("imbal_3str_low", np.array([200, 500, 1300], np.int64), [(0.03, 0.03, 0.01, 0.93)] * 3),
+    )
+    for label, sn, probs in scenarios:
+        n10 = np.empty((n_mc, sn.size), dtype=np.int64)
+        n01 = np.empty((n_mc, sn.size), dtype=np.int64)
+        for s_i, (n_s, pr) in enumerate(zip(sn.tolist(), probs, strict=True)):
+            dr = rng.multinomial(n_s, pr, size=n_mc)
+            n10[:, s_i], n01[:, s_i] = dr[:, 1], dr[:, 2]
+        p_vals, _ = stratified_maxsafe_tango_logp_and_p(n10, n01, sn, d0=0.02)
+        emp = float(np.mean(p_vals <= 0.025))
+        assert emp <= 0.032, f"{label} inflated Tango Type I error: {emp:.4f}"
+
+    # Scenario (c): 2-component IUT boundary null (C1: delta=0.02 AND C2: p_mpc=0.12)
+    sn_c = np.array([500, 500], dtype=np.int64)
+    n10_c = np.empty((n_mc, 2), dtype=np.int64)
+    n01_c = np.empty((n_mc, 2), dtype=np.int64)
+    k_mpc_c = np.zeros(n_mc, dtype=np.int64)
+    for s_i in range(2):
+        dr = rng.multinomial(int(sn_c[s_i]), [0.06, 0.06, 0.04, 0.84], size=n_mc)
+        n10_c[:, s_i], n01_c[:, s_i] = dr[:, 1], dr[:, 2]
+        k_mpc_c += dr[:, 0] + dr[:, 1]
+    p_c1, _ = stratified_maxsafe_tango_logp_and_p(n10_c, n01_c, sn_c, d0=0.02)
+    p_c2 = sp_stats.binom.cdf(k_mpc_c, int(np.sum(sn_c)), 0.12)
+    emp_iut = float(np.mean(np.maximum(p_c1, p_c2) <= 0.025))
+    assert emp_iut <= 0.032, f"iut_boundary inflated Type I error: {emp_iut:.4f}"
 
 
 def test_m06_dahanca_6fx_and_5fx_distinct() -> None:
@@ -195,9 +217,15 @@ def test_m08_lookahead_truncation_audit_runs() -> None:
     t_c = np.broadcast_to((np.arange(5) * 24.0)[None, None, :], (1, 12, 5)).copy()
     dr_c = np.full((1, 12, 5), 360.0, dtype=np.float64)
     m_c = np.ones((1, 12, 5), dtype=bool)
-    aud = audit_top_k_lookahead_truncation(d_c, t_c, dr_c, m_c, np.array([0.0]), pf_t, w_pf, kin, dev, m_pred=8)  # noqa: E501
+    eval_mask = np.ones((1, 12), dtype=bool)
+    aud = audit_top_k_lookahead_truncation(
+        d_c, t_c, dr_c, m_c, np.array([0.0]), pf_t, w_pf, kin, dev, eval_mask=eval_mask, m_pred=8
+    )
     assert aud["m_pred"] == 8.0 and aud["n_particles_full"] == 32.0
+    assert aud["n_decisions_audited"] == 1.0
+    assert 0.0 <= aud["action_agreement_rate"] <= 1.0
     assert math.isfinite(aud["max_abs_err"]) and aud["max_abs_err"] >= 0.0
+    assert math.isfinite(aud["max_chosen_etcp_regret"]) and aud["max_chosen_etcp_regret"] >= 0.0
 
 
 def test_minor_cell_cycle_rk4_convergence_and_unsorted_rejection() -> None:

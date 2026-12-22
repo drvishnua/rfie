@@ -61,19 +61,36 @@ def load_validated_rtdose(
         return None, "non_positive_dose_grid_scaling"
 
     for_uid_raw = getattr(ds, "FrameOfReferenceUID", None)
-    for_uid = str(for_uid_raw).strip() if for_uid_raw is not None else None
-    if expected_frame_of_ref_uid and for_uid and for_uid != expected_frame_of_ref_uid.strip():
-        return None, "frame_of_reference_uid_mismatch"
+    for_uid = str(for_uid_raw).strip() if for_uid_raw is not None and str(for_uid_raw).strip() else None  # noqa: E501
+    if expected_frame_of_ref_uid and expected_frame_of_ref_uid.strip():
+        if not for_uid:
+            return None, "missing_frame_of_reference_uid"
+        if for_uid != expected_frame_of_ref_uid.strip():
+            return None, "frame_of_reference_uid_mismatch"
 
     if not hasattr(ds, "ImagePositionPatient") or not hasattr(ds, "PixelSpacing"):
         return None, "missing_spatial_tags"
-    ipp = np.asarray([float(v) for v in ds.ImagePositionPatient], dtype=np.float64)
-    ps = np.asarray([float(v) for v in ds.PixelSpacing], dtype=np.float64)
-    if ipp.shape != (3,) or ps.shape != (2,) or not np.all(np.isfinite(ipp)) or np.any(ps <= 0.0):
+    try:
+        ipp = np.asarray([float(v) for v in ds.ImagePositionPatient], dtype=np.float64)
+        ps = np.asarray([float(v) for v in ds.PixelSpacing], dtype=np.float64)
+    except (TypeError, ValueError):
+        return None, "invalid_ipp_or_pixel_spacing"
+    if (
+        ipp.shape != (3,)
+        or ps.shape != (2,)
+        or not np.all(np.isfinite(ipp))
+        or not np.all(np.isfinite(ps))
+        or np.any(ps <= 0.0)
+    ):
         return None, "invalid_ipp_or_pixel_spacing"
 
-    iop_raw = getattr(ds, "ImageOrientationPatient", [1.0, 0.0, 0.0, 0.0, 1.0, 0.0])
-    iop = np.asarray([float(v) for v in iop_raw], dtype=np.float64)
+    iop_raw = getattr(ds, "ImageOrientationPatient", None)
+    if iop_raw is None:
+        return None, "missing_iop"
+    try:
+        iop = np.asarray([float(v) for v in iop_raw], dtype=np.float64)
+    except (TypeError, ValueError):
+        return None, "invalid_iop"
     if iop.shape != (6,) or not np.all(np.isfinite(iop)):
         return None, "invalid_iop"
     row_dir = iop[:3]

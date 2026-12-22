@@ -21,6 +21,7 @@ from rfie.calibration.bayesian_models import sample_site_posterior_draws
 from rfie.level2.l2_cohorts import L2Cohort
 from rfie.level2.l2_mpc_guards import (
     audit_top_k_lookahead_truncation,
+    merge_lookahead_audits,
     select_safe_action_l2_with_edic,
 )
 from rfie.level2.l2_mpc_helpers import (
@@ -152,7 +153,9 @@ def run_l2_mpc_simulation(
     edic_rej = fb_cnt = breach_cnt = tot_dec = halt_cnt = 0
     edic_br_cnt = edic_halt_cnt = n_fail_edic = 0
     nsa_deesc_cnt = n_fail_oar = n_fail_comp = n_fail_sched = 0
-    trunc_audit: dict[str, float] = {}
+    trunc_audits: list[dict[str, float]] = []
+    n_wks_dec = max(len(unique_wks) - 1, 1)
+    aud_per_wk = max(1, (64 + n_wks_dec - 1) // n_wks_dec)
     n_act = len(ACTION_SPECS)
     tcp_s_all, tcp_m_all, tcp_o_all = np.empty(v_tot), np.empty(v_tot), np.empty(v_tot)
     pp_s_all, pp_m_all, pp_o_all = np.empty(v_tot), np.empty(v_tot), np.empty(v_tot)
@@ -271,13 +274,13 @@ def run_l2_mpc_simulation(
                 d_c, t_c, dr_c, m_c, feas_np, e_tcp_w, pf_t, w_pf, base_kin, dev,
                 m_pred=m_pred_lookahead,
             )
-            if not trunc_audit and i0 == 0 and w_i == 0:
-                n_aud = min(v, 4)
-                trunc_audit = audit_top_k_lookahead_truncation(
+            if i0 == 0 and sum(int(a.get("n_decisions_audited", 0)) for a in trunc_audits) < 64:
+                n_aud = min(v, aud_per_wk, 64 - sum(int(a.get("n_decisions_audited", 0)) for a in trunc_audits))  # noqa: E501
+                trunc_audits.append(audit_top_k_lookahead_truncation(
                     d_c[:n_aud], t_c[:n_aud], dr_c[:n_aud], m_c[:n_aud], e_tcp_w[:n_aud],
                     {k: arr[: n_aud * n_particles] for k, arr in pf_t.items()},
-                    w_pf[:n_aud], base_kin, dev, m_pred=m_pred_lookahead,
-                )
+                    w_pf[:n_aud], base_kin, dev, eval_mask=feas_np[:n_aud], m_pred=m_pred_lookahead,
+                ))
             tel_w: dict[str, int] = {}
             best_a, fb_used = select_safe_action_l2_with_edic(
                 feas_np, e_tcp, p_cp.cpu().numpy(), comp_std_g.cpu().numpy(), early_ok,
@@ -341,5 +344,5 @@ def run_l2_mpc_simulation(
         pct_edic_mpc_gt_4gy=ed_sum["pct_edic_mpc_gt_4gy"],
         d_blood_std_median_gy=ed_sum["d_blood_std_median_gy"],
         d_blood_mpc_median_gy=ed_sum["d_blood_mpc_median_gy"],
-        action_counts=act_counts, lookahead_truncation_audit=trunc_audit,
+        action_counts=act_counts, lookahead_truncation_audit=merge_lookahead_audits(trunc_audits),
     )

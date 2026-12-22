@@ -157,6 +157,11 @@ def _eval_s_std_baseline(cohort: L2Cohort, dev: torch.device) -> dict[str, Any]:
     }
 
 
+def compute_track_b_violation(ott_days: np.ndarray, min_dark_gap_h: np.ndarray) -> np.ndarray:
+    """Track B feasibility penalty requiring OTT >= 4.0 d AND min dark gap >= 4.0 h (M-07)."""
+    return np.maximum(4.0 - ott_days, 0.0) + np.maximum(4.0 - min_dark_gap_h, 0.0)
+
+
 def run_l2_track_nsga3(
     cohort: L2Cohort,
     *,
@@ -212,7 +217,11 @@ def run_l2_track_nsga3(
         for sp in cohort.oar_specs:
             cv += np.maximum(org_np[sp.organ_id] - sp.tau, 0.0)
         if track == "B":
-            cv += np.maximum(4.0 - ott_np, 0.0)
+            min_gaps = np.array(
+                [float(np.min(g.gaps_h)) if g.gaps_h.size > 0 else 24.0 for g in cand],
+                dtype=np.float64,
+            )
+            cv += compute_track_b_violation(ott_np, min_gaps)
         return objs, cv, fe_np, {
             "tcp_base": tcp_np, "lns": lns_np, "tcp_eff": tcp_eff, "p_plus": pp_np,
             "p_plus_g2m": pp_g2m_np, "dk": dk_np, "pk_g2m": pk_np,
@@ -300,8 +309,14 @@ def run_l2_track_nsga3(
                 track_b_xval["brenner_tcp"] = float(tbr[0])
             ch_max = ch_b
             track_b_status = "OK"
+            b_oar_p = [e for e in b_elig if e["strict_oar_le_std"]]
+            ch_oar = max(b_oar_p, key=lambda e: e["p_plus_g2m"]) if b_oar_p else min(b_elig, key=lambda e: (e["max_oar_ntcp"], -e["p_plus_g2m"]))  # noqa: E501
+            b_imm_p = [e for e in b_elig if e["immune_exposure"] < imm_thr - 1e-9] or [e for e in b_elig if e["immune_exposure"] <= s_std["immune_exposure"]]  # noqa: E501
+            ch_imm = max(b_imm_p, key=lambda e: e["p_plus_g2m"]) if b_imm_p else min(b_elig, key=lambda e: (e["immune_exposure"], -e["p_plus_g2m"]))  # noqa: E501
         else:
             ch_max = None
+            ch_oar = None
+            ch_imm = None
             track_b_status = "NO_FEASIBLE_TRACK_B_SCHEDULE"
 
     return {

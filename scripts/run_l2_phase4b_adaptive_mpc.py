@@ -14,7 +14,10 @@ import torch
 from rfie.config import REPO_ROOT
 from rfie.level2.l2_cohorts import ALL_L2_CONFIGS, load_l2_cohort
 from rfie.level2.l2_mpc_engine import build_l2_virtual_cohort, run_l2_mpc_simulation
-from rfie.level2.l2_mpc_guards import compute_anatomy_clustered_inference
+from rfie.level2.l2_mpc_guards import (
+    apply_anatomy_clustered_holm,
+    compute_anatomy_clustered_inference,
+)
 from rfie.simulation.h4_decision_engine import (
     apply_holm_families,
     evaluate_site_h4_safety_and_efficacy,
@@ -48,6 +51,8 @@ def main() -> int:
         torch.cuda.reset_peak_memory_stats(dev)
 
     p3_p = _OUT_DIR / ("l2_phase3_smoke.json" if args.smoke else "l2_phase3_search_summary.json")
+    if args.smoke and not p3_p.is_file():
+        p3_p = _OUT_DIR / "l2_phase3_search_summary.json"
     p4a_npz = _OUT_DIR / ("l2_stacked_posterior_draws_smoke.npz" if args.smoke else "l2_stacked_posterior_draws.npz")  # noqa: E501
     if args.smoke and not p4a_npz.is_file():
         p4a_npz = _OUT_DIR / "l2_stacked_posterior_draws.npz"
@@ -75,9 +80,15 @@ def main() -> int:
             vp, tel.sim, _SERIAL_OARS[cid], safety_only=(cid == "4_GBM")
         )
         site_evals[cid] = ev
+        org_names = [sp.organ_id for sp in coh.oar_specs]
+        ser_map = {
+            oid: tel.sim.tox_mpc[:, org_names.index(oid)]
+            for oid in _SERIAL_OARS[cid] if oid in org_names
+        }
         anat_inf = compute_anatomy_clustered_inference(
             vp.case_idx, tel.sim.p_plus_std, tel.sim.p_plus_mpc,
             np.any(tel.sim.tox_std, axis=1), np.any(tel.sim.tox_mpc, axis=1),
+            serial_mpc_by_organ=ser_map,
             n_boot=1000 if args.smoke else 10000, seed=9500 + idx,
         )
         ev_out = dict(ev)
@@ -113,10 +124,15 @@ def main() -> int:
         sites_out[cid] = ev_out
         print(f"[{cid}] N={coh.n_patients} V={v_n} tox={ev['hat_p_comp_std']:.3f}->{ev['hat_p_comp_mpc']:.3f} med_dP={ev['median_delta_p_plus_vs_std']:+.4f} edic_rej={tel.edic_guard_reject_count} no_safe={tel.no_safe_action_rate:.3f}", flush=True)  # noqa: E501
 
-    holm = apply_holm_families(
+    vp_holm = apply_holm_families(
         site_evals,
         safety_sites=["1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE", "4_GBM"],
         efficacy_sites=["1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE"],
+    )
+    vp_holm["estimand_scope"] = "SIMULATION_CONDITIONAL_VP_OPERATING_CHARACTERISTICS"
+    anat_holm = apply_anatomy_clustered_holm(
+        sites_out,
+        primary_sites=["1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE"],
     )
     peak_vram = float(torch.cuda.max_memory_allocated(dev)) / (1024**3) if dev.type == "cuda" else 0.0  # noqa: E501
     out = {
@@ -128,7 +144,10 @@ def main() -> int:
             "model_names": m_names,
             "stacking_weights_proto_c": [round(float(x), 6) for x in w_c.tolist()],
         },
-        "holm": holm, "sites": sites_out,
+        "anatomy_clustered_holm": anat_holm,
+        "simulation_conditional_vp_holm": vp_holm,
+        "holm": vp_holm,
+        "sites": sites_out,
         "elapsed_sec": round(time.perf_counter() - t0, 2), "peak_vram_gb": round(peak_vram, 4),
     }
     out_p = _OUT_DIR / ("l2_phase4b_smoke.json" if args.smoke else "l2_phase4b_mpc_summary.json")
