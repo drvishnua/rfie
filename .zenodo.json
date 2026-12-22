@@ -1,16 +1,17 @@
 {
-  "title": "Radiobiological Fractionation Intelligence Engine (RFIE) v3.4.9a",
-  "version": "1.0.0",
+  "title": "Radiobiological Fractionation Intelligence Engine (RFIE) v2.2.1",
+  "version": "2.2.1",
   "upload_type": "software",
   "license": "MIT",
-  "publication_date": "2026-12-13",
+  "publication_date": "2026-12-22",
   "creators": [
     {
       "name": "Alagarsamy, Vishnu",
       "orcid": "0009-0006-1420-9042"
     },
     {
-      "name": "Ilango, Yuvalakshmi"
+      "name": "Ilango, Yuvalakshmi",
+      "orcid": "0009-0003-1576-1988"
     }
   ],
   "related_identifiers": [
@@ -26,7 +27,8 @@
     "NTCP",
     "TCP",
     "Bayesian stacking",
-    "adaptive MPC"
+    "adaptive MPC",
+    "EDIC"
   ],
-  "description": "In silico hypothesis-generating computational radiobiology engine (RFIE Protocol v3.4.9a). Not clinical treatment advice; no patient clinical trial or IRB data."
+  "description": "In silico hypothesis-generating multi-site computational radiobiology framework (software release v2.2.1, implementing the Level 2 study descending from historical preregistered protocol v3.4.9a at osf.io/b7nwa). Strictly non-clinical research software; no prospective patient treatment or raw third-party datasets included."
 }
