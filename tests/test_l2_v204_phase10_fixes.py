@@ -13,7 +13,10 @@ from pydicom.dataset import FileDataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, generate_uid
 
 from rfie.config import REPO_ROOT
-from rfie.level2.l2_mpc_guards import compute_anatomy_clustered_inference
+from rfie.level2.l2_mpc_guards import (
+    compute_anatomy_clustered_inference,
+    select_safe_action_l2_with_edic,
+)
 from rfie.level2.l2_mpc_helpers import compute_adverse_oar_susceptibility_stress_audit
 from rfie.simulation.h4_oc_suite import (
     compute_site_iut_pvalue,
@@ -212,3 +215,34 @@ def test_major04_adverse_oar_susceptibility_stress_audit_posthoc() -> None:
     assert aud["nominal_guard_accept_re_exceed_count"] == 3
     assert aud["nominal_guard_accept_re_exceed_rate"] == round(3 / 20, 6)
     assert aud["realized_binary_tox_rate_given_cleared"] == round(1 / 19, 6)
+
+
+def test_f01_fallback_separates_comp_cap_unmet_from_baseline_nonworsening() -> None:
+    """F-01: CRT-like fallback separates comp-cap unmet from baseline non-worsening."""
+    n_act = 12
+    feas_act = np.zeros((1, n_act), dtype=bool)
+    e_tcp = np.zeros((1, n_act), dtype=np.float64)
+    p_comp_pred = np.full((1, n_act), 0.22, dtype=np.float64)
+    comp_std_guard = np.array([0.24], dtype=np.float64)
+    early_ok = np.array([False], dtype=bool)
+    sched_feas = np.ones((1, n_act), dtype=bool)
+    ed_ok = np.ones((1, n_act), dtype=bool)
+    oar_ok = np.ones((1, n_act), dtype=bool)
+    comp_ok = np.zeros((1, n_act), dtype=bool)  # 0.22 > comp_cap 0.085
+
+    tel: dict[str, int] = {}
+    best_a, fb_used = select_safe_action_l2_with_edic(
+        feas_act, e_tcp, p_comp_pred, comp_std_guard, early_ok,
+        sched_feas=sched_feas, ed_ok=ed_ok, oar_ok=oar_ok, comp_ok=comp_ok,
+        telemetry_out=tel,
+    )
+    assert bool(fb_used[0]) is True
+    assert int(best_a[0]) < n_act - 1  # chose protective non-escalating action
+    assert tel["fallback_nonworsening_vs_baseline_count"] == 1
+    assert tel["fallback_comp_cap_unmet_count"] == 1
+    assert tel["fallback_comp_cap_pass_count"] == 0
+    assert tel["fallback_oar_pass_count"] == 1
+    assert tel["fallback_edic_pass_count"] == 1
+    assert tel["fallback_sched_pass_count"] == 1
+    assert tel["true_residual_worsening_or_edic_breach_count"] == 0
+    assert tel["residual_guard_breach_count"] == 0

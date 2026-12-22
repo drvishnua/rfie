@@ -112,6 +112,7 @@ def main() -> int:
             "n_all_fail_comp_guard": tel.n_all_fail_comp_guard,
             "n_all_fail_sched_feas": tel.n_all_fail_sched_feas,
             "n_all_fail_edic_guard": tel.n_all_fail_edic_guard,
+            **tel.fallback_constraint_telemetry,
             "lookahead_top64_vs_2000_audit": tel.lookahead_truncation_audit,
             "adverse_oar_susceptibility_stress_audit": tel.adverse_oar_susceptibility_stress_audit,
             "oar_guard_susceptibility_mode": tel.adverse_oar_susceptibility_stress_audit["oar_guard_susceptibility_mode"],  # noqa: E501

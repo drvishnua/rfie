@@ -91,6 +91,7 @@ class L2MpcTelemetry:
     action_counts: dict[str, int]
     lookahead_truncation_audit: dict[str, Any]
     adverse_oar_susceptibility_stress_audit: dict[str, Any]
+    fallback_constraint_telemetry: dict[str, int | float]
 
 
 def _pack_sched(
@@ -153,9 +154,8 @@ def run_l2_mpc_simulation(
     mhd_np = cohort.mhd_ratio.detach().cpu().numpy() if cohort.mhd_ratio is not None else None
 
     act_counts = {nm: 0 for nm, _, _ in ACTION_SPECS}
-    edic_rej = fb_cnt = breach_cnt = tot_dec = halt_cnt = 0
-    edic_br_cnt = edic_halt_cnt = n_fail_edic = 0
-    nsa_deesc_cnt = n_fail_oar = n_fail_comp = n_fail_sched = 0
+    edic_rej = fb_cnt = tot_dec = 0
+    tel_w: dict[str, int] = {}
     trunc_audits: list[dict[str, Any]] = []
     aud_anat_seen: set[int] = set()
     n_chunks = max((v_tot + max(1, vp_chunk_size) - 1) // max(1, vp_chunk_size), 1)
@@ -286,7 +286,6 @@ def run_l2_mpc_simulation(
                     aud_anat_seen.update(int(vp_c.case_idx[int(x)]) for x in sel_a.tolist())
                     pf_sub = {k: torch.cat([arr[int(x) * n_particles : (int(x) + 1) * n_particles] for x in sel_a.tolist()]) for k, arr in pf_t.items()}  # noqa: E501
                     trunc_audits.append(audit_top_k_lookahead_truncation(d_c[sel_a], t_c[sel_a], dr_c[sel_a], m_c[sel_a], e_tcp_w[sel_a], pf_sub, w_pf[sel_a], base_kin, dev, eval_mask=feas_np[sel_a], m_pred=m_pred_lookahead, anatomy_ids=vp_c.case_idx[sel_a]))  # noqa: E501
-            tel_w: dict[str, int] = {}
             best_a, fb_used = select_safe_action_l2_with_edic(
                 feas_np, e_tcp, p_cp.cpu().numpy(), comp_std_g.cpu().numpy(), early_ok,
                 sched_feas=sc_ok, ed_ok=ed_ok, oar_ok=oar_ok_t.cpu().numpy(),
@@ -294,15 +293,6 @@ def run_l2_mpc_simulation(
             )
             fb_cnt += int(np.sum(fb_used))
             vp_no_safe_any[i0:i1] |= fb_used
-            breach_cnt += int(tel_w.get("residual_guard_breach_count", 0))
-            edic_br_cnt += int(tel_w.get("edic_residual_breach_count", 0))
-            edic_halt_cnt += int(tel_w.get("edic_no_safe_halt_count", 0))
-            n_fail_edic += int(tel_w.get("n_all_fail_edic_guard", 0))
-            halt_cnt += int(tel_w.get("no_sched_feas_halt_count", 0))
-            nsa_deesc_cnt += int(tel_w.get("no_safe_non_worsening_deesc_count", 0))
-            n_fail_oar += int(tel_w.get("n_all_fail_oar_cap", 0))
-            n_fail_comp += int(tel_w.get("n_all_fail_comp_guard", 0))
-            n_fail_sched += int(tel_w.get("n_all_fail_sched_feas", 0))
             tot_dec += v
             for vi in range(v):
                 ch_a = int(best_a[vi])
@@ -333,14 +323,24 @@ def run_l2_mpc_simulation(
     )
     ed_sum = summarize_l2_edic_outcomes(cohort, vp, d_deliv, m_deliv, d_std_tot, f_std)
     stress_aud = compute_adverse_oar_susceptibility_stress_audit(vp, sim, vp_no_safe_any)
+    fb_keys = (
+        "fallback_comp_cap_unmet_count", "fallback_comp_cap_pass_count",
+        "fallback_oar_pass_count", "fallback_edic_pass_count", "fallback_sched_pass_count",
+        "fallback_nonworsening_vs_baseline_count", "true_residual_worsening_or_edic_breach_count",
+    )
+    fb_tel: dict[str, int | float] = {k: int(tel_w.get(k, 0)) for k in fb_keys}
+    fb_tel["fallback_comp_cap_unmet_rate"] = round(int(fb_tel["fallback_comp_cap_unmet_count"]) / max(tot_dec, 1), 6)  # noqa: E501
+    br_cnt = int(tel_w.get("residual_guard_breach_count", 0))
     return L2MpcTelemetry(
         sim=sim, vp=vp, edic_guard_reject_count=edic_rej, no_safe_action_count=fb_cnt, total_decision_points=tot_dec,  # noqa: E501
-        no_safe_action_rate=fb_cnt / max(tot_dec, 1), residual_guard_breach_count=breach_cnt, residual_guard_breach_rate=breach_cnt / max(tot_dec, 1),  # noqa: E501
-        edic_residual_breach_count=edic_br_cnt, edic_no_safe_halt_count=edic_halt_cnt, no_sched_feas_halt_count=halt_cnt,  # noqa: E501
-        no_safe_non_worsening_deesc_count=nsa_deesc_cnt, n_all_fail_oar_cap=n_fail_oar, n_all_fail_comp_guard=n_fail_comp,  # noqa: E501
-        n_all_fail_sched_feas=n_fail_sched, n_all_fail_edic_guard=n_fail_edic, edic_std_median_gy=ed_sum["edic_std_median_gy"],  # noqa: E501
-        edic_mpc_median_gy=ed_sum["edic_mpc_median_gy"], pct_edic_std_gt_4gy=ed_sum["pct_edic_std_gt_4gy"], pct_edic_mpc_gt_4gy=ed_sum["pct_edic_mpc_gt_4gy"],  # noqa: E501
+        no_safe_action_rate=fb_cnt / max(tot_dec, 1), residual_guard_breach_count=br_cnt, residual_guard_breach_rate=br_cnt / max(tot_dec, 1),  # noqa: E501
+        edic_residual_breach_count=int(tel_w.get("edic_residual_breach_count", 0)), edic_no_safe_halt_count=int(tel_w.get("edic_no_safe_halt_count", 0)),  # noqa: E501
+        no_sched_feas_halt_count=int(tel_w.get("no_sched_feas_halt_count", 0)), no_safe_non_worsening_deesc_count=int(tel_w.get("no_safe_non_worsening_deesc_count", 0)),  # noqa: E501
+        n_all_fail_oar_cap=int(tel_w.get("n_all_fail_oar_cap", 0)), n_all_fail_comp_guard=int(tel_w.get("n_all_fail_comp_guard", 0)),  # noqa: E501
+        n_all_fail_sched_feas=int(tel_w.get("n_all_fail_sched_feas", 0)), n_all_fail_edic_guard=int(tel_w.get("n_all_fail_edic_guard", 0)),  # noqa: E501
+        edic_std_median_gy=ed_sum["edic_std_median_gy"], edic_mpc_median_gy=ed_sum["edic_mpc_median_gy"],  # noqa: E501
+        pct_edic_std_gt_4gy=ed_sum["pct_edic_std_gt_4gy"], pct_edic_mpc_gt_4gy=ed_sum["pct_edic_mpc_gt_4gy"],  # noqa: E501
         d_blood_std_median_gy=ed_sum["d_blood_std_median_gy"], d_blood_mpc_median_gy=ed_sum["d_blood_mpc_median_gy"],  # noqa: E501
         action_counts=act_counts, lookahead_truncation_audit=merge_lookahead_audits(trunc_audits, unique_anatomies_total=len(aud_anat_seen)),  # noqa: E501
-        adverse_oar_susceptibility_stress_audit=stress_aud,
+        adverse_oar_susceptibility_stress_audit=stress_aud, fallback_constraint_telemetry=fb_tel,
     )
