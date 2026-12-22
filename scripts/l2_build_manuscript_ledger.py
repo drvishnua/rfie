@@ -310,6 +310,8 @@ def main() -> int:
         },
         "phase4b_mpc_summary": {
             "params": p4b.get("params"), "posterior_provenance": p4b.get("posterior_provenance"),
+            "anatomy_clustered_holm": p4b.get("anatomy_clustered_holm"),
+            "simulation_conditional_vp_holm": p4b.get("simulation_conditional_vp_holm"),
             "holm": p4b.get("holm"),
             "sites": {cid: {k: p4b["sites"][cid].get(k) for k in _P4B_FIELDS} for cid in _CONFIGS if cid in p4b.get("sites", {})},  # noqa: E501
         },

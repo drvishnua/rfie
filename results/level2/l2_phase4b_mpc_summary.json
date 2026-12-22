@@ -28,6 +28,67 @@
       0.096272
     ]
   },
+  "anatomy_clustered_holm": {
+    "estimand_scope": "UNIQUE_ANATOMY_CLUSTERED_PRIMARY_INFERENCE",
+    "primary_sites": [
+      "1A_HNSCC_Pure",
+      "2A_NSCLC_Belderbos_RT",
+      "3_PROSTATE"
+    ],
+    "alpha_safety": 0.025,
+    "alpha_efficacy": 0.05,
+    "safety_raw_p_by_site": {
+      "1A_HNSCC_Pure": 0.0005772613707714331,
+      "2A_NSCLC_Belderbos_RT": 4.100352673426035e-14,
+      "3_PROSTATE": 8.060991324420718e-16
+    },
+    "safety_holm_adj_p_by_site": {
+      "3_PROSTATE": 2.4182973973262155e-15,
+      "2A_NSCLC_Belderbos_RT": 8.20070534685207e-14,
+      "1A_HNSCC_Pure": 0.0005772613707714331
+    },
+    "safety_confirmed_by_site": {
+      "3_PROSTATE": true,
+      "2A_NSCLC_Belderbos_RT": true,
+      "1A_HNSCC_Pure": true
+    },
+    "all_primary_safety_confirmed": true,
+    "efficacy_raw_p_by_site": {
+      "1A_HNSCC_Pure": 0.0008297376061806212,
+      "2A_NSCLC_Belderbos_RT": 2.0997057390096587e-16,
+      "3_PROSTATE": 6.651080593243768e-21
+    },
+    "efficacy_holm_adj_p_by_site": {
+      "3_PROSTATE": 1.9953241779731303e-20,
+      "2A_NSCLC_Belderbos_RT": 4.1994114780193175e-16,
+      "1A_HNSCC_Pure": 0.0008297376061806212
+    },
+    "efficacy_confirmed_by_site": {
+      "3_PROSTATE": true,
+      "2A_NSCLC_Belderbos_RT": true,
+      "1A_HNSCC_Pure": true
+    },
+    "all_primary_efficacy_confirmed": true
+  },
+  "simulation_conditional_vp_holm": {
+    "safety_holm_alpha": 0.025,
+    "safety_confirmed_by_site": {
+      "2A_NSCLC_Belderbos_RT": true,
+      "3_PROSTATE": true,
+      "1A_HNSCC_Pure": true,
+      "4_GBM": true
+    },
+    "all_4_safety_confirmed": true,
+    "efficacy_holm_alpha": 0.05,
+    "efficacy_confirmed_by_site": {
+      "2A_NSCLC_Belderbos_RT": true,
+      "3_PROSTATE": true,
+      "1A_HNSCC_Pure": true
+    },
+    "all_3_efficacy_family_passed": true,
+    "all_3_efficacy_confirmed": true,
+    "estimand_scope": "SIMULATION_CONDITIONAL_VP_OPERATING_CHARACTERISTICS"
+  },
   "holm": {
     "safety_holm_alpha": 0.025,
     "safety_confirmed_by_site": {
@@ -44,7 +105,8 @@
       "1A_HNSCC_Pure": true
     },
     "all_3_efficacy_family_passed": true,
-    "all_3_efficacy_confirmed": true
+    "all_3_efficacy_confirmed": true,
+    "estimand_scope": "SIMULATION_CONDITIONAL_VP_OPERATING_CHARACTERISTICS"
   },
   "sites": {
     "1A_HNSCC_Pure": {
@@ -189,13 +251,25 @@
       "anatomy_clustered_inference": {
         "n_unique_anatomies": 31,
         "n_bootstrap": 10000,
+        "anatomy_cluster_testable": true,
         "mean_delta_comp": -0.063257,
+        "mean_p_comp_mpc_anatomy": 0.06789,
         "delta_comp_ci95": [
           -0.0875,
           -0.040154
         ],
         "delta_comp_wilcoxon_p": 7.867813110351562e-06,
         "delta_comp_wilcoxon_branch": "EXACT",
+        "p_ni_anatomy": 6.481611835796962e-07,
+        "p_ni_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_abs_anatomy": 0.0005772613707714331,
+        "p_abs_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_safety_iut_anatomy": 0.0005772613707714331,
+        "safety_veto_anatomy": false,
+        "serial_mpc_mean_by_organ": {
+          "spinal_cord": 0.0,
+          "brainstem": 0.0
+        },
         "median_delta_p_plus": 0.200301,
         "median_delta_p_plus_ci95": [
           0.089533,
@@ -207,7 +281,10 @@
           0.255916
         ],
         "delta_p_plus_wilcoxon_p": 0.0016594752123612424,
-        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL"
+        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_efficacy_onesided_anatomy": 0.0008297376061806212,
+        "p_efficacy_onesided_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "positive_median_delta_p_plus": true
       },
       "edic_guard_reject_count": 0,
       "total_decision_points": 7857,
@@ -217,9 +294,13 @@
       "lookahead_top64_vs_2000_audit": {
         "m_pred": 64.0,
         "n_particles_full": 2000.0,
-        "mean_ess": 2000.0,
-        "max_abs_err": 0.032511,
-        "mean_abs_err": 0.003045
+        "n_decisions_audited": 64.0,
+        "mean_ess": 1834.92,
+        "max_abs_err": 0.116314,
+        "mean_abs_err": 0.013205,
+        "action_agreement_rate": 0.984375,
+        "mean_chosen_etcp_regret": 0.0,
+        "max_chosen_etcp_regret": 4e-06
       },
       "edic_std_median_gy": null,
       "edic_mpc_median_gy": null,
@@ -375,13 +456,25 @@
       "anatomy_clustered_inference": {
         "n_unique_anatomies": 31,
         "n_bootstrap": 10000,
+        "anatomy_cluster_testable": true,
         "mean_delta_comp": -0.113502,
+        "mean_p_comp_mpc_anatomy": 0.087106,
         "delta_comp_ci95": [
           -0.138637,
           -0.089078
         ],
         "delta_comp_wilcoxon_p": 1.2337131658718577e-06,
         "delta_comp_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_ni_anatomy": 6.168565829359289e-07,
+        "p_ni_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_abs_anatomy": 0.0013142520269138088,
+        "p_abs_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_safety_iut_anatomy": 0.0013142520269138088,
+        "safety_veto_anatomy": false,
+        "serial_mpc_mean_by_organ": {
+          "spinal_cord": 0.0,
+          "brainstem": 0.0
+        },
         "median_delta_p_plus": -0.127262,
         "median_delta_p_plus_ci95": [
           -0.230372,
@@ -393,7 +486,10 @@
           -0.017874
         ],
         "delta_p_plus_wilcoxon_p": 0.023610984105641386,
-        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL"
+        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_efficacy_onesided_anatomy": 0.9887847421110544,
+        "p_efficacy_onesided_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "positive_median_delta_p_plus": false
       },
       "edic_guard_reject_count": 0,
       "total_decision_points": 15000,
@@ -403,9 +499,13 @@
       "lookahead_top64_vs_2000_audit": {
         "m_pred": 64.0,
         "n_particles_full": 2000.0,
-        "mean_ess": 1789.06,
-        "max_abs_err": 0.087361,
-        "mean_abs_err": 0.018226
+        "n_decisions_audited": 64.0,
+        "mean_ess": 1724.64,
+        "max_abs_err": 0.102404,
+        "mean_abs_err": 0.017278,
+        "action_agreement_rate": 1.0,
+        "mean_chosen_etcp_regret": 0.0,
+        "max_chosen_etcp_regret": 0.0
       },
       "edic_std_median_gy": null,
       "edic_mpc_median_gy": null,
@@ -547,13 +647,24 @@
       "anatomy_clustered_inference": {
         "n_unique_anatomies": 96,
         "n_bootstrap": 10000,
+        "anatomy_cluster_testable": true,
         "mean_delta_comp": -0.009247,
+        "mean_p_comp_mpc_anatomy": 0.038228,
         "delta_comp_ci95": [
           -0.018923,
           -0.001067
         ],
-        "delta_comp_wilcoxon_p": 0.08849658554973153,
+        "delta_comp_wilcoxon_p": 0.0885206462089374,
         "delta_comp_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_ni_anatomy": 6.503552223557653e-18,
+        "p_ni_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_abs_anatomy": 4.100352673426035e-14,
+        "p_abs_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_safety_iut_anatomy": 4.100352673426035e-14,
+        "safety_veto_anatomy": false,
+        "serial_mpc_mean_by_organ": {
+          "spinal_cord": 0.0
+        },
         "median_delta_p_plus": 0.251394,
         "median_delta_p_plus_ci95": [
           0.165034,
@@ -565,7 +676,10 @@
           0.331122
         ],
         "delta_p_plus_wilcoxon_p": 4.1994114780193175e-16,
-        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL"
+        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_efficacy_onesided_anatomy": 2.0997057390096587e-16,
+        "p_efficacy_onesided_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "positive_median_delta_p_plus": true
       },
       "edic_guard_reject_count": 2220,
       "total_decision_points": 9285,
@@ -575,9 +689,13 @@
       "lookahead_top64_vs_2000_audit": {
         "m_pred": 64.0,
         "n_particles_full": 2000.0,
-        "mean_ess": 1621.66,
-        "max_abs_err": 0.050149,
-        "mean_abs_err": 0.014128
+        "n_decisions_audited": 64.0,
+        "mean_ess": 1831.4,
+        "max_abs_err": 0.085352,
+        "mean_abs_err": 0.008613,
+        "action_agreement_rate": 0.96875,
+        "mean_chosen_etcp_regret": 3.5e-05,
+        "max_chosen_etcp_regret": 0.002265
       },
       "edic_std_median_gy": 2.248085664899123,
       "edic_mpc_median_gy": 2.2532214555945123,
@@ -721,13 +839,24 @@
       "anatomy_clustered_inference": {
         "n_unique_anatomies": 91,
         "n_bootstrap": 10000,
+        "anatomy_cluster_testable": true,
         "mean_delta_comp": -0.015114,
+        "mean_p_comp_mpc_anatomy": 0.22728,
         "delta_comp_ci95": [
           -0.020853,
           -0.009938
         ],
-        "delta_comp_wilcoxon_p": 3.9917562189342975e-06,
+        "delta_comp_wilcoxon_p": 4.000378654799412e-06,
         "delta_comp_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_ni_anatomy": 2.7631823394333375e-18,
+        "p_ni_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_abs_anatomy": 0.9999999999999996,
+        "p_abs_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_safety_iut_anatomy": 0.9999999999999996,
+        "safety_veto_anatomy": true,
+        "serial_mpc_mean_by_organ": {
+          "spinal_cord": 0.0
+        },
         "median_delta_p_plus": 4e-06,
         "median_delta_p_plus_ci95": [
           -9e-06,
@@ -739,7 +868,10 @@
           0.000193
         ],
         "delta_p_plus_wilcoxon_p": 0.5593608517444381,
-        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL"
+        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_efficacy_onesided_anatomy": 0.27968042587221903,
+        "p_efficacy_onesided_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "positive_median_delta_p_plus": true
       },
       "edic_guard_reject_count": 1674,
       "total_decision_points": 7142,
@@ -749,9 +881,13 @@
       "lookahead_top64_vs_2000_audit": {
         "m_pred": 64.0,
         "n_particles_full": 2000.0,
-        "mean_ess": 2000.0,
-        "max_abs_err": 0.024417,
-        "mean_abs_err": 0.008259
+        "n_decisions_audited": 0.0,
+        "mean_ess": 1973.9,
+        "max_abs_err": 0.0,
+        "mean_abs_err": 0.0,
+        "action_agreement_rate": 1.0,
+        "mean_chosen_etcp_regret": 0.0,
+        "max_chosen_etcp_regret": 0.0
       },
       "edic_std_median_gy": 1.997629298078077,
       "edic_mpc_median_gy": 1.6623300851946166,
@@ -876,13 +1012,22 @@
       "anatomy_clustered_inference": {
         "n_unique_anatomies": 115,
         "n_bootstrap": 10000,
+        "anatomy_cluster_testable": true,
         "mean_delta_comp": 0.002932,
+        "mean_p_comp_mpc_anatomy": 0.024416,
         "delta_comp_ci95": [
           -0.000364,
           0.006491
         ],
         "delta_comp_wilcoxon_p": 0.12254568572638518,
         "delta_comp_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_ni_anatomy": 8.060991324420718e-16,
+        "p_ni_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_abs_anatomy": 3.093123079856113e-21,
+        "p_abs_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_safety_iut_anatomy": 8.060991324420718e-16,
+        "safety_veto_anatomy": false,
+        "serial_mpc_mean_by_organ": {},
         "median_delta_p_plus": 0.197143,
         "median_delta_p_plus_ci95": [
           0.188107,
@@ -894,7 +1039,10 @@
           0.25536
         ],
         "delta_p_plus_wilcoxon_p": 1.3302161186487536e-20,
-        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL"
+        "delta_p_plus_wilcoxon_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "p_efficacy_onesided_anatomy": 6.651080593243768e-21,
+        "p_efficacy_onesided_anatomy_branch": "TIE_CORRECTED_ASYMPTOTIC_NORMAL",
+        "positive_median_delta_p_plus": true
       },
       "edic_guard_reject_count": 0,
       "total_decision_points": 8000,
@@ -904,9 +1052,13 @@
       "lookahead_top64_vs_2000_audit": {
         "m_pred": 64.0,
         "n_particles_full": 2000.0,
-        "mean_ess": 2000.0,
-        "max_abs_err": 0.019403,
-        "mean_abs_err": 0.006615
+        "n_decisions_audited": 64.0,
+        "mean_ess": 1783.67,
+        "max_abs_err": 0.244655,
+        "mean_abs_err": 0.033683,
+        "action_agreement_rate": 0.75,
+        "mean_chosen_etcp_regret": 1e-05,
+        "max_chosen_etcp_regret": 0.000588
       },
       "edic_std_median_gy": null,
       "edic_mpc_median_gy": null,
@@ -1076,13 +1228,25 @@
       "anatomy_clustered_inference": {
         "n_unique_anatomies": 3,
         "n_bootstrap": 10000,
+        "anatomy_cluster_testable": false,
         "mean_delta_comp": 0.00355,
+        "mean_p_comp_mpc_anatomy": 0.00355,
         "delta_comp_ci95": [
           0.0,
           0.007553
         ],
         "delta_comp_wilcoxon_p": 0.5,
         "delta_comp_wilcoxon_branch": "EXACT",
+        "p_ni_anatomy": 0.125,
+        "p_ni_anatomy_branch": "EXACT",
+        "p_abs_anatomy": 0.125,
+        "p_abs_anatomy_branch": "EXACT",
+        "p_safety_iut_anatomy": 0.125,
+        "safety_veto_anatomy": false,
+        "serial_mpc_mean_by_organ": {
+          "brainstem": 0.0015,
+          "optic_pathway": 0.0005
+        },
         "median_delta_p_plus": 0.06728,
         "median_delta_p_plus_ci95": [
           0.001699,
@@ -1094,7 +1258,11 @@
           0.078035
         ],
         "delta_p_plus_wilcoxon_p": 0.25,
-        "delta_p_plus_wilcoxon_branch": "EXACT"
+        "delta_p_plus_wilcoxon_branch": "EXACT",
+        "p_efficacy_onesided_anatomy": 0.125,
+        "p_efficacy_onesided_anatomy_branch": "EXACT",
+        "positive_median_delta_p_plus": true,
+        "untestable_reason": "N_unique=3 synthetic archetypes precludes non-parametric testing at alpha=0.025"
       },
       "edic_guard_reject_count": 0,
       "total_decision_points": 2000,
@@ -1104,9 +1272,13 @@
       "lookahead_top64_vs_2000_audit": {
         "m_pred": 64.0,
         "n_particles_full": 2000.0,
-        "mean_ess": 2000.0,
-        "max_abs_err": 0.007903,
-        "mean_abs_err": 0.001148
+        "n_decisions_audited": 64.0,
+        "mean_ess": 1988.09,
+        "max_abs_err": 0.03829,
+        "mean_abs_err": 0.002414,
+        "action_agreement_rate": 0.84375,
+        "mean_chosen_etcp_regret": 4e-05,
+        "max_chosen_etcp_regret": 0.001469
       },
       "edic_std_median_gy": null,
       "edic_mpc_median_gy": null,
@@ -1116,6 +1288,6 @@
       "d_blood_mpc_median_gy": null
     }
   },
-  "elapsed_sec": 434.3,
+  "elapsed_sec": 436.22,
   "peak_vram_gb": 0.2901
 }

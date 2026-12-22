@@ -88,6 +88,30 @@ def _check_tokens(text: str, tokens: tuple[str, ...]) -> list[str]:
     return [tok for tok in tokens if tok in text]
 
 
+def _check_sequential_citations(ms_md_path: Path) -> tuple[bool, dict[str, Any]]:
+    """Assert strict monotonic first-appearance order 1..N with zero gaps or uncited refs."""
+    txt = ms_md_path.read_text(encoding="utf-8")
+    if "## References" not in txt:
+        return False, {"error": "missing_references_section"}
+    body, refs_sec = txt.split("## References", 1)
+    ref_ids = [int(m.group(1)) for m in re.finditer(r"^\[(\d+)\]\s+", refs_sec, re.M)]
+    cite_re = re.compile(r"\[(\d+(?:\s*[-–,]\s*\d+)*)\]")
+    seen: list[int] = []
+    seen_set: set[int] = set()
+    for m in cite_re.finditer(body):
+        for part in m.group(1).split(","):
+            part = part.strip()
+            rm = re.match(r"^(\d+)\s*[-–]\s*(\d+)$", part)
+            nums = range(int(rm.group(1)), int(rm.group(2)) + 1) if rm else (int(part),)
+            for n in nums:
+                if n not in seen_set:
+                    seen_set.add(n)
+                    seen.append(n)
+    expected = list(range(1, len(ref_ids) + 1))
+    ok = (ref_ids == expected) and (seen == expected)
+    return ok, {"n_refs": len(ref_ids), "first_seen_order_ok": seen == expected, "ref_list_ok": ref_ids == expected}  # noqa: E501
+
+
 def _check_figures() -> tuple[bool, list[str]]:
     stems = (
         "fig1_study_design_and_data_flow",
@@ -170,6 +194,7 @@ def main() -> int:
         "12.93%": "12.93%" in ms_t,
     }
     figs_ok, figs_missing = _check_figures()
+    seq_ok, seq_info = _check_sequential_citations(_BUNDLE / "04_Manuscript_Blinded.md")
 
     scorecard: dict[str, Any] = {
         "main_tables": n_main_tables, "main_figures": n_main_figs,
@@ -184,6 +209,7 @@ def main() -> int:
         "yuvalakshmi_orcid_present": yuva_ok,
         "table_ledger_parity_checks": parity_checks,
         "table_ledger_parity": all(parity_checks.values()),
+        "sequential_citations_ok": seq_ok, "sequential_citations_detail": seq_info,
         "all_9_figures_300dpi": figs_ok, "figures_missing_or_low_dpi": figs_missing,
         "docx_metadata_dates_clean": meta_ok,
     }
@@ -195,7 +221,7 @@ def main() -> int:
         and latex_hits == 0 and bold_hits == 0
         and not any(banned_hits.values()) and not any(bad_claims.values())
         and not stale_hits and scorecard["blinding_clean"] and yuva_ok
-        and scorecard["table_ledger_parity"] and figs_ok and meta_ok
+        and scorecard["table_ledger_parity"] and seq_ok and figs_ok and meta_ok
     )
     scorecard["all_checks_pass"] = all_pass
     print(json.dumps(scorecard, indent=2))

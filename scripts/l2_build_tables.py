@@ -126,18 +126,34 @@ def _build_main_table1(led: dict[str, Any]) -> None:
 
 def _build_main_table2(led: dict[str, Any]) -> None:
     hdr = [
-        "Cohort (unique N / sim. V)", "Anat. med. ΔP+ [95% CI] (p, branch)",
-        "Anat. Δcomp [95% CI]", "Sim.-cond. tox. Std→Adap.",
-        "De-esc. / Breaches / EDIC halts", "Immune shift (EDIC >4 Gy / D_bld)", "Holm status",
+        "Cohort (unique N / sim. V)",
+        "Primary anat. med. ΔP+ [95% CI]",
+        "Primary anat. Δcomp [95% CI]",
+        "Primary anat. Holm p_adj (Saf. / Eff.)",
+        "Secondary VP (tox. Std→Adap.; Holm)",
+        "De-esc. / EDIC halts / Breaches",
+        "Immune shift (EDIC >4 Gy / D_bld)",
     ]
-    holm = led["phase4b_mpc_summary"]["holm"]
+    anat_h = led["phase4b_mpc_summary"]["anatomy_clustered_holm"]
+    vp_h = led["phase4b_mpc_summary"]["simulation_conditional_vp_holm"]
     rows: list[list[str]] = []
     for cid in _SITE_ORDER:
         s = led["phase4b_mpc_summary"]["sites"][cid]
         ai = s["anatomy_clustered_inference"]
-        br = "exact" if ai["delta_p_plus_wilcoxon_branch"] == "EXACT" else "asymp."
-        saf = "Pass" if holm["safety_confirmed_by_site"].get(cid) else ("Veto" if cid.startswith("2B") else "Expl.")  # noqa: E501
-        eff = "Pass" if holm["efficacy_confirmed_by_site"].get(cid) else ("Safety-only" if cid.startswith("4_") else "Expl.")  # noqa: E501
+        if cid in anat_h["primary_sites"]:
+            ps_a = _fmt_p(anat_h["safety_holm_adj_p_by_site"][cid])
+            pe_a = _fmt_p(anat_h["efficacy_holm_adj_p_by_site"][cid])
+            saf_a = "Pass" if anat_h["safety_confirmed_by_site"][cid] else "Fail"
+            eff_a = "Pass" if anat_h["efficacy_confirmed_by_site"][cid] else "Fail"
+            holm_a = f"{ps_a} ({saf_a}) / {pe_a} ({eff_a})"
+        elif not ai.get("anatomy_cluster_testable", True):
+            holm_a = f"Not cluster-testable (N = {ai['n_unique_anatomies']})"
+        elif cid.startswith("1B"):
+            holm_a = f"Expl. (raw p_saf={_fmt_p(ai['p_safety_iut_anatomy'])})"
+        else:
+            holm_a = "Expl. (veto >10% cap)"
+        vp_saf = "Pass" if vp_h["safety_confirmed_by_site"].get(cid) else ("Veto" if cid.startswith("2B") else "Expl.")  # noqa: E501
+        vp_eff = "Pass" if vp_h["efficacy_confirmed_by_site"].get(cid) else ("Saf.-only" if cid.startswith("4_") else "Expl.")  # noqa: E501
         if s.get("pct_edic_std_gt_4gy") is not None:
             im_s = f"{s['pct_edic_std_gt_4gy']:.2f}%→{s['pct_edic_mpc_gt_4gy']:.2f}% ({s['edic_guard_reject_count']} rej.)"  # noqa: E501
         elif s.get("d_blood_std_median_gy") is not None:
@@ -146,11 +162,12 @@ def _build_main_table2(led: dict[str, Any]) -> None:
             im_s = "—"
         rows.append([
             f"{_CLIN_LBL[cid]} (V={s['v_patients']:,})",
-            f"{ai['median_delta_p_plus']:+.4f} [{ai['median_delta_p_plus_ci95'][0]:+.3f}, {ai['median_delta_p_plus_ci95'][1]:+.3f}] ({_fmt_p(ai['delta_p_plus_wilcoxon_p'])}, {br})",  # noqa: E501
+            f"{ai['median_delta_p_plus']:+.4f} [{ai['median_delta_p_plus_ci95'][0]:+.3f}, {ai['median_delta_p_plus_ci95'][1]:+.3f}]",  # noqa: E501
             f"{ai['mean_delta_comp']:+.4f} [{ai['delta_comp_ci95'][0]:+.4f}, {ai['delta_comp_ci95'][1]:+.4f}]",  # noqa: E501
-            f"{s['hat_p_comp_std'] * 100:.2f}%→{s['hat_p_comp_mpc'] * 100:.2f}%",
-            f"{s['no_safe_action_rate'] * 100:.1f}% / {s['residual_guard_breach_count']} / {s['edic_no_safe_halt_count']}",  # noqa: E501
-            im_s, f"Saf: {saf}; Eff: {eff}",
+            holm_a,
+            f"{s['hat_p_comp_std'] * 100:.2f}%→{s['hat_p_comp_mpc'] * 100:.2f}% (S:{vp_saf}/E:{vp_eff})",  # noqa: E501
+            f"{s['no_safe_action_rate'] * 100:.1f}% / {s['edic_no_safe_halt_count']} / {s['residual_guard_breach_count']}",  # noqa: E501
+            im_s,
         ])
     _write_csv_md("table2_adaptive_outcomes", hdr, rows)
 
@@ -198,7 +215,7 @@ def _build_supp_tables(led: dict[str, Any]) -> None:
         rows_s2.append([
             _CLIN_LBL[cid],
             f"LQL |ΔNTCP|={ld['max_abs_delta_ntcp_lql_vs_lq'] * 100:.2f}%; DR 60→1440: {dr['60_gy_h']['tcp_eot']:.4f}→{dr['1440_gy_h']['tcp_eot']:.4f}",  # noqa: E501
-            f"top-64 err max={tr['max_abs_err']:.4f}, mean={tr['mean_abs_err']:.4f}",
+            f"n={int(tr.get('n_decisions_audited', 0))}, agree={tr.get('action_agreement_rate', 1.0) * 100:.2f}%, regret mean={tr.get('mean_chosen_etcp_regret', 0.0):.2e} / max={tr.get('max_chosen_etcp_regret', 0.0):.4f}, |err| mean={tr['mean_abs_err']:.4f} / max={tr['max_abs_err']:.4f}",  # noqa: E501
             f"Sobol S_Ti: {s_txt}",
         ])
     _write_csv_md("supp_table_s2_calibration_sensitivity", hdr_s2, rows_s2)

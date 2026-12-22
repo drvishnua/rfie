@@ -234,22 +234,35 @@ def build_supp_s2_to_s5(led: dict[str, Any]) -> None:
     _save(fig, "supp_s4_portpy_edic_scaling")
 
     ok = p5["openkbp_n167_sensitivity"]["roles"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 4.2))
-    rnames, rlbls = ["S_std", "track_a_oar_sparing", "track_a_max_control"], ["Standard\nuniform", "OAR-sparing\nmod.", "Max-control\nmod."]  # noqa: E501
+    fig = plt.figure(figsize=(13.2, 4.3))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 1.35], wspace=0.34)
+    ax1, ax1b, ax2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 2])
+    rnames, rlbls = ["S_std", "track_a_oar_sparing", "track_a_max_control"], ["Std.\nuniform", "OAR-\nsparing", "Max-\ncontrol"]  # noqa: E501
     xr = np.arange(3)
-    ax1.bar(xr - 0.17, [ok[r]["pct_patients_3oar_feasible"] for r in rnames], 0.32, color=_BLUE, label="Patients feasible (%)")  # noqa: E501
-    ax1.bar(xr + 0.17, [ok[r]["mean_p_plus_3oar"] * 100.0 for r in rnames], 0.32, color=_GREEN, label="Mean 3-OAR P+ (×100)")  # noqa: E501
+    f_vals = [ok[r]["pct_patients_3oar_feasible"] for r in rnames]
+    p_vals = [ok[r]["mean_p_plus_3oar"] for r in rnames]
+    ax1.bar(xr, f_vals, 0.56, color=_BLUE)
+    for xi, v in zip(xr, f_vals, strict=True):
+        ax1.text(float(xi), v + 1.5, f"{v:.1f}%", ha="center", fontsize=6.4, fontweight="bold")
     ax1.set_xticks(xr)
     ax1.set_xticklabels(rlbls)
-    ax1.set_ylabel("Percent / score × 100")
-    ax1.set_title("A  OpenKBP 3-OAR Sensitivity (n = 167)")
-    ax1.legend(fontsize=6.6, frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.20))
+    ax1.set_ylim(0, 100)
+    ax1.set_ylabel("Patients meeting all 3 OAR limits (%)")
+    ax1.set_title("A-1  OpenKBP 3-OAR Feasibility\n(n = 167 sensitivity)")
+    ax1b.bar(xr, p_vals, 0.56, color=_GREEN)
+    for xi, v in zip(xr, p_vals, strict=True):
+        ax1b.text(float(xi), v + 0.02, f"{v:.3f}", ha="center", fontsize=6.4, fontweight="bold")
+    ax1b.set_xticks(xr)
+    ax1b.set_xticklabels(rlbls)
+    ax1b.set_ylim(0, 1.0)
+    ax1b.set_ylabel("Mean 3-OAR P+_indep (unitless, 0–1)")
+    ax1b.set_title("A-2  OpenKBP 3-OAR Score\n(n = 167 sensitivity)")
     ax2.bar(x, [led["winning_schedules"][c]["convex_qp"]["d_total_rounded_gy"] for c in _SITE_ORDER], 0.54, color=_SKY)  # noqa: E501
     ax2.set_xticks(x)
-    ax2.set_xticklabels([_SITE_LBL[c] for c in _SITE_ORDER])
+    ax2.set_xticklabels([_SITE_LBL[c] for c in _SITE_ORDER], fontsize=6.5)
     ax2.set_ylabel("Rounded total dose (Gy)")
-    ax2.set_title("B  Fixed-Dose Convex QP (0.000 Gy Violation)")
-    fig.subplots_adjust(bottom=0.25)
+    ax2.set_title("B  Fixed-Dose Convex QP\n(0.000 Gy Post-Rounding Violation)")
+    fig.subplots_adjust(bottom=0.22)
     _save(fig, "supp_s5_openkbp_n167_and_convex_qp")
 
 
