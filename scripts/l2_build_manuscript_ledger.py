@@ -49,22 +49,26 @@ _ROLE_NAMES = (
     "track_a_immune_sparing", "track_b_g2m_champion",
 )
 _OPTIONAL_STANDARDS = (
-    "RTOG9003_Hyperfx", "RTOG9003_ConcBoost", "DAHANCA", "CHART_54Gy_36fx",
+    "RTOG9003_Hyperfx", "DAHANCA_6fx", "DAHANCA_5fx", "RTOG9003_ConcBoost", "CHART_54Gy_36fx",
     "RTOG0617", "CHHiP_60Gy_20fx", "HYPO_RT_PC_42.7Gy_7fx", "PACE_B_36.25Gy_5fx",
     "ShortCourse_40Gy_15fx",
 )
 _P4B_FIELDS = (
-    "v_patients", "n_real_anatomies", "hat_p_comp_std", "hat_p_comp_mpc",
+    "v_patients", "n_real_anatomies", "stats_scope_label", "c2_c4_test_method",
+    "anatomy_clustered_inference", "hat_p_comp_std", "hat_p_comp_mpc",
     "hat_delta_comp", "serial_max_rate_mpc", "serial_max_delta",
     "per_oar_tox_rates", "iut_components", "iut",
     "median_p_plus_std", "median_p_plus_mpc", "median_delta_p_plus_vs_std",
-    "wilcoxon_p_vs_std", "log10_p_wilcoxon_vs_std",
-    "edic_guard_reject_count", "edic_std_median_gy", "edic_mpc_median_gy",
+    "wilcoxon_method", "wilcoxon_p_vs_std", "log10_p_wilcoxon_vs_std",
+    "edic_guard_reject_count", "edic_residual_breach_count", "edic_no_safe_halt_count",
+    "edic_std_median_gy", "edic_mpc_median_gy",
     "pct_edic_std_gt_4gy", "pct_edic_mpc_gt_4gy",
     "d_blood_std_median_gy", "d_blood_mpc_median_gy",
     "no_safe_action_count", "total_decision_points", "no_safe_action_rate",
-    "residual_guard_breach_rate", "no_sched_feas_halt_count",
-    "temporal_action_distribution",
+    "residual_guard_breach_count", "residual_guard_breach_rate", "no_sched_feas_halt_count",
+    "n_all_fail_oar_cap", "n_all_fail_comp_guard", "n_all_fail_sched_feas", "n_all_fail_edic_guard",
+    "lookahead_top64_vs_2000_audit", "temporal_action_distribution",
+    "adverse_oar_susceptibility_stress_audit", "oar_guard_susceptibility_mode",
 )
 
 
@@ -289,17 +293,26 @@ def main() -> int:
         "vault_taxonomy": vault_out, "winning_schedules": win_out,
         "phase4a_calibration_summary": {
             "direct_sf_n": p4a.get("direct_sf_n"), "params": p4a.get("params"),
+            "cv_group_counts": p4a.get("cv_group_counts"),
             "stacking_weights": {
                 "protocol_a_chronological": p4a.get("protocol_a_chronological", {}).get("weights"),
                 "protocol_c_experiment_clustered": p4a.get("protocol_c_experiment_clustered", {}).get("weights"),  # noqa: E501
                 "cell_line_5fold": p4a.get("cell_line_5fold", {}).get("weights"),
             },
+            "stacking_ci95": {
+                "protocol_a_chronological": p4a.get("protocol_a_chronological", {}).get("ci95"),
+                "protocol_c_experiment_clustered": p4a.get("protocol_c_experiment_clustered", {}).get("ci95"),  # noqa: E501
+                "cell_line_5fold": p4a.get("cell_line_5fold", {}).get("ci95"),
+            },
+            "protocol_c_grouping": p4a.get("protocol_c_experiment_clustered", {}).get("grouping"),
             "lql_stacking_note": "LQL weight: Proto C=0.0, Cell-line 5-fold=0.65658, Proto A chrono=0.04377",  # noqa: E501
             "per_model_diagnostics": p4a.get("per_model_diagnostics"),
             "set_b_role_evaluations": p4a.get("set_b_role_evaluations"),
         },
         "phase4b_mpc_summary": {
             "params": p4b.get("params"), "posterior_provenance": p4b.get("posterior_provenance"),
+            "anatomy_clustered_holm": p4b.get("anatomy_clustered_holm"),
+            "simulation_conditional_vp_holm": p4b.get("simulation_conditional_vp_holm"),
             "holm": p4b.get("holm"),
             "sites": {cid: {k: p4b["sites"][cid].get(k) for k in _P4B_FIELDS} for cid in _CONFIGS if cid in p4b.get("sites", {})},  # noqa: E501
         },
@@ -314,14 +327,16 @@ def main() -> int:
     targets = [
         *sorted(_RES.glob("l2_phase*.json")),
         _RES / "l2_stacked_posterior_draws.npz", led_json, tax_csv, cal_csv,
+        *sorted(_AUD.glob("l2_*.json")),
         *sorted(_VAULT.glob("tier1_exhaustive_*.parquet")),
     ]
-    hashes = {str(tp.relative_to(REPO_ROOT)).replace("\\", "/"): {"bytes": tp.stat().st_size, "sha256": _sha256_raw(tp)} for tp in targets}  # noqa: E501
+    hashes = {str(tp.relative_to(REPO_ROOT)).replace("\\", "/"): {"bytes": tp.stat().st_size, "sha256": _sha256_raw(tp)} for tp in targets if tp.is_file() and tp.name != "l2_results_freeze_manifest.json"}  # noqa: E501
     _AUD.mkdir(parents=True, exist_ok=True)
     freeze_p = _AUD / "l2_results_freeze_manifest.json"
     freeze_p.write_text(json.dumps({
         "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "vault_total_rows": grand_total, "vault_feasible_rows": grand_feas, "files": hashes,
+        "vault_total_rows": grand_total, "vault_feasible_rows": grand_feas,
+        "complete_tracked_file_count": len(hashes), "files": hashes,
     }, indent=2) + "\n", encoding="utf-8")
     print(f"Ledger built: total_rows={grand_total} feas={grand_feas} | tax_rows={len(tax_rows)} cal_rows={len(cal_rows)} -> {freeze_p.name}")  # noqa: E501
     return 0

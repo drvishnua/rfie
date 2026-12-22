@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
-import math
 import sys
 import time
 import urllib.request
@@ -20,8 +19,6 @@ from typing import Any
 import h5py  # type: ignore[import-untyped]
 import numpy as np
 import pandas as pd  # type: ignore[import-untyped]
-import pydicom
-from scipy.interpolate import RegularGridInterpolator
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -32,6 +29,7 @@ from l2_portpy_dvh_utils import (
     find_entry,
     sha256_file,
 )
+from l2_rtdose_geometry import load_validated_rtdose, verify_ct_h5_to_rtdose_bbox
 from rfie.config import REPO_ROOT
 from rfie.physics.ntcp_cuda import OarModelSpec, load_ntcp_registry_specs
 
@@ -123,7 +121,13 @@ def _process_patient(
 
     try:
         ct_m = json.loads(p_ct.read_text(encoding="utf-8"))
-        if not np.allclose(ct_m.get("direction", [1, 0, 0, 0, 1, 0, 0, 0, 1]), [1, 0, 0, 0, 1, 0, 0, 0, 1], atol=1e-3):  # noqa: E501
+        dir_raw = ct_m.get("direction")
+        if dir_raw is None:
+            return None, None, "missing_ct_direction"
+        dir_arr = np.asarray([float(v) for v in dir_raw], dtype=np.float64)
+        if dir_arr.shape != (9,) or not np.all(np.isfinite(dir_arr)):
+            return None, None, "invalid_ct_direction"
+        if not np.allclose(dir_arr, [1, 0, 0, 0, 1, 0, 0, 0, 1], atol=1e-3):
             return None, None, "non_axial_direction"
         ox, oy, oz = (float(v) for v in ct_m["origin_xyz_mm"])
         rx, ry, rz = (float(v) for v in ct_m["resolution_xyz_mm"])
@@ -133,27 +137,29 @@ def _process_patient(
             for x in json.loads(p_sm.read_text(encoding="utf-8"))
             if "structure_mask_3d_File" in x
         }
-        ds = pydicom.dcmread(str(p_dc))
-        dose_arr = ds.pixel_array.astype(np.float64) * float(getattr(ds, "DoseGridScaling", 1.0))
-        if not np.all(np.isfinite(dose_arr)) or float(np.min(dose_arr)) < -1e-6:
-            return None, None, "invalid_dose_values"
-        dose_arr = np.maximum(dose_arr, 0.0)
-        gfov = np.asarray(getattr(ds, "GridFrameOffsetVector", [0.0]), dtype=np.float64)
-        ipp = [float(v) for v in ds.ImagePositionPatient]
-        ps = [float(v) for v in ds.PixelSpacing]
-        d_z = ipp[2] + gfov
-        d_y = ipp[1] + np.arange(dose_arr.shape[1]) * ps[0]
-        d_x = ipp[0] + np.arange(dose_arr.shape[2]) * ps[1]
-        if d_z.size > 1 and d_z[1] < d_z[0]:
-            d_z, dose_arr = d_z[::-1], dose_arr[::-1, :, :]
-        interp = RegularGridInterpolator((d_z, d_y, d_x), dose_arr, bounds_error=False, fill_value=0.0)  # noqa: E501
+        expected_for = str(ct_m.get("frame_of_reference_uid") or "") or None
+        vd, gd_err = load_validated_rtdose(
+            p_dc,
+            expected_frame_of_ref_uid=expected_for,
+            allow_external_h5_ct_without_for_uid=(expected_for is None),
+        )
+        if gd_err is not None or vd is None:
+            return None, None, str(gd_err or "invalid_rtdose")
+        if expected_for is None and not verify_ct_h5_to_rtdose_bbox(vd, ct_m)["bbox_overlap_ok"]:
+            return None, None, "ct_rtdose_bbox_disjoint"
 
+        max_oog = 0.0
         with h5py.File(p_h5, "r") as hf:
             def _load(ent: dict[str, Any] | None) -> np.ndarray | None:
+                nonlocal max_oog
                 if ent is None:
                     return None
                 k = str(ent["structure_mask_3d_File"]).split("/", 1)[-1]
-                return extract_mask_doses(hf[k], interp, ox, oy, oz, rx, ry, rz) if k in hf else None  # noqa: E501
+                if k not in hf:
+                    return None
+                vals, oog_f = extract_mask_doses(hf[k], vd, ox, oy, oz, rx, ry, rz)
+                max_oog = max(max_oog, oog_f)
+                return vals
 
             e_ptv = find_entry(entries, ("PTV", "PTV_TOTAL", "PTV1"))
             e_body = find_entry(entries, ("BODY", "PATIENT", "EXTERNAL"))
@@ -163,11 +169,14 @@ def _process_patient(
             if d_ptv is None or d_ptv.size == 0 or d_body is None or d_body.size == 0:
                 return None, None, "empty_ptv_or_body"
             d_ptv_med = float(np.median(d_ptv))
+            ptv_d95 = float(np.percentile(d_ptv, 5.0))
             lo, hi = (50.0, 75.0) if site == "NSCLC" else (25.0, 85.0)
             if not (lo <= d_ptv_med <= hi):
                 return None, None, f"rx_out_of_range_{d_ptv_med:.1f}Gy"
             body_vol_cc, mbd_gy = float(d_body.size * vox_cc), float(np.mean(d_body))
 
+            mld_opt: float | None = None
+            mhd_opt: float | None = None
             if site == "NSCLC":
                 e_esoph = find_entry(entries, ("ESOPHAGUS", "ESOPH"))
                 e_heart = find_entry(entries, ("HEART", "PERICARDIUM"))
@@ -189,8 +198,8 @@ def _process_patient(
                 if any(x is None or x.size == 0 for x in (d_lung, d_esoph, d_heart, d_cord)):
                     return None, None, "empty_nsclc_oar"
                 assert d_esoph is not None and d_heart is not None and d_cord is not None
-                mld_gy, mhd_gy = float(np.mean(d_lung)), float(np.mean(d_heart))
-                if not (mld_gy < d_ptv_med and mbd_gy < mld_gy):
+                mld_opt, mhd_opt = float(np.mean(d_lung)), float(np.mean(d_heart))
+                if not (mld_opt < d_ptv_med and mbd_gy < mld_opt):
                     return None, None, "alignment_sanity_failed_lung"
                 oars = {
                     "normal_lungs": d_lung,
@@ -213,11 +222,14 @@ def _process_patient(
                     return None, None, "alignment_sanity_failed_prostate"
                 d_fw = d_fl if float(np.mean(d_fl)) >= float(np.mean(d_fr)) else d_fr
                 oars = {"rectum": d_rec, "urinary_bladder": d_bld, "femoral_head_worst": d_fw}
-                mld_gy, mhd_gy = math.nan, math.nan
+
+        if max_oog > 0.01:
+            return None, None, f"out_of_grid_exceeds_1pct_{max_oog:.4f}"
 
         dr, sr = build_dvh_and_audit_rows(
-            pat, site, d_ptv_med, body_vol_cc, mbd_gy, mld_gy, mhd_gy,
+            pat, site, d_ptv_med, body_vol_cc, mbd_gy, mld_opt, mhd_opt,
             oars, str(dose_rel).split("/")[-1], spec_lookup,
+            ptv_d95_gy=ptv_d95, out_of_grid_voxel_frac=max_oog,
         )
         return dr, sr, None
     finally:

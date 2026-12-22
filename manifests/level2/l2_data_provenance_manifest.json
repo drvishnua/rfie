@@ -1,7 +1,22 @@
 {
   "hf_repo": "PortPy-Project/PortPy_Dataset",
   "hf_revision": "336b356c4b3066ece5136ccd099c80f270b4f8c4",
-  "license": "cc-by-nc-4.0",
+  "license": "cc-by-nc-4.0 (aggregate dataset); source-level TCIA licenses remain binding",
+  "software_code_license": "Apache-2.0 + Commons Clause (non-commercial academic/research)",
+  "upstream_tcia_collections": {
+    "NSCLC": {
+      "collection_name": "NSCLC-Radiomics",
+      "tcia_doi": "10.7937/K9/TCIA.2015.PF0M9REI",
+      "license": "CC BY-NC 3.0",
+      "citation": "Aerts et al., 2014"
+    },
+    "PROSTATE": {
+      "collection_name": "Prostate-Anatomical-Edge-Cases",
+      "tcia_doi": "10.7937/QSTF-ST65",
+      "license": "CC BY 4.0",
+      "citation": "Thompson et al., 2023; Kanwar et al., Phys Imaging Radiat Oncol 2023;25:100413 (10.1016/j.phro.2023.100413)"
+    }
+  },
   "non_redistribution_notice": "Raw PortPy.AI CC-BY-NC-4.0 files stay strictly in git-ignored data/raw/portpy_selected/ and are never redistributed.",
   "sites": {
     "NSCLC": {

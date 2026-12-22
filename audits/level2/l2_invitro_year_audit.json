@@ -3,16 +3,27 @@
   "output_parquet": "data\\processed\\level2\\in_vitro_registry_v2.parquet",
   "total_rows": 3149,
   "direct_sf_rows": 2853,
-  "direct_sf_with_year": 2853,
-  "direct_sf_coverage_pct": 100.0,
+  "source_paper_dated_n": 2568,
+  "compilation_release_only_n": 285,
+  "direct_sf_with_year": 2568,
+  "direct_sf_coverage_pct": 90.01,
+  "source_paper_dated_coverage_pct": 100.0,
   "clarifi_zenodo_year": 2024,
+  "pmid_doi_crosswalk": {
+    "path": "manifests\\level2\\l2_pmid_doi_canonical_crosswalk.json",
+    "matsui_pmids_queried": 471,
+    "matsui_pmids_resolved_to_doi": 429,
+    "matsui_pmids_without_doi": 42,
+    "cross_registry_pmid_doi_collisions": 3,
+    "n_unique_canonical_paper_clusters": 509
+  },
   "coverage_by_source": {
     "clarifi": {
       "n_rows": 285,
-      "n_with_year": 285,
-      "coverage_pct": 100.0,
+      "n_with_year": 0,
+      "coverage_pct": 0.0,
       "year_sources": {
-        "ZENODO_COMPILATION": 285
+        "ZENODO_COMPILATION_RELEASE_ONLY": 285
       }
     },
     "matsui_2019": {
@@ -28,7 +39,8 @@
       "n_with_year": 1017,
       "coverage_pct": 100.0,
       "year_sources": {
-        "CROSSREF_DOI": 1017
+        "CROSSREF_DOI": 1006,
+        "STOREDB_EXCEL_ROW4": 11
       }
     }
   },
@@ -37,13 +49,16 @@
     "cutoff_year_train_le": 2013,
     "test_year_min": 2014,
     "test_year_max": 2021,
-    "n_papers_total": 512,
-    "n_papers_train": 387,
+    "n_papers_total": 509,
+    "n_papers_train": 384,
     "n_papers_test": 125,
     "n_rows_total": 2568,
     "n_rows_train": 1960,
     "n_rows_test": 608,
     "test_row_fraction": 0.2368,
+    "cross_registry_pmid_doi_collisions": 3,
+    "intra_component_year_discordant_count": 0,
+    "paper_cluster_overlap_count": 0,
     "doi_overlap_count": 0,
     "experiment_key_overlap_count": 0
   }

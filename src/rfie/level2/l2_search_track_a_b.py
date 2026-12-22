@@ -157,6 +157,11 @@ def _eval_s_std_baseline(cohort: L2Cohort, dev: torch.device) -> dict[str, Any]:
     }
 
 
+def compute_track_b_violation(ott_days: np.ndarray, min_dark_gap_h: np.ndarray) -> np.ndarray:
+    """Track B feasibility penalty requiring OTT >= 4.0 d AND min dark gap >= 4.0 h (M-07)."""
+    return np.maximum(4.0 - ott_days, 0.0) + np.maximum(4.0 - min_dark_gap_h, 0.0)
+
+
 def run_l2_track_nsga3(
     cohort: L2Cohort,
     *,
@@ -212,7 +217,11 @@ def run_l2_track_nsga3(
         for sp in cohort.oar_specs:
             cv += np.maximum(org_np[sp.organ_id] - sp.tau, 0.0)
         if track == "B":
-            cv += np.maximum(4.0 - ott_np, 0.0)
+            min_gaps = np.array(
+                [float(np.min(g.gaps_h)) if g.gaps_h.size > 0 else 24.0 for g in cand],
+                dtype=np.float64,
+            )
+            cv += compute_track_b_violation(ott_np, min_gaps)
         return objs, cv, fe_np, {
             "tcp_base": tcp_np, "lns": lns_np, "tcp_eff": tcp_eff, "p_plus": pp_np,
             "p_plus_g2m": pp_g2m_np, "dk": dk_np, "pk_g2m": pk_np,
@@ -231,7 +240,7 @@ def run_l2_track_nsga3(
             pop = [combined[i] for i in sel]
             imm_scale = max(float(np.percentile(extra["imm"], 95)), 1e-6)
             for i in sel:
-                if not bool(feas[i]):
+                if not bool(feas[i]) or float(cv[i]) > 1e-12:
                     continue
                 key = _archive_4d_key(combined[i], float(extra["ott_days"][i]), float(extra["imm"][i]), imm_scale)  # noqa: E501
                 score = float(extra["p_plus"][i]) if track == "A" else float(extra["p_plus_g2m"][i])
@@ -277,28 +286,41 @@ def run_l2_track_nsga3(
     ch_imm = max(imm_pool, key=lambda e: e["p_plus"]) if imm_pool else (min(elites, key=lambda e: (e["immune_exposure"], -e["p_plus"])) if elites else None)  # noqa: E501
 
     track_b_xval: dict[str, Any] | None = None
-    if track == "B" and elites:
-        b_elig = [e for e in elites if e["ott_days"] >= 4.0 and e["min_dark_gap_h"] >= 4.0] or elites  # noqa: E501
-        ch_b = max(b_elig, key=lambda e: (e["p_plus_g2m"], e["tcp_eff"]))
-        d_c = np.asarray(ch_b["doses"], dtype=np.float64)
-        t_c = np.asarray(ch_b["starts_h"], dtype=np.float64)
-        dr_c = np.full(d_c.size, ch_b["dose_rate_gy_h"], dtype=np.float64)
-        m_c, tb_c = np.ones(d_c.size, dtype=bool), np.array([ch_b["tcp_base"]], dtype=np.float64)
-        lns_c = np.array([ch_b["log10_n_surv_base"]], dtype=np.float64)
-        track_b_xval = {"b_00_tcp": float(ch_b["tcp_base"])}
-        for lbl, bv in (("b_08", 0.8), ("b_18", 1.8), ("b_35", 3.5)):
-            t_g, dk, pk, tbr = eval_g2m_anchored_batch(
-                d_c[None, :], t_c[None, :], dr_c[None, :], m_c[None, :], tb_c,
-                alpha=cohort.kinetics.alpha_s, beta=beta_s,
-                t_k_h=cohort.kinetics.t_k_h, t_eff_h=cohort.kinetics.t_eff_h, b_arrest=bv,
-                log10_n_surv_base_np=lns_c,
-            )
-            track_b_xval[lbl] = {"tcp": float(t_g[0]), "delta_log_kill": float(dk[0]), "peak_g2m": float(pk[0])}  # noqa: E501
-            track_b_xval["brenner_tcp"] = float(tbr[0])
-        ch_max = ch_b
+    track_b_status = "OK" if track != "B" else "NO_FEASIBLE_TRACK_B_SCHEDULE"
+    if track == "B":
+        b_elig = [e for e in elites if e["ott_days"] >= 4.0 and e["min_dark_gap_h"] >= 4.0]
+        if b_elig:
+            ch_b = max(b_elig, key=lambda e: (e["p_plus_g2m"], e["tcp_eff"]))
+            d_c = np.asarray(ch_b["doses"], dtype=np.float64)
+            t_c = np.asarray(ch_b["starts_h"], dtype=np.float64)
+            dr_c = np.full(d_c.size, ch_b["dose_rate_gy_h"], dtype=np.float64)
+            m_c = np.ones(d_c.size, dtype=bool)
+            tb_c = np.array([ch_b["tcp_base"]], dtype=np.float64)
+            lns_c = np.array([ch_b["log10_n_surv_base"]], dtype=np.float64)
+            track_b_xval = {"b_00_tcp": float(ch_b["tcp_base"])}
+            for lbl, bv in (("b_08", 0.8), ("b_18", 1.8), ("b_35", 3.5)):
+                t_g, dk, pk, tbr = eval_g2m_anchored_batch(
+                    d_c[None, :], t_c[None, :], dr_c[None, :], m_c[None, :], tb_c,
+                    alpha=cohort.kinetics.alpha_s, beta=beta_s,
+                    t_k_h=cohort.kinetics.t_k_h, t_eff_h=cohort.kinetics.t_eff_h, b_arrest=bv,
+                    log10_n_surv_base_np=lns_c,
+                )
+                track_b_xval[lbl] = {"tcp": float(t_g[0]), "delta_log_kill": float(dk[0]), "peak_g2m": float(pk[0])}  # noqa: E501
+                track_b_xval["brenner_tcp"] = float(tbr[0])
+            ch_max = ch_b
+            track_b_status = "OK"
+            b_oar_p = [e for e in b_elig if e["strict_oar_le_std"]]
+            ch_oar = max(b_oar_p, key=lambda e: e["p_plus_g2m"]) if b_oar_p else min(b_elig, key=lambda e: (e["max_oar_ntcp"], -e["p_plus_g2m"]))  # noqa: E501
+            b_imm_p = [e for e in b_elig if e["immune_exposure"] < imm_thr - 1e-9] or [e for e in b_elig if e["immune_exposure"] <= s_std["immune_exposure"]]  # noqa: E501
+            ch_imm = max(b_imm_p, key=lambda e: e["p_plus_g2m"]) if b_imm_p else min(b_elig, key=lambda e: (e["immune_exposure"], -e["p_plus_g2m"]))  # noqa: E501
+        else:
+            ch_max = None
+            ch_oar = None
+            ch_imm = None
+            track_b_status = "NO_FEASIBLE_TRACK_B_SCHEDULE"
 
     return {
-        "config_id": cohort.config_id, "track": track, "n_seeds": n_seeds,
+        "config_id": cohort.config_id, "track": track, "status": track_b_status, "n_seeds": n_seeds,
         "gens_run_per_seed": gens_run_per_seed, "map_elites_cells": len(me_archive),
         "s_std_baseline": s_std, "champion_max_control": ch_max,
         "champion_oar_sparing": ch_oar, "champion_immune_sparing": ch_imm,
