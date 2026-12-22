@@ -28,6 +28,7 @@ from rfie.level2.l2_mpc_guards import (
 from rfie.level2.l2_mpc_helpers import (
     build_l2_virtual_cohort,
     check_l2_edic_ceiling,
+    compute_adverse_oar_susceptibility_stress_audit,
     eval_l2_oars_vp,
     predict_remaining_horizon_etcp,
     repair_sub_ms_gap_rounding,
@@ -89,6 +90,7 @@ class L2MpcTelemetry:
     d_blood_mpc_median_gy: float | None
     action_counts: dict[str, int]
     lookahead_truncation_audit: dict[str, Any]
+    adverse_oar_susceptibility_stress_audit: dict[str, Any]
 
 
 def _pack_sched(
@@ -167,6 +169,7 @@ def run_l2_mpc_simulation(
     nt_s_all, nt_m_all = np.empty((v_tot, k_org)), np.empty((v_tot, k_org))
     d_deliv, t_deliv = np.empty((v_tot, n_fx)), np.empty((v_tot, n_fx))
     dr_deliv, m_deliv = np.empty((v_tot, n_fx)), np.empty((v_tot, n_fx), bool)
+    vp_no_safe_any = np.zeros(v_tot, dtype=bool)
 
     for i0 in range(0, v_tot, max(1, vp_chunk_size)):
         i1 = min(v_tot, i0 + max(1, vp_chunk_size))
@@ -290,6 +293,7 @@ def run_l2_mpc_simulation(
                 comp_ok=comp_ok_t.cpu().numpy(), telemetry_out=tel_w,
             )
             fb_cnt += int(np.sum(fb_used))
+            vp_no_safe_any[i0:i1] |= fb_used
             breach_cnt += int(tel_w.get("residual_guard_breach_count", 0))
             edic_br_cnt += int(tel_w.get("edic_residual_breach_count", 0))
             edic_halt_cnt += int(tel_w.get("edic_no_safe_halt_count", 0))
@@ -328,6 +332,7 @@ def run_l2_mpc_simulation(
         t_delivered_mpc=t_deliv, dr_delivered_mpc=dr_deliv, m_delivered_mpc=m_deliv,
     )
     ed_sum = summarize_l2_edic_outcomes(cohort, vp, d_deliv, m_deliv, d_std_tot, f_std)
+    stress_aud = compute_adverse_oar_susceptibility_stress_audit(vp, sim, vp_no_safe_any)
     return L2MpcTelemetry(
         sim=sim, vp=vp, edic_guard_reject_count=edic_rej, no_safe_action_count=fb_cnt, total_decision_points=tot_dec,  # noqa: E501
         no_safe_action_rate=fb_cnt / max(tot_dec, 1), residual_guard_breach_count=breach_cnt, residual_guard_breach_rate=breach_cnt / max(tot_dec, 1),  # noqa: E501
@@ -337,4 +342,5 @@ def run_l2_mpc_simulation(
         edic_mpc_median_gy=ed_sum["edic_mpc_median_gy"], pct_edic_std_gt_4gy=ed_sum["pct_edic_std_gt_4gy"], pct_edic_mpc_gt_4gy=ed_sum["pct_edic_mpc_gt_4gy"],  # noqa: E501
         d_blood_std_median_gy=ed_sum["d_blood_std_median_gy"], d_blood_mpc_median_gy=ed_sum["d_blood_mpc_median_gy"],  # noqa: E501
         action_counts=act_counts, lookahead_truncation_audit=merge_lookahead_audits(trunc_audits, unique_anatomies_total=len(aud_anat_seen)),  # noqa: E501
+        adverse_oar_susceptibility_stress_audit=stress_aud,
     )

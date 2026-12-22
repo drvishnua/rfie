@@ -7,6 +7,8 @@ E[TCP] lookahead using simulate_tumor_ode_lookahead_tcp_cuda.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import torch
 from scipy import stats
@@ -24,6 +26,7 @@ from rfie.physics.ntcp_cuda import (
 from rfie.physics.repair_cuda import markov_lea_catcheside_cuda
 from rfie.physics.tumor_ode_cuda import SiteKineticsParams
 from rfie.physics.tumor_ode_lookahead_cuda import simulate_tumor_ode_lookahead_tcp_cuda
+from rfie.simulation.mpc_particle_controller import MpcSimulationResult
 from rfie.simulation.mpc_virtual_patients import PairedVirtualCohort, correlated_copula_uniforms
 from rfie.stats.copula import sample_inner_patient_susceptibility
 
@@ -288,3 +291,51 @@ def summarize_l2_edic_outcomes(
         res["d_blood_std_median_gy"] = float(np.median(f_std * it_s))
         res["d_blood_mpc_median_gy"] = float(np.median(f_m * it_m))
     return res
+
+
+def compute_adverse_oar_susceptibility_stress_audit(
+    vp: PairedVirtualCohort,
+    sim: MpcSimulationResult,
+    vp_no_safe_any: np.ndarray,
+) -> dict[str, Any]:
+    """Post-hoc stress audit on realized hidden OAR td50_mult (NEVER used by controller)."""
+    td_cols = [
+        np.asarray(d["td50_mult"], dtype=np.float64)
+        for d in vp.inner_re.values() if "td50_mult" in d
+    ]
+    no_td = len(td_cols) == 0
+    min_td = np.ones(vp.v_patients, dtype=np.float64) if no_td else np.min(np.stack(td_cols, axis=1), axis=1)  # noqa: E501
+    tox_s = np.any(sim.tox_std, axis=1).astype(np.float64)
+    tox_m = np.any(sim.tox_mpc, axis=1).astype(np.float64)
+    dp = sim.p_plus_mpc - sim.p_plus_std
+
+    def _stratum(q: float) -> dict[str, Any]:
+        thr = float(np.quantile(min_td, q))
+        m = min_td <= thr + 1e-15
+        ps, pm = float(np.mean(tox_s[m])), float(np.mean(tox_m[m]))
+        return {
+            "n_vp": int(np.sum(m)), "min_td50_mult_threshold": round(thr, 6),
+            "hat_p_comp_std": round(ps, 6), "hat_p_comp_mpc": round(pm, 6),
+            "delta_p_comp": round(pm - ps, 6),
+            "median_delta_p_plus": round(float(np.median(dp[m])), 6),
+        }
+
+    cleared = ~np.asarray(vp_no_safe_any, dtype=bool)
+    comp_re_std = 1.0 - np.prod(1.0 - np.clip(sim.ntcp_std, 0.0, 1.0), axis=1)
+    comp_re_mpc = 1.0 - np.prod(1.0 - np.clip(sim.ntcp_mpc, 0.0, 1.0), axis=1)
+    ex_gt10 = comp_re_mpc > 0.10
+    ex_d2 = (comp_re_mpc - comp_re_std) > 0.02
+    ex_any = cleared & (ex_gt10 | ex_d2)
+    return {
+        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD",  # noqa: E501
+        "uses_realized_td50_mult_posthoc_only": True,
+        "has_lkb_td50_mult_organs": not no_td,
+        "bottom_25pct_most_susceptible": _stratum(0.25),
+        "bottom_10pct_most_susceptible": _stratum(0.10),
+        "nominal_guard_accept_count": int(np.sum(cleared)),
+        "nominal_guard_accept_re_exceed_count": int(np.sum(ex_any)),
+        "nominal_guard_accept_re_exceed_rate": round(float(np.mean(ex_any)), 6),
+        "realized_comp_ntcp_gt_10pct_given_cleared_rate": round(float(np.mean(cleared & ex_gt10)), 6),  # noqa: E501
+        "realized_comp_ntcp_delta_gt_2pct_given_cleared_rate": round(float(np.mean(cleared & ex_d2)), 6),  # noqa: E501
+        "realized_binary_tox_rate_given_cleared": round(float(np.mean(tox_m[cleared])), 6) if np.any(cleared) else None,  # noqa: E501
+    }

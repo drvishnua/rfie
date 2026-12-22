@@ -122,6 +122,37 @@ def _safe_wilcoxon(diffs: np.ndarray, *, alternative: str = "two-sided") -> tupl
     return float(res.pvalue), "TIE_CORRECTED_ASYMPTOTIC_NORMAL"
 
 
+def _exact_sign_test(diffs: np.ndarray, *, pos_side: bool = True) -> tuple[float, int, int]:
+    """Distribution-free exact median Sign test (zero symmetry assumption; MAJOR-06)."""
+    nz = diffs[np.abs(diffs) > 1e-15]
+    n_nz = int(nz.size)
+    if n_nz == 0:
+        return 1.0, 0, 0
+    k_hit = int(np.sum(nz > 0.0)) if pos_side else int(np.sum(nz < 0.0))
+    return float(stats.binomtest(k_hit, n_nz, 0.5, alternative="greater").pvalue), k_hit, n_nz
+
+
+def _paired_sign_flip_perm_p(
+    diffs: np.ndarray, *, alternative: str, n_perm: int, rng: np.random.Generator
+) -> float:
+    """Deterministic paired sign-flip permutation test on mean paired difference (MAJOR-06)."""
+    n_c = int(diffs.size)
+    if n_c == 0 or float(np.max(np.abs(diffs))) <= 1e-15:
+        return 1.0
+    obs = float(np.mean(diffs))
+    signs = rng.choice((-1.0, 1.0), size=(n_perm, n_c))
+    p_means = (signs @ diffs) / float(n_c)
+    if alternative == "greater":
+        hits = int(np.sum(p_means >= obs - 1e-15))
+    else:
+        hits = int(np.sum(p_means <= obs + 1e-15))
+    return float((hits + 1.0) / (n_perm + 1.0))
+
+
+def _dist_skew(diffs: np.ndarray) -> float:
+    return 0.0 if (diffs.size < 3 or float(np.std(diffs)) <= 1e-15) else round(float(stats.skew(diffs, bias=False)), 6)  # noqa: E501
+
+
 def compute_anatomy_clustered_inference(
     case_idx: np.ndarray,
     p_plus_std: np.ndarray,
@@ -133,9 +164,10 @@ def compute_anatomy_clustered_inference(
     edic_std: np.ndarray | None = None,
     edic_mpc: np.ndarray | None = None,
     n_boot: int = 10000,
+    n_perm: int = 10000,
     seed: int = 202604,
 ) -> dict[str, Any]:
-    """Case-level paired Wilcoxon, one-sided safety/efficacy IUT & cluster-bootstrap 95% CIs."""
+    """Case-level Wilcoxon, Sign, permutation, skewness, IUT & cluster-bootstrap 95% CIs."""
     u_cases = np.unique(case_idx)
     n_c = int(u_cases.size)
     dp_c = np.empty(n_c, dtype=np.float64)
@@ -155,6 +187,11 @@ def compute_anatomy_clustered_inference(
     p_ni, br_ni = _safe_wilcoxon(dc_c - 0.02, alternative="less")
     p_abs, br_abs = _safe_wilcoxon(pc_m - 0.10, alternative="less")
     p_eff_1s, br_eff_1s = _safe_wilcoxon(dp_c, alternative="greater")
+    p_dp_sign, dp_pos, dp_nz = _exact_sign_test(dp_c, pos_side=True)
+    p_ni_sign, ni_bel, ni_nz = _exact_sign_test(dc_c - 0.02, pos_side=False)
+    rng_p = np.random.default_rng(seed + 17)
+    p_dp_perm = _paired_sign_flip_perm_p(dp_c, alternative="greater", n_perm=n_perm, rng=rng_p)
+    p_ni_perm = _paired_sign_flip_perm_p(dc_c - 0.02, alternative="less", n_perm=n_perm, rng=rng_p)
 
     # Pure unique-anatomy serial veto (M-04): mean across N unique CT anatomies of per-case rates.
     anatomy_serial_veto = False
@@ -185,7 +222,8 @@ def compute_anatomy_clustered_inference(
     b_dp_mean = np.mean(dp_c[idx_b], axis=1)
 
     out: dict[str, Any] = {
-        "n_unique_anatomies": n_c, "n_bootstrap": n_boot,
+        "n_unique_anatomies": n_c, "n_bootstrap": n_boot, "n_permutation": n_perm,
+        "wilcoxon_estimand_label": "paired_location_shift_signed_rank",
         "anatomy_cluster_testable": testable,
         "mean_delta_comp": round(float(np.mean(dc_c)), 6),
         "mean_p_comp_mpc_anatomy": round(mean_comp_mpc, 6),
@@ -207,6 +245,15 @@ def compute_anatomy_clustered_inference(
         "delta_p_plus_wilcoxon_p": p_dp, "delta_p_plus_wilcoxon_branch": br_dp,
         "p_efficacy_onesided_anatomy": p_eff_1s,
         "p_efficacy_onesided_anatomy_branch": br_eff_1s,
+        "delta_p_plus_sign_test_p": p_dp_sign,
+        "delta_p_plus_sign_n_pos": dp_pos, "delta_p_plus_sign_n_nonzero": dp_nz,
+        "delta_comp_ni_sign_test_p": p_ni_sign,
+        "delta_comp_ni_sign_n_below": ni_bel, "delta_comp_ni_sign_n_nonzero": ni_nz,
+        "delta_p_plus_permutation_p": p_dp_perm, "delta_comp_ni_permutation_p": p_ni_perm,
+        "delta_p_plus_skewness": _dist_skew(dp_c),
+        "delta_p_plus_n_zeros": int(np.sum(np.abs(dp_c) <= 1e-15)),
+        "delta_comp_skewness": _dist_skew(dc_c),
+        "delta_comp_n_zeros": int(np.sum(np.abs(dc_c) <= 1e-15)),
         "positive_median_delta_p_plus": bool(float(np.median(dp_c)) > 0.0),
     }
     if not testable:

@@ -113,6 +113,8 @@ def main() -> int:
             "n_all_fail_sched_feas": tel.n_all_fail_sched_feas,
             "n_all_fail_edic_guard": tel.n_all_fail_edic_guard,
             "lookahead_top64_vs_2000_audit": tel.lookahead_truncation_audit,
+            "adverse_oar_susceptibility_stress_audit": tel.adverse_oar_susceptibility_stress_audit,
+            "oar_guard_susceptibility_mode": tel.adverse_oar_susceptibility_stress_audit["oar_guard_susceptibility_mode"],  # noqa: E501
             "edic_std_median_gy": tel.edic_std_median_gy,
             "edic_mpc_median_gy": tel.edic_mpc_median_gy,
             "pct_edic_std_gt_4gy": tel.pct_edic_std_gt_4gy,
