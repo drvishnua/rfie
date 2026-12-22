@@ -33,6 +33,9 @@ _BANNED_CLINICAL_TOKENS = (
     "Python 3.14", "PyTorch CUDA", "Hoeffding",
     "clinician-blinded", "Clinician-blinded", "clinicians blinded",
     "NOT derived from TCIA", "not derived from TCIA",
+    "remains largely untested", "cleanly reproduces clinical",
+    "cleanly reproducing clinical", "whole-body computed tomography",
+    "synthetic patients",
 )
 _BANNED_SUPP_IDS = (
     "1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",

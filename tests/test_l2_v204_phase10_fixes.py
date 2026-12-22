@@ -134,7 +134,7 @@ def test_m01_missing_ct_metadata_fails_closed(tmp_path: Path) -> None:
     ds.SamplesPerPixel = 1
     ds.PhotometricInterpretation = "MONOCHROME2"
     ds.PixelData = np.zeros((2, 3, 4), dtype=np.uint16).tobytes()
-    pydicom.dcmwrite(str(dcm_path), ds, write_like_original=False)
+    pydicom.dcmwrite(str(dcm_path), ds, enforce_file_format=True)
 
     res = audit_cached_portpy_dicoms(tmp_path)
     assert res["total_dicoms_audited"] == 1

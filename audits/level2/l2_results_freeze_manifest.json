@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-22T11:22:12.640821+00:00",
+  "generated_utc": "2026-12-22T12:33:44.642264+00:00",
   "vault_total_rows": 153746,
   "vault_feasible_rows": 23076,
   "complete_tracked_file_count": 18,
@@ -26,7 +26,7 @@
     },
     "results/level2/l2_manuscript_ledger.json": {
       "bytes": 243830,
-      "sha256": "684e503850f017d5c8afa1e4121a7698d2157803e5d524ac34468230b27fdb0f"
+      "sha256": "47d01b75d8072707d95821dea8b0bb1fc5fc0dcad48dcbe556794ea1289e2442"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
       "bytes": 34830,

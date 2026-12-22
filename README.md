@@ -1,45 +1,65 @@
-# Radiobiological Fractionation Intelligence Engine (RFIE)
+# Radiobiological Fractionation Intelligence Engine (RFIE) — v2.1.0
 
-**RFIE** (Protocol v3.4.9a; sealed post-remediation state `f69df29` on code `4c796f3`, exploratory extension `OSF_Deviation_003_Option_B` on `eb337f7`) is an *in silico* computational radiobiology engine supporting the manuscript *"Non-Uniform Temporal Fractionation and Biologically Adaptive Radiotherapy Across Four Solid Tumours: A Multi-Site Radiobiological Modelling Study"* across six strictly non-pooled clinical configurations (`1A_HNSCC_Pure`, `1B_HNSCC_Hybrid`, `2A_NSCLC_Belderbos_RT`, `2B_NSCLC_Huang_CRT`, `3_PROSTATE`, `4_GBM`) and three experimental lenses (Pareto multi-objective optimization, constant tumour-BED Lens 2 H2b, and dynamic iso-effect Lens 3), followed by experiment-clustered Bayesian survival calibration (Set A/B), paired virtual-patient adaptive simulation (H4), and an exploratory 221-schedule taxonomy with G2/M cell-cycle arrest and lymphocyte-sparing blood-dose extensions.
+An *in silico* multi-site computational radiobiology framework evaluating non-uniform temporal fractionation and blinded weekly adaptive radiotherapy across four solid tumours (HNSCC, NSCLC, localized prostate, and synthetic exploratory GBM) and six strictly non-pooled configurations.
 
 > **STRICT NON-CLINICAL RESEARCH-ONLY DISCLAIMER**
-> RFIE is an *in silico*, hypothesis-generating computational study. No patient clinical trial or IRB data are used. All generated schedules, NTCP/TCP estimates, and adaptive control outputs are strictly computational research candidates. **Nothing in this repository is validated, approved, or intended for clinical decision-making, treatment planning, or patient care.**
+> RFIE is a hypothesis-generating computational modelling study. No prospective patient treatment, clinical trial, or identifiable patient data were used. All candidate schedules reuse fixed patient-specific baseline normalised 20-bin OAR DVH shapes without 3D inverse planning or dose recalculation. **Nothing in this repository is validated, approved, or intended for clinical decision-making, treatment planning, or patient care.**
 
-## Mandatory Scientific Qualifications (Protocol v3.4.9a)
+## Key Features (v2.1.0)
 
-- **Two-Level NTCP Sensitivity Framing:** Level 1 outer copula scenarios (`6 PUBLISHED_95CI + 1 PUBLISHED_SD_1D_68PCT_INTERVAL + 9 PROVISIONAL_CV_ASSUMPTION = 16` rows) are explicitly tagged `PRESPECIFIED_SENSITIVITY_NOT_FITTED_POSTERIOR`, and Level 2 inner patient heterogeneity (`sigma_pat = 0.08`, `sigma_logit = 0.40`, `rho_pat = 0.25`) is explicitly tagged `PROVISIONAL_PATIENT_HETEROGENEITY_ASSUMPTION`.
-- **Set A / Set B Posterior Evaluation:** Set A (`N = 2,400`) and Set B (`N = 2,400`) are independent MCMC draws from the same experiment-clustered *in vitro* posterior (`2,853` direct-SF records; `0` derived $\alpha/\beta$ pooled; Yao cluster stacking `USC 79.7% [0.0–100.0%] / LQ 20.3% [0.0–43.9%]`, `rank_split_rhat_max = 1.0008`, `bulk_ess_min = 2,400.0`, `0` divergences; five-fold cell-line-grouped CV across 341 cell-line groups), **not** external clinical validation.
-- **H4 Adaptive Simulation Error Control & Site Outcomes:** `"Asymptotic FWER <= 2.5% for C1/C3 (MaxSafe Tango / unstratified Tango 1998); finite-sample Hoeffding-conservative for C2/C4"`, paired with tie-corrected asymptotic normal Wilcoxon tests. In paired simulation (`V = 2,619 / 3,095 / 2,000 / 2,000 / 5,000 [req. 5,357] / 3,571`, `N_p = 2,000`, `808 USC / 192 LQ`), **all 4 primary safety cohorts passed Holm ($\alpha = 0.025$)** with `0.0%` residual guard-breach rate: composite toxicity decreased in `1A_HNSCC_Pure` (`13.86% -> 7.25%`, median $\Delta P^+_{\mathrm{indep}} = +0.1065$), `2A_NSCLC_Belderbos_RT` (`15.12% -> 8.50%`, `33.25%` `NO_SAFE_FEASIBLE_ACTION` rate, median `0.0000`, Wilcoxon $p = 3.92 \times 10^{-71}$), `1B_HNSCC_Hybrid` (`21.12% -> 7.90%`, `-0.0895`), and `2B_NSCLC_Huang_CRT` (`52.42% -> 42.76%`, vetoed), remained unchanged in `3_PROSTATE` (`3.80%`, `+0.1558`), and increased marginally in `4_GBM` (`0.00% -> 0.05%`, safety-only). The **3-site primary efficacy family failed globally** because `2A_NSCLC_Belderbos_RT` failed the positive-median efficacy condition. `OSF_Deviation_002` isolates `N = 31` matched OpenKBP primary from `N = 47` and overlapping `N = 167` 3-OAR sensitivities; `R = 50` secondary outer sensitivity cannot alter primary decisions.
-- **OpenKBP / TCIA Data Licensing:** Synthetic OpenKBP IMRT planning cases are separate from underlying TCIA-sourced CT/contours whose licensing and limited-access conditions are collection-specific under TCIA policy. No raw TCIA CT images or raw OpenKBP files are redistributed in this repository or Zenodo archive.
+- **Cohorts & Data Governance (non-redistributed):**
+  - *In vitro* clonogenic survival: `2,568` source-paper-dated direct surviving-fraction records (`1,960` ≤2013 / `608` 2014–2021 chronological split; `513` DOI/ID paper clusters; `341` cell-line groups) plus `285` compilation-dated CLARIFi sensitivity records.
+  - Real clinical CT plans from **PortPy.AI** (`PortPy-Project/PortPy_Dataset @ 336b356c`, aggregate CC BY-NC 4.0; code Apache 2.0 + Commons Clause; derived from TCIA `NSCLC-Radiomics` CC BY-NC 3.0 and `Prostate-Anatomical-Edge-Cases` CC BY 4.0): `96` aligned NSCLC plans (`96` RT-alone feasible; `91` concurrent-CRT feasible subset) and `115` localized prostate plans (`263/263` cached RTDOSE grids verified by 3D CT-vs-RTDOSE bounding-box overlap; `211/211` ingested complete-OAR plans verified at `≥ 99%` ROI voxel containment).
+  - **OpenKBP HNSCC** (`340` challenge total: `200` training cases with challenge-generated planning doses over de-identified TCIA CT/contours; `40` validation and `100` test unlabelled): `78` complete 4-OAR cases (`31` baseline-feasible primary; `47` infeasible excluded from primary stratum) plus overlapping `167` 3-OAR sensitivity cohort (`128` baseline-feasible).
+  - **GBM:** 3-tier synthetic DVH benchmark (safety-primary, exploratory).
+- **Physics & Inference:** Exact per-bin finite-pulse Markov Lea–Catcheside incomplete repair (`O(n)`), 4-state hybrid impulse-ODE tumour kinetics, 24-hour inter-fraction dark-gap-referenced 3-compartment G1/S/G2M cell-cycle ODE, CT-grounded Jin EDIC surrogate guard (with hard non-bypassable `EARLY_STOP`), hierarchical experiment-clustered Bayesian HMC calibration (`LQ`, `LQL`, `USC`, `IndRep`) with Yao (2018) stacking, 2,000-particle Liu–West Student-*t* adaptive MPC, and anatomy-clustered paired Wilcoxon + Holm inference.
+- **Raw Datasets Excluded from Git:** Raw OpenKBP, PortPy.AI/TCIA, PIDE, STOREDB, CLARIFi, and Matsui files live strictly in git-ignored `data/raw/` and are never redistributed in this repository. Retrieve them from their official upstream repositories/collections listed in `REPRODUCIBILITY_CROSSWALK.md` and `manuscript/green_journal_l2/05_Supplementary_Material_Blinded.md` (Section S9).
 
-## Preregistration Lock & License Isolation
+## Clean-Room Setup
 
-- **OSF Registration:** <https://osf.io/b7nwa/> ([`preregistration_lock/`](preregistration_lock/), [`docs/PREREGISTRATION_LOCK.md`](docs/PREREGISTRATION_LOCK.md))
-- **Manifests:** 5 of 6 active manifests in [`manifests/`](manifests/) are byte-identical (canonical LF) to `preregistration_lock/manifests/`; `manifests/openkbp_release_manifest.json` carries [`OSF_Deviation_001`](audits/OSF_Deviation_001_OpenKBP_Nmin.md) (`preregistered_min_eligible_required: 100` preserved alongside `effective_min_eligible_required: 78`).
-- **MIT vs GPL-3.0 Isolation:** Core package (`src/rfie/`) is **MIT-licensed** ([`LICENSE`](LICENSE)). Zero GPL-3.0 code from `anqif/opt_frac` (`@2798c60`) is copied, imported, or linked inside `src/rfie/`; Gate 9 runs strictly in an external sibling subprocess directory.
-
-## Hardware Envelope & Phase-by-Phase Reproduction
-
-Tested on Windows 11, Python 3.14, NVIDIA RTX 4060 Laptop GPU (8 GB VRAM, peak VRAM `1.19 GB` across Phases 4A–5, `< 4.5 GB` cap):
+Verified on **Windows 11, Python 3.14, PyTorch with CUDA (NVIDIA RTX 4060 Laptop GPU, 8 GB VRAM, peak VRAM < 4.5 GB)**; `pyproject.toml` declares `requires-python = ">=3.10"` and `torch>=2.2`:
 
 ```bash
-# Phase 0-3 verification & checkpoint audit
+python -m venv .venv
+# Activate .venv, then:
+python -m pip install -r requirements-lock.txt
+python -m pip install --no-deps -e .
+```
+
+## Active v2.1.0 Reproducibility Workflow
+
+```bash
+# 1. DICOM geometry & bbox audit (requires local data/raw/portpy_selected/)
+python -u scripts/l2_rtdose_geometry.py --audit-cache
+
+# 2. Exhaustive screening & multi-objective discovery (153,746 schedules)
+python -u scripts/run_l2_phase3_search.py
+
+# 3. Hierarchical Bayesian survival calibration & 3-axis stacking
+python -u scripts/run_l2_phase4a_calibration.py
+
+# 4. Blinded weekly adaptive MPC simulation (hard EDIC guard + anatomy-clustered Holm)
+python -u scripts/run_l2_phase4b_adaptive_mpc.py
+
+# 5. Global sensitivity, G2/M redistribution, LQL/dose-rate & n=167 audits
+python -u scripts/run_l2_phase5_sensitivity.py
+
+# 6. Build frozen ledger, tables, vector PDF + 300-dpi PNG figures, DOCX & verify
+python -u scripts/l2_build_manuscript_ledger.py
+python -u scripts/l2_build_tables.py
+python -u scripts/l2_build_figures_part1.py
+python -u scripts/l2_build_figures_part2.py
+python -u scripts/l2_export_green_journal_docx.py
+python -u scripts/l2_verify_green_journal_bundle.py
+
+# 7. Code hygiene, preregistration parity & tests
 python scripts/verify_checkpoint_audit.py
-python scripts/run_phase3_step1_tier1.py
-python scripts/run_phase3_step2_tier2.py
-
-# Phase 4A & 4B
-python scripts/run_phase4a_calibration_and_h1.py
-python scripts/run_phase4b_h4_adaptive_mpc.py
-
-# Phase 5 sensitivity audits & publication figures
-python scripts/run_phase5_sensitivity_and_viz.py
-
-# Automated Manuscript Consistency Check (NOT a substitute for peer review)
-python scripts/verify_green_journal_bundle.py
-python scripts/verify_manuscript_numbers.py
-python scripts/export_green_journal_docx.py
 ruff check src tests scripts
 mypy src tests scripts
-pytest -v
+pytest -v tests/test_l2_*.py tests/test_prereg_gates.py
 ```
+
+## Licence Isolation & Historical Archive
+
+- Core package (`src/rfie/`) is **MIT-licensed** ([`LICENSE`](LICENSE)). Zero GPL-3.0 code from external benchmark harnesses (`anqif/opt_frac @ 2798c60`) is copied, imported, or linked inside `src/rfie/`.
+- **Historical Archive:** The superseded Protocol v3.4.9a pilot (prior to the ground-up Level 2 clinical CT and chronological-date upgrade) is preserved read-only at git tag `v1.0-pilot-archive`.

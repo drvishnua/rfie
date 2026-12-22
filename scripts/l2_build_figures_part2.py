@@ -86,7 +86,7 @@ def build_fig3(led: dict[str, Any]) -> None:
     ax_b.set_xticklabels([_SITE_LBL[c] for c in _SITE_ORDER])
     ax_b.set_ylim(-0.27, 0.42)
     ax_b.set_ylabel("Anatomy-clustered median ΔP+ (95% CI)")
-    ax_b.set_title("B  Adaptive Efficacy\n(N = 31 / 31 / 96 / 91 / 115 / 3)")
+    ax_b.set_title("B  Adaptive Composite Benefit\n(N = 31 / 31 / 96 / 91 / 115 / 3)")
 
     # Split Panel C1 (% NSCLC EDIC > 4.0 Gy) and C2 (Prostate blood-pool dose [Gy])
     w = 0.34
@@ -135,7 +135,7 @@ def build_fig4(led: dict[str, Any]) -> None:
     ax_a.set_xticklabels([_SITE_LBL[c] for c in _SITE_ORDER], fontsize=6.5)
     ax_a.set_ylim(-0.032, 0.030)
     ax_a.set_ylabel("ΔTCP vs. 24 h baseline")
-    ax_a.set_title("A  24 h-Anchored G2/M\nRedistribution Lift")
+    ax_a.set_title("A  24-h Dark-Gap Ref. G2/M\nRedistribution Lift")
 
     # ALL 10 (8+2) joint Sobol S_Ti parameters!
     psites = ("1A_HNSCC_Pure", "2A_NSCLC_Belderbos_RT", "3_PROSTATE", "4_GBM")
@@ -176,7 +176,7 @@ def build_fig4(led: dict[str, Any]) -> None:
     ax_c2.set_xticklabels([_SITE_LBL[c] for c in _SITE_ORDER], fontsize=6.1)
     ax_c2.set_ylim(0, 8.2)
     ax_c2.set_ylabel("ΔTCP (percentage points)")
-    ax_c2.set_title("C2  Active Dose Rate\n(1,440 vs. 60 Gy/h)")
+    ax_c2.set_title("C2  Modelled Dose-Rate Sens.\n(1,440 vs. 60 Gy/h)")
     fig.subplots_adjust(bottom=0.22)
     _save(fig, "fig4_cell_cycle_sensitivity_and_guardrails")
 

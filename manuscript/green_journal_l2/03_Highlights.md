@@ -1,7 +1,7 @@
 # Highlights
 
-- 99.9% of integer 10 Gy/wk weekday patterns fail head and neck organ tolerance.
-- Survival stacking flips: LQ 95.6% chrono., USC 83.5% paper, LQL 65.7% cell-line.
-- 23–34 fraction HNSCC and 14–19 fraction prostate plans cut blood dose by 21–38%.
-- Adaptive RT passes 3/3 primary anatomy-clustered safety & efficacy Holm gates.
-- Live immune gating cuts lung high-risk lymphocyte dose (>4 Gy) from 20.6% to 13.0%.
+- 99.9% of integer 10 Gy/week patterns exceeded modelled head-and-neck organ limits.
+- Preferred survival models varied across temporal, paper, and cell-line tests.
+- Optimised HNSCC and prostate schedules cut estimated blood-pool dose by 21–38%.
+- Simulated adaptive RT met safety and composite-benefit criteria across anatomies.
+- EDIC-constrained guarding cut modelled lung dose >4 Gy from 20.6% to 13.0%.

@@ -60,54 +60,58 @@ def _arrow(ax: Any, x0: float, y0: float, x1: float, y1: float, color: str = _SL
 
 
 def build_fig1() -> None:
-    """Figure 1: Data funnel (96 NSCLC [91 CRT subset]; 2,568 dated + 285 CLARIFI) & workflow."""
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(11.8, 5.2), gridspec_kw={"width_ratios": [1.26, 1.0]})  # noqa: E501
+    """Figure 1: Mutually exclusive cohort attrition funnel & unified modelling workflow."""
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(12.4, 5.6), gridspec_kw={"width_ratios": [1.34, 1.0]})  # noqa: E501
     for ax in (ax_a, ax_b):
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
+        ax.set_xlim(-0.02, 1.02)
+        ax.set_ylim(-0.01, 1.01)
         ax.axis("off")
 
-    ax_a.text(0.0, 0.96, "A  Multi-Source Data Inclusion & Exclusion Funnel", fontsize=10, fontweight="bold", color="#0F172A")  # noqa: E501
-    _box(ax_a, 0.01, 0.72, 0.28, 0.17, "In Vitro Survival", "4,220 raw records\n(PIDE, STOREDB, CLARIFi, Matsui)", "#EBF4FF", _BLUE)  # noqa: E501
-    _arrow(ax_a, 0.30, 0.805, 0.35, 0.805, _BLUE)
-    _box(ax_a, 0.36, 0.72, 0.26, 0.17, "Direct SF Photon", "2,853 direct SF rows\n(513 papers / 341 cell lines)", "#EBF4FF", _BLUE)  # noqa: E501
-    _arrow(ax_a, 0.63, 0.805, 0.68, 0.805, _BLUE)
-    _box(ax_a, 0.69, 0.72, 0.30, 0.17, "2,568 Paper-Dated", "1,960 ≤2013 | 608 2014–21\n+285 CLARIFI comp.-dated sens.", "#DBEAFE", _BLUE)  # noqa: E501
+    ax_a.text(0.0, 0.96, "A  Mutually Exclusive Cohort Attrition & Data Inclusion Funnel", fontsize=9.8, fontweight="bold", color="#0F172A")  # noqa: E501
+    # Row 1: In vitro survival records
+    _box(ax_a, 0.01, 0.72, 0.27, 0.19, "In Vitro Survival", "4,220 raw records\n(−1,087 non-photon/unres.\n−280 derived α/β only)", "#EBF4FF", _BLUE, fs=6.4)  # noqa: E501
+    _arrow(ax_a, 0.29, 0.815, 0.34, 0.815, _BLUE)
+    _box(ax_a, 0.35, 0.72, 0.27, 0.19, "2,853 Direct SF", "513 papers / 341 cell lines\n−285 CLARIFI (comp.-dated;\nsensitivity axis only)", "#EBF4FF", _BLUE, fs=6.4)  # noqa: E501
+    _arrow(ax_a, 0.63, 0.815, 0.68, 0.815, _BLUE)
+    _box(ax_a, 0.69, 0.72, 0.30, 0.19, "2,568 Paper-Dated", "1,960 ≤2013 (387 papers)\n608 2014–21 (125 papers)\n0 study/exp. overlap", "#DBEAFE", _BLUE, fs=6.4)  # noqa: E501
 
-    _box(ax_a, 0.01, 0.42, 0.28, 0.21, "Real Clinical Plans\n(MSKCC PortPy.AI)", "Lung: 201 inspected\nProstate: 129 inspected", "#ECFDF5", _GREEN)  # noqa: E501
-    _arrow(ax_a, 0.30, 0.525, 0.35, 0.525, _GREEN)
-    _box(ax_a, 0.36, 0.42, 0.26, 0.21, "263 DICOMs Verified", "Lung: 99 complete (3 excl.)\nProstate: 115 complete\n0 geometry/GFOV failures", "#ECFDF5", _GREEN)  # noqa: E501
-    _arrow(ax_a, 0.63, 0.525, 0.68, 0.525, _GREEN)
-    _box(ax_a, 0.69, 0.42, 0.30, 0.21, "Aligned Real Cohorts", "NSCLC: 96 aligned plans\n(96 RT feas.; 91 CRT subset)\nProstate: 115 plans (+whole body)", "#D1FAE5", _GREEN)  # noqa: E501
+    # Row 2: Clinical CT plans (PortPy.AI / TCIA)
+    _box(ax_a, 0.01, 0.42, 0.27, 0.23, "Clinical CT Plans\n(MSKCC PortPy.AI)", "NSCLC: 201 screened\n(−102 missing req. OAR)\nProstate: 129 screened\n(−14 missing req. OAR)", "#ECFDF5", _GREEN, fs=6.15)  # noqa: E501
+    _arrow(ax_a, 0.29, 0.535, 0.34, 0.535, _GREEN)
+    _box(ax_a, 0.35, 0.42, 0.27, 0.23, "QC & Bbox Audit", "NSCLC: 99 complete\n(−3 lung align. failed)\nProstate: 115 complete\n263/263 DICOM+bbox OK", "#ECFDF5", _GREEN, fs=6.15)  # noqa: E501
+    _arrow(ax_a, 0.63, 0.535, 0.68, 0.535, _GREEN)
+    _box(ax_a, 0.69, 0.42, 0.30, 0.23, "211/211 ROI ≥99%", "NSCLC: 96 aligned plans\n(96 RT feas.; 91 CRT feas.\n+ 5 CRT infeas.)\nProstate: 115 feas. plans", "#D1FAE5", _GREEN, fs=6.15)  # noqa: E501
 
-    _box(ax_a, 0.01, 0.12, 0.28, 0.21, "Synthetic Benchmarks", "OpenKBP HNSCC: 200 plans\nGBM: no public RTDOSE", "#FFF7ED", _ORANGE)  # noqa: E501
-    _arrow(ax_a, 0.30, 0.225, 0.35, 0.225, _ORANGE)
-    _box(ax_a, 0.36, 0.12, 0.26, 0.21, "Contour & Baseline QC", "78 complete 4-OAR HNSCC\n(47 infeas. archived)\n167 three-OAR sens.", "#FFF7ED", _ORANGE)  # noqa: E501
-    _arrow(ax_a, 0.63, 0.225, 0.68, 0.225, _ORANGE)
-    _box(ax_a, 0.69, 0.12, 0.30, 0.21, "Primary & Sens. Sets", "HNSCC primary: n = 31\nGBM: 3 synthetic tiers\n(safety-primary exploratory)", "#FFEDD5", _ORANGE)  # noqa: E501
-    ax_a.text(0.50, 0.04, "Tumour priors: HNSCC α/β = 10 Gy (Tₖ 28 d) · NSCLC α/β = 10 Gy (Tₖ 21 d) · Prostate α/β = 1.8 Gy (Tₖ 42 d) · GBM α/β = 8 Gy (Tₖ 14 d)", ha="center", va="center", fontsize=6.5, color="#334155")  # noqa: E501
+    # Row 3: OpenKBP & GBM benchmarks
+    _box(ax_a, 0.01, 0.11, 0.27, 0.24, "OpenKBP HNSCC\n(340 challenge total)", "−40 val. & −100 test\n(no released doses)\n200 train w/ doses\n(−122 miss ≥1 of 4 OARs*)", "#FFF7ED", _ORANGE, fs=6.0)  # noqa: E501
+    _arrow(ax_a, 0.29, 0.23, 0.34, 0.23, _ORANGE)
+    _box(ax_a, 0.35, 0.11, 0.27, 0.24, "Contour & Base QC", "78 complete 4-OAR\n(−47 base-infeasible)\n+89 larynx-only missing\n= 167 3-OAR sens.†", "#FFF7ED", _ORANGE, fs=6.0)  # noqa: E501
+    _arrow(ax_a, 0.63, 0.23, 0.68, 0.23, _ORANGE)
+    _box(ax_a, 0.69, 0.11, 0.30, 0.24, "Primary & Expl. Sets", "HNSCC primary: n = 31\n(4-OAR base-feasible)\nGBM: 3 syn. DVH tiers\n(safety-only, exploratory)", "#FFEDD5", _ORANGE, fs=6.0)  # noqa: E501
+    ax_a.text(0.50, 0.045, "*122 excl.: 89 larynx only; 33 miss ≥1 of cord/brainstem/parotids.  †167 overlaps all 78 (128 base-feas., 39 infeas.).", ha="center", va="center", fontsize=6.0, color="#475569")  # noqa: E501
+    ax_a.text(0.50, 0.012, "Tumour priors: HNSCC α/β = 10 Gy (Tₖ 28 d) · NSCLC α/β = 10 Gy (Tₖ 21 d) · Prostate α/β = 1.8 Gy (Tₖ 42 d) · GBM α/β = 8 Gy (Tₖ 14 d)", ha="center", va="center", fontsize=6.1, color="#334155")  # noqa: E501
 
-    ax_b.text(0.0, 0.96, "B  Unified Radiobiology & Discovery Workflow", fontsize=10, fontweight="bold", color="#0F172A")  # noqa: E501
+    ax_b.text(0.0, 0.96, "B  Unified Radiobiology & Discovery Workflow", fontsize=9.8, fontweight="bold", color="#0F172A")  # noqa: E501
     rs = [
         ("Repair", "Markov incomplete repair", "#EFF6FF", _BLUE),
         ("Repopulation", "Site-specific Tₖ & T_eff", "#EFF6FF", _BLUE),
         ("Reoxygenation", "Hypoxic fraction dynamics", "#EFF6FF", _BLUE),
-        ("Redistribution (4th R)", "24 h-anchored G2/M ODE", "#F5F3FF", _PURPLE),
+        ("Redistribution (4th R)", "24-h dark-gap ref. G2/M", "#F5F3FF", _PURPLE),
         ("Radiosensitivity", "α/β & 4-model stacking", "#EFF6FF", _BLUE),
-        ("Immune (6th R)", "CT EDIC & cGAS–STING", "#ECFDF5", _GREEN),
+        ("Immune (6th R)", "CT EDIC surrogate guard", "#ECFDF5", _GREEN),
         ("3D OAR Tolerance", "16 LKB / logistic ceilings", "#FFF7ED", _ORANGE),
     ]
     for idx, (t, b, fc, ec) in enumerate(rs):
         y = 0.80 - idx * 0.105
-        _box(ax_b, 0.02, y, 0.42, 0.085, t, b, fc, ec, fs=6.4)
+        _box(ax_b, 0.02, y, 0.42, 0.085, t, b, fc, ec, fs=6.3)
         _arrow(ax_b, 0.45, y + 0.042, 0.54, 0.62 if idx < 3 else (0.43 if idx < 5 else 0.24), ec)
-    _box(ax_b, 0.55, 0.68, 0.43, 0.16, "1. Exhaustive Screening", "153,746 schedules\nincl. DAHANCA 6 vs 5 fx/wk", _LIGHT, _SLATE, fs=6.7)  # noqa: E501
+    _box(ax_b, 0.55, 0.68, 0.43, 0.16, "1. Exhaustive Screening", "153,746 schedules\nincl. DAHANCA 6 vs 5 fx/wk", _LIGHT, _SLATE, fs=6.6)  # noqa: E501
     _arrow(ax_b, 0.765, 0.67, 0.765, 0.58, _SLATE)
-    _box(ax_b, 0.55, 0.41, 0.43, 0.16, "2. Multi-Objective Discovery", "Non-uniform doses, gaps &\ndose rate (60–1,440 Gy/h)", "#DBEAFE", _BLUE, fs=6.7)  # noqa: E501
+    _box(ax_b, 0.55, 0.41, 0.43, 0.16, "2. Multi-Objective Discovery", "Non-uniform doses, gaps &\ndose-rate sens. (60–1,440 Gy/h)", "#DBEAFE", _BLUE, fs=6.5)  # noqa: E501
     _arrow(ax_b, 0.765, 0.40, 0.765, 0.31, _SLATE)
-    _box(ax_b, 0.55, 0.14, 0.43, 0.16, "3. Weekly Adaptive RT", "Blinded noisy vol./hypoxia\n+ hard EDIC ceiling guard", "#D1FAE5", _GREEN, fs=6.7)  # noqa: E501
-    ax_b.text(0.765, 0.06, "Anatomy-clustered inference across unique CT plans", ha="center", va="center", fontsize=6.4, style="italic", color="#475569")  # noqa: E501
-    fig.subplots_adjust(wspace=0.06)
+    _box(ax_b, 0.55, 0.14, 0.43, 0.16, "3. Weekly Adaptive RT", "Blinded noisy vol./hypoxia\n+ hard EDIC EARLY_STOP", "#D1FAE5", _GREEN, fs=6.6)  # noqa: E501
+    ax_b.text(0.765, 0.06, "Anatomy-clustered inference across unique CT plans", ha="center", va="center", fontsize=6.2, style="italic", color="#475569")  # noqa: E501
+    fig.subplots_adjust(wspace=0.05)
     _save(fig, "fig1_study_design_and_data_flow")
 
 

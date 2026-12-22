@@ -237,18 +237,24 @@ def _build_supp_tables(led: dict[str, Any]) -> None:
     cal = pd.read_csv(_RES / "l2_winning_schedules_calendars.csv")
     _write_csv_md("supp_table_s4_calendars", list(cal.columns), [[_CLIN_LBL.get(str(v), str(v)) for v in r] for r in cal.values.tolist()])  # noqa: E501
 
-    # S5: 263-DICOM validation + OpenKBP N=167 3-OAR sensitivity
+    # S5: Mutually exclusive cohort attrition, 263-DICOM/211-ROI audit, & OpenKBP n=167
     dcm = json.loads((_AUD / "l2_dicom_geometry_validation_audit.json").read_text(encoding="utf-8"))
     ok = p5["openkbp_n167_sensitivity"]
     rows_s5 = [
-        ["PortPy RTDOSE DICOM Audit", f"{dcm['valid_count']}/{dcm['total_dicoms_audited']} valid", f"failures={dcm['failure_count']}", f"GFOV={dcm['gfov_modes']}; rev={dcm['reversed_slice_count']}; non_axial={dcm['non_identity_iop_count']}"],  # noqa: E501
+        ["Attrition — NSCLC (PortPy.AI)", "201 screened → 96 aligned", "102 miss OAR; 3 align. fail", "96 RT-alone feasible; 91 concurrent-CRT feasible subset (+5 CRT-infeasible)"],  # noqa: E501
+        ["Attrition — Prostate (PortPy.AI)", "129 screened → 115 aligned", "14 miss required OAR", "115/115 baseline-feasible; patient-planning CT with external body contour"],  # noqa: E501
+        ["Attrition — OpenKBP HNSCC (total)", "340 total → 200 w/ doses", "40 val. + 100 test unlabelled", "De-identified TCIA CT/contours paired with challenge-generated planning doses"],  # noqa: E501
+        ["Attrition — OpenKBP 4-OAR primary", "200 train → 78 complete → 31 feas.", "122 excl.; 47 base-infeas.", "122 excl.: 89 larynx only; 8 cord; 7 brainstem+larynx; 5 brainstem; 3 R.parotid; 3 brainstem+cord; 2 BS+Lx+LP+RP; 1 Lx+LP; 1 LP; 1 BS+LP+RP+SC; 1 Lx+LP+RP; 1 LP+RP"],  # noqa: E501
+        ["Attrition — OpenKBP 3-OAR sens.", "200 train → 167 (all 78 + 89 Lx-only)", "33 miss ≥1 core OAR", "128 base-feas. (incl. all 31 primary), 39 infeas.; 33 excl.: 12 BS, 8 SC, 3 RP, 3 BS+SC, 2 LP, 2 LP+RP, 2 BS+LP+RP, 1 BS+LP+RP+SC; never pooled"],  # noqa: E501
+        ["DICOM & Bbox Audit (Tier 1)", f"{dcm['valid_count']}/{dcm['total_dicoms_audited']} valid", f"failures={dcm['failure_count']}; miss CT={dcm['ct_meta_missing_count']}", f"bbox min={dcm['min_dose_inside_ct_bbox_frac']}, med={dcm['median_dose_inside_ct_bbox_frac']}; GFOV={dcm['gfov_modes']}; rev={dcm['reversed_slice_count']}; non_axial={dcm['non_identity_iop_count']}"],  # noqa: E501
+        ["ROI Containment Audit (Tier 2)", f"{dcm['ingested_complete_oar_roi_ge_99pct_count']}/211 plans", "≤1.0% out-of-grid voxels", "96 NSCLC + 115 prostate ingested complete-OAR plans; missing CT FrameOfReferenceUID noted as provenance limit"],  # noqa: E501
     ]
     for rn, rv in ok.get("roles", {}).items():
         rows_s5.append([
             f"OpenKBP n=167 ({rn})", f"TCP={rv['tcp_eot']:.4f}", f"mean 3-OAR P+={rv['mean_p_plus_3oar']:.4f}",  # noqa: E501
             f"feas={rv['pct_patients_3oar_feasible']:.2f}%; worst={rv['worst_ntcp_by_oar']}",
         ])
-    _write_csv_md("supp_table_s5_dicom_and_n167", ["Audit / Sensitivity", "Primary stat", "Secondary stat", "Details"], rows_s5)  # noqa: E501
+    _write_csv_md("supp_table_s5_dicom_and_n167", ["Audit / Cohort / Sensitivity", "Primary stat", "Secondary stat", "Details"], rows_s5)  # noqa: E501
 
 
 def main() -> int:
