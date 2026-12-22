@@ -33,4 +33,4 @@
 - **Protocol preregistration:** Timestamped open-science protocol at `https://osf.io/b7nwa/`.
 - **Publishing route:** Hybrid subscription (zero article-processing charge); single-anonymised peer review.
 - **Artwork:** Publication-grade vector PDF (Type 42 embedded TrueType fonts, zero Type 3 fonts) and 300 dpi PNG review previews supplied for all 4 main and 5 supplementary figures (SVG/EPS reproducible via build scripts).
-- **Word counts:** Main text body 2,698 words (excluding structured abstract, tables, figure legends, and references); Structured abstract 208 words; 5 Highlights (≤ 85 characters each); 4 main figures and 2 main tables (6 combined main visual items; plus 5 supplementary figures and 6 supplementary tables).
+- **Word counts:** Main text body 2,698 words (excluding structured abstract, tables, figure legends, and references); Structured abstract 212 words; 5 Highlights (≤ 85 characters each); 4 main figures and 2 main tables (6 combined main visual items; plus 5 supplementary figures and 6 supplementary tables).
