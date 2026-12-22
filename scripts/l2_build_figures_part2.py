@@ -56,7 +56,7 @@ def build_fig3(led: dict[str, Any]) -> None:
     ax_c1, ax_c2 = fig.add_subplot(gs[0, 2]), fig.add_subplot(gs[0, 3])
 
     ak = ("protocol_a_chronological", "protocol_c_experiment_clustered", "cell_line_5fold")
-    al = ["Chrono.\n(n=2,568)", "Paper-clust.\n(510 papers)", "Cell-line\n(341 grp.)"]
+    al = ["Chrono.\n(n=2,568)", "Paper-clust.\n(510 canonical\nclusters)", "Cell-line\n(341 grp.)"]
     xa = np.arange(3)
     bot = np.zeros(3)
     for mn, col in (("LQ", _BLUE), ("LQL", _ORANGE), ("USC", _GREEN), ("IndRep", _SKY)):

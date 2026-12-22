@@ -71,7 +71,7 @@ def build_fig1() -> None:
     # Row 1: In vitro survival records
     _box(ax_a, 0.01, 0.72, 0.27, 0.19, "In Vitro Survival", "4,220 raw records\n(−1,087 non-photon/unres.\n−280 derived α/β only)", "#EBF4FF", _BLUE, fs=6.4)  # noqa: E501
     _arrow(ax_a, 0.29, 0.815, 0.34, 0.815, _BLUE)
-    _box(ax_a, 0.35, 0.72, 0.27, 0.19, "2,853 Direct SF", "513 papers / 341 cell lines\n−285 CLARIFI (comp.-dated;\nsensitivity axis only)", "#EBF4FF", _BLUE, fs=6.4)  # noqa: E501
+    _box(ax_a, 0.35, 0.72, 0.27, 0.19, "2,853 Direct SF", "513 raw DOIs / 341 cell lines\n−285 CLARIFI (comp.-dated;\nsensitivity axis only)", "#EBF4FF", _BLUE, fs=6.4)  # noqa: E501
     _arrow(ax_a, 0.63, 0.815, 0.68, 0.815, _BLUE)
     _box(ax_a, 0.69, 0.72, 0.30, 0.19, "2,568 Paper-Dated", "1,960 ≤2013 (387 papers)\n608 2014–21 (125 papers)\n0 study/exp. overlap", "#DBEAFE", _BLUE, fs=6.4)  # noqa: E501
 

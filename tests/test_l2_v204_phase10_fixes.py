@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -246,3 +247,18 @@ def test_f01_fallback_separates_comp_cap_unmet_from_baseline_nonworsening() -> N
     assert tel["fallback_sched_pass_count"] == 1
     assert tel["true_residual_worsening_or_edic_breach_count"] == 0
     assert tel["residual_guard_breach_count"] == 0
+
+
+def test_f04_all_manifest_csvs_have_consistent_column_width() -> None:
+    """F-04: Every CSV under manifests/ parses cleanly with uniform row column width."""
+    csv_files = sorted((REPO_ROOT / "manifests").rglob("*.csv"))
+    assert csv_files, "Expected manifest CSV files under manifests/"
+    for csv_p in csv_files:
+        with csv_p.open(encoding="utf-8", newline="") as fh:
+            rows = list(csv.reader(fh))
+        assert rows, f"Empty CSV: {csv_p}"
+        hdr_len = len(rows[0])
+        for idx, row in enumerate(rows[1:], start=2):
+            assert len(row) == hdr_len, (
+                f"{csv_p}:{idx} has {len(row)} columns, expected {hdr_len}: {row}"
+            )

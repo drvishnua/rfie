@@ -1,4 +1,4 @@
-"""Level 2 Phase 6A: read-only provenance freeze & 153,742-schedule taxonomy ledger.
+"""Level 2 Phase 6A: read-only provenance freeze & 153,746-schedule taxonomy ledger.
 
 Strictly read-only on src/rfie/, v1 Tier 1 files, and existing results/level2/l2_phase*.json.
 Outputs: l2_manuscript_ledger.json, l2_exhaustive_weekday_taxonomy.csv,
@@ -83,7 +83,7 @@ def _parse_wk0_pattern(doses_json: str, starts_json: str) -> tuple[float, ...]:
     ds = [float(x) for x in doses_json.split(",") if x]
     ts = [float(x) for x in starts_json.split(",") if x]
     wk = [0.0, 0.0, 0.0, 0.0, 0.0]
-    for d, t in zip(ds, ts, strict=False):
+    for d, t in zip(ds, ts, strict=True):
         if t < 168.0 and 0 <= int(t // 24.0) < 5:
             wk[int(t // 24.0)] += d
     return tuple(round(x, 3) for x in wk)
@@ -276,7 +276,7 @@ def _build_phase5_summary(p5: dict[str, Any]) -> dict[str, Any]:
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     if rows:
         with path.open("w", newline="", encoding="utf-8") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
 
@@ -325,7 +325,7 @@ def main() -> int:
     led_json = _RES / "l2_manuscript_ledger.json"
     _write_csv(tax_csv, tax_rows)
     _write_csv(cal_csv, cal_rows)
-    led_json.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
+    led_json.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     targets = [
         *sorted(_RES.glob("l2_phase*.json")),
@@ -340,7 +340,7 @@ def main() -> int:
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "vault_total_rows": grand_total, "vault_feasible_rows": grand_feas,
         "complete_tracked_file_count": len(hashes), "files": hashes,
-    }, indent=2) + "\n", encoding="utf-8")
+    }, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"Ledger built: total_rows={grand_total} feas={grand_feas} | tax_rows={len(tax_rows)} cal_rows={len(cal_rows)} -> {freeze_p.name}")  # noqa: E501
     return 0
 

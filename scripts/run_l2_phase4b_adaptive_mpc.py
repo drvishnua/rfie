@@ -24,6 +24,32 @@ from rfie.simulation.h4_decision_engine import (
 )
 
 _OUT_DIR = REPO_ROOT / "results" / "level2"
+_FREEZE_PATH = REPO_ROOT / "audits" / "level2" / "l2_results_freeze_manifest.json"
+
+
+def _verify_upstream_inputs(*, smoke: bool) -> dict[str, str]:
+    """Fail-closed SHA-256 check of Phase 3/4A inputs against freeze manifest (F-10)."""
+    verified: dict[str, str] = {}
+    if not _FREEZE_PATH.is_file():
+        return verified
+    files_map: dict[str, Any] = json.loads(_FREEZE_PATH.read_text(encoding="utf-8")).get("files", {})  # noqa: E501
+    rels = (
+        "results/level2/l2_phase3_search_summary.json",
+        "results/level2/l2_phase4a_calibration_summary.json",
+        "results/level2/l2_stacked_posterior_draws.npz",
+    )
+    for rel in rels:
+        meta, p = files_map.get(rel), REPO_ROOT / rel
+        if smoke and not p.is_file():
+            continue
+        if meta is None or not p.is_file():
+            raise RuntimeError(f"Missing frozen upstream input or manifest entry: {rel}")
+        raw = p.read_bytes()
+        sha = hashlib.sha256(raw).hexdigest()
+        if sha != meta["sha256"] or len(raw) != int(meta["bytes"]):
+            raise RuntimeError(f"Upstream hash mismatch for {rel}: disk={sha} != man={meta['sha256']}")  # noqa: E501
+        verified[rel] = sha
+    return verified
 _PROD_V: dict[str, int] = {
     "1A_HNSCC_Pure": 2619, "2A_NSCLC_Belderbos_RT": 3095, "3_PROSTATE": 2000,
     "4_GBM": 2000, "1B_HNSCC_Hybrid": 5000, "2B_NSCLC_Huang_CRT": 3571,
@@ -57,6 +83,7 @@ def main() -> int:
     if args.smoke and not p4a_npz.is_file():
         p4a_npz = _OUT_DIR / "l2_stacked_posterior_draws.npz"
     p3 = json.loads(p3_p.read_text(encoding="utf-8"))
+    verified_inputs = _verify_upstream_inputs(smoke=bool(args.smoke))
     npz_data = np.load(p4a_npz, allow_pickle=False)
     set_a_draws = np.asarray(npz_data["set_a"], dtype=np.float64)
     w_c = np.asarray(npz_data["stacking_weights_proto_c"], dtype=np.float64)
@@ -144,6 +171,7 @@ def main() -> int:
         "posterior_provenance": {
             "npz_path": str(p4a_npz.relative_to(REPO_ROOT)),
             "npz_sha256": npz_sha,
+            "verified_upstream_input_hashes": verified_inputs,
             "model_names": m_names,
             "stacking_weights_proto_c": [round(float(x), 6) for x in w_c.tolist()],
         },
@@ -154,7 +182,7 @@ def main() -> int:
         "elapsed_sec": round(time.perf_counter() - t0, 2), "peak_vram_gb": round(peak_vram, 4),
     }
     out_p = _OUT_DIR / ("l2_phase4b_smoke.json" if args.smoke else "l2_phase4b_mpc_summary.json")
-    out_p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    out_p.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"L2 Phase 4B done in {out['elapsed_sec']:.2f}s | peak_vram={peak_vram:.4f} GB -> {out_p.name}")  # noqa: E501
     return 0
 

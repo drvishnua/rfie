@@ -23,6 +23,6 @@ tumor_repair_half_time,ALL_SITES,T_1/2,1.0,hours,"[0.25, 3.0]",LITERATURE_ANCHOR
 reox_half_time,ALL_SITES,T_reox,48.0,hours,"[12.0, 168.0]",PROVISIONAL_MECHANISTIC_PRIOR,"Harriss-Phillips et al. 2012; Jeong et al. 2013","Matches tumor_kinetics_priors.csv"
 oer_alpha,ALL_SITES,OER_alpha,2.5,dimensionless,"[2.0, 3.0]",LITERATURE_ANCHOR,"Hall & Giaccia; Wouters & Brown 1997","Matches tumor_kinetics_priors.csv"
 oer_beta,ALL_SITES,OER_beta,2.8,dimensionless,"[2.2, 3.2]",LITERATURE_ANCHOR,"Carlson et al. 2006; Hall & Giaccia","Matches tumor_kinetics_priors.csv"
-initial_comp_simplex,ALL_SITES,(f_S0,f_R0,f_H0),0.65/0.15/0.20,simplex_fraction,"[0.0, 1.0]",PROVISIONAL_MECHANISTIC_PRIOR,"Wouters & Brown 1997; Jeong et al. 2013","Matches tumor_kinetics_priors.csv"
+initial_comp_simplex,ALL_SITES,"(f_S0,f_R0,f_H0)",0.65/0.15/0.20,simplex_fraction,"[0.0, 1.0]",PROVISIONAL_MECHANISTIC_PRIOR,"Wouters & Brown 1997; Jeong et al. 2013","Matches tumor_kinetics_priors.csv"
 clonogen_density,ALL_SITES,rho_clon,1.0e6,cells/cm^3,"[1.0e5, 1.0e7]",LITERATURE_ANCHOR,"Webb & Nahum 1993; Fowler 2007","Matches tumor_kinetics_priors.csv"
 doomed_clearance_half_time,ALL_SITES,T_clear,96.0,hours,"[24.0, 336.0]",PROVISIONAL_MECHANISTIC_PRIOR,"RFIE v3.4.9a synthetic imaging clearance assumption","Affects synthetic volume channel only"
