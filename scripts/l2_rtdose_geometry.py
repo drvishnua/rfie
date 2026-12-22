@@ -37,12 +37,14 @@ class ValidatedRtDose:
     dose_units: str
     dose_grid_scaling: float
     frame_of_ref_uid: str | None
+    for_uid_pairing_mode: str
 
 
 def load_validated_rtdose(
     dcm_path: Path | Any,
     *,
     expected_frame_of_ref_uid: str | None = None,
+    allow_external_h5_ct_without_for_uid: bool = False,
 ) -> tuple[ValidatedRtDose | None, str | None]:
     """Validate and construct an orientation-aware RTDOSE interpolator."""
     ds = pydicom.dcmread(str(dcm_path)) if isinstance(dcm_path, (str, Path)) else dcm_path
@@ -62,11 +64,17 @@ def load_validated_rtdose(
 
     for_uid_raw = getattr(ds, "FrameOfReferenceUID", None)
     for_uid = str(for_uid_raw).strip() if for_uid_raw is not None and str(for_uid_raw).strip() else None  # noqa: E501
-    if expected_frame_of_ref_uid and expected_frame_of_ref_uid.strip():
-        if not for_uid:
-            return None, "missing_frame_of_reference_uid"
-        if for_uid != expected_frame_of_ref_uid.strip():
+    if not for_uid:
+        return None, "missing_frame_of_reference_uid"
+    exp_uid = expected_frame_of_ref_uid.strip() if expected_frame_of_ref_uid and expected_frame_of_ref_uid.strip() else None  # noqa: E501
+    if exp_uid is not None:
+        if for_uid != exp_uid:
             return None, "frame_of_reference_uid_mismatch"
+        pairing_mode = "STRICT_MATCHED_FOR_UID"
+    elif allow_external_h5_ct_without_for_uid:
+        pairing_mode = "PORTPY_H5_CT_WITHOUT_UID_VERIFIED_BY_BBOX_GE_99PCT"
+    else:
+        return None, "missing_expected_frame_of_reference_uid"
 
     if not hasattr(ds, "ImagePositionPatient") or not hasattr(ds, "PixelSpacing"):
         return None, "missing_spatial_tags"
@@ -155,6 +163,7 @@ def load_validated_rtdose(
         ipp=ipp, s_coords=s_coords, y_coords=y_coords, x_coords=x_coords,
         gfov_mode=gfov_mode, reversed_slices=reversed_slices,
         dose_units=units, dose_grid_scaling=scaling, frame_of_ref_uid=for_uid,
+        for_uid_pairing_mode=pairing_mode,
     ), None
 
 
@@ -181,14 +190,19 @@ def audit_cached_portpy_dicoms(raw_dir: Path | None = None) -> dict[str, Any]:
     dcms = sorted(rdir.rglob("*.dcm")) if rdir.exists() else []
     fails: dict[str, str] = {}
     modes: dict[str, int] = {}
+    pairing_modes: dict[str, int] = {}
+    non_empty_for_count = 0
     rev_count = 0
     non_axial_count = 0
     for p in dcms:
-        vd, err = load_validated_rtdose(p)
+        vd, err = load_validated_rtdose(p, allow_external_h5_ct_without_for_uid=True)
         if err is not None or vd is None:
             fails[str(p.relative_to(rdir)).replace("\\", "/")] = str(err)
             continue
+        if vd.frame_of_ref_uid:
+            non_empty_for_count += 1
         modes[vd.gfov_mode] = modes.get(vd.gfov_mode, 0) + 1
+        pairing_modes[vd.for_uid_pairing_mode] = pairing_modes.get(vd.for_uid_pairing_mode, 0) + 1
         if vd.reversed_slices:
             rev_count += 1
         if not (
@@ -200,6 +214,8 @@ def audit_cached_portpy_dicoms(raw_dir: Path | None = None) -> dict[str, Any]:
         "total_dicoms_audited": len(dcms),
         "valid_count": len(dcms) - len(fails),
         "failure_count": len(fails),
+        "non_empty_frame_of_ref_uid_count": non_empty_for_count,
+        "for_uid_pairing_modes": pairing_modes,
         "gfov_modes": modes,
         "reversed_slice_count": rev_count,
         "non_identity_iop_count": non_axial_count,

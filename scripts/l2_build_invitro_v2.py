@@ -97,11 +97,52 @@ def _parse_storedb_excel_years() -> dict[str, int]:
 
 
 def _normalize_doi(raw: str) -> str | None:
-    s = raw.strip()
-    for pref in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "doi:"):
-        if s.lower().startswith(pref):
+    s = raw.strip().lower()
+    for pref in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"):  # noqa: E501
+        if s.startswith(pref):
             s = s[len(pref) :].strip()
     return s if s.startswith("10.") else None
+
+
+def _normalize_source_id(raw: str) -> str:
+    d = _normalize_doi(raw)
+    return d if d is not None else raw.strip().lower()
+
+
+def _assign_paper_clusters(df_sub: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """Connected components over (normalized_source_id, experiment_identity_key) (M-03)."""
+    ids = df_sub["source_doi_or_id"].astype(str).map(_normalize_source_id).tolist()
+    exps = df_sub["experiment_identity_key"].astype(str).str.strip().tolist()
+    n = len(ids)
+    parent = list(range(n))
+
+    def _find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def _union(a: int, b: int) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    seen_id: dict[str, int] = {}
+    seen_exp: dict[str, int] = {}
+    for i in range(n):
+        sid, ex = ids[i], exps[i]
+        if sid and sid != "nan":
+            if sid in seen_id:
+                _union(i, seen_id[sid])
+            else:
+                seen_id[sid] = i
+        if ex and ex != "nan":
+            if ex in seen_exp:
+                _union(i, seen_exp[ex])
+            else:
+                seen_exp[ex] = i
+    comps = [f"PC_{_find(i)}" for i in range(n)]
+    return pd.Series(ids, index=df_sub.index), pd.Series(comps, index=df_sub.index)
 
 
 def _fetch_crossref_years(dois: list[str]) -> dict[str, int]:
@@ -136,49 +177,50 @@ def _fetch_zenodo_year(record_id: str) -> int | None:
         return None
 
 
-def _compute_chrono_split(df_direct: pd.DataFrame) -> dict[str, Any]:
-    """Compute ~80/20 paper-level chronological split on per-paper registries only."""
+def _compute_chrono_split(df_direct: pd.DataFrame) -> tuple[dict[str, Any], dict[str, str]]:
+    """Compute ~80/20 component-level chronological split on per-paper registries (M-03)."""
     chrono = df_direct[(~df_direct["is_single_compilation_release"]) & df_direct["publication_year_verified"].notna()].copy()  # noqa: E501
-    # Assign each experiment_identity_key / DOI its max verified year (prevents any leakage)
-    grp_col = "source_doi_or_id"
-    paper_yr = chrono.groupby(grp_col)["publication_year_verified"].max().sort_values()
-    n_papers = len(paper_yr)
-    # Find cutoff year minimizing |test_rows / total_rows - 0.20| with zero DOI overlap
-    years = sorted(int(y) for y in paper_yr.unique())
+    norm_ids, comp_ids = _assign_paper_clusters(chrono)
+    chrono["_norm_doi"] = norm_ids
+    chrono["_comp_id"] = comp_ids
+    yr_nunique = chrono.groupby("_comp_id")["publication_year_verified"].nunique()
+    discordant_n = int((yr_nunique > 1).sum())
+    comp_yr = chrono.groupby("_comp_id")["publication_year_verified"].max().sort_values()
+    n_comps = len(comp_yr)
+    years = sorted(int(y) for y in comp_yr.unique())
     best: dict[str, Any] | None = None
+    best_map: dict[str, str] = {}
     for y_cut in years:
-        train_keys = set(paper_yr[paper_yr <= y_cut].index)
-        test_keys = set(paper_yr[paper_yr > y_cut].index)
-        if not train_keys or not test_keys:
+        tr_c = set(comp_yr[comp_yr <= y_cut].index)
+        te_c = set(comp_yr[comp_yr > y_cut].index)
+        if not tr_c or not te_c:
             continue
-        n_tr = int(chrono[grp_col].isin(train_keys).sum())
-        n_te = int(chrono[grp_col].isin(test_keys).sum())
+        tr_m = chrono["_comp_id"].isin(tr_c)
+        te_m = chrono["_comp_id"].isin(te_c)
+        n_tr, n_te = int(tr_m.sum()), int(te_m.sum())
         frac = n_te / max(len(chrono), 1)
-        exp_tr = set(chrono.loc[chrono[grp_col].isin(train_keys), "experiment_identity_key"])
-        exp_te = set(chrono.loc[chrono[grp_col].isin(test_keys), "experiment_identity_key"])
-        overlap_exp = len(exp_tr & exp_te)
+        doi_ov = len(set(chrono.loc[tr_m, "_norm_doi"]) & set(chrono.loc[te_m, "_norm_doi"]))
+        exp_ov = len(set(chrono.loc[tr_m, "experiment_identity_key"]) & set(chrono.loc[te_m, "experiment_identity_key"]))  # noqa: E501
         cand = {
             "cutoff_year_train_le": int(y_cut),
-            "test_year_min": int(chrono.loc[chrono[grp_col].isin(test_keys), "publication_year_verified"].min()),  # noqa: E501
-            "test_year_max": int(chrono.loc[chrono[grp_col].isin(test_keys), "publication_year_verified"].max()),  # noqa: E501
-            "n_papers_total": n_papers,
-            "n_papers_train": len(train_keys),
-            "n_papers_test": len(test_keys),
-            "n_rows_total": len(chrono),
-            "n_rows_train": n_tr,
-            "n_rows_test": n_te,
+            "test_year_min": int(chrono.loc[te_m, "publication_year_verified"].min()),
+            "test_year_max": int(chrono.loc[te_m, "publication_year_verified"].max()),
+            "n_papers_total": n_comps, "n_papers_train": len(tr_c), "n_papers_test": len(te_c),
+            "n_rows_total": len(chrono), "n_rows_train": n_tr, "n_rows_test": n_te,
             "test_row_fraction": round(frac, 4),
-            "doi_overlap_count": len(train_keys & test_keys),
-            "experiment_key_overlap_count": overlap_exp,
+            "intra_component_year_discordant_count": discordant_n,
+            "paper_cluster_overlap_count": len(tr_c & te_c),
+            "doi_overlap_count": doi_ov, "experiment_key_overlap_count": exp_ov,
             "_score": abs(frac - 0.20),
         }
         if best is None or cand["_score"] < best["_score"]:
             best = cand
+            best_map = {str(cid): ("TRAIN" if cid in tr_c else "TEST") for cid in comp_yr.index}
     assert best is not None, "Could not compute chronological split"
-    assert best["doi_overlap_count"] == 0, f"DOI overlap in chrono split: {best['doi_overlap_count']}"  # noqa: E501
-    assert best["experiment_key_overlap_count"] == 0, f"Exp overlap in chrono split: {best['experiment_key_overlap_count']}"  # noqa: E501
+    assert best["paper_cluster_overlap_count"] == 0 and best["doi_overlap_count"] == 0 and best["experiment_key_overlap_count"] == 0  # noqa: E501
     best.pop("_score")
-    return best
+    row_labels = {str(idx): best_map[str(chrono.at[idx, "_comp_id"])] for idx in chrono.index}
+    return best, row_labels
 
 
 def main() -> int:
@@ -253,16 +295,14 @@ def main() -> int:
     df["year_source"] = srcs_out
     df["is_single_compilation_release"] = is_comp
 
-    # Compute chronological split strictly on direct-SF per-paper registries
-    split_info = _compute_chrono_split(df.loc[is_direct])
-    cut = int(split_info["cutoff_year_train_le"])
+    # Compute component-level chronological split strictly on direct-SF per-paper registries
+    split_info, row_labels = _compute_chrono_split(df.loc[is_direct])
     df["protocol_a_chrono_split"] = "EXCLUDED_NON_DIRECT_OR_COMPILATION"
     for idx in df.index[is_direct]:
         if bool(df.at[idx, "is_single_compilation_release"]):
             df.at[idx, "protocol_a_chrono_split"] = "COMPILATION_SENSITIVITY_ONLY"
-        elif pd.notna(df.at[idx, "publication_year_verified"]):
-            y_val = int(df.at[idx, "publication_year_verified"])
-            df.at[idx, "protocol_a_chrono_split"] = "TRAIN" if y_val <= cut else "TEST"
+        elif str(idx) in row_labels:
+            df.at[idx, "protocol_a_chrono_split"] = row_labels[str(idx)]
 
     _OUT_PARQUET.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(_OUT_PARQUET, index=False)

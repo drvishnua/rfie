@@ -138,7 +138,11 @@ def _process_patient(
             if "structure_mask_3d_File" in x
         }
         expected_for = str(ct_m.get("frame_of_reference_uid") or "") or None
-        vd, gd_err = load_validated_rtdose(p_dc, expected_frame_of_ref_uid=expected_for)
+        vd, gd_err = load_validated_rtdose(
+            p_dc,
+            expected_frame_of_ref_uid=expected_for,
+            allow_external_h5_ct_without_for_uid=(expected_for is None),
+        )
         if gd_err is not None or vd is None:
             return None, None, str(gd_err or "invalid_rtdose")
 

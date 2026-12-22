@@ -98,11 +98,15 @@ def test_m01_strict_missing_tag_and_nan_rejection(tmp_path: Path) -> None:
 
     ds_no_iop = _base_rtdose()
     del ds_no_iop.ImageOrientationPatient
-    assert load_validated_rtdose(ds_no_iop)[1] == "missing_iop"
+    assert load_validated_rtdose(ds_no_iop, expected_frame_of_ref_uid="1.2.3.4")[1] == "missing_iop"
 
     ds_nan_ps = _base_rtdose()
     ds_nan_ps.PixelSpacing = [float("nan"), 3.0]
-    assert load_validated_rtdose(ds_nan_ps)[1] == "invalid_ipp_or_pixel_spacing"
+    assert load_validated_rtdose(ds_nan_ps, expected_frame_of_ref_uid="1.2.3.4")[1] == "invalid_ipp_or_pixel_spacing"  # noqa: E501
+
+    # Fail-closed FrameOfReferenceUID checks (v2.0.3 Phase 9A)
+    assert load_validated_rtdose(_base_rtdose())[1] == "missing_expected_frame_of_reference_uid"
+    assert load_validated_rtdose(ds_no_for, allow_external_h5_ct_without_for_uid=True)[1] == "missing_frame_of_reference_uid"  # noqa: E501
 
     # Missing CT direction in _process_patient must reject (no identity fallback!)
     ct_j = tmp_path / "CT_MetaData.json"
@@ -182,3 +186,65 @@ def test_finite_pulse_zero_import_crosscheck_matches_core_below_1e6() -> None:
             diff = abs(float(np.max(vals)) - float(ev.oar_ntcp_by_organ[sp.organ_id].item()))
             max_diff = max(max_diff, diff)
     assert max_diff < 1e-6, f"Finite-pulse crosscheck max_diff={max_diff}"
+
+
+def test_v203_component_chrono_split_and_discordant_years() -> None:
+    """M-03: Mixed-case DOI aliases + discordant row years receive ONE split label."""
+    from l2_build_invitro_v2 import _compute_chrono_split
+
+    df = pd.DataFrame({
+        "source_doi_or_id": ["https://doi.org/10.1000/ABC", "10.1000/abc", "10.2000/xyz", "10.3000/zzz"],  # noqa: E501
+        "experiment_identity_key": ["E1", "E2", "E3", "E4"],
+        "publication_year_verified": [2012, 2016, 2010, 2020],
+        "is_single_compilation_release": [False, False, False, False],
+    })
+    info, labels = _compute_chrono_split(df)
+    assert info["intra_component_year_discordant_count"] == 1
+    assert info["doi_overlap_count"] == 0 and info["paper_cluster_overlap_count"] == 0
+    assert labels["0"] == labels["1"]
+
+
+def test_v203_anatomy_serial_veto_m05_array_and_m08_zero_decisions() -> None:
+    """M-04 pure anatomy veto, M-05 array truth check + sup var, M-08 honest None status."""
+    from rfie.level2.l2_h4_oc_audit import numerical_multistratum_sup_var
+    from rfie.level2.l2_lookahead_audit import audit_top_k_lookahead_truncation
+    from rfie.simulation.h4_oc_suite import compute_site_iut_pvalue
+
+    # Case 0 has 100 VPs with 0.02 serial tox; cases 1..9 have 1 VP each with 0.0 tox.
+    # Anatomy mean = 0.02/10 = 0.002 <= 0.005, while pooled VP mean = 2/109 = 0.018 > 0.005!
+    ci = np.concatenate([np.zeros(100, np.int64), np.arange(1, 10, dtype=np.int64)])
+    ser = np.zeros(ci.size, dtype=bool)
+    ser[:2] = True
+    res = compute_anatomy_clustered_inference(
+        ci, np.full(ci.size, 0.3), np.full(ci.size, 0.5),
+        np.zeros(ci.size, bool), np.zeros(ci.size, bool),
+        serial_mpc_by_organ={"spinal_cord": ser}, n_boot=100, seed=1,
+    )
+    assert res["anatomy_serial_veto"] is False
+    assert res["secondary_vp_serial_veto"] is True
+
+    # M-05: NumPy arrays do not raise ValueError; bounded numerical supremum runs cleanly.
+    iut = compute_site_iut_pvalue(-3.0, 2, 200, np.array([-3.0]), np.array([0]), np.array([0.0]))
+    assert iut["serial_components_included"] is True
+    sup = numerical_multistratum_sup_var(np.array([667, 668, 665], np.int64), d0=0.02, n_grid=7)
+    assert sup["n_feasible_grid_points"] > 0
+
+    # M-08: Zero multi-action feasible sets emit NOT_EVALUATED + None (never 1.0!).
+    dev = torch.device("cpu")
+    coh = load_l2_cohort("3_PROSTATE", dev)
+    kin = coh.kinetics
+    pf_t = {k: torch.full((4,), float(v), dtype=torch.float64) for k, v in (
+        ("n0_default", 1e7), ("alpha_s", 0.25), ("rho_t_gy", kin.rho_t_gy),
+        ("t_k_h", kin.t_k_h), ("t_eff_h", kin.t_eff_h), ("t_half_t_h", kin.t_half_t_h),
+        ("oer_alpha", kin.oer_alpha), ("oer_beta", kin.oer_beta),
+        ("f_s0", kin.f_s0), ("f_r0", kin.f_r0), ("f_h0", kin.f_h0),
+    )}
+    em = np.zeros((1, 12), dtype=bool)
+    em[0, -1] = True  # only EARLY_STOP feasible -> 0 multi-action sets
+    aud = audit_top_k_lookahead_truncation(
+        np.full((1, 12, 2), 2.0), np.broadcast_to([0.0, 24.0], (1, 12, 2)).copy(),
+        np.full((1, 12, 2), 360.0), np.ones((1, 12, 2), bool), np.array([0.0]),
+        pf_t, np.full((1, 4), 0.25), kin, dev, eval_mask=em, m_pred=2,
+    )
+    assert aud["status"] == "NOT_EVALUATED_NO_MULTI_ACTION_FEASIBLE_SET"
+    assert aud["action_agreement_rate"] is None and aud["regret_gate_passed"] is None

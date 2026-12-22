@@ -5,13 +5,21 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-import torch
 from scipy import stats
-from torch import Tensor
 
-from rfie.level2.l2_mpc_helpers import predict_remaining_horizon_etcp
-from rfie.physics.tumor_ode_cuda import SiteKineticsParams
+from rfie.level2.l2_lookahead_audit import (
+    audit_top_k_lookahead_truncation,
+    merge_lookahead_audits,
+)
 from rfie.simulation.mpc_temporal_actions import ACTION_SPECS
+
+__all__ = [
+    "apply_anatomy_clustered_holm",
+    "audit_top_k_lookahead_truncation",
+    "compute_anatomy_clustered_inference",
+    "merge_lookahead_audits",
+    "select_safe_action_l2_with_edic",
+]
 
 
 def select_safe_action_l2_with_edic(
@@ -101,84 +109,6 @@ def select_safe_action_l2_with_edic(
     return best_a, fb_used
 
 
-def audit_top_k_lookahead_truncation(
-    d_c: np.ndarray,
-    t_c: np.ndarray,
-    dr_c: np.ndarray,
-    m_c: np.ndarray,
-    e_tcp_w: np.ndarray,
-    pf_t: dict[str, Tensor],
-    w_pf: np.ndarray,
-    base_kin: SiteKineticsParams,
-    dev: torch.device,
-    *,
-    eval_mask: np.ndarray | None = None,
-    m_pred: int = 64,
-) -> dict[str, float]:
-    """Compare top-K vs full-particle look-ahead E[TCP], action agreement & regret (M-08)."""
-    v_n, n_act, _ = d_c.shape
-    em = np.ones((v_n, n_act), dtype=bool) if eval_mask is None else np.asarray(eval_mask, bool)
-    e_top = predict_remaining_horizon_etcp(
-        d_c, t_c, dr_c, m_c, em, e_tcp_w, pf_t, w_pf, base_kin, dev, m_pred=m_pred
-    )
-    e_all = predict_remaining_horizon_etcp(
-        d_c, t_c, dr_c, m_c, em, e_tcp_w, pf_t, w_pf, base_kin, dev, m_pred=int(w_pf.shape[1])
-    )
-    errs: list[float] = []
-    agrees: list[float] = []
-    regrets: list[float] = []
-    for vi in range(v_n):
-        active = em[vi]
-        if not np.any(active):
-            continue
-        non_stop = active.copy()
-        non_stop[-1] = False
-        if np.any(non_stop):
-            errs.extend(np.abs(e_top[vi, non_stop] - e_all[vi, non_stop]).tolist())
-        b_top = int(np.argmax(np.where(active, e_top[vi], -1e9)))
-        b_all = int(np.argmax(np.where(active, e_all[vi], -1e9)))
-        agrees.append(1.0 if b_top == b_all else 0.0)
-        regrets.append(max(0.0, float(e_all[vi, b_all] - e_all[vi, b_top])))
-    ess = float(np.mean(1.0 / np.maximum(np.sum(w_pf ** 2, axis=1), 1e-300)))
-    return {
-        "m_pred": float(min(m_pred, w_pf.shape[1])),
-        "n_particles_full": float(w_pf.shape[1]),
-        "n_decisions_audited": float(len(agrees)),
-        "mean_ess": round(ess, 2),
-        "max_abs_err": round(float(max(errs, default=0.0)), 6),
-        "mean_abs_err": round(float(np.mean(errs) if errs else 0.0), 6),
-        "action_agreement_rate": round(float(np.mean(agrees) if agrees else 1.0), 6),
-        "mean_chosen_etcp_regret": round(float(np.mean(regrets) if regrets else 0.0), 6),
-        "max_chosen_etcp_regret": round(float(max(regrets, default=0.0)), 6),
-    }
-
-
-def merge_lookahead_audits(audits: list[dict[str, float]]) -> dict[str, float]:
-    """Aggregate per-week multi-decision look-ahead truncation audits into one summary."""
-    if not audits:
-        return {}
-    ws = np.array([max(a.get("n_decisions_audited", 0.0), 0.0) for a in audits], dtype=np.float64)
-    tot = float(np.sum(ws))
-    if tot <= 0.0:
-        return audits[0]
-    w_norm = ws / tot
-    return {
-        "m_pred": float(audits[0]["m_pred"]),
-        "n_particles_full": float(audits[0]["n_particles_full"]),
-        "n_decisions_audited": tot,
-        "mean_ess": round(float(np.sum(w_norm * [a["mean_ess"] for a in audits])), 2),
-        "max_abs_err": round(float(max(a["max_abs_err"] for a in audits)), 6),
-        "mean_abs_err": round(float(np.sum(w_norm * [a["mean_abs_err"] for a in audits])), 6),
-        "action_agreement_rate": round(
-            float(np.sum(w_norm * [a["action_agreement_rate"] for a in audits])), 6
-        ),
-        "mean_chosen_etcp_regret": round(
-            float(np.sum(w_norm * [a["mean_chosen_etcp_regret"] for a in audits])), 6
-        ),
-        "max_chosen_etcp_regret": round(float(max(a["max_chosen_etcp_regret"] for a in audits)), 6),
-    }
-
-
 def _safe_wilcoxon(diffs: np.ndarray, *, alternative: str = "two-sided") -> tuple[float, str]:
     """Paired Wilcoxon with explicit EXACT vs TIE_CORRECTED_ASYMPTOTIC_NORMAL branch tag."""
     nz = diffs[np.abs(diffs) > 1e-15]
@@ -226,16 +156,25 @@ def compute_anatomy_clustered_inference(
     p_abs, br_abs = _safe_wilcoxon(pc_m - 0.10, alternative="less")
     p_eff_1s, br_eff_1s = _safe_wilcoxon(dp_c, alternative="greater")
 
-    serial_veto = False
-    serial_rates: dict[str, float] = {}
+    # Pure unique-anatomy serial veto (M-04): mean across N unique CT anatomies of per-case rates.
+    anatomy_serial_veto = False
+    anatomy_serial_rates: dict[str, float] = {}
+    vp_serial_veto = False
+    vp_serial_rates: dict[str, float] = {}
     if serial_mpc_by_organ:
         for oid, arr in serial_mpc_by_organ.items():
-            r_mean = float(np.mean(arr.astype(float)))
-            serial_rates[oid] = round(r_mean, 6)
-            if r_mean > 0.005:
-                serial_veto = True
+            af = arr.astype(float)
+            case_means = np.array([float(np.mean(af[case_idx == cid])) for cid in u_cases])
+            a_mean = float(np.mean(case_means))
+            v_mean = float(np.mean(af))
+            anatomy_serial_rates[oid] = round(a_mean, 6)
+            vp_serial_rates[oid] = round(v_mean, 6)
+            if a_mean > 0.005:
+                anatomy_serial_veto = True
+            if v_mean > 0.005:
+                vp_serial_veto = True
     mean_comp_mpc = float(np.mean(pc_m))
-    safety_veto = bool((mean_comp_mpc > 0.10) or serial_veto)
+    safety_veto = bool((mean_comp_mpc > 0.10) or anatomy_serial_veto)
     testable = n_c >= 10
     p_saf_iut = max(p_ni, p_abs)
 
@@ -256,7 +195,11 @@ def compute_anatomy_clustered_inference(
         "p_abs_anatomy": p_abs, "p_abs_anatomy_branch": br_abs,
         "p_safety_iut_anatomy": p_saf_iut,
         "safety_veto_anatomy": safety_veto,
-        "serial_mpc_mean_by_organ": serial_rates,
+        "anatomy_serial_mean_by_organ": anatomy_serial_rates,
+        "anatomy_serial_veto": anatomy_serial_veto,
+        "secondary_vp_serial_mean_by_organ": vp_serial_rates,
+        "secondary_vp_serial_veto": vp_serial_veto,
+        "serial_mpc_mean_by_organ": anatomy_serial_rates,
         "median_delta_p_plus": round(float(np.median(dp_c)), 6),
         "median_delta_p_plus_ci95": [round(float(np.quantile(b_dp_med, 0.025)), 6), round(float(np.quantile(b_dp_med, 0.975)), 6)],  # noqa: E501
         "mean_delta_p_plus": round(float(np.mean(dp_c)), 6),

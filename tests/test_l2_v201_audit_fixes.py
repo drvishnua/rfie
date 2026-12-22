@@ -93,22 +93,22 @@ def test_m01_rtdose_dicom_geometry_validation() -> None:
     assert oog_out == 1.0
 
     # Legacy absolute-z GFOV
-    vd_abs, err_abs = load_validated_rtdose(_make_fake_rtdose(ipp=[10.0, 20.0, 100.0], gfov=[100.0, 105.0]))  # noqa: E501
+    vd_abs, err_abs = load_validated_rtdose(_make_fake_rtdose(ipp=[10.0, 20.0, 100.0], gfov=[100.0, 105.0]), expected_frame_of_ref_uid="1.2.3.4")  # noqa: E501
     assert err_abs is None and vd_abs is not None and vd_abs.gfov_mode == "LEGACY_ABSOLUTE_Z"
 
     # Reversed slice order
-    vd_rev, err_rev = load_validated_rtdose(_make_fake_rtdose(gfov=[0.0, -5.0]))
+    vd_rev, err_rev = load_validated_rtdose(_make_fake_rtdose(gfov=[0.0, -5.0]), expected_frame_of_ref_uid="1.2.3.4")  # noqa: E501
     assert err_rev is None and vd_rev is not None and vd_rev.reversed_slices is True
 
     # Non-identity orthogonal IOP (90 deg rotation in XY)
-    vd_rot, err_rot = load_validated_rtdose(_make_fake_rtdose(iop=[0.0, 1.0, 0.0, -1.0, 0.0, 0.0]))
+    vd_rot, err_rot = load_validated_rtdose(_make_fake_rtdose(iop=[0.0, 1.0, 0.0, -1.0, 0.0, 0.0]), expected_frame_of_ref_uid="1.2.3.4")  # noqa: E501
     assert err_rot is None and vd_rot is not None
     v_rot, oog_rot = sample_rtdose_patient_points(vd_rot, np.array([[10.0, 23.0, 100.0]]))
     assert oog_rot == 0.0 and np.isclose(v_rot[0], 1.0, atol=1e-6)
 
     # Hard rejections
-    assert load_validated_rtdose(_make_fake_rtdose(units="CGY"))[1] == "invalid_dose_units_CGY"
-    assert load_validated_rtdose(_make_fake_rtdose(scaling=None))[1] == "missing_dose_grid_scaling"
+    assert load_validated_rtdose(_make_fake_rtdose(units="CGY"), expected_frame_of_ref_uid="1.2.3.4")[1] == "invalid_dose_units_CGY"  # noqa: E501
+    assert load_validated_rtdose(_make_fake_rtdose(scaling=None), expected_frame_of_ref_uid="1.2.3.4")[1] == "missing_dose_grid_scaling"  # noqa: E501
     assert load_validated_rtdose(_make_fake_rtdose(for_uid="9.9.9"), expected_frame_of_ref_uid="1.2.3.4")[1] == "frame_of_reference_uid_mismatch"  # noqa: E501
 
 

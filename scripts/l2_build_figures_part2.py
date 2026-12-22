@@ -18,6 +18,7 @@ plt.rcParams.update({
     "axes.titlesize": 9.1, "axes.titleweight": "bold", "axes.labelsize": 8.1,
     "xtick.labelsize": 7.4, "ytick.labelsize": 7.4,
     "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 300,
+    "pdf.fonttype": 42, "ps.fonttype": 42,
 })
 
 _RES = REPO_ROOT / "results" / "level2"
@@ -40,6 +41,8 @@ def _save(fig: mpl.figure.Figure, stem: str) -> None:
     _OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(_OUT / f"{stem}.png", dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(_OUT / f"{stem}.svg", bbox_inches="tight", facecolor="white")
+    fig.savefig(_OUT / f"{stem}.pdf", bbox_inches="tight", facecolor="white")
+    fig.savefig(_OUT / f"{stem}.eps", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

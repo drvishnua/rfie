@@ -32,7 +32,11 @@ def stratified_maxsafe_tango_logp_and_p(
     strata_n: NDArray[Any] | Sequence[int],
     d0: float,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
-    """Fixed-stratum MaxSafe Tango asymptotic score test for H0: sum_g w_g*Delta_g >= d0."""
+    """Fixed-stratum MaxSafe Tango score heuristic (NOT a uniform analytical supremum proof).
+
+    Uses max(var_strat, var_pooled) as a conservative plug-in heuristic corroborated by
+    finite multi-stratum stress tests and bounded numerical supremum audits (M-05).
+    """
     arr10 = np.atleast_2d(np.asarray(n10_g, dtype=np.float64))
     arr01 = np.atleast_2d(np.asarray(n01_g, dtype=np.float64))
     sn = np.asarray(strata_n, dtype=np.float64)
@@ -82,9 +86,9 @@ def compute_site_iut_pvalue(
     log10_p_c1: float,
     k_mpc_comp: int,
     v_patients: int,
-    log10_p_c3_list: Sequence[float] | None = None,
-    k_mpc_ser_list: Sequence[int] | None = None,
-    delta_hat_ser_list: Sequence[float] | None = None,
+    log10_p_c3_list: Sequence[float] | NDArray[Any] | None = None,
+    k_mpc_ser_list: Sequence[int] | NDArray[Any] | None = None,
+    delta_hat_ser_list: Sequence[float] | NDArray[Any] | None = None,
 ) -> dict[str, Any]:
     """Compute site-level IUT p-value in log10 space with empty-M_s omission for Prostate."""
     log10_p_c2 = float(stats.binom.logcdf(k_mpc_comp, v_patients, 0.12) / LN10)
@@ -92,7 +96,12 @@ def compute_site_iut_pvalue(
     if k_mpc_comp / v_patients > 0.10:
         log10_parts.append(0.0)
 
-    if log10_p_c3_list and k_mpc_ser_list and delta_hat_ser_list:
+    if (
+        log10_p_c3_list is not None
+        and k_mpc_ser_list is not None
+        and delta_hat_ser_list is not None
+        and len(log10_p_c3_list) > 0
+    ):
         for lp3, k_ser, d_ser in zip(
             log10_p_c3_list, k_mpc_ser_list, delta_hat_ser_list, strict=True
         ):
@@ -307,13 +316,25 @@ def run_complete_h4_oc_suite(
     p_mat_raw = np.column_stack([p_s1, p_s2_raw, p_s3_raw, p_s4_raw])
     fwer_veto = float(np.mean(np.min(p_mat_veto, axis=1) <= alpha_step1)) * 100.0
     fwer_no_veto = float(np.mean(np.min(p_mat_raw, axis=1) <= alpha_step1)) * 100.0
-    assert fwer_veto <= 2.5 and fwer_no_veto <= 2.5
+    # True Holm step-down FWER: at least one rejection <=> min p_sorted[r] <= 0.025 / (4 - r).
+    holm_thr = 0.025 / np.arange(4, 0, -1, dtype=np.float64)
+    holm_veto = float(np.mean(np.any(np.sort(p_mat_veto, axis=1) <= holm_thr, axis=1))) * 100.0
+    holm_raw = float(np.mean(np.any(np.sort(p_mat_raw, axis=1) <= holm_thr, axis=1))) * 100.0
+    assert fwer_veto <= 2.5 and fwer_no_veto <= 2.5 and holm_veto <= 2.5 and holm_raw <= 2.5
 
     return {
         "site_level_iut_holm_procedure": {
             "holm_alpha_FWER_pct": 2.5,
             "site_specific_safety_claims_permitted": True,
             "adversarial_4site_mixed_null_M": M_iut,
+            "four_site_bonferroni_fwer_check": {
+                "with_veto_pct": round(fwer_veto, 3),
+                "pure_pvals_pct": round(fwer_no_veto, 3),
+            },
+            "four_site_holm_fwer_check": {
+                "with_veto_pct": round(holm_veto, 3),
+                "pure_pvals_pct": round(holm_raw, 3),
+            },
             "adversarial_4site_mixed_null_FWER_with_veto_pct": round(fwer_veto, 3),
             "adversarial_4site_mixed_null_FWER_pure_pvals_pct": round(fwer_no_veto, 3),
         },

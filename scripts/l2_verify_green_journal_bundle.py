@@ -31,6 +31,8 @@ _BANNED_CLINICAL_TOKENS = (
     "STD_0.80", "NO_SAFE_FEASIBLE_ACTION", "n_boot", "pos_step_frac", "non-clairvoyant",
     "7 Rs", "single-author", "ScheduleVault", ".csv", ".parquet", ".json", ".npz", ".py",
     "Python 3.14", "PyTorch CUDA", "Hoeffding",
+    "clinician-blinded", "Clinician-blinded", "clinicians blinded",
+    "NOT derived from TCIA", "not derived from TCIA",
 )
 _BANNED_SUPP_IDS = (
     "1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",
@@ -127,8 +129,12 @@ def _check_figures() -> tuple[bool, list[str]]:
     missing: list[str] = []
     for stem in stems:
         png_p, svg_p = _FIGS / f"{stem}.png", _FIGS / f"{stem}.svg"
-        if not png_p.is_file() or not svg_p.is_file():
+        pdf_p, eps_p = _FIGS / f"{stem}.pdf", _FIGS / f"{stem}.eps"
+        if not (png_p.is_file() and svg_p.is_file() and pdf_p.is_file() and eps_p.is_file()):
             missing.append(stem)
+            continue
+        if pdf_p.stat().st_size == 0 or eps_p.stat().st_size == 0:
+            missing.append(f"{stem}_empty_vec")
             continue
         with Image.open(png_p) as im:
             dpi = im.info.get("dpi", (0, 0))
@@ -166,7 +172,9 @@ def main() -> int:
         "supplement_repo_ids": _check_tokens(sp_t, _BANNED_SUPP_IDS),
     }
     bad_claims = {
-        "openkbp_ccby40_blanket": bool(re.search(r"OpenKBP[^.\n]{0,60}CC-BY-4\.0", cov_t + tp_t + ms_t + sp_t)),  # noqa: E501
+        "openkbp_ccby40_blanket": bool(re.search(r"OpenKBP[^.\n]{0,80}CC[- ]BY[- ]4\.0", cov_t + tp_t + ms_t + sp_t)),  # noqa: E501
+        "not_derived_from_tcia": bool(re.search(r"not\s+derived\s+from\s+TCIA", cov_t + tp_t + ms_t + sp_t, re.I)),  # noqa: E501
+        "clinician_blinded_phrase": bool(re.search(r"clinicians?\s*-?\s*blinded", cov_t + tp_t + hl_t + ms_t + sp_t, re.I)),  # noqa: E501
         "all_2853_dated_claim": bool(re.search(r"2,853[^.\n]{0,40}100%", ms_t + cov_t)),
     }
     stale_hits = _check_tokens(ms_t + hl_t + cov_t + sp_t, _STALE_V1_NUMBERS)

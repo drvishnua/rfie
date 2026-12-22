@@ -2,6 +2,10 @@
   "total_dicoms_audited": 263,
   "valid_count": 263,
   "failure_count": 0,
+  "non_empty_frame_of_ref_uid_count": 263,
+  "for_uid_pairing_modes": {
+    "PORTPY_H5_CT_WITHOUT_UID_VERIFIED_BY_BBOX_GE_99PCT": 263
+  },
   "gfov_modes": {
     "RELATIVE_OFFSET": 263
   },
