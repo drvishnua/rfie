@@ -2,15 +2,13 @@
 
 ## Section S1. Protocol Preregistration and Timestamped Amendment Trail
 
-## Section S1. Protocol Preregistration and Timestamped Amendment Trail
-
 All core statistical thresholds, non-pooled cohort boundaries, safety rules, and multiplicity adjustments were preregistered prior to execution at an anonymised open-science registry snapshot. Subsequent timestamped methodological amendments and cohort-selection decisions are summarised below:
 
 | Amendment / Decision | Scope | Key Change / Quantitative Impact |
 | --- | --- | --- |
 | Amendment 1 (OpenKBP *N*_min shortfall) | HNSCC 4-OAR contour completeness | Preregistered target *N* ≥ 100 failed (`78/200` training cases complete for all 4 OARs without imputation); amended to *N* = 78, with overlapping 3-OAR sensitivity (*n* = 167, `128` baseline-feasible; never pooled). |
 | Amendment 2 (Matched feasible primary stratum) | HNSCC primary baseline feasibility | Primary paired evaluation restricted to `31` baseline-feasible 4-OAR cases (`47` baseline-infeasible 4-OAR cases excluded from primary stratum; primary findings do not claim to rescue those `47` anatomies). |
-| Amendment 3 (Source-paper dating & PMID–DOI merge) | *In vitro* calibration (2,853 direct SF) | Recovered verified source-paper years for `2,568` rows (`285` CLARIFi held separately as compilation-dated sensitivity). Frozen NCBI PubMed PMID–DOI crosswalk resolved `429/471` Matsui PMIDs (`42` without indexed DOI; `3` cross-registry collisions totalling `51` rows, all in ≤ 2013 training). Protocol A (`1,960/608`) unchanged; Protocol C (`510` canonical paper clusters / `513` raw DOIs) and all downstream Phase 4A/4B/5 runs freshly regenerated on the merged crosswalk. |
+| Amendment 3 (Source-paper dating & PMID–DOI merge) | *In vitro* calibration (2,853 direct SF) | Recovered verified source-paper years for `2,568` rows (`285` CLARIFi held separately as compilation-dated sensitivity). Frozen NCBI PubMed PMID–DOI crosswalk resolved `429/471` Matsui PMIDs (`42` without indexed DOI; `3` cross-registry collisions totalling `51` rows, all in ≤ 2013 training). Protocol A (`1,960/608`, `509` canonical source-paper clusters) unchanged; Protocol C (`509` source-paper clusters + `1` CLARIFi compilation cluster [`285` rows, `10.5281/zenodo.20710748`] = **`510` canonical clusters** / `513` raw DOIs across all `2,853` direct-SF rows) and all downstream Phase 4A/4B/5 runs freshly regenerated on the merged crosswalk. |
 | Amendment 4 (Real clinical CT & two-tier DICOM QC) | PortPy.AI / TCIA NSCLC & prostate | Incorporated `96` aligned NSCLC plans (`96` RT feasible; `91` CRT feasible subset, `5` CRT infeasible) and `115` localised prostate plans. Tier 1: `263/263` cached RTDOSE grids passed non-empty UID, header, and 3D CT-vs-RTDOSE bbox overlap (min `88.6%`, median `94.1%`, `0` missing CT metadata). Tier 2: `211/211` ingested complete-OAR plans passed ≥ 99% ROI containment (`≤ 1.0%` out-of-grid voxels). Missing HDF5 CT UID retained as provenance limitation. |
 | Amendment 5 (24-h dark-gap ref. & hard EDIC stop) | G2/M ODE, adaptive MPC, & statistics | Log-space anchoring of the 24-hour inter-fraction dark-gap-referenced G2/M ODE (`≥ 4.0 h` gap, `≥ 4.0 d` duration); hard non-bypassable EDIC `EARLY_STOP` halt; blind nominal-OAR-susceptibility correlated-copula guard with post-hoc adverse-RE stress audit; exact Sign & 10,000-rep paired permutation tests supplementing Wilcoxon; pure anatomy-clustered Holm across `3` multi-patient cohorts (`GBM N = 3` separated as not cluster-testable); true six-versus-five-fractions-weekly DAHANCA comparators. |
 
@@ -59,7 +57,7 @@ All four dose-survival models were fitted exclusively to direct surviving-fracti
 1. **LQ:** −ln SF(*d*) = α*d* + β*d*²   (*z*_extra inactive).
 2. **LQL:** −ln SF(*d*) = α*d* + β · *g*_LQL(δ*d*) · *d*², where δ = exp(*z*_extra) and *g*_LQL(*x*) = 2(*x* − 1 + *e*⁻ˣ)/*x*² (with Taylor expansion 1 − *x*/3 + *x*²/12 for *x* < 10⁻⁴).
 3. **USC:** With transition dose *d*_T = 4.0 + 10.0 · σ(*z*_extra) (Gy), sigmoid σ(*u*) = 1/(1 + *e*⁻ᵘ), and tangent slope *s*_T = α + 2β*d*_T: −ln SF(*d*) = α*d* + β*d*² for *d* ≤ *d*_T, and *s*_T(*d* − *d*_T) + α*d*_T + β*d*_T² for *d* > *d*_T.
-4. **IndRep (induced repair):** α_eff(*d*) = α · [1 + *k*_HRS · exp(−*d* / 0.5)], where *k*_HRS = 2.0 · σ(*z*_extra), and −ln SF(*d*) = α_eff(*d*)*d* + β*d*².
+4. **IndRep (phenomenological low-dose HRS/IRR model):** α_eff(*d*) = α · [1 + *k*_HRS · exp(−*d* / 0.5)], where *k*_HRS = 2.0 · σ(*z*_extra), and −ln SF(*d*) = α_eff(*d*)*d* + β*d*² (distinct from mechanistic Lea–Catcheside sublethal damage repair).
 
 **Weakly informative priors (Gaussian on unconstrained log/logit scale):**
 ln α ~ *N*(ln 0.30, 0.70²); ln β ~ *N*(ln 0.035, 0.80²); *z*_extra ~ *N*(ln 0.20, 0.65²) for LQL and *N*(0, 1.2²) for USC/IndRep; ln σ_obs ~ *N*(−0.5, 0.80²); ln τ_exp ~ *N*(−1.0, 0.90²).

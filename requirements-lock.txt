@@ -78,7 +78,6 @@ pytz==2026.6
 PyYAML==6.0.3
 regex==2026.12.2
 requests==2.34.2
--e git+https://github.com/drvishnua/rfie.git@f09e84587c29fcec6877b9aebfd34084e83a0329#egg=rfie
 rich==15.0.0
 ruff==0.17.7
 safetensors==0.8.0

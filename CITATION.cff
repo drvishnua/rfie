@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this software or the RFIE v3.4.9a computational dataset, please cite it as below."
-title: "Radiobiological Fractionation Intelligence Engine (RFIE) v3.4.9a"
-version: "1.0.0"
-date-released: "2026-12-13"
+message: "If you use this software or the RFIE v2.2.1 computational framework, please cite it as below."
+title: "Radiobiological Fractionation Intelligence Engine (RFIE) v2.2.1"
+version: "2.2.1"
+date-released: "2026-12-22"
 license: MIT
 repository-code: "https://github.com/drvishnua/rfie"
 url: "https://osf.io/b7nwa/"
@@ -13,17 +13,22 @@ authors:
     affiliation: "Independent Radiation Oncology Research"
   - family-names: Ilango
     given-names: Yuvalakshmi
+    orcid: "https://orcid.org/0009-0003-1576-1988"
+    affiliation: "Independent Radiation Oncology Research"
 keywords:
   - computational radiobiology
   - radiotherapy fractionation
   - normal tissue complication probability
-  - tumor control probability
+  - tumour control probability
   - Bayesian adaptive model predictive control
-  - NSGA-III
-  - MAP-Elites
+  - EDIC
+  - non-uniform fractionation
 abstract: >-
-  In silico hypothesis-generating computational radiobiology framework evaluating
-  non-uniform temporal radiotherapy fractionation across six strictly non-pooled
-  clinical configurations using GPU-accelerated Lea-Catcheside repair, hybrid
-  impulse-ODE tumour kinetics, Bayesian survival stacking, and causal particle-filter
-  adaptive MPC.
+  Software release v2.2.1 implementing the Level 2 multi-site computational
+  radiobiology study descending from historical preregistered protocol v3.4.9a
+  (https://osf.io/b7nwa/). Evaluates non-uniform temporal radiotherapy fractionation
+  and controller-blinded weekly adaptive RT across six non-pooled configurations
+  using finite-pulse Markovian Lea-Catcheside repair, four-state impulse-ODE tumour
+  kinetics, 510-cluster Bayesian survival stacking, and CT-grounded Jin EDIC
+  dose-surrogate guarding. Strictly non-clinical, hypothesis-generating research
+  software; zero patients treated.

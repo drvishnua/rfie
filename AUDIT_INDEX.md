@@ -1,3 +1,5 @@
+> **HISTORICAL ARCHIVE — SUPERSEDED BY `v2.2.1` (2026-12-22):** This index documents the frozen historical **v1 pilot** (Protocol v3.4.9a, Phases 0–5). Active canonical Level 2 artifacts, checksums, and submission files live under `results/level2/`, `audits/level2/l2_results_freeze_manifest.json`, and `manuscript/green_journal_l2/`.
+
 # RFIE Protocol v3.4.9a — Master Audit & Artifact Index (`as-of 2026-12-14`)
 
 > **LIVE POST-REMEDIATION STATE (`as-of 2026-12-14`):**
