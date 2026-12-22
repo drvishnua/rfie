@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-22T16:12:04.388518+00:00",
+  "generated_utc": "2026-12-22T18:23:57.343157+00:00",
   "vault_grand_total_rows": 153746,
   "vault_grand_feasible_rows": 23076,
   "vault_taxonomy": {
@@ -6614,7 +6614,15 @@
           "realized_comp_ntcp_delta_gt_2pct_given_cleared_rate": 0.001527,
           "realized_binary_tox_rate_given_cleared": 0.056941
         },
-        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD"
+        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD",
+        "fallback_comp_cap_unmet_count": 744,
+        "fallback_comp_cap_unmet_rate": 0.094693,
+        "fallback_comp_cap_pass_count": 0,
+        "fallback_oar_pass_count": 744,
+        "fallback_edic_pass_count": 744,
+        "fallback_sched_pass_count": 744,
+        "fallback_nonworsening_vs_baseline_count": 744,
+        "true_residual_worsening_or_edic_breach_count": 0
       },
       "1B_HNSCC_Hybrid": {
         "v_patients": 5000,
@@ -6833,7 +6841,15 @@
           "realized_comp_ntcp_delta_gt_2pct_given_cleared_rate": 0.0,
           "realized_binary_tox_rate_given_cleared": 0.079848
         },
-        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD"
+        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD",
+        "fallback_comp_cap_unmet_count": 4824,
+        "fallback_comp_cap_unmet_rate": 0.3216,
+        "fallback_comp_cap_pass_count": 0,
+        "fallback_oar_pass_count": 4824,
+        "fallback_edic_pass_count": 4824,
+        "fallback_sched_pass_count": 4824,
+        "fallback_nonworsening_vs_baseline_count": 4824,
+        "true_residual_worsening_or_edic_breach_count": 0
       },
       "2A_NSCLC_Belderbos_RT": {
         "v_patients": 3095,
@@ -7036,7 +7052,15 @@
           "realized_comp_ntcp_delta_gt_2pct_given_cleared_rate": 0.0,
           "realized_binary_tox_rate_given_cleared": 0.033358
         },
-        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD"
+        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD",
+        "fallback_comp_cap_unmet_count": 635,
+        "fallback_comp_cap_unmet_rate": 0.06839,
+        "fallback_comp_cap_pass_count": 0,
+        "fallback_oar_pass_count": 635,
+        "fallback_edic_pass_count": 635,
+        "fallback_sched_pass_count": 635,
+        "fallback_nonworsening_vs_baseline_count": 635,
+        "true_residual_worsening_or_edic_breach_count": 0
       },
       "2B_NSCLC_Huang_CRT": {
         "v_patients": 3571,
@@ -7234,7 +7258,15 @@
           "realized_comp_ntcp_delta_gt_2pct_given_cleared_rate": 0.0,
           "realized_binary_tox_rate_given_cleared": null
         },
-        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD"
+        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD",
+        "fallback_comp_cap_unmet_count": 7142,
+        "fallback_comp_cap_unmet_rate": 1.0,
+        "fallback_comp_cap_pass_count": 0,
+        "fallback_oar_pass_count": 7142,
+        "fallback_edic_pass_count": 7142,
+        "fallback_sched_pass_count": 7142,
+        "fallback_nonworsening_vs_baseline_count": 7142,
+        "true_residual_worsening_or_edic_breach_count": 0
       },
       "3_PROSTATE": {
         "v_patients": 2000,
@@ -7416,7 +7448,15 @@
           "realized_comp_ntcp_delta_gt_2pct_given_cleared_rate": 0.031,
           "realized_binary_tox_rate_given_cleared": 0.0235
         },
-        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD"
+        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD",
+        "fallback_comp_cap_unmet_count": 0,
+        "fallback_comp_cap_unmet_rate": 0.0,
+        "fallback_comp_cap_pass_count": 0,
+        "fallback_oar_pass_count": 0,
+        "fallback_edic_pass_count": 0,
+        "fallback_sched_pass_count": 0,
+        "fallback_nonworsening_vs_baseline_count": 0,
+        "true_residual_worsening_or_edic_breach_count": 0
       },
       "4_GBM": {
         "v_patients": 2000,
@@ -7626,7 +7666,15 @@
           "realized_comp_ntcp_delta_gt_2pct_given_cleared_rate": 0.013,
           "realized_binary_tox_rate_given_cleared": 0.0035
         },
-        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD"
+        "oar_guard_susceptibility_mode": "BLIND_NOMINAL_OAR_SUSCEPTIBILITY_WITH_CORRELATED_COPULA_GUARD",
+        "fallback_comp_cap_unmet_count": 0,
+        "fallback_comp_cap_unmet_rate": 0.0,
+        "fallback_comp_cap_pass_count": 0,
+        "fallback_oar_pass_count": 0,
+        "fallback_edic_pass_count": 0,
+        "fallback_sched_pass_count": 0,
+        "fallback_nonworsening_vs_baseline_count": 0,
+        "true_residual_worsening_or_edic_breach_count": 0
       }
     }
   },

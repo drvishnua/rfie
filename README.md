@@ -1,11 +1,11 @@
-# Radiobiological Fractionation Intelligence Engine (RFIE) — v2.2.1
+# Radiobiological Fractionation Intelligence Engine (RFIE) — v2.2.2
 
-An *in silico* multi-site computational radiobiology framework (software release **v2.2.1**, released 2026-12-22, implementing the Level 2 study descending from historical preregistered protocol **v3.4.9a** at <https://osf.io/b7nwa/>) evaluating non-uniform temporal fractionation (exhaustive within predefined finite schedule families, optimised, and controller-blinded weekly adaptive radiotherapy) across four solid tumours (HNSCC, NSCLC, localised prostate, and a synthetic three-archetype GBM demonstration) and six strictly non-pooled configurations.
+An *in silico* multi-site computational radiobiology framework (software release **v2.2.2**, released 2026-12-22, implementing the Level 2 study descending from historical preregistered protocol **v3.4.9a** at <https://osf.io/b7nwa/>) evaluating non-uniform temporal fractionation (exhaustive within predefined finite schedule families, optimised, and controller-blinded weekly adaptive radiotherapy) across four solid tumours (HNSCC, NSCLC, localised prostate, and a synthetic three-archetype GBM demonstration) and six strictly non-pooled configurations.
 
 > **STRICT NON-CLINICAL RESEARCH-ONLY DISCLAIMER**
 > RFIE is a hypothesis-generating computational modelling study. No prospective patient treatment, clinical trial, or identifiable patient data were used. All candidate schedules reuse fixed patient-specific baseline normalised 20-bin OAR DVH shapes without 3D inverse planning or dose recalculation. **Nothing in this repository is validated, approved, or intended for clinical decision-making, treatment planning, or patient care.**
 
-## Key Features (v2.2.1)
+## Key Features (v2.2.2)
 
 - **Cohorts & Data Governance (non-redistributed):**
   - *In vitro* clonogenic survival: `2,568` source-paper-dated direct surviving-fraction records (`1,960` ≤2013 / `608` 2014–2021 chronological split; `510` canonical paper clusters / `513` raw DOIs; `341` cell-line groups) plus `285` compilation-dated CLARIFi sensitivity records.
@@ -27,7 +27,7 @@ python -m pip install -r requirements-lock.txt
 python -m pip install --no-deps -e .
 ```
 
-## Active v2.2.1 Reproducibility Workflow
+## Active v2.2.2 Reproducibility Workflow
 
 ```bash
 # 1. DICOM geometry & bbox audit (requires local data/raw/portpy_selected/)

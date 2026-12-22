@@ -56,6 +56,10 @@ def select_safe_action_l2_with_edic(
         "no_sched_feas_halt_count": 0, "no_safe_non_worsening_deesc_count": 0,
         "n_all_fail_oar_cap": 0, "n_all_fail_comp_guard": 0,
         "n_all_fail_sched_feas": 0, "n_all_fail_edic_guard": 0,
+        "fallback_comp_cap_unmet_count": 0, "fallback_comp_cap_pass_count": 0,
+        "fallback_oar_pass_count": 0, "fallback_edic_pass_count": 0,
+        "fallback_sched_pass_count": 0, "fallback_nonworsening_vs_baseline_count": 0,
+        "true_residual_worsening_or_edic_breach_count": 0,
     }
     for vi in range(v):
         f_row = feas_act[vi] & sched_feas[vi] & ed_ok[vi]
@@ -82,13 +86,15 @@ def select_safe_action_l2_with_edic(
             # Tier 2: NEVER deliver a dose-adding action that violates ed_ok -> ALWAYS EARLY_STOP.
             best_a[vi] = stop_idx
             has_sched_ne = any(bool(sched_feas[vi, i]) for i in non_esc_idxs)
-            if has_sched_ne:
-                tel["edic_no_safe_halt_count"] += 1
-            else:
-                tel["no_sched_feas_halt_count"] += 1
+            tel["edic_no_safe_halt_count" if has_sched_ne else "no_sched_feas_halt_count"] += 1
+            tel["fallback_comp_cap_pass_count" if bool(comp_ok[vi, stop_idx]) else "fallback_comp_cap_unmet_count"] += 1  # noqa: E501
+            tel["fallback_oar_pass_count"] += int(bool(oar_ok[vi, stop_idx]))
+            tel["fallback_edic_pass_count"] += int(bool(ed_ok[vi, stop_idx]))
+            tel["fallback_sched_pass_count"] += int(bool(sched_feas[vi, stop_idx]))
             if not bool(ed_ok[vi, stop_idx]):
                 tel["edic_residual_breach_count"] += 1
                 tel["residual_guard_breach_count"] += 1
+                tel["true_residual_worsening_or_edic_breach_count"] += 1
             continue
 
         best_ne = min(
@@ -97,11 +103,21 @@ def select_safe_action_l2_with_edic(
         )
         best_a[vi] = int(best_ne)
         oar_pass = bool(oar_ok[vi, best_ne])
-        comp_pass = float(p_comp_pred[vi, best_ne]) <= float(comp_std_guard[vi]) + 1e-9
-        if comp_pass and oar_pass:
+        cap_pass = bool(comp_ok[vi, best_ne])
+        ed_pass = bool(ed_ok[vi, best_ne])
+        sc_pass = bool(sched_feas[vi, best_ne])
+        nw_base = float(p_comp_pred[vi, best_ne]) <= float(comp_std_guard[vi]) + 1e-9
+        tel["fallback_comp_cap_pass_count" if cap_pass else "fallback_comp_cap_unmet_count"] += 1
+        tel["fallback_oar_pass_count"] += int(oar_pass)
+        tel["fallback_edic_pass_count"] += int(ed_pass)
+        tel["fallback_sched_pass_count"] += int(sc_pass)
+        if nw_base and ed_pass and sc_pass:
+            tel["fallback_nonworsening_vs_baseline_count"] += 1
+        if nw_base and oar_pass:
             tel["no_safe_non_worsening_deesc_count"] += 1
-        else:
+        if (not ed_pass) or (not nw_base) or (not oar_pass):
             tel["residual_guard_breach_count"] += 1
+            tel["true_residual_worsening_or_edic_breach_count"] += 1
 
     if telemetry_out is not None:
         for k, val in tel.items():

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use this software or the RFIE v2.2.1 computational framework, please cite it as below."
-title: "Radiobiological Fractionation Intelligence Engine (RFIE) v2.2.1"
-version: "2.2.1"
+message: "If you use this software or the RFIE v2.2.2 computational framework, please cite it as below."
+title: "Radiobiological Fractionation Intelligence Engine (RFIE) v2.2.2"
+version: "2.2.2"
 date-released: "2026-12-22"
 license: MIT
 repository-code: "https://github.com/drvishnua/rfie"
@@ -24,7 +24,7 @@ keywords:
   - EDIC
   - non-uniform fractionation
 abstract: >-
-  Software release v2.2.1 implementing the Level 2 multi-site computational
+  Software release v2.2.2 implementing the Level 2 multi-site computational
   radiobiology study descending from historical preregistered protocol v3.4.9a
   (https://osf.io/b7nwa/). Evaluates non-uniform temporal radiotherapy fractionation
   and controller-blinded weekly adaptive RT across six non-pooled configurations
