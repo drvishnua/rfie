@@ -69,6 +69,9 @@ _P4B_FIELDS = (
     "n_all_fail_oar_cap", "n_all_fail_comp_guard", "n_all_fail_sched_feas", "n_all_fail_edic_guard",
     "lookahead_top64_vs_2000_audit", "temporal_action_distribution",
     "adverse_oar_susceptibility_stress_audit", "oar_guard_susceptibility_mode",
+    "fallback_comp_cap_unmet_count", "fallback_comp_cap_unmet_rate", "fallback_comp_cap_pass_count",
+    "fallback_oar_pass_count", "fallback_edic_pass_count", "fallback_sched_pass_count",
+    "fallback_nonworsening_vs_baseline_count", "true_residual_worsening_or_edic_breach_count",
 )
 
 

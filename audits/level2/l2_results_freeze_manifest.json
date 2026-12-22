@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-22T16:12:04.423256+00:00",
+  "generated_utc": "2026-12-22T18:23:57.375681+00:00",
   "vault_total_rows": 153746,
   "vault_feasible_rows": 23076,
   "complete_tracked_file_count": 18,
@@ -13,8 +13,8 @@
       "sha256": "0a6ebb3ba51f8c4efcb61d6c6cd9efe596cbcbbe44cda70fca33e208dcc54a7c"
     },
     "results/level2/l2_phase4b_mpc_summary.json": {
-      "bytes": 57503,
-      "sha256": "86b370b81c73f78edb01c3dd6b6c5ffb256754cac600c3c53190bb23670722bb"
+      "bytes": 59689,
+      "sha256": "d3ae5eb7aa43afab45af696d619b31f108966964156a7fd248af2f952c295c8b"
     },
     "results/level2/l2_phase5_sensitivity_summary.json": {
       "bytes": 9911,
@@ -25,8 +25,8 @@
       "sha256": "563ff923c5b849a6d0b9ef7890b9e1cb7faae81de62055562f52e0d5ec6d86e9"
     },
     "results/level2/l2_manuscript_ledger.json": {
-      "bytes": 256050,
-      "sha256": "25b2cad4e242a3a66515564d0b038619731ec3adbdbcbabe3d3f3290cc99d54e"
+      "bytes": 258332,
+      "sha256": "c39ecdfa7f5df1fe465e146dc7ea8ca37e32b9a404a66998370eee8f49f720a8"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
       "bytes": 34830,

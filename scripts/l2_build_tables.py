@@ -132,7 +132,7 @@ def _build_main_table2(led: dict[str, Any]) -> None:
         "Primary anatomy mean Δcomp [95% CI]",
         "Primary Holm p_adj (Safety / Benefit); Sign & Perm. p",
         "Secondary virtual-patient (tox. Std→Adap.; Holm)",
-        "De-escalation / EDIC halts / Breaches",
+        "De-escalation (cap-unmet) / EDIC halts / Worsening breaches",
         "Dose-surrogate shift (EDIC >4 Gy / D_blood)",
     ]
     anat_h = led["phase4b_mpc_summary"]["anatomy_clustered_holm"]
@@ -169,7 +169,7 @@ def _build_main_table2(led: dict[str, Any]) -> None:
             f"{ai['mean_delta_comp']:+.4f} [{ai['delta_comp_ci95'][0]:+.4f}, {ai['delta_comp_ci95'][1]:+.4f}]",  # noqa: E501
             holm_a,
             f"{s['hat_p_comp_std'] * 100:.2f}%→{s['hat_p_comp_mpc'] * 100:.2f}% (S:{vp_saf}/E:{vp_eff})",  # noqa: E501
-            f"{s['no_safe_action_rate'] * 100:.1f}% / {s['edic_no_safe_halt_count']} / {s['residual_guard_breach_count']}",  # noqa: E501
+            f"{s['no_safe_action_rate'] * 100:.1f}% ({s.get('fallback_comp_cap_unmet_count', 0):,}/{s['total_decision_points']:,}) / {s['edic_no_safe_halt_count']} / {s.get('true_residual_worsening_or_edic_breach_count', s['residual_guard_breach_count'])}",  # noqa: E501
             im_s,
         ])
     _write_csv_md("table2_adaptive_outcomes", hdr, rows)
@@ -250,6 +250,15 @@ def _build_supp_tables(led: dict[str, Any]) -> None:
                 f"b10% tox {b10.get('hat_p_comp_std', 0)*100:.2f}→{b10.get('hat_p_comp_mpc', 0)*100:.2f}%, medΔP+={b10.get('median_delta_p_plus', 0):+.3f}",  # noqa: E501
                 f"cleared={sa.get('nominal_guard_accept_count')}, RE>10%/Δ>2%={sa.get('nominal_guard_accept_re_exceed_rate', 0)*100:.2f}% (Δ>2%={sa.get('realized_comp_ntcp_delta_gt_2pct_given_cleared_rate', 0)*100:.2f}%, bin|cl={sa.get('realized_binary_tox_rate_given_cleared')})",  # noqa: E501
             ])
+        fb_u = s4b.get("fallback_comp_cap_unmet_count", 0)
+        fb_nw = s4b.get("fallback_nonworsening_vs_baseline_count", 0)
+        fb_tr = s4b.get("true_residual_worsening_or_edic_breach_count", s4b.get("residual_guard_breach_count", 0))  # noqa: E501
+        rows_s2.append([
+            f"F-01 Fallback — {_CLIN_LBL[cid]}",
+            f"cap-unmet (>8.5%): {fb_u:,}/{s4b['total_decision_points']:,} ({s4b.get('fallback_comp_cap_unmet_rate', 0)*100:.2f}%)",  # noqa: E501
+            f"baseline non-worsening: {fb_nw:,}; EDIC-pass: {s4b.get('fallback_edic_pass_count', 0):,}",  # noqa: E501
+            f"true worsening/EDIC breach={fb_tr}; EDIC halts={s4b['edic_no_safe_halt_count']}",
+        ])
     _write_csv_md("supp_table_s2_calibration_sensitivity", hdr_s2, rows_s2)
 
     # S3 & S4: Complete exhaustive taxonomy + winning day-by-day calendars
