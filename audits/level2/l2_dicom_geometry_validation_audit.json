@@ -3,13 +3,6594 @@
   "valid_count": 263,
   "failure_count": 0,
   "non_empty_frame_of_ref_uid_count": 263,
+  "ct_bbox_verified_count": 263,
+  "ct_meta_missing_count": 0,
+  "min_dose_inside_ct_bbox_frac": 0.886131,
+  "median_dose_inside_ct_bbox_frac": 0.941176,
   "for_uid_pairing_modes": {
-    "PORTPY_H5_CT_WITHOUT_UID_VERIFIED_BY_BBOX_GE_99PCT": 263
+    "PORTPY_H5_CT_UID_ABSENT_BBOX_OVERLAP_VERIFIED": 263
   },
   "gfov_modes": {
     "RELATIVE_OFFSET": 263
   },
   "reversed_slice_count": 0,
   "non_identity_iop_count": 0,
-  "failures": {}
+  "failures": {},
+  "per_patient_bbox_audit": [
+    {
+      "patient_id": "Lung_Patient_10",
+      "dose_inside_ct_bbox_frac": 0.925532,
+      "ct_inside_dose_bbox_frac": 0.691341,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -199.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        61.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -231.25,
+        -241.25,
+        -220.9
+      ],
+      "rtdose_bbox_max_mm": [
+        243.75,
+        123.75,
+        61.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_100",
+      "dose_inside_ct_bbox_frac": 0.933868,
+      "ct_inside_dose_bbox_frac": 0.505844,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -406.51,
+        -650.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        94.27,
+        -236.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -258.75,
+        -322.95,
+        -671.5
+      ],
+      "rtdose_bbox_max_mm": [
+        233.75,
+        -60.45,
+        -236.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_101",
+      "dose_inside_ct_bbox_frac": 0.910462,
+      "ct_inside_dose_bbox_frac": 0.630945,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -720.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -321.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -271.15,
+        -186.08,
+        -741.5
+      ],
+      "rtdose_bbox_max_mm": [
+        248.85,
+        131.42,
+        -321.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_102",
+      "dose_inside_ct_bbox_frac": 0.943089,
+      "ct_inside_dose_bbox_frac": 0.527462,
+      "ct_bbox_min_mm": [
+        -229.89,
+        -229.89,
+        -234.0
+      ],
+      "ct_bbox_max_mm": [
+        230.01,
+        230.01,
+        114.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -226.27,
+        -143.49,
+        -255.0
+      ],
+      "rtdose_bbox_max_mm": [
+        198.73,
+        119.01,
+        114.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_103",
+      "dose_inside_ct_bbox_frac": 0.945736,
+      "ct_inside_dose_bbox_frac": 0.533609,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -167.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        198.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -231.11,
+        -191.27,
+        -188.9
+      ],
+      "rtdose_bbox_max_mm": [
+        226.39,
+        101.23,
+        198.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_104",
+      "dose_inside_ct_bbox_frac": 0.941667,
+      "ct_inside_dose_bbox_frac": 0.554369,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -187.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        151.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -221.4,
+        -183.35,
+        -208.9
+      ],
+      "rtdose_bbox_max_mm": [
+        193.6,
+        151.65,
+        151.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_105",
+      "dose_inside_ct_bbox_frac": 0.886131,
+      "ct_inside_dose_bbox_frac": 0.740294,
+      "ct_bbox_min_mm": [
+        -207.87,
+        -207.87,
+        -189.0
+      ],
+      "ct_bbox_max_mm": [
+        206.04,
+        206.04,
+        111.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -229.14,
+        -208.82,
+        -210.0
+      ],
+      "rtdose_bbox_max_mm": [
+        205.86,
+        98.68,
+        111.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_106",
+      "dose_inside_ct_bbox_frac": 0.914899,
+      "ct_inside_dose_bbox_frac": 0.604652,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -685.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -364.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -262.1,
+        -205.38,
+        -706.4
+      ],
+      "rtdose_bbox_max_mm": [
+        212.9,
+        122.12,
+        -364.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_107",
+      "dose_inside_ct_bbox_frac": 0.948905,
+      "ct_inside_dose_bbox_frac": 0.439777,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -424.51,
+        -686.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        76.27,
+        -296.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -216.59,
+        -312.75,
+        -707.0
+      ],
+      "rtdose_bbox_max_mm": [
+        215.91,
+        -57.75,
+        -296.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_108",
+      "dose_inside_ct_bbox_frac": 0.943089,
+      "ct_inside_dose_bbox_frac": 0.450992,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -444.51,
+        -675.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        56.27,
+        -327.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -238.34,
+        -334.43,
+        -696.5
+      ],
+      "rtdose_bbox_max_mm": [
+        196.66,
+        -74.43,
+        -327.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_109",
+      "dose_inside_ct_bbox_frac": 0.950355,
+      "ct_inside_dose_bbox_frac": 0.39402,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -398.51,
+        -699.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        102.27,
+        -297.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -222.5,
+        -305.21,
+        -720.5
+      ],
+      "rtdose_bbox_max_mm": [
+        202.5,
+        -72.71,
+        -297.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_11",
+      "dose_inside_ct_bbox_frac": 0.920455,
+      "ct_inside_dose_bbox_frac": 0.536899,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -94.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        148.6
+      ],
+      "rtdose_bbox_min_mm": [
+        -223.96,
+        -167.2,
+        -115.4
+      ],
+      "rtdose_bbox_max_mm": [
+        193.54,
+        155.3,
+        148.6
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_110",
+      "dose_inside_ct_bbox_frac": 0.93913,
+      "ct_inside_dose_bbox_frac": 0.492412,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -708.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -384.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -210.52,
+        -166.71,
+        -729.4
+      ],
+      "rtdose_bbox_max_mm": [
+        234.48,
+        110.79,
+        -384.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_111",
+      "dose_inside_ct_bbox_frac": 0.961538,
+      "ct_inside_dose_bbox_frac": 0.587167,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -648.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -123.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -247.29,
+        -215.07,
+        -669.4
+      ],
+      "rtdose_bbox_max_mm": [
+        227.71,
+        94.93,
+        -123.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_112",
+      "dose_inside_ct_bbox_frac": 0.915946,
+      "ct_inside_dose_bbox_frac": 0.519414,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -687.0
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -378.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -261.07,
+        -139.38,
+        -708.0
+      ],
+      "rtdose_bbox_max_mm": [
+        241.43,
+        125.62,
+        -378.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_113",
+      "dose_inside_ct_bbox_frac": 0.933333,
+      "ct_inside_dose_bbox_frac": 0.424375,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -639.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -345.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -201.12,
+        -142.05,
+        -660.4
+      ],
+      "rtdose_bbox_max_mm": [
+        228.88,
+        105.45,
+        -345.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_114",
+      "dose_inside_ct_bbox_frac": 0.922653,
+      "ct_inside_dose_bbox_frac": 0.489536,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -656.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -335.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -258.35,
+        -133.39,
+        -677.9
+      ],
+      "rtdose_bbox_max_mm": [
+        226.65,
+        124.11,
+        -335.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_115",
+      "dose_inside_ct_bbox_frac": 0.939655,
+      "ct_inside_dose_bbox_frac": 0.580986,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -687.0
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -360.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -221.12,
+        -170.37,
+        -708.0
+      ],
+      "rtdose_bbox_max_mm": [
+        248.88,
+        139.63,
+        -360.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_116",
+      "dose_inside_ct_bbox_frac": 0.924731,
+      "ct_inside_dose_bbox_frac": 0.392524,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -656.9
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -398.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -216.56,
+        -125.68,
+        -677.9
+      ],
+      "rtdose_bbox_max_mm": [
+        220.94,
+        99.32,
+        -398.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_117",
+      "dose_inside_ct_bbox_frac": 0.943548,
+      "ct_inside_dose_bbox_frac": 0.519179,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -756.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -405.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -241.39,
+        -172.0,
+        -777.5
+      ],
+      "rtdose_bbox_max_mm": [
+        223.61,
+        108.0,
+        -405.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_118",
+      "dose_inside_ct_bbox_frac": 0.900876,
+      "ct_inside_dose_bbox_frac": 0.568558,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -639.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -330.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -269.82,
+        -167.37,
+        -660.5
+      ],
+      "rtdose_bbox_max_mm": [
+        250.18,
+        117.63,
+        -330.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_119",
+      "dose_inside_ct_bbox_frac": 0.908144,
+      "ct_inside_dose_bbox_frac": 0.558173,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -681.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -303.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -270.6,
+        -172.8,
+        -702.5
+      ],
+      "rtdose_bbox_max_mm": [
+        224.4,
+        122.2,
+        -303.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_12",
+      "dose_inside_ct_bbox_frac": 0.938596,
+      "ct_inside_dose_bbox_frac": 0.472375,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -235.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        85.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -197.09,
+        -146.2,
+        -256.9
+      ],
+      "rtdose_bbox_max_mm": [
+        207.91,
+        146.3,
+        85.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_120",
+      "dose_inside_ct_bbox_frac": 0.93,
+      "ct_inside_dose_bbox_frac": 0.423253,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -595.0
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -316.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -191.57,
+        -107.83,
+        -616.0
+      ],
+      "rtdose_bbox_max_mm": [
+        190.93,
+        169.67,
+        -316.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_121",
+      "dose_inside_ct_bbox_frac": 0.943089,
+      "ct_inside_dose_bbox_frac": 0.532288,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -508.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -160.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -248.6,
+        -150.43,
+        -529.5
+      ],
+      "rtdose_bbox_max_mm": [
+        203.9,
+        144.57,
+        -160.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_122",
+      "dose_inside_ct_bbox_frac": 0.946565,
+      "ct_inside_dose_bbox_frac": 0.507366,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -773.6
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -401.6
+      ],
+      "rtdose_bbox_min_mm": [
+        -230.49,
+        -164.21,
+        -794.6
+      ],
+      "rtdose_bbox_max_mm": [
+        204.51,
+        128.29,
+        -401.6
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_123",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.365982,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -411.51,
+        -702.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        89.27,
+        -303.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -227.97,
+        -282.06,
+        -723.0
+      ],
+      "rtdose_bbox_max_mm": [
+        184.53,
+        -59.56,
+        -303.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_124",
+      "dose_inside_ct_bbox_frac": 0.934579,
+      "ct_inside_dose_bbox_frac": 0.510107,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -614.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -314.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -229.98,
+        -141.23,
+        -635.5
+      ],
+      "rtdose_bbox_max_mm": [
+        200.02,
+        156.27,
+        -314.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_125",
+      "dose_inside_ct_bbox_frac": 0.929543,
+      "ct_inside_dose_bbox_frac": 0.711233,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -444.51,
+        -1088.9
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        56.27,
+        -200.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -240.91,
+        -464.26,
+        -1109.9
+      ],
+      "rtdose_bbox_max_mm": [
+        219.09,
+        -56.76,
+        -200.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_126",
+      "dose_inside_ct_bbox_frac": 0.939655,
+      "ct_inside_dose_bbox_frac": 0.388936,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -710.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -383.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -188.46,
+        -136.77,
+        -731.9
+      ],
+      "rtdose_bbox_max_mm": [
+        194.04,
+        118.23,
+        -383.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_127",
+      "dose_inside_ct_bbox_frac": 0.924862,
+      "ct_inside_dose_bbox_frac": 0.61802,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -746.0
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -347.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -263.27,
+        -176.05,
+        -767.0
+      ],
+      "rtdose_bbox_max_mm": [
+        234.23,
+        143.95,
+        -347.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_128",
+      "dose_inside_ct_bbox_frac": 0.937969,
+      "ct_inside_dose_bbox_frac": 0.591017,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -717.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -378.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -251.99,
+        -172.15,
+        -738.9
+      ],
+      "rtdose_bbox_max_mm": [
+        228.01,
+        137.85,
+        -378.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_129",
+      "dose_inside_ct_bbox_frac": 0.934579,
+      "ct_inside_dose_bbox_frac": 0.396786,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -658.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -358.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -224.01,
+        -80.97,
+        -679.9
+      ],
+      "rtdose_bbox_max_mm": [
+        233.49,
+        136.53,
+        -358.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_13",
+      "dose_inside_ct_bbox_frac": 0.965686,
+      "ct_inside_dose_bbox_frac": 0.587665,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -277.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        313.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -218.42,
+        -214.51,
+        -298.9
+      ],
+      "rtdose_bbox_max_mm": [
+        231.58,
+        112.99,
+        313.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_130",
+      "dose_inside_ct_bbox_frac": 0.930068,
+      "ct_inside_dose_bbox_frac": 0.514335,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -549.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -210.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -256.24,
+        -146.61,
+        -570.5
+      ],
+      "rtdose_bbox_max_mm": [
+        241.26,
+        115.89,
+        -210.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_131",
+      "dose_inside_ct_bbox_frac": 0.950355,
+      "ct_inside_dose_bbox_frac": 0.509858,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -687.9
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -285.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -246.37,
+        -145.7,
+        -708.9
+      ],
+      "rtdose_bbox_max_mm": [
+        236.13,
+        119.3,
+        -285.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_132",
+      "dose_inside_ct_bbox_frac": 0.930948,
+      "ct_inside_dose_bbox_frac": 0.622705,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -438.51,
+        -787.9
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        62.27,
+        -262.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -265.18,
+        -386.28,
+        -808.9
+      ],
+      "rtdose_bbox_max_mm": [
+        227.32,
+        -58.78,
+        -262.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_133",
+      "dose_inside_ct_bbox_frac": 0.955975,
+      "ct_inside_dose_bbox_frac": 0.394767,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -814.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -358.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -225.98,
+        -180.77,
+        -835.9
+      ],
+      "rtdose_bbox_max_mm": [
+        186.52,
+        59.23,
+        -358.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_134",
+      "dose_inside_ct_bbox_frac": 0.93913,
+      "ct_inside_dose_bbox_frac": 0.458768,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -566.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -242.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -236.22,
+        -98.97,
+        -587.5
+      ],
+      "rtdose_bbox_max_mm": [
+        206.28,
+        161.03,
+        -242.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_135",
+      "dose_inside_ct_bbox_frac": 0.926371,
+      "ct_inside_dose_bbox_frac": 0.664565,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -655.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -277.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -260.7,
+        -219.62,
+        -676.5
+      ],
+      "rtdose_bbox_max_mm": [
+        244.3,
+        117.88,
+        -277.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_136",
+      "dose_inside_ct_bbox_frac": 0.909141,
+      "ct_inside_dose_bbox_frac": 0.594231,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -601.9
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -313.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -261.43,
+        -193.0,
+        -622.9
+      ],
+      "rtdose_bbox_max_mm": [
+        223.57,
+        122.0,
+        -313.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_137",
+      "dose_inside_ct_bbox_frac": 0.942149,
+      "ct_inside_dose_bbox_frac": 0.582008,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -677.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -335.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -236.61,
+        -163.57,
+        -698.4
+      ],
+      "rtdose_bbox_max_mm": [
+        245.89,
+        138.93,
+        -335.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_138",
+      "dose_inside_ct_bbox_frac": 0.939032,
+      "ct_inside_dose_bbox_frac": 0.599581,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -635.4
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -227.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -255.39,
+        -216.43,
+        -656.4
+      ],
+      "rtdose_bbox_max_mm": [
+        209.61,
+        111.07,
+        -227.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_139",
+      "dose_inside_ct_bbox_frac": 0.928571,
+      "ct_inside_dose_bbox_frac": 0.494406,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -614.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -341.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -242.05,
+        -167.19,
+        -635.4
+      ],
+      "rtdose_bbox_max_mm": [
+        212.95,
+        105.31,
+        -341.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_14",
+      "dose_inside_ct_bbox_frac": 0.944882,
+      "ct_inside_dose_bbox_frac": 0.577198,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -90.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        269.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -232.05,
+        -163.21,
+        -111.9
+      ],
+      "rtdose_bbox_max_mm": [
+        250.45,
+        136.79,
+        269.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_140",
+      "dose_inside_ct_bbox_frac": 0.916975,
+      "ct_inside_dose_bbox_frac": 0.535772,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -646.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -298.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -263.42,
+        -165.41,
+        -667.5
+      ],
+      "rtdose_bbox_max_mm": [
+        239.08,
+        109.59,
+        -298.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_141",
+      "dose_inside_ct_bbox_frac": 0.936937,
+      "ct_inside_dose_bbox_frac": 0.618469,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -639.4
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -327.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -224.52,
+        -189.58,
+        -660.4
+      ],
+      "rtdose_bbox_max_mm": [
+        245.48,
+        140.42,
+        -327.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_142",
+      "dose_inside_ct_bbox_frac": 0.906719,
+      "ct_inside_dose_bbox_frac": 0.545886,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -685.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -349.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -268.05,
+        -152.55,
+        -706.4
+      ],
+      "rtdose_bbox_max_mm": [
+        221.95,
+        137.45,
+        -349.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_143",
+      "dose_inside_ct_bbox_frac": 0.917703,
+      "ct_inside_dose_bbox_frac": 0.621471,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -617.1
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -329.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -257.24,
+        -174.9,
+        -638.1
+      ],
+      "rtdose_bbox_max_mm": [
+        245.26,
+        140.1,
+        -329.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_144",
+      "dose_inside_ct_bbox_frac": 0.950355,
+      "ct_inside_dose_bbox_frac": 0.392574,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -443.51,
+        -700.4
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        57.27,
+        -298.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -215.77,
+        -281.19,
+        -721.4
+      ],
+      "rtdose_bbox_max_mm": [
+        231.73,
+        -61.19,
+        -298.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_145",
+      "dose_inside_ct_bbox_frac": 0.895325,
+      "ct_inside_dose_bbox_frac": 0.617832,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -536.9
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -248.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -268.91,
+        -192.43,
+        -557.9
+      ],
+      "rtdose_bbox_max_mm": [
+        223.59,
+        135.07,
+        -248.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_146",
+      "dose_inside_ct_bbox_frac": 0.945736,
+      "ct_inside_dose_bbox_frac": 0.476911,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -715.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -349.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -234.0,
+        -122.79,
+        -736.9
+      ],
+      "rtdose_bbox_max_mm": [
+        226.0,
+        137.21,
+        -349.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_147",
+      "dose_inside_ct_bbox_frac": 0.93,
+      "ct_inside_dose_bbox_frac": 0.369347,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -646.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -367.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -213.2,
+        -138.85,
+        -667.9
+      ],
+      "rtdose_bbox_max_mm": [
+        176.8,
+        98.65,
+        -367.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_148",
+      "dose_inside_ct_bbox_frac": 0.946565,
+      "ct_inside_dose_bbox_frac": 0.443814,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -710.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -338.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -215.95,
+        -173.73,
+        -731.0
+      ],
+      "rtdose_bbox_max_mm": [
+        204.05,
+        91.27,
+        -338.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_149",
+      "dose_inside_ct_bbox_frac": 0.950355,
+      "ct_inside_dose_bbox_frac": 0.388886,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -735.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -333.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -216.03,
+        -133.12,
+        -756.4
+      ],
+      "rtdose_bbox_max_mm": [
+        198.97,
+        101.88,
+        -333.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_15",
+      "dose_inside_ct_bbox_frac": 0.94697,
+      "ct_inside_dose_bbox_frac": 0.551852,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -247.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        127.6
+      ],
+      "rtdose_bbox_min_mm": [
+        -232.97,
+        -170.35,
+        -268.4
+      ],
+      "rtdose_bbox_max_mm": [
+        224.53,
+        132.15,
+        127.6
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_16",
+      "dose_inside_ct_bbox_frac": 0.930693,
+      "ct_inside_dose_bbox_frac": 0.654955,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -177.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        104.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -230.79,
+        -228.05,
+        -198.9
+      ],
+      "rtdose_bbox_max_mm": [
+        219.21,
+        136.95,
+        104.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_17",
+      "dose_inside_ct_bbox_frac": 0.9375,
+      "ct_inside_dose_bbox_frac": 0.46106,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -743.1
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -428.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -239.94,
+        -140.6,
+        -764.1
+      ],
+      "rtdose_bbox_max_mm": [
+        222.56,
+        109.4,
+        -428.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_18",
+      "dose_inside_ct_bbox_frac": 0.935185,
+      "ct_inside_dose_bbox_frac": 0.460263,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -204.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        98.6
+      ],
+      "rtdose_bbox_min_mm": [
+        -224.7,
+        -152.03,
+        -225.4
+      ],
+      "rtdose_bbox_max_mm": [
+        202.8,
+        117.97,
+        98.6
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_19",
+      "dose_inside_ct_bbox_frac": 0.93,
+      "ct_inside_dose_bbox_frac": 0.520375,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -604.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -325.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -236.04,
+        -166.89,
+        -625.4
+      ],
+      "rtdose_bbox_max_mm": [
+        198.96,
+        133.11,
+        -325.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_2",
+      "dose_inside_ct_bbox_frac": 0.940171,
+      "ct_inside_dose_bbox_frac": 0.464172,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -133.4
+      ],
+      "ct_bbox_max_mm": [
+        249.14,
+        249.14,
+        196.6
+      ],
+      "rtdose_bbox_min_mm": [
+        -232.73,
+        -149.57,
+        -154.4
+      ],
+      "rtdose_bbox_max_mm": [
+        199.77,
+        117.93,
+        196.6
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_20",
+      "dose_inside_ct_bbox_frac": 0.955975,
+      "ct_inside_dose_bbox_frac": 0.561696,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -729.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -273.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -244.49,
+        -174.1,
+        -750.5
+      ],
+      "rtdose_bbox_max_mm": [
+        233.01,
+        120.9,
+        -273.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_21",
+      "dose_inside_ct_bbox_frac": 0.941176,
+      "ct_inside_dose_bbox_frac": 0.513846,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -691.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -355.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -243.06,
+        -173.05,
+        -712.4
+      ],
+      "rtdose_bbox_max_mm": [
+        179.44,
+        131.95,
+        -355.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_22",
+      "dose_inside_ct_bbox_frac": 0.930693,
+      "ct_inside_dose_bbox_frac": 0.438954,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -689.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -407.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -207.24,
+        -150.92,
+        -710.9
+      ],
+      "rtdose_bbox_max_mm": [
+        220.26,
+        106.58,
+        -407.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_23",
+      "dose_inside_ct_bbox_frac": 0.930693,
+      "ct_inside_dose_bbox_frac": 0.552874,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -548.0
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -266.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -242.88,
+        -159.17,
+        -569.0
+      ],
+      "rtdose_bbox_max_mm": [
+        227.12,
+        135.83,
+        -266.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_24",
+      "dose_inside_ct_bbox_frac": 0.929245,
+      "ct_inside_dose_bbox_frac": 0.607155,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -651.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -369.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -250.89,
+        -179.48,
+        -672.9
+      ],
+      "rtdose_bbox_max_mm": [
+        249.11,
+        125.52,
+        -369.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_25",
+      "dose_inside_ct_bbox_frac": 0.933333,
+      "ct_inside_dose_bbox_frac": 0.55073,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -661.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -367.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -217.9,
+        -179.35,
+        -682.4
+      ],
+      "rtdose_bbox_max_mm": [
+        217.1,
+        138.15,
+        -367.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_26",
+      "dose_inside_ct_bbox_frac": 0.93578,
+      "ct_inside_dose_bbox_frac": 0.497945,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -711.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -405.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -241.05,
+        -171.97,
+        -732.9
+      ],
+      "rtdose_bbox_max_mm": [
+        208.95,
+        105.53,
+        -405.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_27",
+      "dose_inside_ct_bbox_frac": 0.926316,
+      "ct_inside_dose_bbox_frac": 0.474518,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -608.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -344.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -207.93,
+        -143.0,
+        -629.9
+      ],
+      "rtdose_bbox_max_mm": [
+        217.07,
+        137.0,
+        -344.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_28",
+      "dose_inside_ct_bbox_frac": 0.946565,
+      "ct_inside_dose_bbox_frac": 0.482493,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -645.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -273.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -219.2,
+        -154.35,
+        -666.5
+      ],
+      "rtdose_bbox_max_mm": [
+        220.8,
+        120.65,
+        -273.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_29",
+      "dose_inside_ct_bbox_frac": 0.936364,
+      "ct_inside_dose_bbox_frac": 0.536525,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -671.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -362.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -239.24,
+        -169.46,
+        -692.4
+      ],
+      "rtdose_bbox_max_mm": [
+        220.76,
+        123.04,
+        -362.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_3",
+      "dose_inside_ct_bbox_frac": 0.913629,
+      "ct_inside_dose_bbox_frac": 0.651859,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -305.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        12.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -263.45,
+        -218.21,
+        -326.9
+      ],
+      "rtdose_bbox_max_mm": [
+        249.05,
+        109.29,
+        12.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_30",
+      "dose_inside_ct_bbox_frac": 0.928571,
+      "ct_inside_dose_bbox_frac": 0.480824,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -650.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -377.4
+      ],
+      "rtdose_bbox_min_mm": [
+        -233.56,
+        -143.42,
+        -671.4
+      ],
+      "rtdose_bbox_max_mm": [
+        208.94,
+        129.08,
+        -377.4
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_31",
+      "dose_inside_ct_bbox_frac": 0.930717,
+      "ct_inside_dose_bbox_frac": 0.611352,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -645.9
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -243.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -259.94,
+        -170.86,
+        -666.9
+      ],
+      "rtdose_bbox_max_mm": [
+        245.06,
+        139.14,
+        -243.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_32",
+      "dose_inside_ct_bbox_frac": 0.912479,
+      "ct_inside_dose_bbox_frac": 0.557722,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -687.0
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -282.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -270.31,
+        -144.39,
+        -708.0
+      ],
+      "rtdose_bbox_max_mm": [
+        232.19,
+        145.61,
+        -282.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_33",
+      "dose_inside_ct_bbox_frac": 0.897874,
+      "ct_inside_dose_bbox_frac": 0.638942,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -615.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -321.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -268.98,
+        -199.09,
+        -636.0
+      ],
+      "rtdose_bbox_max_mm": [
+        243.52,
+        125.91,
+        -321.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_34",
+      "dose_inside_ct_bbox_frac": 0.904841,
+      "ct_inside_dose_bbox_frac": 0.647879,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -650.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -314.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -269.59,
+        -183.55,
+        -671.0
+      ],
+      "rtdose_bbox_max_mm": [
+        250.41,
+        141.45,
+        -314.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_35",
+      "dose_inside_ct_bbox_frac": 0.934736,
+      "ct_inside_dose_bbox_frac": 0.489874,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -715.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -370.9
+      ],
+      "rtdose_bbox_min_mm": [
+        -254.02,
+        -153.95,
+        -736.9
+      ],
+      "rtdose_bbox_max_mm": [
+        213.48,
+        111.05,
+        -370.9
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_36",
+      "dose_inside_ct_bbox_frac": 0.942623,
+      "ct_inside_dose_bbox_frac": 0.474668,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -657.0
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -312.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -221.78,
+        -137.03,
+        -678.0
+      ],
+      "rtdose_bbox_max_mm": [
+        223.22,
+        130.47,
+        -312.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_37",
+      "dose_inside_ct_bbox_frac": 0.926681,
+      "ct_inside_dose_bbox_frac": 0.525963,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -625.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -292.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -256.69,
+        -137.45,
+        -646.0
+      ],
+      "rtdose_bbox_max_mm": [
+        225.81,
+        140.05,
+        -292.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_38",
+      "dose_inside_ct_bbox_frac": 0.920118,
+      "ct_inside_dose_bbox_frac": 0.540704,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -702.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -279.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -265.93,
+        -172.37,
+        -723.5
+      ],
+      "rtdose_bbox_max_mm": [
+        214.07,
+        120.13,
+        -279.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_39",
+      "dose_inside_ct_bbox_frac": 0.940171,
+      "ct_inside_dose_bbox_frac": 0.443216,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -646.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -316.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -215.03,
+        -170.54,
+        -667.5
+      ],
+      "rtdose_bbox_max_mm": [
+        212.47,
+        89.46,
+        -316.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_4",
+      "dose_inside_ct_bbox_frac": 0.927835,
+      "ct_inside_dose_bbox_frac": 0.568625,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -179.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        90.6
+      ],
+      "rtdose_bbox_min_mm": [
+        -238.07,
+        -183.96,
+        -200.4
+      ],
+      "rtdose_bbox_max_mm": [
+        221.93,
+        126.04,
+        90.6
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_40",
+      "dose_inside_ct_bbox_frac": 0.929293,
+      "ct_inside_dose_bbox_frac": 0.446805,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -424.51,
+        -640.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        76.27,
+        -364.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -206.57,
+        -327.06,
+        -661.5
+      ],
+      "rtdose_bbox_max_mm": [
+        208.43,
+        -57.06,
+        -364.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_41",
+      "dose_inside_ct_bbox_frac": 0.92389,
+      "ct_inside_dose_bbox_frac": 0.582614,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -655.5
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -256.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -263.99,
+        -176.85,
+        -676.5
+      ],
+      "rtdose_bbox_max_mm": [
+        241.01,
+        120.65,
+        -256.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_42",
+      "dose_inside_ct_bbox_frac": 0.944,
+      "ct_inside_dose_bbox_frac": 0.432724,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -249.51,
+        -695.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        251.27,
+        -341.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -243.18,
+        -127.88,
+        -716.0
+      ],
+      "rtdose_bbox_max_mm": [
+        204.32,
+        114.62,
+        -341.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_43",
+      "dose_inside_ct_bbox_frac": 0.922868,
+      "ct_inside_dose_bbox_frac": 0.58565,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -430.51,
+        -712.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        70.27,
+        -313.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -264.15,
+        -355.99,
+        -733.5
+      ],
+      "rtdose_bbox_max_mm": [
+        248.35,
+        -60.99,
+        -313.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_44",
+      "dose_inside_ct_bbox_frac": 0.928571,
+      "ct_inside_dose_bbox_frac": 0.484487,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -620.0
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        -347.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -213.17,
+        -185.69,
+        -641.0
+      ],
+      "rtdose_bbox_max_mm": [
+        191.83,
+        114.31,
+        -347.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_45",
+      "dose_inside_ct_bbox_frac": 0.932039,
+      "ct_inside_dose_bbox_frac": 0.499939,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -451.51,
+        -630.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        49.27,
+        -342.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -221.09,
+        -367.56,
+        -651.0
+      ],
+      "rtdose_bbox_max_mm": [
+        203.91,
+        -72.56,
+        -342.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_46",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.52197,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -406.51,
+        -674.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        94.27,
+        -275.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -239.22,
+        -339.2,
+        -695.0
+      ],
+      "rtdose_bbox_max_mm": [
+        228.28,
+        -59.2,
+        -275.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_47",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.473646,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -417.51,
+        -732.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        83.27,
+        -333.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -246.04,
+        -321.02,
+        -753.5
+      ],
+      "rtdose_bbox_max_mm": [
+        206.46,
+        -58.52,
+        -333.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_48",
+      "dose_inside_ct_bbox_frac": 0.944507,
+      "ct_inside_dose_bbox_frac": 0.633526,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -453.51,
+        -682.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        47.27,
+        -283.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -252.23,
+        -396.33,
+        -703.5
+      ],
+      "rtdose_bbox_max_mm": [
+        217.77,
+        -56.33,
+        -283.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_49",
+      "dose_inside_ct_bbox_frac": 0.944444,
+      "ct_inside_dose_bbox_frac": 0.510157,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -438.51,
+        -634.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        62.27,
+        -277.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -238.17,
+        -358.33,
+        -655.0
+      ],
+      "rtdose_bbox_max_mm": [
+        206.83,
+        -70.83,
+        -277.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_5",
+      "dose_inside_ct_bbox_frac": 0.941667,
+      "ct_inside_dose_bbox_frac": 0.577796,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -194.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        144.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -236.25,
+        -173.75,
+        -215.9
+      ],
+      "rtdose_bbox_max_mm": [
+        223.75,
+        141.25,
+        144.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_50",
+      "dose_inside_ct_bbox_frac": 0.906299,
+      "ct_inside_dose_bbox_frac": 0.61632,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -438.51,
+        -671.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        62.27,
+        -341.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -267.7,
+        -387.5,
+        -692.5
+      ],
+      "rtdose_bbox_max_mm": [
+        237.3,
+        -70.0,
+        -341.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_51",
+      "dose_inside_ct_bbox_frac": 0.945312,
+      "ct_inside_dose_bbox_frac": 0.445808,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -437.51,
+        -681.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        63.27,
+        -318.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -223.5,
+        -331.83,
+        -702.5
+      ],
+      "rtdose_bbox_max_mm": [
+        206.5,
+        -71.83,
+        -318.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_52",
+      "dose_inside_ct_bbox_frac": 0.94697,
+      "ct_inside_dose_bbox_frac": 0.557709,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -446.51,
+        -694.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        54.27,
+        -319.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -229.2,
+        -423.6,
+        -715.0
+      ],
+      "rtdose_bbox_max_mm": [
+        188.3,
+        -88.6,
+        -319.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_53",
+      "dose_inside_ct_bbox_frac": 0.948529,
+      "ct_inside_dose_bbox_frac": 0.446655,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -418.51,
+        -748.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        82.27,
+        -361.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -241.36,
+        -333.58,
+        -769.5
+      ],
+      "rtdose_bbox_max_mm": [
+        193.64,
+        -76.08,
+        -361.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_54",
+      "dose_inside_ct_bbox_frac": 0.949275,
+      "ct_inside_dose_bbox_frac": 0.465796,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -424.51,
+        -688.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        76.27,
+        -295.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -224.22,
+        -324.88,
+        -709.0
+      ],
+      "rtdose_bbox_max_mm": [
+        220.78,
+        -62.38,
+        -295.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_55",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.360774,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -420.51,
+        -731.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        80.27,
+        -332.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -197.73,
+        -298.24,
+        -752.5
+      ],
+      "rtdose_bbox_max_mm": [
+        187.27,
+        -63.24,
+        -332.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_56",
+      "dose_inside_ct_bbox_frac": 0.946154,
+      "ct_inside_dose_bbox_frac": 0.481497,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -442.51,
+        -710.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        58.27,
+        -341.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -226.16,
+        -358.82,
+        -731.0
+      ],
+      "rtdose_bbox_max_mm": [
+        193.84,
+        -71.32,
+        -341.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_57",
+      "dose_inside_ct_bbox_frac": 0.896892,
+      "ct_inside_dose_bbox_frac": 0.636424,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -438.51,
+        -555.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        62.27,
+        -261.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -269.62,
+        -382.46,
+        -576.0
+      ],
+      "rtdose_bbox_max_mm": [
+        245.38,
+        -59.96,
+        -261.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_58",
+      "dose_inside_ct_bbox_frac": 0.928141,
+      "ct_inside_dose_bbox_frac": 0.573705,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -420.51,
+        -717.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        80.27,
+        -318.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -260.9,
+        -351.86,
+        -738.5
+      ],
+      "rtdose_bbox_max_mm": [
+        234.1,
+        -54.36,
+        -318.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_59",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.465671,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -424.51,
+        -694.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        76.27,
+        -295.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -242.76,
+        -309.89,
+        -715.0
+      ],
+      "rtdose_bbox_max_mm": [
+        219.74,
+        -57.39,
+        -295.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_6",
+      "dose_inside_ct_bbox_frac": 0.915812,
+      "ct_inside_dose_bbox_frac": 0.571505,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -436.51,
+        -641.5
+      ],
+      "ct_bbox_max_mm": [
+        249.51,
+        62.51,
+        -257.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -266.99,
+        -343.77,
+        -662.5
+      ],
+      "rtdose_bbox_max_mm": [
+        245.51,
+        -56.27,
+        -257.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_60",
+      "dose_inside_ct_bbox_frac": 0.916677,
+      "ct_inside_dose_bbox_frac": 0.546573,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -435.51,
+        -566.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        65.27,
+        -263.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -259.31,
+        -348.44,
+        -587.0
+      ],
+      "rtdose_bbox_max_mm": [
+        235.69,
+        -65.94,
+        -263.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_61",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.455328,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -434.51,
+        -719.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        66.27,
+        -320.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -218.82,
+        -321.54,
+        -740.5
+      ],
+      "rtdose_bbox_max_mm": [
+        216.18,
+        -59.04,
+        -320.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_62",
+      "dose_inside_ct_bbox_frac": 0.936364,
+      "ct_inside_dose_bbox_frac": 0.412711,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -393.51,
+        -626.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        107.27,
+        -317.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -246.53,
+        -293.35,
+        -647.5
+      ],
+      "rtdose_bbox_max_mm": [
+        203.47,
+        -63.35,
+        -317.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_63",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.426169,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -416.51,
+        -756.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        84.27,
+        -357.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -220.63,
+        -307.78,
+        -777.0
+      ],
+      "rtdose_bbox_max_mm": [
+        206.87,
+        -57.78,
+        -357.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_64",
+      "dose_inside_ct_bbox_frac": 0.922397,
+      "ct_inside_dose_bbox_frac": 0.552345,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -445.51,
+        -623.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        55.27,
+        -224.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -264.18,
+        -354.51,
+        -644.0
+      ],
+      "rtdose_bbox_max_mm": [
+        240.82,
+        -72.01,
+        -224.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_65",
+      "dose_inside_ct_bbox_frac": 0.93,
+      "ct_inside_dose_bbox_frac": 0.601123,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -458.51,
+        -600.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        42.27,
+        -321.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -239.82,
+        -392.65,
+        -621.0
+      ],
+      "rtdose_bbox_max_mm": [
+        210.18,
+        -57.65,
+        -321.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_66",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.519478,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -403.51,
+        -647.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        97.27,
+        -248.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -245.89,
+        -326.12,
+        -668.0
+      ],
+      "rtdose_bbox_max_mm": [
+        236.61,
+        -56.12,
+        -248.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_67",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.548662,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -440.51,
+        -639.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        60.27,
+        -240.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -243.96,
+        -355.97,
+        -660.5
+      ],
+      "rtdose_bbox_max_mm": [
+        218.54,
+        -58.47,
+        -240.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_68",
+      "dose_inside_ct_bbox_frac": 0.922459,
+      "ct_inside_dose_bbox_frac": 0.578832,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -443.51,
+        -655.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        57.27,
+        -256.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -264.08,
+        -356.25,
+        -676.0
+      ],
+      "rtdose_bbox_max_mm": [
+        238.42,
+        -58.75,
+        -256.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_69",
+      "dose_inside_ct_bbox_frac": 0.91317,
+      "ct_inside_dose_bbox_frac": 0.565414,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -440.51,
+        -716.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        60.27,
+        -326.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -268.81,
+        -343.98,
+        -737.5
+      ],
+      "rtdose_bbox_max_mm": [
+        243.69,
+        -56.48,
+        -326.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_7",
+      "dose_inside_ct_bbox_frac": 0.941667,
+      "ct_inside_dose_bbox_frac": 0.585497,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -193.4
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        145.6
+      ],
+      "rtdose_bbox_min_mm": [
+        -248.75,
+        -163.75,
+        -214.4
+      ],
+      "rtdose_bbox_max_mm": [
+        228.75,
+        143.75,
+        145.6
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_70",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.461384,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -383.51,
+        -710.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        117.27,
+        -311.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -237.93,
+        -304.52,
+        -731.5
+      ],
+      "rtdose_bbox_max_mm": [
+        229.57,
+        -57.02,
+        -311.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_71",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.630132,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -442.51,
+        -691.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        58.27,
+        -292.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -249.0,
+        -377.22,
+        -712.0
+      ],
+      "rtdose_bbox_max_mm": [
+        241.0,
+        -54.72,
+        -292.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_72",
+      "dose_inside_ct_bbox_frac": 0.960894,
+      "ct_inside_dose_bbox_frac": 0.555067,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -424.51,
+        -833.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        76.27,
+        -317.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -241.87,
+        -345.97,
+        -854.0
+      ],
+      "rtdose_bbox_max_mm": [
+        238.13,
+        -55.97,
+        -317.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_73",
+      "dose_inside_ct_bbox_frac": 0.892236,
+      "ct_inside_dose_bbox_frac": 0.593929,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -413.51,
+        -633.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        87.27,
+        -354.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -270.52,
+        -356.04,
+        -654.5
+      ],
+      "rtdose_bbox_max_mm": [
+        246.98,
+        -56.04,
+        -354.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_74",
+      "dose_inside_ct_bbox_frac": 0.948529,
+      "ct_inside_dose_bbox_frac": 0.659142,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -460.51,
+        -674.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        40.27,
+        -287.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -226.89,
+        -437.24,
+        -695.5
+      ],
+      "rtdose_bbox_max_mm": [
+        208.11,
+        -57.24,
+        -287.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_75",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.553148,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -459.51,
+        -666.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        41.27,
+        -267.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -247.29,
+        -346.02,
+        -687.5
+      ],
+      "rtdose_bbox_max_mm": [
+        235.21,
+        -58.52,
+        -267.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_76",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.512649,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -434.51,
+        -679.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        66.27,
+        -280.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -237.21,
+        -332.64,
+        -700.0
+      ],
+      "rtdose_bbox_max_mm": [
+        230.29,
+        -57.64,
+        -280.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_77",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.539814,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -429.51,
+        -745.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        71.27,
+        -346.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -238.35,
+        -342.01,
+        -766.5
+      ],
+      "rtdose_bbox_max_mm": [
+        236.65,
+        -57.01,
+        -346.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_78",
+      "dose_inside_ct_bbox_frac": 0.933356,
+      "ct_inside_dose_bbox_frac": 0.482071,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -372.51,
+        -671.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        128.27,
+        -272.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -257.57,
+        -324.58,
+        -692.5
+      ],
+      "rtdose_bbox_max_mm": [
+        202.43,
+        -57.08,
+        -272.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_79",
+      "dose_inside_ct_bbox_frac": 0.948905,
+      "ct_inside_dose_bbox_frac": 0.471727,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -411.51,
+        -688.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        89.27,
+        -298.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -239.3,
+        -319.88,
+        -709.5
+      ],
+      "rtdose_bbox_max_mm": [
+        215.7,
+        -59.88,
+        -298.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_80",
+      "dose_inside_ct_bbox_frac": 0.926363,
+      "ct_inside_dose_bbox_frac": 0.507792,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -406.51,
+        -621.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        94.27,
+        -222.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -261.89,
+        -326.9,
+        -642.0
+      ],
+      "rtdose_bbox_max_mm": [
+        235.61,
+        -64.4,
+        -222.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_81",
+      "dose_inside_ct_bbox_frac": 0.949275,
+      "ct_inside_dose_bbox_frac": 0.536525,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -446.51,
+        -675.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        54.27,
+        -282.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -247.4,
+        -349.98,
+        -696.0
+      ],
+      "rtdose_bbox_max_mm": [
+        212.6,
+        -57.48,
+        -282.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_82",
+      "dose_inside_ct_bbox_frac": 0.900519,
+      "ct_inside_dose_bbox_frac": 0.554907,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -463.51,
+        -578.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        37.27,
+        -239.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -271.25,
+        -352.84,
+        -599.5
+      ],
+      "rtdose_bbox_max_mm": [
+        226.25,
+        -60.34,
+        -239.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_83",
+      "dose_inside_ct_bbox_frac": 0.926383,
+      "ct_inside_dose_bbox_frac": 0.503213,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -407.51,
+        -603.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        93.27,
+        -303.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -253.76,
+        -328.16,
+        -624.0
+      ],
+      "rtdose_bbox_max_mm": [
+        231.24,
+        -65.66,
+        -303.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_84",
+      "dose_inside_ct_bbox_frac": 0.948905,
+      "ct_inside_dose_bbox_frac": 0.513846,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -460.51,
+        -723.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        40.27,
+        -333.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -221.26,
+        -363.14,
+        -744.5
+      ],
+      "rtdose_bbox_max_mm": [
+        201.24,
+        -58.14,
+        -333.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_85",
+      "dose_inside_ct_bbox_frac": 0.91889,
+      "ct_inside_dose_bbox_frac": 0.522461,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -403.51,
+        -653.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        97.27,
+        -377.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -254.86,
+        -335.09,
+        -674.0
+      ],
+      "rtdose_bbox_max_mm": [
+        222.64,
+        -57.59,
+        -377.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_86",
+      "dose_inside_ct_bbox_frac": 0.948148,
+      "ct_inside_dose_bbox_frac": 0.5764,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -447.51,
+        -675.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        53.27,
+        -291.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -245.35,
+        -352.04,
+        -696.5
+      ],
+      "rtdose_bbox_max_mm": [
+        244.65,
+        -57.04,
+        -291.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_87",
+      "dose_inside_ct_bbox_frac": 0.924217,
+      "ct_inside_dose_bbox_frac": 0.586427,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -416.51,
+        -617.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        84.27,
+        -263.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -259.83,
+        -366.55,
+        -638.5
+      ],
+      "rtdose_bbox_max_mm": [
+        232.67,
+        -61.55,
+        -263.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_88",
+      "dose_inside_ct_bbox_frac": 0.931496,
+      "ct_inside_dose_bbox_frac": 0.658152,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -432.51,
+        -645.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        68.27,
+        -282.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -256.82,
+        -393.92,
+        -666.5
+      ],
+      "rtdose_bbox_max_mm": [
+        243.18,
+        -58.92,
+        -282.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_89",
+      "dose_inside_ct_bbox_frac": 0.943362,
+      "ct_inside_dose_bbox_frac": 0.635307,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -459.51,
+        -745.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        41.27,
+        -346.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -252.99,
+        -379.5,
+        -766.5
+      ],
+      "rtdose_bbox_max_mm": [
+        244.51,
+        -57.0,
+        -346.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_9",
+      "dose_inside_ct_bbox_frac": 0.927835,
+      "ct_inside_dose_bbox_frac": 0.547291,
+      "ct_bbox_min_mm": [
+        -250.11,
+        -250.11,
+        -119.9
+      ],
+      "ct_bbox_max_mm": [
+        250.67,
+        250.67,
+        150.1
+      ],
+      "rtdose_bbox_min_mm": [
+        -208.75,
+        -156.25,
+        -140.9
+      ],
+      "rtdose_bbox_max_mm": [
+        248.75,
+        143.75,
+        150.1
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_90",
+      "dose_inside_ct_bbox_frac": 0.920214,
+      "ct_inside_dose_bbox_frac": 0.567963,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -454.51,
+        -594.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        46.27,
+        -312.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -255.06,
+        -367.78,
+        -615.5
+      ],
+      "rtdose_bbox_max_mm": [
+        237.44,
+        -75.28,
+        -312.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_91",
+      "dose_inside_ct_bbox_frac": 0.941544,
+      "ct_inside_dose_bbox_frac": 0.607628,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -445.51,
+        -601.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        55.27,
+        -202.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -253.96,
+        -364.28,
+        -622.5
+      ],
+      "rtdose_bbox_max_mm": [
+        246.04,
+        -56.78,
+        -202.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_92",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.466543,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -412.51,
+        -694.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        88.27,
+        -295.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -244.28,
+        -321.65,
+        -715.0
+      ],
+      "rtdose_bbox_max_mm": [
+        205.72,
+        -61.65,
+        -295.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_93",
+      "dose_inside_ct_bbox_frac": 0.914489,
+      "ct_inside_dose_bbox_frac": 0.581262,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -442.51,
+        -667.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        58.27,
+        -301.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -266.11,
+        -359.96,
+        -688.5
+      ],
+      "rtdose_bbox_max_mm": [
+        236.39,
+        -59.96,
+        -301.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_94",
+      "dose_inside_ct_bbox_frac": 0.938178,
+      "ct_inside_dose_bbox_frac": 0.467924,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -393.51,
+        -715.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        107.27,
+        -316.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -255.55,
+        -302.34,
+        -736.0
+      ],
+      "rtdose_bbox_max_mm": [
+        229.45,
+        -57.34,
+        -316.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_95",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.443017,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -428.51,
+        -670.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        72.27,
+        -271.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -223.22,
+        -314.79,
+        -691.0
+      ],
+      "rtdose_bbox_max_mm": [
+        216.78,
+        -62.29,
+        -271.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_96",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.40673,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -426.51,
+        -713.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        74.27,
+        -314.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -218.62,
+        -299.03,
+        -734.0
+      ],
+      "rtdose_bbox_max_mm": [
+        206.38,
+        -59.03,
+        -314.0
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_97",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.492462,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -414.51,
+        -692.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        86.27,
+        -293.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -232.55,
+        -318.46,
+        -713.5
+      ],
+      "rtdose_bbox_max_mm": [
+        242.45,
+        -58.46,
+        -293.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_98",
+      "dose_inside_ct_bbox_frac": 0.909509,
+      "ct_inside_dose_bbox_frac": 0.671419,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -458.51,
+        -678.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        42.27,
+        -279.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -270.93,
+        -404.82,
+        -699.5
+      ],
+      "rtdose_bbox_max_mm": [
+        231.57,
+        -54.82,
+        -279.5
+      ]
+    },
+    {
+      "patient_id": "Lung_Patient_99",
+      "dose_inside_ct_bbox_frac": 0.914719,
+      "ct_inside_dose_bbox_frac": 0.576207,
+      "ct_bbox_min_mm": [
+        -249.51,
+        -459.51,
+        -594.5
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        41.27,
+        -195.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -268.73,
+        -346.09,
+        -615.5
+      ],
+      "rtdose_bbox_max_mm": [
+        248.77,
+        -56.09,
+        -195.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_1",
+      "dose_inside_ct_bbox_frac": 0.936937,
+      "ct_inside_dose_bbox_frac": 0.44302,
+      "ct_bbox_min_mm": [
+        -204.5,
+        -58.5,
+        -1227.0
+      ],
+      "ct_bbox_max_mm": [
+        204.7,
+        350.7,
+        -915.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -191.19,
+        23.93,
+        -1248.0
+      ],
+      "rtdose_bbox_max_mm": [
+        166.31,
+        231.43,
+        -915.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_10",
+      "dose_inside_ct_bbox_frac": 0.94012,
+      "ct_inside_dose_bbox_frac": 0.510103,
+      "ct_bbox_min_mm": [
+        -288.0,
+        -156.0,
+        -1212.5
+      ],
+      "ct_bbox_max_mm": [
+        289.43,
+        421.43,
+        -898.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -259.31,
+        -117.31,
+        -1232.5
+      ],
+      "rtdose_bbox_max_mm": [
+        223.19,
+        235.19,
+        -898.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_100",
+      "dose_inside_ct_bbox_frac": 0.92517,
+      "ct_inside_dose_bbox_frac": 0.59125,
+      "ct_bbox_min_mm": [
+        -269.5,
+        -160.5,
+        77.5
+      ],
+      "ct_bbox_max_mm": [
+        267.05,
+        376.05,
+        349.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -230.33,
+        -146.15,
+        56.5
+      ],
+      "rtdose_bbox_max_mm": [
+        214.67,
+        236.35,
+        350.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_101",
+      "dose_inside_ct_bbox_frac": 0.955357,
+      "ct_inside_dose_bbox_frac": 0.4856,
+      "ct_bbox_min_mm": [
+        -276.0,
+        -156.0,
+        -1.0
+      ],
+      "ct_bbox_max_mm": [
+        275.88,
+        395.88,
+        427.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -197.94,
+        -105.62,
+        -21.0
+      ],
+      "rtdose_bbox_max_mm": [
+        237.06,
+        234.38,
+        427.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_102",
+      "dose_inside_ct_bbox_frac": 0.947917,
+      "ct_inside_dose_bbox_frac": 0.397933,
+      "ct_bbox_min_mm": [
+        -265.0,
+        -164.0,
+        67.0
+      ],
+      "ct_bbox_max_mm": [
+        266.44,
+        367.44,
+        431.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -216.96,
+        -45.96,
+        47.0
+      ],
+      "rtdose_bbox_max_mm": [
+        188.04,
+        231.54,
+        431.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_105",
+      "dose_inside_ct_bbox_frac": 0.948454,
+      "ct_inside_dose_bbox_frac": 0.387995,
+      "ct_bbox_min_mm": [
+        -259.0,
+        -137.0,
+        60.0
+      ],
+      "ct_bbox_max_mm": [
+        257.11,
+        379.11,
+        428.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -198.96,
+        -29.58,
+        40.0
+      ],
+      "rtdose_bbox_max_mm": [
+        191.04,
+        235.42,
+        428.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_107",
+      "dose_inside_ct_bbox_frac": 0.92517,
+      "ct_inside_dose_bbox_frac": 0.512649,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -154.0,
+        26.5
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        346.78,
+        298.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -222.26,
+        -68.71,
+        5.5
+      ],
+      "rtdose_bbox_max_mm": [
+        202.74,
+        233.79,
+        299.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_108",
+      "dose_inside_ct_bbox_frac": 0.922222,
+      "ct_inside_dose_bbox_frac": 0.274371,
+      "ct_bbox_min_mm": [
+        -269.0,
+        -159.0,
+        2.5
+      ],
+      "ct_bbox_max_mm": [
+        267.55,
+        377.55,
+        251.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -150.56,
+        9.96,
+        -18.5
+      ],
+      "rtdose_bbox_max_mm": [
+        204.44,
+        232.46,
+        251.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_109",
+      "dose_inside_ct_bbox_frac": 0.92517,
+      "ct_inside_dose_bbox_frac": 0.393964,
+      "ct_bbox_min_mm": [
+        -254.5,
+        -163.5,
+        308.5
+      ],
+      "ct_bbox_max_mm": [
+        251.39,
+        342.39,
+        580.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -194.1,
+        -41.76,
+        287.5
+      ],
+      "rtdose_bbox_max_mm": [
+        175.9,
+        230.74,
+        581.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_11",
+      "dose_inside_ct_bbox_frac": 0.944444,
+      "ct_inside_dose_bbox_frac": 0.361146,
+      "ct_bbox_min_mm": [
+        -264.5,
+        -128.5,
+        -1273.5
+      ],
+      "ct_bbox_max_mm": [
+        210.73,
+        346.73,
+        -933.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -226.21,
+        14.79,
+        -1293.5
+      ],
+      "rtdose_bbox_max_mm": [
+        148.79,
+        232.29,
+        -933.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_110",
+      "dose_inside_ct_bbox_frac": 0.906504,
+      "ct_inside_dose_bbox_frac": 0.435546,
+      "ct_bbox_min_mm": [
+        -262.5,
+        -140.5,
+        163.5
+      ],
+      "ct_bbox_max_mm": [
+        263.83,
+        385.83,
+        386.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -214.14,
+        -56.28,
+        142.5
+      ],
+      "rtdose_bbox_max_mm": [
+        198.36,
+        236.22,
+        388.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_111",
+      "dose_inside_ct_bbox_frac": 0.934579,
+      "ct_inside_dose_bbox_frac": 0.375455,
+      "ct_bbox_min_mm": [
+        -262.0,
+        -152.0,
+        23.5
+      ],
+      "ct_bbox_max_mm": [
+        259.22,
+        369.22,
+        323.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -205.76,
+        -20.43,
+        2.5
+      ],
+      "rtdose_bbox_max_mm": [
+        194.24,
+        234.57,
+        323.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_113",
+      "dose_inside_ct_bbox_frac": 0.951456,
+      "ct_inside_dose_bbox_frac": 0.287052,
+      "ct_bbox_min_mm": [
+        -314.0,
+        -178.0,
+        35.0
+      ],
+      "ct_bbox_max_mm": [
+        314.53,
+        450.53,
+        427.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -209.89,
+        -45.59,
+        15.0
+      ],
+      "rtdose_bbox_max_mm": [
+        195.11,
+        234.41,
+        427.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_114",
+      "dose_inside_ct_bbox_frac": 0.92029,
+      "ct_inside_dose_bbox_frac": 0.428786,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -136.0,
+        1.0
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        364.78,
+        255.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -216.32,
+        -45.52,
+        -20.0
+      ],
+      "rtdose_bbox_max_mm": [
+        171.18,
+        231.98,
+        256.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_115",
+      "dose_inside_ct_bbox_frac": 0.921769,
+      "ct_inside_dose_bbox_frac": 0.365679,
+      "ct_bbox_min_mm": [
+        -349.5,
+        -277.5,
+        82.0
+      ],
+      "ct_bbox_max_mm": [
+        350.57,
+        422.57,
+        353.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -244.73,
+        -153.74,
+        61.0
+      ],
+      "rtdose_bbox_max_mm": [
+        217.77,
+        233.76,
+        355.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_116",
+      "dose_inside_ct_bbox_frac": 0.928349,
+      "ct_inside_dose_bbox_frac": 0.480931,
+      "ct_bbox_min_mm": [
+        -348.5,
+        -266.5,
+        4.0
+      ],
+      "ct_bbox_max_mm": [
+        346.46,
+        428.46,
+        302.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -314.03,
+        -172.14,
+        -17.0
+      ],
+      "rtdose_bbox_max_mm": [
+        255.97,
+        235.36,
+        304.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_117",
+      "dose_inside_ct_bbox_frac": 0.934524,
+      "ct_inside_dose_bbox_frac": 0.45667,
+      "ct_bbox_min_mm": [
+        -274.0,
+        -179.0,
+        -4.5
+      ],
+      "ct_bbox_max_mm": [
+        272.77,
+        367.77,
+        309.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -236.18,
+        -85.99,
+        -25.5
+      ],
+      "rtdose_bbox_max_mm": [
+        193.82,
+        231.51,
+        310.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_118",
+      "dose_inside_ct_bbox_frac": 0.932039,
+      "ct_inside_dose_bbox_frac": 0.312017,
+      "ct_bbox_min_mm": [
+        -349.5,
+        -252.5,
+        69.0
+      ],
+      "ct_bbox_max_mm": [
+        350.57,
+        447.57,
+        358.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -252.57,
+        -94.02,
+        48.0
+      ],
+      "rtdose_bbox_max_mm": [
+        212.43,
+        235.98,
+        357.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_12",
+      "dose_inside_ct_bbox_frac": 0.943182,
+      "ct_inside_dose_bbox_frac": 0.499198,
+      "ct_bbox_min_mm": [
+        -233.5,
+        -108.5,
+        -414.5
+      ],
+      "ct_bbox_max_mm": [
+        231.51,
+        356.51,
+        -82.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -224.21,
+        -19.21,
+        -434.5
+      ],
+      "rtdose_bbox_max_mm": [
+        203.29,
+        233.29,
+        -82.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_120",
+      "dose_inside_ct_bbox_frac": 0.946809,
+      "ct_inside_dose_bbox_frac": 0.590075,
+      "ct_bbox_min_mm": [
+        -232.5,
+        -91.5,
+        -1243.5
+      ],
+      "ct_bbox_max_mm": [
+        227.85,
+        368.85,
+        -887.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -221.84,
+        -68.02,
+        -1263.5
+      ],
+      "rtdose_bbox_max_mm": [
+        188.16,
+        236.98,
+        -887.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_121",
+      "dose_inside_ct_bbox_frac": 0.946524,
+      "ct_inside_dose_bbox_frac": 0.490419,
+      "ct_bbox_min_mm": [
+        -291.5,
+        -218.5,
+        -1229.0
+      ],
+      "ct_bbox_max_mm": [
+        275.71,
+        348.71,
+        -875.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -241.03,
+        -100.71,
+        -1249.0
+      ],
+      "rtdose_bbox_max_mm": [
+        226.47,
+        236.79,
+        -875.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_122",
+      "dose_inside_ct_bbox_frac": 0.94152,
+      "ct_inside_dose_bbox_frac": 0.410718,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -157.0,
+        -1215.0
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        343.78,
+        -893.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -217.82,
+        -22.56,
+        -1235.0
+      ],
+      "rtdose_bbox_max_mm": [
+        182.18,
+        234.94,
+        -893.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_123",
+      "dose_inside_ct_bbox_frac": 0.942857,
+      "ct_inside_dose_bbox_frac": 0.404524,
+      "ct_bbox_min_mm": [
+        -264.5,
+        -160.5,
+        -1318.0
+      ],
+      "ct_bbox_max_mm": [
+        261.83,
+        365.83,
+        -988.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -216.77,
+        -42.77,
+        -1338.0
+      ],
+      "rtdose_bbox_max_mm": [
+        190.73,
+        232.23,
+        -988.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_124",
+      "dose_inside_ct_bbox_frac": 0.946154,
+      "ct_inside_dose_bbox_frac": 0.44051,
+      "ct_bbox_min_mm": [
+        -270.5,
+        -158.5,
+        187.5
+      ],
+      "ct_bbox_max_mm": [
+        271.16,
+        383.16,
+        556.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -221.78,
+        -49.78,
+        166.5
+      ],
+      "rtdose_bbox_max_mm": [
+        235.72,
+        232.72,
+        556.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_125",
+      "dose_inside_ct_bbox_frac": 0.952153,
+      "ct_inside_dose_bbox_frac": 0.590994,
+      "ct_bbox_min_mm": [
+        -278.5,
+        -196.5,
+        -1302.0
+      ],
+      "ct_bbox_max_mm": [
+        273.38,
+        355.38,
+        -904.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -237.79,
+        -123.29,
+        -1322.0
+      ],
+      "rtdose_bbox_max_mm": [
+        262.21,
+        236.71,
+        -904.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_126",
+      "dose_inside_ct_bbox_frac": 0.946237,
+      "ct_inside_dose_bbox_frac": 0.456753,
+      "ct_bbox_min_mm": [
+        -265.0,
+        -190.0,
+        -25.0
+      ],
+      "ct_bbox_max_mm": [
+        266.44,
+        341.44,
+        327.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -206.77,
+        -86.77,
+        -45.0
+      ],
+      "rtdose_bbox_max_mm": [
+        193.23,
+        235.73,
+        327.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_127",
+      "dose_inside_ct_bbox_frac": 0.958824,
+      "ct_inside_dose_bbox_frac": 0.586977,
+      "ct_bbox_min_mm": [
+        -275.0,
+        -164.0,
+        66.0
+      ],
+      "ct_bbox_max_mm": [
+        271.77,
+        382.77,
+        555.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -241.79,
+        -130.79,
+        45.0
+      ],
+      "rtdose_bbox_max_mm": [
+        235.71,
+        236.71,
+        555.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_128",
+      "dose_inside_ct_bbox_frac": 0.947368,
+      "ct_inside_dose_bbox_frac": 0.492176,
+      "ct_bbox_min_mm": [
+        -280.5,
+        -209.5,
+        -592.0
+      ],
+      "ct_bbox_max_mm": [
+        281.6,
+        352.6,
+        -214.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -236.99,
+        -116.78,
+        -613.0
+      ],
+      "rtdose_bbox_max_mm": [
+        210.51,
+        230.72,
+        -214.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_13",
+      "dose_inside_ct_bbox_frac": 0.936709,
+      "ct_inside_dose_bbox_frac": 0.425073,
+      "ct_bbox_min_mm": [
+        -242.0,
+        -95.0,
+        -1280.0
+      ],
+      "ct_bbox_max_mm": [
+        258.78,
+        405.78,
+        -984.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -203.74,
+        -26.74,
+        -1300.0
+      ],
+      "rtdose_bbox_max_mm": [
+        206.26,
+        233.26,
+        -984.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_14",
+      "dose_inside_ct_bbox_frac": 0.939759,
+      "ct_inside_dose_bbox_frac": 0.356088,
+      "ct_bbox_min_mm": [
+        -242.0,
+        -160.0,
+        -1186.0
+      ],
+      "ct_bbox_max_mm": [
+        258.78,
+        340.78,
+        -874.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -193.75,
+        -4.1,
+        -1206.0
+      ],
+      "rtdose_bbox_max_mm": [
+        186.25,
+        230.9,
+        -874.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_15",
+      "dose_inside_ct_bbox_frac": 0.936937,
+      "ct_inside_dose_bbox_frac": 0.406929,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -166.0,
+        -1235.5
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        334.78,
+        -923.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -214.24,
+        -27.74,
+        -1256.5
+      ],
+      "rtdose_bbox_max_mm": [
+        178.26,
+        232.26,
+        -923.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_16",
+      "dose_inside_ct_bbox_frac": 0.947644,
+      "ct_inside_dose_bbox_frac": 0.546545,
+      "ct_bbox_min_mm": [
+        -225.0,
+        -91.0,
+        -1314.0
+      ],
+      "ct_bbox_max_mm": [
+        235.35,
+        369.35,
+        -952.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -212.98,
+        -48.98,
+        -1334.0
+      ],
+      "rtdose_bbox_max_mm": [
+        197.02,
+        233.52,
+        -952.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_18",
+      "dose_inside_ct_bbox_frac": 0.947761,
+      "ct_inside_dose_bbox_frac": 0.192869,
+      "ct_bbox_min_mm": [
+        -348.0,
+        -258.0,
+        99.5
+      ],
+      "ct_bbox_max_mm": [
+        346.96,
+        436.96,
+        480.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -213.83,
+        -10.42,
+        78.5
+      ],
+      "rtdose_bbox_max_mm": [
+        191.17,
+        219.58,
+        480.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_19",
+      "dose_inside_ct_bbox_frac": 0.937107,
+      "ct_inside_dose_bbox_frac": 0.381309,
+      "ct_bbox_min_mm": [
+        -255.0,
+        -80.0,
+        -1225.0
+      ],
+      "ct_bbox_max_mm": [
+        245.78,
+        420.78,
+        -927.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -204.24,
+        -14.24,
+        -1245.0
+      ],
+      "rtdose_bbox_max_mm": [
+        178.26,
+        235.76,
+        -927.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_2",
+      "dose_inside_ct_bbox_frac": 0.94186,
+      "ct_inside_dose_bbox_frac": 0.50605,
+      "ct_bbox_min_mm": [
+        -193.0,
+        -62.0,
+        -1114.5
+      ],
+      "ct_bbox_max_mm": [
+        210.69,
+        341.69,
+        -790.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -180.97,
+        3.9,
+        -1134.5
+      ],
+      "rtdose_bbox_max_mm": [
+        181.53,
+        231.4,
+        -790.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_20",
+      "dose_inside_ct_bbox_frac": 0.941176,
+      "ct_inside_dose_bbox_frac": 0.33934,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -115.0,
+        24.5
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        385.78,
+        344.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -178.87,
+        3.27,
+        4.5
+      ],
+      "rtdose_bbox_max_mm": [
+        191.13,
+        233.27,
+        344.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_21",
+      "dose_inside_ct_bbox_frac": 0.942197,
+      "ct_inside_dose_bbox_frac": 0.559032,
+      "ct_bbox_min_mm": [
+        -231.0,
+        -91.0,
+        -1269.5
+      ],
+      "ct_bbox_max_mm": [
+        198.24,
+        338.24,
+        -943.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -226.2,
+        -23.17,
+        -1289.5
+      ],
+      "rtdose_bbox_max_mm": [
+        173.8,
+        234.33,
+        -943.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_23",
+      "dose_inside_ct_bbox_frac": 0.947644,
+      "ct_inside_dose_bbox_frac": 0.42901,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -152.0,
+        -1279.5
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        348.78,
+        -917.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -196.74,
+        -53.74,
+        -1299.5
+      ],
+      "rtdose_bbox_max_mm": [
+        180.76,
+        231.26,
+        -917.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_24",
+      "dose_inside_ct_bbox_frac": 0.936709,
+      "ct_inside_dose_bbox_frac": 0.533684,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -212.0,
+        -871.5
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        288.78,
+        -575.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -216.74,
+        -86.24,
+        -891.5
+      ],
+      "rtdose_bbox_max_mm": [
+        198.26,
+        236.26,
+        -575.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_25",
+      "dose_inside_ct_bbox_frac": 0.950249,
+      "ct_inside_dose_bbox_frac": 0.483247,
+      "ct_bbox_min_mm": [
+        -282.5,
+        -158.5,
+        -1295.0
+      ],
+      "ct_bbox_max_mm": [
+        289.82,
+        413.82,
+        -913.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -250.31,
+        -103.81,
+        -1315.0
+      ],
+      "rtdose_bbox_max_mm": [
+        222.19,
+        231.19,
+        -913.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_26",
+      "dose_inside_ct_bbox_frac": 0.960474,
+      "ct_inside_dose_bbox_frac": 0.445443,
+      "ct_bbox_min_mm": [
+        -292.5,
+        -196.5,
+        10.5
+      ],
+      "ct_bbox_max_mm": [
+        290.04,
+        386.04,
+        496.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -226.82,
+        -113.32,
+        -9.5
+      ],
+      "rtdose_bbox_max_mm": [
+        208.18,
+        234.18,
+        496.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_27",
+      "dose_inside_ct_bbox_frac": 0.949239,
+      "ct_inside_dose_bbox_frac": 0.240262,
+      "ct_bbox_min_mm": [
+        -300.0,
+        -203.0,
+        38.5
+      ],
+      "ct_bbox_max_mm": [
+        297.87,
+        394.87,
+        412.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -196.84,
+        2.66,
+        18.5
+      ],
+      "rtdose_bbox_max_mm": [
+        180.66,
+        230.16,
+        412.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_28",
+      "dose_inside_ct_bbox_frac": 0.937888,
+      "ct_inside_dose_bbox_frac": 0.515889,
+      "ct_bbox_min_mm": [
+        -264.0,
+        -108.0,
+        -361.5
+      ],
+      "ct_bbox_max_mm": [
+        236.78,
+        392.78,
+        -59.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -250.74,
+        -52.24,
+        -381.5
+      ],
+      "rtdose_bbox_max_mm": [
+        199.26,
+        235.26,
+        -59.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_3",
+      "dose_inside_ct_bbox_frac": 0.946809,
+      "ct_inside_dose_bbox_frac": 0.533833,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -151.0,
+        -1175.0
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        349.78,
+        -819.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -219.24,
+        -82.74,
+        -1195.0
+      ],
+      "rtdose_bbox_max_mm": [
+        205.76,
+        232.26,
+        -819.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_30",
+      "dose_inside_ct_bbox_frac": 0.942529,
+      "ct_inside_dose_bbox_frac": 0.496337,
+      "ct_bbox_min_mm": [
+        -243.5,
+        -97.5,
+        -1100.0
+      ],
+      "ct_bbox_max_mm": [
+        221.51,
+        367.51,
+        -772.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -234.21,
+        -30.71,
+        -1120.0
+      ],
+      "rtdose_bbox_max_mm": [
+        170.79,
+        234.29,
+        -772.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_31",
+      "dose_inside_ct_bbox_frac": 0.937842,
+      "ct_inside_dose_bbox_frac": 0.581547,
+      "ct_bbox_min_mm": [
+        -172.5,
+        -17.5,
+        -1276.0
+      ],
+      "ct_bbox_max_mm": [
+        175.32,
+        330.32,
+        -952.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -173.92,
+        21.08,
+        -1296.0
+      ],
+      "rtdose_bbox_max_mm": [
+        158.58,
+        233.58,
+        -952.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_32",
+      "dose_inside_ct_bbox_frac": 0.95283,
+      "ct_inside_dose_bbox_frac": 0.51663,
+      "ct_bbox_min_mm": [
+        -317.0,
+        -213.0,
+        -1237.0
+      ],
+      "ct_bbox_max_mm": [
+        280.87,
+        384.87,
+        -833.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -273.84,
+        -132.34,
+        -1257.0
+      ],
+      "rtdose_bbox_max_mm": [
+        228.66,
+        235.16,
+        -833.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_33",
+      "dose_inside_ct_bbox_frac": 0.944444,
+      "ct_inside_dose_bbox_frac": 0.233678,
+      "ct_bbox_min_mm": [
+        -298.0,
+        -228.0,
+        50.5
+      ],
+      "ct_bbox_max_mm": [
+        294.76,
+        364.76,
+        390.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -189.33,
+        18.17,
+        30.5
+      ],
+      "rtdose_bbox_max_mm": [
+        188.17,
+        235.67,
+        390.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_34",
+      "dose_inside_ct_bbox_frac": 0.942857,
+      "ct_inside_dose_bbox_frac": 0.422578,
+      "ct_bbox_min_mm": [
+        -245.0,
+        -158.0,
+        -1201.0
+      ],
+      "ct_bbox_max_mm": [
+        235.34,
+        322.34,
+        -871.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -208.22,
+        -18.72,
+        -1221.0
+      ],
+      "rtdose_bbox_max_mm": [
+        181.78,
+        231.28,
+        -871.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_35",
+      "dose_inside_ct_bbox_frac": 0.943182,
+      "ct_inside_dose_bbox_frac": 0.549758,
+      "ct_bbox_min_mm": [
+        -270.5,
+        -119.5,
+        -1252.5
+      ],
+      "ct_bbox_max_mm": [
+        209.84,
+        360.84,
+        -920.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -248.22,
+        -72.22,
+        -1272.5
+      ],
+      "rtdose_bbox_max_mm": [
+        164.28,
+        235.28,
+        -920.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_36",
+      "dose_inside_ct_bbox_frac": 0.954338,
+      "ct_inside_dose_bbox_frac": 0.177158,
+      "ct_bbox_min_mm": [
+        -350.0,
+        -243.0,
+        51.0
+      ],
+      "ct_bbox_max_mm": [
+        350.07,
+        457.07,
+        469.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -211.93,
+        2.57,
+        31.0
+      ],
+      "rtdose_bbox_max_mm": [
+        165.57,
+        232.57,
+        469.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_37",
+      "dose_inside_ct_bbox_frac": 0.944751,
+      "ct_inside_dose_bbox_frac": 0.67774,
+      "ct_bbox_min_mm": [
+        -257.0,
+        -136.0,
+        -894.0
+      ],
+      "ct_bbox_max_mm": [
+        254.5,
+        375.5,
+        -552.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -253.5,
+        -132.5,
+        -914.0
+      ],
+      "rtdose_bbox_max_mm": [
+        229.0,
+        235.0,
+        -552.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_38",
+      "dose_inside_ct_bbox_frac": 0.942197,
+      "ct_inside_dose_bbox_frac": 0.51508,
+      "ct_bbox_min_mm": [
+        -261.0,
+        -138.0,
+        -1224.5
+      ],
+      "ct_bbox_max_mm": [
+        240.27,
+        363.27,
+        -898.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -237.49,
+        -76.99,
+        -1244.5
+      ],
+      "rtdose_bbox_max_mm": [
+        180.01,
+        233.01,
+        -898.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_39",
+      "dose_inside_ct_bbox_frac": 0.947917,
+      "ct_inside_dose_bbox_frac": 0.252488,
+      "ct_bbox_min_mm": [
+        -347.0,
+        -290.0,
+        -53.5
+      ],
+      "ct_bbox_max_mm": [
+        347.96,
+        404.96,
+        310.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -241.93,
+        -37.43,
+        -73.5
+      ],
+      "rtdose_bbox_max_mm": [
+        205.57,
+        235.07,
+        310.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_4",
+      "dose_inside_ct_bbox_frac": 0.942857,
+      "ct_inside_dose_bbox_frac": 0.531081,
+      "ct_bbox_min_mm": [
+        -208.0,
+        -83.0,
+        -1122.5
+      ],
+      "ct_bbox_max_mm": [
+        221.24,
+        346.24,
+        -792.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -195.67,
+        -25.67,
+        -1142.5
+      ],
+      "rtdose_bbox_max_mm": [
+        184.33,
+        231.83,
+        -792.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_40",
+      "dose_inside_ct_bbox_frac": 0.944751,
+      "ct_inside_dose_bbox_frac": 0.518381,
+      "ct_bbox_min_mm": [
+        -257.0,
+        -176.0,
+        -1191.5
+      ],
+      "ct_bbox_max_mm": [
+        243.78,
+        324.78,
+        -849.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -218.74,
+        -90.24,
+        -1211.5
+      ],
+      "rtdose_bbox_max_mm": [
+        181.26,
+        234.76,
+        -849.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_41",
+      "dose_inside_ct_bbox_frac": 0.946524,
+      "ct_inside_dose_bbox_frac": 0.415405,
+      "ct_bbox_min_mm": [
+        -269.0,
+        -141.0,
+        -367.5
+      ],
+      "ct_bbox_max_mm": [
+        236.89,
+        364.89,
+        -13.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -225.24,
+        -29.74,
+        -387.5
+      ],
+      "rtdose_bbox_max_mm": [
+        179.76,
+        232.76,
+        -13.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_42",
+      "dose_inside_ct_bbox_frac": 0.944134,
+      "ct_inside_dose_bbox_frac": 0.466543,
+      "ct_bbox_min_mm": [
+        -222.0,
+        -163.0,
+        -1111.5
+      ],
+      "ct_bbox_max_mm": [
+        278.78,
+        337.78,
+        -773.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -183.74,
+        -59.74,
+        -1131.5
+      ],
+      "rtdose_bbox_max_mm": [
+        216.26,
+        232.76,
+        -773.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_43",
+      "dose_inside_ct_bbox_frac": 0.939655,
+      "ct_inside_dose_bbox_frac": 0.54997,
+      "ct_bbox_min_mm": [
+        -194.0,
+        -94.0,
+        -1284.0
+      ],
+      "ct_bbox_max_mm": [
+        225.02,
+        325.02,
+        -957.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -188.16,
+        -25.66,
+        -1305.0
+      ],
+      "rtdose_bbox_max_mm": [
+        186.84,
+        231.84,
+        -957.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_44",
+      "dose_inside_ct_bbox_frac": 0.944444,
+      "ct_inside_dose_bbox_frac": 0.309543,
+      "ct_bbox_min_mm": [
+        -298.0,
+        -183.0,
+        10.5
+      ],
+      "ct_bbox_max_mm": [
+        294.76,
+        409.76,
+        350.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -196.83,
+        -49.33,
+        -9.5
+      ],
+      "rtdose_bbox_max_mm": [
+        188.17,
+        233.17,
+        350.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_45",
+      "dose_inside_ct_bbox_frac": 0.952381,
+      "ct_inside_dose_bbox_frac": 0.644089,
+      "ct_bbox_min_mm": [
+        -275.0,
+        -130.0,
+        -1151.5
+      ],
+      "ct_bbox_max_mm": [
+        225.78,
+        370.78,
+        -751.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -264.24,
+        -119.24,
+        -1171.5
+      ],
+      "rtdose_bbox_max_mm": [
+        190.76,
+        235.76,
+        -751.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_46",
+      "dose_inside_ct_bbox_frac": 0.942529,
+      "ct_inside_dose_bbox_frac": 0.399154,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -124.0,
+        -1126.5
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        376.78,
+        -798.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -209.24,
+        -28.24,
+        -1146.5
+      ],
+      "rtdose_bbox_max_mm": [
+        175.76,
+        231.76,
+        -798.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_47",
+      "dose_inside_ct_bbox_frac": 0.92769,
+      "ct_inside_dose_bbox_frac": 0.630243,
+      "ct_bbox_min_mm": [
+        -194.0,
+        -77.0,
+        -1270.5
+      ],
+      "ct_bbox_max_mm": [
+        204.97,
+        321.97,
+        -942.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -199.94,
+        -37.94,
+        -1290.5
+      ],
+      "rtdose_bbox_max_mm": [
+        177.56,
+        232.06,
+        -942.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_48",
+      "dose_inside_ct_bbox_frac": 0.945355,
+      "ct_inside_dose_bbox_frac": 0.497405,
+      "ct_bbox_min_mm": [
+        -245.0,
+        -116.0,
+        -1204.0
+      ],
+      "ct_bbox_max_mm": [
+        245.56,
+        374.56,
+        -858.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -203.23,
+        -49.23,
+        -1224.0
+      ],
+      "rtdose_bbox_max_mm": [
+        216.77,
+        235.77,
+        -858.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_49",
+      "dose_inside_ct_bbox_frac": 0.94012,
+      "ct_inside_dose_bbox_frac": 0.530979,
+      "ct_bbox_min_mm": [
+        -213.5,
+        -132.5,
+        -1296.0
+      ],
+      "ct_bbox_max_mm": [
+        246.4,
+        327.4,
+        -982.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -178.7,
+        -62.7,
+        -1316.0
+      ],
+      "rtdose_bbox_max_mm": [
+        198.8,
+        234.8,
+        -982.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_5",
+      "dose_inside_ct_bbox_frac": 0.941176,
+      "ct_inside_dose_bbox_frac": 0.466307,
+      "ct_bbox_min_mm": [
+        -246.0,
+        -163.0,
+        -1231.5
+      ],
+      "ct_bbox_max_mm": [
+        234.81,
+        317.81,
+        -911.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -198.99,
+        -48.49,
+        -1251.5
+      ],
+      "rtdose_bbox_max_mm": [
+        186.01,
+        231.51,
+        -911.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_50",
+      "dose_inside_ct_bbox_frac": 0.941176,
+      "ct_inside_dose_bbox_frac": 0.573434,
+      "ct_bbox_min_mm": [
+        -247.0,
+        -129.0,
+        -1264.0
+      ],
+      "ct_bbox_max_mm": [
+        253.78,
+        371.78,
+        -944.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -223.74,
+        -98.24,
+        -1284.0
+      ],
+      "rtdose_bbox_max_mm": [
+        208.76,
+        234.26,
+        -944.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_51",
+      "dose_inside_ct_bbox_frac": 0.946809,
+      "ct_inside_dose_bbox_frac": 0.442753,
+      "ct_bbox_min_mm": [
+        -284.5,
+        -197.5,
+        -1275.0
+      ],
+      "ct_bbox_max_mm": [
+        267.38,
+        354.38,
+        -919.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -238.29,
+        -78.79,
+        -1295.0
+      ],
+      "rtdose_bbox_max_mm": [
+        196.71,
+        231.21,
+        -919.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_52",
+      "dose_inside_ct_bbox_frac": 0.944444,
+      "ct_inside_dose_bbox_frac": 0.239673,
+      "ct_bbox_min_mm": [
+        -343.0,
+        -240.0,
+        -19.0
+      ],
+      "ct_bbox_max_mm": [
+        341.74,
+        444.74,
+        321.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -206.92,
+        -56.42,
+        -39.0
+      ],
+      "rtdose_bbox_max_mm": [
+        180.58,
+        233.58,
+        321.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_53",
+      "dose_inside_ct_bbox_frac": 0.94152,
+      "ct_inside_dose_bbox_frac": 0.474269,
+      "ct_bbox_min_mm": [
+        -258.0,
+        -120.0,
+        -1193.5
+      ],
+      "ct_bbox_max_mm": [
+        242.78,
+        380.78,
+        -871.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -232.24,
+        -39.24,
+        -1213.5
+      ],
+      "rtdose_bbox_max_mm": [
+        200.26,
+        235.76,
+        -871.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_54",
+      "dose_inside_ct_bbox_frac": 0.936306,
+      "ct_inside_dose_bbox_frac": 0.479414,
+      "ct_bbox_min_mm": [
+        -229.5,
+        -102.5,
+        -1175.0
+      ],
+      "ct_bbox_max_mm": [
+        230.4,
+        357.4,
+        -881.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -195.08,
+        -26.43,
+        -1195.0
+      ],
+      "rtdose_bbox_max_mm": [
+        194.92,
+        233.57,
+        -881.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_55",
+      "dose_inside_ct_bbox_frac": 0.918699,
+      "ct_inside_dose_bbox_frac": 0.405584,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -156.0,
+        -1103.0
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        344.78,
+        -877.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -207.44,
+        -21.3,
+        -1123.0
+      ],
+      "rtdose_bbox_max_mm": [
+        187.56,
+        236.2,
+        -877.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_56",
+      "dose_inside_ct_bbox_frac": 0.947644,
+      "ct_inside_dose_bbox_frac": 0.525081,
+      "ct_bbox_min_mm": [
+        -255.0,
+        -230.0,
+        -1229.5
+      ],
+      "ct_bbox_max_mm": [
+        301.99,
+        326.99,
+        -867.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -210.56,
+        -126.71,
+        -1249.5
+      ],
+      "rtdose_bbox_max_mm": [
+        241.94,
+        233.29,
+        -867.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_57",
+      "dose_inside_ct_bbox_frac": 0.94012,
+      "ct_inside_dose_bbox_frac": 0.570049,
+      "ct_bbox_min_mm": [
+        -220.5,
+        -135.5,
+        -1213.0
+      ],
+      "ct_bbox_max_mm": [
+        219.39,
+        304.39,
+        -899.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -200.94,
+        -45.2,
+        -1233.0
+      ],
+      "rtdose_bbox_max_mm": [
+        196.56,
+        232.3,
+        -899.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_58",
+      "dose_inside_ct_bbox_frac": 0.940476,
+      "ct_inside_dose_bbox_frac": 0.543328,
+      "ct_bbox_min_mm": [
+        -239.0,
+        -169.0,
+        -1124.5
+      ],
+      "ct_bbox_max_mm": [
+        261.78,
+        331.78,
+        -808.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -209.97,
+        -88.79,
+        -1144.5
+      ],
+      "rtdose_bbox_max_mm": [
+        212.53,
+        233.71,
+        -808.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_59",
+      "dose_inside_ct_bbox_frac": 0.942197,
+      "ct_inside_dose_bbox_frac": 0.533758,
+      "ct_bbox_min_mm": [
+        -280.0,
+        -123.0,
+        -1109.5
+      ],
+      "ct_bbox_max_mm": [
+        220.78,
+        377.78,
+        -783.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -254.36,
+        -68.73,
+        -1129.5
+      ],
+      "rtdose_bbox_max_mm": [
+        188.14,
+        233.77,
+        -783.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_6",
+      "dose_inside_ct_bbox_frac": 0.950495,
+      "ct_inside_dose_bbox_frac": 0.447104,
+      "ct_bbox_min_mm": [
+        -263.0,
+        -181.0,
+        -1244.5
+      ],
+      "ct_bbox_max_mm": [
+        237.78,
+        319.78,
+        -860.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -214.74,
+        -55.24,
+        -1264.5
+      ],
+      "rtdose_bbox_max_mm": [
+        175.26,
+        232.26,
+        -860.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_60",
+      "dose_inside_ct_bbox_frac": 0.943182,
+      "ct_inside_dose_bbox_frac": 0.48082,
+      "ct_bbox_min_mm": [
+        -228.5,
+        -99.5,
+        -1217.0
+      ],
+      "ct_bbox_max_mm": [
+        226.29,
+        355.29,
+        -885.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -200.19,
+        -23.86,
+        -1237.0
+      ],
+      "rtdose_bbox_max_mm": [
+        189.81,
+        231.14,
+        -885.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_61",
+      "dose_inside_ct_bbox_frac": 0.943089,
+      "ct_inside_dose_bbox_frac": 0.524141,
+      "ct_bbox_min_mm": [
+        -305.0,
+        -250.0,
+        -1062.0
+      ],
+      "ct_bbox_max_mm": [
+        277.54,
+        332.54,
+        -714.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -238.63,
+        -135.42,
+        -1083.0
+      ],
+      "rtdose_bbox_max_mm": [
+        238.87,
+        237.08,
+        -714.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_62",
+      "dose_inside_ct_bbox_frac": 0.947368,
+      "ct_inside_dose_bbox_frac": 0.474538,
+      "ct_bbox_min_mm": [
+        -299.0,
+        -196.0,
+        -1284.5
+      ],
+      "ct_bbox_max_mm": [
+        243.19,
+        346.19,
+        -924.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -259.87,
+        -78.73,
+        -1304.5
+      ],
+      "rtdose_bbox_max_mm": [
+        190.13,
+        231.27,
+        -924.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_63",
+      "dose_inside_ct_bbox_frac": 0.923913,
+      "ct_inside_dose_bbox_frac": 0.530392,
+      "ct_bbox_min_mm": [
+        -210.0,
+        -72.0,
+        -1112.5
+      ],
+      "ct_bbox_max_mm": [
+        209.02,
+        347.02,
+        -857.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -190.95,
+        -17.53,
+        -1133.5
+      ],
+      "rtdose_bbox_max_mm": [
+        181.55,
+        232.47,
+        -857.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_64",
+      "dose_inside_ct_bbox_frac": 0.942529,
+      "ct_inside_dose_bbox_frac": 0.536305,
+      "ct_bbox_min_mm": [
+        -232.0,
+        -80.0,
+        -1222.5
+      ],
+      "ct_bbox_max_mm": [
+        197.24,
+        349.24,
+        -894.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -214.17,
+        -23.21,
+        -1242.5
+      ],
+      "rtdose_bbox_max_mm": [
+        173.33,
+        231.79,
+        -894.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_65",
+      "dose_inside_ct_bbox_frac": 0.940476,
+      "ct_inside_dose_bbox_frac": 0.425322,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -141.0,
+        -1253.0
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        359.78,
+        -937.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -206.37,
+        -28.12,
+        -1273.0
+      ],
+      "rtdose_bbox_max_mm": [
+        196.13,
+        236.88,
+        -937.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_66",
+      "dose_inside_ct_bbox_frac": 0.956897,
+      "ct_inside_dose_bbox_frac": 0.467241,
+      "ct_bbox_min_mm": [
+        -254.0,
+        -145.0,
+        -1179.0
+      ],
+      "ct_bbox_max_mm": [
+        246.78,
+        355.78,
+        -735.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -233.37,
+        -38.04,
+        -1199.0
+      ],
+      "rtdose_bbox_max_mm": [
+        196.63,
+        234.46,
+        -735.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_67",
+      "dose_inside_ct_bbox_frac": 0.94382,
+      "ct_inside_dose_bbox_frac": 0.575702,
+      "ct_bbox_min_mm": [
+        -249.0,
+        -145.0,
+        -1204.0
+      ],
+      "ct_bbox_max_mm": [
+        251.78,
+        355.78,
+        -868.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -217.84,
+        -97.52,
+        -1224.0
+      ],
+      "rtdose_bbox_max_mm": [
+        219.66,
+        232.48,
+        -868.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_68",
+      "dose_inside_ct_bbox_frac": 0.936306,
+      "ct_inside_dose_bbox_frac": 0.481368,
+      "ct_bbox_min_mm": [
+        -200.5,
+        -92.5,
+        -482.5
+      ],
+      "ct_bbox_max_mm": [
+        213.41,
+        321.41,
+        -188.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -178.55,
+        5.91,
+        -502.5
+      ],
+      "rtdose_bbox_max_mm": [
+        183.95,
+        233.41,
+        -188.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_69",
+      "dose_inside_ct_bbox_frac": 0.939759,
+      "ct_inside_dose_bbox_frac": 0.420307,
+      "ct_bbox_min_mm": [
+        -211.0,
+        -128.0,
+        -1119.0
+      ],
+      "ct_bbox_max_mm": [
+        259.58,
+        342.58,
+        -807.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -170.25,
+        -20.03,
+        -1139.0
+      ],
+      "rtdose_bbox_max_mm": [
+        194.75,
+        234.97,
+        -807.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_70",
+      "dose_inside_ct_bbox_frac": 0.940476,
+      "ct_inside_dose_bbox_frac": 0.399104,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -170.0,
+        -1221.0
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        330.78,
+        -905.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -202.81,
+        -23.15,
+        -1241.0
+      ],
+      "rtdose_bbox_max_mm": [
+        189.69,
+        231.85,
+        -905.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_71",
+      "dose_inside_ct_bbox_frac": 0.94152,
+      "ct_inside_dose_bbox_frac": 0.433352,
+      "ct_bbox_min_mm": [
+        -187.0,
+        -90.0,
+        1030.5
+      ],
+      "ct_bbox_max_mm": [
+        222.2,
+        319.2,
+        1352.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -157.85,
+        15.7,
+        1010.5
+      ],
+      "rtdose_bbox_max_mm": [
+        179.65,
+        230.7,
+        1352.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_72",
+      "dose_inside_ct_bbox_frac": 0.95,
+      "ct_inside_dose_bbox_frac": 0.414687,
+      "ct_bbox_min_mm": [
+        -350.0,
+        -234.0,
+        -1252.5
+      ],
+      "ct_bbox_max_mm": [
+        350.07,
+        466.07,
+        -853.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -305.47,
+        -117.2,
+        -1273.5
+      ],
+      "rtdose_bbox_max_mm": [
+        267.03,
+        237.8,
+        -853.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_73",
+      "dose_inside_ct_bbox_frac": 0.942529,
+      "ct_inside_dose_bbox_frac": 0.573778,
+      "ct_bbox_min_mm": [
+        -321.0,
+        -195.0,
+        -1209.0
+      ],
+      "ct_bbox_max_mm": [
+        272.34,
+        398.34,
+        -881.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -282.12,
+        -165.13,
+        -1229.0
+      ],
+      "rtdose_bbox_max_mm": [
+        222.88,
+        234.87,
+        -881.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_74",
+      "dose_inside_ct_bbox_frac": 0.9375,
+      "ct_inside_dose_bbox_frac": 0.557061,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -173.0,
+        -1189.5
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        327.78,
+        -889.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -215.03,
+        -84.6,
+        -1209.5
+      ],
+      "rtdose_bbox_max_mm": [
+        224.97,
+        232.9,
+        -889.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_75",
+      "dose_inside_ct_bbox_frac": 0.939759,
+      "ct_inside_dose_bbox_frac": 0.50852,
+      "ct_bbox_min_mm": [
+        -261.5,
+        -146.5,
+        -1193.5
+      ],
+      "ct_bbox_max_mm": [
+        229.06,
+        344.06,
+        -881.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -244.22,
+        -45.02,
+        -1213.5
+      ],
+      "rtdose_bbox_max_mm": [
+        200.78,
+        229.98,
+        -881.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_76",
+      "dose_inside_ct_bbox_frac": 0.94152,
+      "ct_inside_dose_bbox_frac": 0.39771,
+      "ct_bbox_min_mm": [
+        -243.5,
+        -146.5,
+        -1197.0
+      ],
+      "ct_bbox_max_mm": [
+        241.95,
+        338.95,
+        -875.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -215.11,
+        3.57,
+        -1217.0
+      ],
+      "rtdose_bbox_max_mm": [
+        192.39,
+        233.57,
+        -875.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_77",
+      "dose_inside_ct_bbox_frac": 0.94152,
+      "ct_inside_dose_bbox_frac": 0.590681,
+      "ct_bbox_min_mm": [
+        -252.0,
+        -132.0,
+        -1154.5
+      ],
+      "ct_bbox_max_mm": [
+        248.78,
+        368.78,
+        -832.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -228.38,
+        -109.23,
+        -1174.5
+      ],
+      "rtdose_bbox_max_mm": [
+        204.12,
+        233.27,
+        -832.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_78",
+      "dose_inside_ct_bbox_frac": 0.94152,
+      "ct_inside_dose_bbox_frac": 0.540947,
+      "ct_bbox_min_mm": [
+        -234.0,
+        -117.0,
+        -1204.5
+      ],
+      "ct_bbox_max_mm": [
+        205.89,
+        322.89,
+        -882.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -219.23,
+        -30.99,
+        -1224.5
+      ],
+      "rtdose_bbox_max_mm": [
+        175.77,
+        234.01,
+        -882.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_79",
+      "dose_inside_ct_bbox_frac": 0.950249,
+      "ct_inside_dose_bbox_frac": 0.470282,
+      "ct_bbox_min_mm": [
+        -232.0,
+        -153.0,
+        -1261.5
+      ],
+      "ct_bbox_max_mm": [
+        268.78,
+        347.78,
+        -879.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -201.71,
+        -44.67,
+        -1281.5
+      ],
+      "rtdose_bbox_max_mm": [
+        223.29,
+        232.83,
+        -879.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_80",
+      "dose_inside_ct_bbox_frac": 0.944751,
+      "ct_inside_dose_bbox_frac": 0.394668,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -127.0,
+        -1289.5
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        373.78,
+        -947.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -194.93,
+        -35.19,
+        -1309.5
+      ],
+      "rtdose_bbox_max_mm": [
+        175.07,
+        232.31,
+        -947.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_81",
+      "dose_inside_ct_bbox_frac": 0.941176,
+      "ct_inside_dose_bbox_frac": 0.516113,
+      "ct_bbox_min_mm": [
+        -275.0,
+        -97.0,
+        -1220.0
+      ],
+      "ct_bbox_max_mm": [
+        225.78,
+        403.78,
+        -900.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -259.84,
+        -60.0,
+        -1240.0
+      ],
+      "rtdose_bbox_max_mm": [
+        182.66,
+        232.5,
+        -900.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_82",
+      "dose_inside_ct_bbox_frac": 0.943182,
+      "ct_inside_dose_bbox_frac": 0.429111,
+      "ct_bbox_min_mm": [
+        -241.0,
+        -175.0,
+        -1273.0
+      ],
+      "ct_bbox_max_mm": [
+        270.0,
+        336.0,
+        -941.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -201.3,
+        -37.05,
+        -1293.0
+      ],
+      "rtdose_bbox_max_mm": [
+        213.7,
+        232.95,
+        -941.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_83",
+      "dose_inside_ct_bbox_frac": 0.940476,
+      "ct_inside_dose_bbox_frac": 0.432815,
+      "ct_bbox_min_mm": [
+        -239.0,
+        -136.0,
+        -1228.5
+      ],
+      "ct_bbox_max_mm": [
+        220.9,
+        323.9,
+        -912.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -208.88,
+        -9.1,
+        -1248.5
+      ],
+      "rtdose_bbox_max_mm": [
+        168.62,
+        233.4,
+        -912.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_84",
+      "dose_inside_ct_bbox_frac": 0.94012,
+      "ct_inside_dose_bbox_frac": 0.232222,
+      "ct_bbox_min_mm": [
+        -295.0,
+        -182.0,
+        140.5
+      ],
+      "ct_bbox_max_mm": [
+        292.65,
+        405.65,
+        454.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -188.37,
+        2.52,
+        120.5
+      ],
+      "rtdose_bbox_max_mm": [
+        164.13,
+        230.02,
+        454.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_85",
+      "dose_inside_ct_bbox_frac": 0.948187,
+      "ct_inside_dose_bbox_frac": 0.452858,
+      "ct_bbox_min_mm": [
+        -241.5,
+        -89.5,
+        -1321.0
+      ],
+      "ct_bbox_max_mm": [
+        228.62,
+        380.62,
+        -955.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -210.9,
+        -20.92,
+        -1341.0
+      ],
+      "rtdose_bbox_max_mm": [
+        181.6,
+        234.08,
+        -955.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_86",
+      "dose_inside_ct_bbox_frac": 0.937888,
+      "ct_inside_dose_bbox_frac": 0.376325,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -164.0,
+        -1168.0
+      ],
+      "ct_bbox_max_mm": [
+        250.78,
+        336.78,
+        -866.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -199.88,
+        -15.49,
+        -1188.0
+      ],
+      "rtdose_bbox_max_mm": [
+        177.62,
+        234.51,
+        -866.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_87",
+      "dose_inside_ct_bbox_frac": 0.940828,
+      "ct_inside_dose_bbox_frac": 0.360774,
+      "ct_bbox_min_mm": [
+        -254.0,
+        -142.0,
+        -1188.5
+      ],
+      "ct_bbox_max_mm": [
+        246.78,
+        358.78,
+        -870.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -207.46,
+        -4.82,
+        -1208.5
+      ],
+      "rtdose_bbox_max_mm": [
+        177.54,
+        230.18,
+        -870.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_88",
+      "dose_inside_ct_bbox_frac": 0.949495,
+      "ct_inside_dose_bbox_frac": 0.503369,
+      "ct_bbox_min_mm": [
+        -329.0,
+        -257.0,
+        -1199.5
+      ],
+      "ct_bbox_max_mm": [
+        319.97,
+        391.97,
+        -823.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -267.09,
+        -163.44,
+        -1219.5
+      ],
+      "rtdose_bbox_max_mm": [
+        262.91,
+        236.56,
+        -823.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_89",
+      "dose_inside_ct_bbox_frac": 0.934641,
+      "ct_inside_dose_bbox_frac": 0.552397,
+      "ct_bbox_min_mm": [
+        -256.5,
+        -140.5,
+        -1168.5
+      ],
+      "ct_bbox_max_mm": [
+        255.0,
+        371.0,
+        -882.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -247.14,
+        -74.0,
+        -1188.5
+      ],
+      "rtdose_bbox_max_mm": [
+        222.86,
+        233.5,
+        -882.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_9",
+      "dose_inside_ct_bbox_frac": 0.937107,
+      "ct_inside_dose_bbox_frac": 0.433794,
+      "ct_bbox_min_mm": [
+        -250.0,
+        -121.0,
+        -1303.0
+      ],
+      "ct_bbox_max_mm": [
+        251.27,
+        380.27,
+        -1005.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -221.49,
+        -37.49,
+        -1323.0
+      ],
+      "rtdose_bbox_max_mm": [
+        178.51,
+        235.01,
+        -1005.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_90",
+      "dose_inside_ct_bbox_frac": 0.945946,
+      "ct_inside_dose_bbox_frac": 0.505796,
+      "ct_bbox_min_mm": [
+        -270.0,
+        -129.0,
+        -1035.5
+      ],
+      "ct_bbox_max_mm": [
+        230.78,
+        371.78,
+        -685.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -234.57,
+        -76.63,
+        -1055.5
+      ],
+      "rtdose_bbox_max_mm": [
+        177.93,
+        230.87,
+        -685.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_91",
+      "dose_inside_ct_bbox_frac": 0.945355,
+      "ct_inside_dose_bbox_frac": 0.504932,
+      "ct_bbox_min_mm": [
+        -262.0,
+        -185.0,
+        -1192.5
+      ],
+      "ct_bbox_max_mm": [
+        259.22,
+        336.22,
+        -846.5
+      ],
+      "rtdose_bbox_min_mm": [
+        -229.61,
+        -77.05,
+        -1212.5
+      ],
+      "rtdose_bbox_max_mm": [
+        212.89,
+        232.95,
+        -846.5
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_92",
+      "dose_inside_ct_bbox_frac": 0.934641,
+      "ct_inside_dose_bbox_frac": 0.410668,
+      "ct_bbox_min_mm": [
+        -259.0,
+        -136.0,
+        -1197.0
+      ],
+      "ct_bbox_max_mm": [
+        241.78,
+        364.78,
+        -911.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -218.55,
+        -32.69,
+        -1217.0
+      ],
+      "rtdose_bbox_max_mm": [
+        166.45,
+        234.81,
+        -911.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_94",
+      "dose_inside_ct_bbox_frac": 0.939024,
+      "ct_inside_dose_bbox_frac": 0.510617,
+      "ct_bbox_min_mm": [
+        -203.0,
+        -70.0,
+        -1249.0
+      ],
+      "ct_bbox_max_mm": [
+        206.2,
+        339.2,
+        -941.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -187.02,
+        -2.15,
+        -1269.0
+      ],
+      "rtdose_bbox_max_mm": [
+        172.98,
+        235.35,
+        -941.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_95",
+      "dose_inside_ct_bbox_frac": 0.944134,
+      "ct_inside_dose_bbox_frac": 0.472895,
+      "ct_bbox_min_mm": [
+        -226.5,
+        -137.5,
+        -1233.0
+      ],
+      "ct_bbox_max_mm": [
+        223.18,
+        312.18,
+        -895.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -186.19,
+        -21.59,
+        -1253.0
+      ],
+      "rtdose_bbox_max_mm": [
+        188.81,
+        233.41,
+        -895.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_96",
+      "dose_inside_ct_bbox_frac": 0.939759,
+      "ct_inside_dose_bbox_frac": 0.446606,
+      "ct_bbox_min_mm": [
+        -225.0,
+        -146.0,
+        -1105.0
+      ],
+      "ct_bbox_max_mm": [
+        275.78,
+        354.78,
+        -793.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -184.38,
+        -42.64,
+        -1125.0
+      ],
+      "rtdose_bbox_max_mm": [
+        215.62,
+        237.36,
+        -793.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_97",
+      "dose_inside_ct_bbox_frac": 0.936937,
+      "ct_inside_dose_bbox_frac": 0.571146,
+      "ct_bbox_min_mm": [
+        -234.5,
+        -120.5,
+        -1284.0
+      ],
+      "ct_bbox_max_mm": [
+        215.62,
+        329.62,
+        -972.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -224.2,
+        -52.98,
+        -1305.0
+      ],
+      "rtdose_bbox_max_mm": [
+        178.3,
+        234.52,
+        -972.0
+      ]
+    },
+    {
+      "patient_id": "Prostate_Patient_99",
+      "dose_inside_ct_bbox_frac": 0.948187,
+      "ct_inside_dose_bbox_frac": 0.392184,
+      "ct_bbox_min_mm": [
+        -345.5,
+        -279.5,
+        -55.0
+      ],
+      "ct_bbox_max_mm": [
+        344.35,
+        410.35,
+        311.0
+      ],
+      "rtdose_bbox_min_mm": [
+        -247.24,
+        -164.52,
+        -75.0
+      ],
+      "rtdose_bbox_max_mm": [
+        225.26,
+        230.48,
+        311.0
+      ]
+    }
+  ]
 }

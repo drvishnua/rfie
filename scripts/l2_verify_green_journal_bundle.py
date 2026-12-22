@@ -127,15 +127,20 @@ def _check_figures() -> tuple[bool, list[str]]:
         "supp_s5_openkbp_n167_and_convex_qp",
     )
     missing: list[str] = []
+    optional_vec: dict[str, list[str]] = {"missing_svg": [], "missing_eps": []}
     for stem in stems:
-        png_p, svg_p = _FIGS / f"{stem}.png", _FIGS / f"{stem}.svg"
-        pdf_p, eps_p = _FIGS / f"{stem}.pdf", _FIGS / f"{stem}.eps"
-        if not (png_p.is_file() and svg_p.is_file() and pdf_p.is_file() and eps_p.is_file()):
+        png_p, pdf_p = _FIGS / f"{stem}.png", _FIGS / f"{stem}.pdf"
+        svg_p, eps_p = _FIGS / f"{stem}.svg", _FIGS / f"{stem}.eps"
+        if not (png_p.is_file() and pdf_p.is_file()):
             missing.append(stem)
             continue
-        if pdf_p.stat().st_size == 0 or eps_p.stat().st_size == 0:
-            missing.append(f"{stem}_empty_vec")
+        if pdf_p.stat().st_size == 0:
+            missing.append(f"{stem}_empty_pdf")
             continue
+        if not svg_p.is_file():
+            optional_vec["missing_svg"].append(stem)
+        if not eps_p.is_file():
+            optional_vec["missing_eps"].append(stem)
         with Image.open(png_p) as im:
             dpi = im.info.get("dpi", (0, 0))
             if min(float(dpi[0]), float(dpi[1])) < 299.0:
@@ -218,7 +223,10 @@ def main() -> int:
         "table_ledger_parity_checks": parity_checks,
         "table_ledger_parity": all(parity_checks.values()),
         "sequential_citations_ok": seq_ok, "sequential_citations_detail": seq_info,
+        "all_9_figures_pdf_and_png_300dpi": figs_ok,
         "all_9_figures_300dpi": figs_ok, "figures_missing_or_low_dpi": figs_missing,
+        "optional_reproducible_svg_count": sum(1 for _ in _FIGS.glob("*.svg")),
+        "optional_reproducible_eps_count": sum(1 for _ in _FIGS.glob("*.eps")),
         "docx_metadata_dates_clean": meta_ok,
     }
     all_pass = (

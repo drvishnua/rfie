@@ -53,8 +53,11 @@ def _normalize_doi(raw: str) -> str:
     return re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", s)
 
 
-def _build_paper_cluster_ids(dois: np.ndarray, exps: np.ndarray) -> np.ndarray:
-    """Connected components over normalized (source_doi_or_id, experiment_identity_key) (M-03)."""
+def _build_paper_cluster_ids(
+    dois: np.ndarray, exps: np.ndarray, pmid_to_doi: dict[str, str | None] | None = None
+) -> np.ndarray:
+    """Connected components over normalized (DOI/PMID, canonical_doi, lower_exp_key) (M-03)."""
+    cw = pmid_to_doi or {}
     n = len(dois)
     parent = list(range(n))
 
@@ -72,12 +75,15 @@ def _build_paper_cluster_ids(dois: np.ndarray, exps: np.ndarray) -> np.ndarray:
     seen_doi: dict[str, int] = {}
     seen_exp: dict[str, int] = {}
     for i in range(n):
-        d_s, e_s = _normalize_doi(str(dois[i])), str(exps[i]).strip()
-        if d_s and d_s != "nan":
-            if d_s in seen_doi:
-                _union(i, seen_doi[d_s])
+        d_s, e_s = _normalize_doi(str(dois[i])), str(exps[i]).strip().lower()
+        toks = [d_s] if d_s and d_s != "nan" else []
+        if d_s.startswith("pmid:") and (cd := cw.get(d_s.split(":", 1)[1].strip())):
+            toks.append(cd)
+        for tk in toks:
+            if tk in seen_doi:
+                _union(i, seen_doi[tk])
             else:
-                seen_doi[d_s] = i
+                seen_doi[tk] = i
         if e_s and e_s != "nan":
             if e_s in seen_exp:
                 _union(i, seen_exp[e_s])
@@ -160,7 +166,9 @@ def main() -> int:
     doi_arr = direct["source_doi_or_id"].astype(str).to_numpy()
     exp_arr = direct["experiment_identity_key"].astype(str).to_numpy()
     cl_arr = direct["cell_line_or_cohort"].astype(str).to_numpy()
-    paper_grp = _build_paper_cluster_ids(doi_arr, exp_arr)
+    cw_p = REPO_ROOT / "manifests" / "level2" / "l2_pmid_doi_canonical_crosswalk.json"
+    pmid_cw = json.loads(cw_p.read_text(encoding="utf-8")).get("pmid_to_doi", {}) if cw_p.is_file() else {}  # noqa: E501
+    paper_grp = _build_paper_cluster_ids(doi_arr, exp_arr, pmid_cw)
     assert not (set(doi_arr[tr_a]) & set(doi_arr[va_a])), "Protocol A DOI overlap!"
     assert not (set(exp_arr[tr_a]) & set(exp_arr[va_a])), "Protocol A experiment overlap!"
     n_folds = 2 if args.smoke else 5

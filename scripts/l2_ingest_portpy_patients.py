@@ -29,7 +29,7 @@ from l2_portpy_dvh_utils import (
     find_entry,
     sha256_file,
 )
-from l2_rtdose_geometry import load_validated_rtdose
+from l2_rtdose_geometry import load_validated_rtdose, verify_ct_h5_to_rtdose_bbox
 from rfie.config import REPO_ROOT
 from rfie.physics.ntcp_cuda import OarModelSpec, load_ntcp_registry_specs
 
@@ -145,6 +145,8 @@ def _process_patient(
         )
         if gd_err is not None or vd is None:
             return None, None, str(gd_err or "invalid_rtdose")
+        if expected_for is None and not verify_ct_h5_to_rtdose_bbox(vd, ct_m)["bbox_overlap_ok"]:
+            return None, None, "ct_rtdose_bbox_disjoint"
 
         max_oog = 0.0
         with h5py.File(p_h5, "r") as hf:

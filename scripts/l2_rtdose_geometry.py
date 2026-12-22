@@ -72,7 +72,7 @@ def load_validated_rtdose(
             return None, "frame_of_reference_uid_mismatch"
         pairing_mode = "STRICT_MATCHED_FOR_UID"
     elif allow_external_h5_ct_without_for_uid:
-        pairing_mode = "PORTPY_H5_CT_WITHOUT_UID_VERIFIED_BY_BBOX_GE_99PCT"
+        pairing_mode = "PORTPY_H5_CT_UID_ABSENT_PENDING_GEOMETRY_CHECK"
     else:
         return None, "missing_expected_frame_of_reference_uid"
 
@@ -184,44 +184,120 @@ def sample_rtdose_patient_points(
     return vals[~oog_mask], oog_frac
 
 
+def _bbox_corners_minmax(
+    origin: np.ndarray, axes_rows: np.ndarray, extents: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compute exact axis-aligned [min_xyz, max_xyz] mm from 8 corners of an oriented 3D box."""
+    signs = np.array([[i, j, k] for i in (0.0, 1.0) for j in (0.0, 1.0) for k in (0.0, 1.0)])
+    pts = origin[None, :] + (signs * extents[None, :]) @ axes_rows
+    return np.min(pts, axis=0), np.max(pts, axis=0)
+
+
+def verify_ct_h5_to_rtdose_bbox(
+    vd: ValidatedRtDose,
+    ct_meta: dict[str, Any],
+    structure_coords_mm: np.ndarray | None = None,
+) -> dict[str, Any]:
+    """Compute real 3D CT-vs-RTDOSE physical bounding-box overlap & optional ROI containment."""
+    dir_raw = ct_meta.get("direction")
+    if dir_raw is None:
+        return {"bbox_overlap_ok": False, "error": "missing_ct_direction"}
+    dir_arr = np.asarray([float(v) for v in dir_raw], dtype=np.float64)
+    if dir_arr.shape != (9,) or not np.all(np.isfinite(dir_arr)):
+        return {"bbox_overlap_ok": False, "error": "invalid_ct_direction"}
+    ct_orig = np.asarray([float(v) for v in ct_meta["origin_xyz_mm"]], dtype=np.float64)
+    ct_res = np.asarray([float(v) for v in ct_meta["resolution_xyz_mm"]], dtype=np.float64)
+    ct_sz = np.asarray([float(v) for v in ct_meta["size_xyz_mm"]], dtype=np.float64)
+    if not (np.all(np.isfinite(ct_orig)) and np.all(ct_res > 0) and np.all(ct_sz > 0)):
+        return {"bbox_overlap_ok": False, "error": "invalid_ct_spatial_meta"}
+    ct_ext = np.maximum(ct_sz - 1.0, 0.0) * ct_res
+    ct_min, ct_max = _bbox_corners_minmax(ct_orig, dir_arr.reshape(3, 3).T, ct_ext)
+
+    d_orig = vd.ipp + (float(vd.s_coords[0]) - float(np.dot(vd.ipp, vd.slice_dir))) * vd.slice_dir
+    d_ext = np.array([
+        float(vd.x_coords[-1] - vd.x_coords[0]),
+        float(vd.y_coords[-1] - vd.y_coords[0]),
+        float(vd.s_coords[-1] - vd.s_coords[0]),
+    ], dtype=np.float64)
+    d_min, d_max = _bbox_corners_minmax(d_orig, np.vstack([vd.row_dir, vd.col_dir, vd.slice_dir]), d_ext)  # noqa: E501
+
+    ov_min, ov_max = np.maximum(ct_min, d_min), np.minimum(ct_max, d_max)
+    ov_len = np.maximum(ov_max - ov_min, 0.0)
+    ov_vol = float(np.prod(ov_len))
+    d_vol = max(float(np.prod(np.maximum(d_max - d_min, 1e-6))), 1e-6)
+    ct_vol = max(float(np.prod(np.maximum(ct_max - ct_min, 1e-6))), 1e-6)
+    d_in_ct = ov_vol / d_vol
+    ct_in_d = ov_vol / ct_vol
+    roi_frac: float | None = None
+    roi_ok = True
+    if structure_coords_mm is not None and structure_coords_mm.shape[0] > 0:
+        _, oog = sample_rtdose_patient_points(vd, structure_coords_mm)
+        roi_frac = 1.0 - oog
+        roi_ok = roi_frac >= 0.99
+    bbox_ok = bool(d_in_ct >= 0.50 and ov_vol > 0.0 and roi_ok)
+    mode = (
+        ("PORTPY_H5_CT_UID_ABSENT_BBOX_AND_ROI_GE_99PCT" if roi_frac is not None else "PORTPY_H5_CT_UID_ABSENT_BBOX_OVERLAP_VERIFIED")  # noqa: E501
+        if bbox_ok else "PORTPY_H5_CT_BBOX_CHECK_FAILED"
+    )
+    return {
+        "bbox_overlap_ok": bbox_ok, "pairing_status": mode,
+        "ct_bbox_min_mm": [round(float(x), 2) for x in ct_min],
+        "ct_bbox_max_mm": [round(float(x), 2) for x in ct_max],
+        "rtdose_bbox_min_mm": [round(float(x), 2) for x in d_min],
+        "rtdose_bbox_max_mm": [round(float(x), 2) for x in d_max],
+        "dose_inside_ct_bbox_frac": round(d_in_ct, 6),
+        "ct_inside_dose_bbox_frac": round(ct_in_d, 6),
+        "roi_voxel_containment_frac": round(roi_frac, 6) if roi_frac is not None else None,
+    }
+
+
 def audit_cached_portpy_dicoms(raw_dir: Path | None = None) -> dict[str, Any]:
-    """Fast read-only header/orientation/GFOV audit across all cached PortPy RTDOSE DICOMs."""
+    """Read-only header, orientation, GFOV & REAL 3D CT-vs-RTDOSE bbox audit (M-01)."""
     rdir = raw_dir or (REPO_ROOT / "data" / "raw" / "portpy_selected")
     dcms = sorted(rdir.rglob("*.dcm")) if rdir.exists() else []
     fails: dict[str, str] = {}
     modes: dict[str, int] = {}
     pairing_modes: dict[str, int] = {}
-    non_empty_for_count = 0
-    rev_count = 0
-    non_axial_count = 0
+    per_pat: list[dict[str, Any]] = []
+    d_in_ct_vals: list[float] = []
+    non_empty_for_count = ct_verified = ct_missing = rev_count = non_axial_count = 0
     for p in dcms:
+        rel_k = str(p.relative_to(rdir)).replace("\\", "/")
         vd, err = load_validated_rtdose(p, allow_external_h5_ct_without_for_uid=True)
         if err is not None or vd is None:
-            fails[str(p.relative_to(rdir)).replace("\\", "/")] = str(err)
+            fails[rel_k] = str(err)
             continue
         if vd.frame_of_ref_uid:
             non_empty_for_count += 1
         modes[vd.gfov_mode] = modes.get(vd.gfov_mode, 0) + 1
-        pairing_modes[vd.for_uid_pairing_mode] = pairing_modes.get(vd.for_uid_pairing_mode, 0) + 1
         if vd.reversed_slices:
             rev_count += 1
-        if not (
-            np.allclose(vd.row_dir, [1.0, 0.0, 0.0], atol=1e-3)
-            and np.allclose(vd.col_dir, [0.0, 1.0, 0.0], atol=1e-3)
-        ):
+        if not (np.allclose(vd.row_dir, [1.0, 0.0, 0.0], atol=1e-3) and np.allclose(vd.col_dir, [0.0, 1.0, 0.0], atol=1e-3)):  # noqa: E501
             non_axial_count += 1
-    out = {
-        "total_dicoms_audited": len(dcms),
-        "valid_count": len(dcms) - len(fails),
-        "failure_count": len(fails),
-        "non_empty_frame_of_ref_uid_count": non_empty_for_count,
-        "for_uid_pairing_modes": pairing_modes,
-        "gfov_modes": modes,
-        "reversed_slice_count": rev_count,
-        "non_identity_iop_count": non_axial_count,
-        "failures": fails,
+        ct_p = p.parent.parent / "CT_MetaData.json"
+        if not ct_p.is_file():
+            ct_missing += 1
+            pairing_modes[vd.for_uid_pairing_mode] = pairing_modes.get(vd.for_uid_pairing_mode, 0) + 1  # noqa: E501
+            continue
+        bb = verify_ct_h5_to_rtdose_bbox(vd, json.loads(ct_p.read_text(encoding="utf-8")))
+        if not bb["bbox_overlap_ok"]:
+            fails[rel_k] = f"bbox_overlap_failed_{bb.get('dose_inside_ct_bbox_frac', bb.get('error'))}"  # noqa: E501
+            continue
+        ct_verified += 1
+        d_in_ct_vals.append(float(bb["dose_inside_ct_bbox_frac"]))
+        pm = str(bb["pairing_status"])
+        pairing_modes[pm] = pairing_modes.get(pm, 0) + 1
+        per_pat.append({"patient_id": p.parent.parent.name, "dose_inside_ct_bbox_frac": bb["dose_inside_ct_bbox_frac"], "ct_inside_dose_bbox_frac": bb["ct_inside_dose_bbox_frac"], "ct_bbox_min_mm": bb["ct_bbox_min_mm"], "ct_bbox_max_mm": bb["ct_bbox_max_mm"], "rtdose_bbox_min_mm": bb["rtdose_bbox_min_mm"], "rtdose_bbox_max_mm": bb["rtdose_bbox_max_mm"]})  # noqa: E501
+    return {
+        "total_dicoms_audited": len(dcms), "valid_count": len(dcms) - len(fails),
+        "failure_count": len(fails), "non_empty_frame_of_ref_uid_count": non_empty_for_count,
+        "ct_bbox_verified_count": ct_verified, "ct_meta_missing_count": ct_missing,
+        "min_dose_inside_ct_bbox_frac": round(min(d_in_ct_vals), 6) if d_in_ct_vals else None,
+        "median_dose_inside_ct_bbox_frac": round(float(np.median(d_in_ct_vals)), 6) if d_in_ct_vals else None,  # noqa: E501
+        "for_uid_pairing_modes": pairing_modes, "gfov_modes": modes,
+        "reversed_slice_count": rev_count, "non_identity_iop_count": non_axial_count,
+        "failures": fails, "per_patient_bbox_audit": per_pat,
     }
-    return out
 
 
 def main() -> int:

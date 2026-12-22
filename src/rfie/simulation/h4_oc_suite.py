@@ -82,6 +82,24 @@ def stratified_maxsafe_tango_logp_and_p(
     )
 
 
+def sequential_holm_fwer(
+    pvals: NDArray[np.float64], alpha: float, true_null_mask: NDArray[np.bool_]
+) -> float:
+    """True sequential Holm-Bonferroni FWER counting ONLY true-null rejections (M-05)."""
+    p = np.atleast_2d(np.asarray(pvals, dtype=np.float64))
+    mask = np.asarray(true_null_mask, dtype=bool)
+    m = p.shape[1]
+    order = np.argsort(p, axis=1)
+    p_sorted = np.take_along_axis(p, order, axis=1)
+    thr = float(alpha) / np.arange(m, 0, -1, dtype=np.float64)
+    rej_sorted = np.cumprod((p_sorted <= thr[None, :]).astype(np.int8), axis=1).astype(bool)
+    rej_orig = np.zeros_like(rej_sorted, dtype=bool)
+    np.put_along_axis(rej_orig, order, rej_sorted, axis=1)
+    if not np.any(mask):
+        return 0.0
+    return float(np.mean(np.any(rej_orig[:, mask], axis=1)))
+
+
 def compute_site_iut_pvalue(
     log10_p_c1: float,
     k_mpc_comp: int,
@@ -118,7 +136,7 @@ def compute_site_iut_pvalue(
         "log10_p_iut": log10_iut,
         "log10_p_iut_display": round(log10_iut, 4),
         "p_iut_display": p_display,
-        "serial_components_included": bool(log10_p_c3_list),
+        "serial_components_included": log10_p_c3_list is not None and len(log10_p_c3_list) > 0,
     }
 
 
@@ -175,25 +193,23 @@ def _run_hoeffding_audit(v_tot: int, alpha_step1: float) -> dict[str, Any]:
         pow_strat = exact_poisson_binomial_cdf(k_crit, TIER_B_STRATA_N, ps_fav) * 100.0
         hoeffding_audit[label] = {
             "pvalue_classification": "Hoeffding-conservative Binomial-tail p-value",
-            "hoeffding_theorem4_condition_k_le_np0_minus_1": (
-                f"{k_crit} <= {int(v_tot * p0) - 1} (SATISFIED)"
-            ),
-            "k_crit_at_alpha00625_and_veto": k_crit,
-            "hoeffding_upper_bound_binom_cdf_pct": round(hom_cdf * 100.0, 4),
+            "hoeffding_theorem4_condition_k_le_np0_minus_1": f"{k_crit} <= {int(v_tot * p0) - 1} (SATISFIED)",  # noqa: E501
+            "k_crit_at_alpha00625_and_veto": k_crit, "hoeffding_upper_bound_binom_cdf_pct": round(hom_cdf * 100.0, 4),  # noqa: E501
             "numerical_corroboration_60x60_grid_max_pb_cdf_pct": round(max_grid * 100.0, 4),
             "grid_corroboration_max_point": [round(x, 5) for x in worst_pt],
-            "power_favorable_homogeneous_pct": round(pow_hom, 2),
-            "power_favorable_stratified_pct": round(pow_strat, 2),
+            "power_favorable_homogeneous_pct": round(pow_hom, 2), "power_favorable_stratified_pct": round(pow_strat, 2),  # noqa: E501
         }
     return hoeffding_audit
 
 
 def run_complete_h4_oc_suite(
-    rng: np.random.Generator,
+    rng: np.random.Generator | None = None,
     M_stress: int = 15000,
     M_iut: int = 20000,
 ) -> dict[str, Any]:
     """Run Gate 6 H4 verification: Hoeffding C2/C4, MaxSafe Tango C1/C3, OpenKBP OC, IUT Holm."""
+    if rng is None:
+        rng = np.random.default_rng(202604)
     v_tot = int(np.sum(TIER_B_STRATA_N))
     alpha_step1 = 0.025 / 4.0
     mcse_stress = float(np.sqrt(alpha_step1 * (1.0 - alpha_step1) / M_stress))
@@ -201,32 +217,21 @@ def run_complete_h4_oc_suite(
 
     c1_cases = [
         ("null_homogeneous_disc4pct", True, [(0.03, 0.030, 0.010)] * 3),
-        ("null_mild_hetero_1_3_8pct", True,
-         [(0.01, 0.0075, 0.0025), (0.03, 0.0225, 0.0075), (0.08, 0.06008, 0.01992)]),
-        ("null_extreme_low_only_0_0_18pct", True,
-         [(0.00, 0.000, 0.000), (0.01, 0.000, 0.000), (0.10, 0.12015, 0.06000)]),
-        ("null_opposing_signs_m2_p2_p6pct", True,
-         [(0.02, 0.010, 0.030), (0.04, 0.030, 0.010), (0.10, 0.08018, 0.02000)]),
-        ("null_extreme_opposing_m4_0_p10pct", True,
-         [(0.02, 0.010, 0.050), (0.03, 0.020, 0.020), (0.12, 0.12030, 0.02000)]),
-        ("power_Delta0_disc4pct_hetero", False,
-         [(0.01, 0.005, 0.005), (0.03, 0.015, 0.015), (0.08, 0.040, 0.040)]),
-        ("power_Delta0_disc6pct_hetero", False,
-         [(0.01, 0.005, 0.005), (0.03, 0.025, 0.025), (0.09, 0.060, 0.060)]),
+        ("null_mild_hetero_1_3_8pct", True, [(0.01, 0.0075, 0.0025), (0.03, 0.0225, 0.0075), (0.08, 0.06008, 0.01992)]),  # noqa: E501
+        ("null_extreme_low_only_0_0_18pct", True, [(0.00, 0.000, 0.000), (0.01, 0.000, 0.000), (0.10, 0.12015, 0.06000)]),  # noqa: E501
+        ("null_opposing_signs_m2_p2_p6pct", True, [(0.02, 0.010, 0.030), (0.04, 0.030, 0.010), (0.10, 0.08018, 0.02000)]),  # noqa: E501
+        ("null_extreme_opposing_m4_0_p10pct", True, [(0.02, 0.010, 0.050), (0.03, 0.020, 0.020), (0.12, 0.12030, 0.02000)]),  # noqa: E501
+        ("power_Delta0_disc4pct_hetero", False, [(0.01, 0.005, 0.005), (0.03, 0.015, 0.015), (0.08, 0.040, 0.040)]),  # noqa: E501
+        ("power_Delta0_disc6pct_hetero", False, [(0.01, 0.005, 0.005), (0.03, 0.025, 0.025), (0.09, 0.060, 0.060)]),  # noqa: E501
     ]
     c3_cases = [
         ("null_homogeneous_sparse_disc1.5pct", True, [(0.002, 0.0125, 0.0025)] * 3),
         ("null_ultra_sparse_p01_zero_hom", True, [(0.000, 0.0100, 0.0000)] * 3),
-        ("null_low_concentrated_0_0.5_4pct", True,
-         [(0.000, 0.000, 0.000), (0.001, 0.0035, 0.0015), (0.005, 0.03406, 0.00600)]),
-        ("null_extreme_low_only_0_0_3pct_p01_0", True,
-         [(0.000, 0.000, 0.000), (0.000, 0.000, 0.000), (0.005, 0.030075, 0.0000)]),
-        ("null_opposing_m0.5_0_p3.5pct", True,
-         [(0.002, 0.001, 0.006), (0.003, 0.002, 0.002), (0.010, 0.03812, 0.00300)]),
-        ("power_Delta0_disc0.8pct_hetero", False,
-         [(0.000, 0.0005, 0.0005), (0.002, 0.003, 0.003), (0.006, 0.0085, 0.0085)]),
-        ("power_Delta0_disc1.2pct_hetero", False,
-         [(0.001, 0.0008, 0.0008), (0.003, 0.004, 0.004), (0.008, 0.0132, 0.0132)]),
+        ("null_low_concentrated_0_0.5_4pct", True, [(0.000, 0.000, 0.000), (0.001, 0.0035, 0.0015), (0.005, 0.03406, 0.00600)]),  # noqa: E501
+        ("null_extreme_low_only_0_0_3pct_p01_0", True, [(0.000, 0.000, 0.000), (0.000, 0.000, 0.000), (0.005, 0.030075, 0.0000)]),  # noqa: E501
+        ("null_opposing_m0.5_0_p3.5pct", True, [(0.002, 0.001, 0.006), (0.003, 0.002, 0.002), (0.010, 0.03812, 0.00300)]),  # noqa: E501
+        ("power_Delta0_disc0.8pct_hetero", False, [(0.000, 0.0005, 0.0005), (0.002, 0.003, 0.003), (0.006, 0.0085, 0.0085)]),  # noqa: E501
+        ("power_Delta0_disc1.2pct_hetero", False, [(0.001, 0.0008, 0.0008), (0.003, 0.004, 0.004), (0.008, 0.0132, 0.0132)]),  # noqa: E501
     ]
     c1_c3_stress: dict[str, dict[str, Any]] = {"C1_composite_d0_2pct": {}, "C3_serial_d0_1pct": {}}
     for grp_key, d0, case_list in [
@@ -316,25 +321,24 @@ def run_complete_h4_oc_suite(
     p_mat_raw = np.column_stack([p_s1, p_s2_raw, p_s3_raw, p_s4_raw])
     fwer_veto = float(np.mean(np.min(p_mat_veto, axis=1) <= alpha_step1)) * 100.0
     fwer_no_veto = float(np.mean(np.min(p_mat_raw, axis=1) <= alpha_step1)) * 100.0
-    # True Holm step-down FWER: at least one rejection <=> min p_sorted[r] <= 0.025 / (4 - r).
-    holm_thr = 0.025 / np.arange(4, 0, -1, dtype=np.float64)
-    holm_veto = float(np.mean(np.any(np.sort(p_mat_veto, axis=1) <= holm_thr, axis=1))) * 100.0
-    holm_raw = float(np.mean(np.any(np.sort(p_mat_raw, axis=1) <= holm_thr, axis=1))) * 100.0
-    assert fwer_veto <= 2.5 and fwer_no_veto <= 2.5 and holm_veto <= 2.5 and holm_raw <= 2.5
+    g_mask = np.array([True, True, True, True], dtype=bool)
+    holm_g_veto = sequential_holm_fwer(p_mat_veto, 0.025, g_mask) * 100.0
+    holm_g_raw = sequential_holm_fwer(p_mat_raw, 0.025, g_mask) * 100.0
+    # Mixed null: sites 0,1 true null; sites 2,3 alternative with strong signal.
+    m_mask = np.array([True, True, False, False], dtype=bool)
+    p_mix_veto = np.column_stack([p_s1, p_s2, rng.uniform(0.0, 1e-4, M_iut), rng.uniform(0.0, 1e-4, M_iut)])  # noqa: E501
+    p_mix_raw = np.column_stack([p_s1, p_s2_raw, rng.uniform(0.0, 1e-4, M_iut), rng.uniform(0.0, 1e-4, M_iut)])  # noqa: E501
+    holm_m_veto = sequential_holm_fwer(p_mix_veto, 0.025, m_mask) * 100.0
+    holm_m_raw = sequential_holm_fwer(p_mix_raw, 0.025, m_mask) * 100.0
+    assert max(fwer_veto, fwer_no_veto, holm_g_veto, holm_g_raw, holm_m_veto, holm_m_raw) <= 2.5
 
     return {
         "site_level_iut_holm_procedure": {
-            "holm_alpha_FWER_pct": 2.5,
-            "site_specific_safety_claims_permitted": True,
+            "holm_alpha_FWER_pct": 2.5, "site_specific_safety_claims_permitted": True,
             "adversarial_4site_mixed_null_M": M_iut,
-            "four_site_bonferroni_fwer_check": {
-                "with_veto_pct": round(fwer_veto, 3),
-                "pure_pvals_pct": round(fwer_no_veto, 3),
-            },
-            "four_site_holm_fwer_check": {
-                "with_veto_pct": round(holm_veto, 3),
-                "pure_pvals_pct": round(holm_raw, 3),
-            },
+            "four_site_bonferroni_fwer_check": {"with_veto_pct": round(fwer_veto, 3), "pure_pvals_pct": round(fwer_no_veto, 3)},  # noqa: E501
+            "four_site_holm_global_null_fwer_check": {"with_veto_pct": round(holm_g_veto, 3), "pure_pvals_pct": round(holm_g_raw, 3)},  # noqa: E501
+            "four_site_holm_mixed_null_fwer_check": {"with_veto_pct": round(holm_m_veto, 3), "pure_pvals_pct": round(holm_m_raw, 3)},  # noqa: E501
             "adversarial_4site_mixed_null_FWER_with_veto_pct": round(fwer_veto, 3),
             "adversarial_4site_mixed_null_FWER_pure_pvals_pct": round(fwer_no_veto, 3),
         },

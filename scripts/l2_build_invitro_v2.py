@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -19,6 +20,15 @@ from typing import Any
 import openpyxl  # type: ignore[import-untyped]
 import pandas as pd  # type: ignore[import-untyped]
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from l2_pmid_doi_crosswalk import (
+    CROSSWALK_PATH,
+    build_canonical_paper_clusters,
+    load_or_build_pmid_doi_crosswalk,
+)
+from l2_pmid_doi_crosswalk import normalize_doi as _normalize_doi
 from rfie.config import REPO_ROOT
 
 _IN_PARQUET = REPO_ROOT / "data" / "processed" / "radiobio" / "in_vitro_registry.parquet"
@@ -96,55 +106,6 @@ def _parse_storedb_excel_years() -> dict[str, int]:
     return by_id
 
 
-def _normalize_doi(raw: str) -> str | None:
-    s = raw.strip().lower()
-    for pref in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"):  # noqa: E501
-        if s.startswith(pref):
-            s = s[len(pref) :].strip()
-    return s if s.startswith("10.") else None
-
-
-def _normalize_source_id(raw: str) -> str:
-    d = _normalize_doi(raw)
-    return d if d is not None else raw.strip().lower()
-
-
-def _assign_paper_clusters(df_sub: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
-    """Connected components over (normalized_source_id, experiment_identity_key) (M-03)."""
-    ids = df_sub["source_doi_or_id"].astype(str).map(_normalize_source_id).tolist()
-    exps = df_sub["experiment_identity_key"].astype(str).str.strip().tolist()
-    n = len(ids)
-    parent = list(range(n))
-
-    def _find(x: int) -> int:
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    def _union(a: int, b: int) -> None:
-        ra, rb = _find(a), _find(b)
-        if ra != rb:
-            parent[rb] = ra
-
-    seen_id: dict[str, int] = {}
-    seen_exp: dict[str, int] = {}
-    for i in range(n):
-        sid, ex = ids[i], exps[i]
-        if sid and sid != "nan":
-            if sid in seen_id:
-                _union(i, seen_id[sid])
-            else:
-                seen_id[sid] = i
-        if ex and ex != "nan":
-            if ex in seen_exp:
-                _union(i, seen_exp[ex])
-            else:
-                seen_exp[ex] = i
-    comps = [f"PC_{_find(i)}" for i in range(n)]
-    return pd.Series(ids, index=df_sub.index), pd.Series(comps, index=df_sub.index)
-
-
 def _fetch_crossref_years(dois: list[str]) -> dict[str, int]:
     cache = _load_json(_CACHE_CROSSREF)
     todo = [d for d in sorted(set(dois)) if d not in cache]
@@ -177,12 +138,15 @@ def _fetch_zenodo_year(record_id: str) -> int | None:
         return None
 
 
-def _compute_chrono_split(df_direct: pd.DataFrame) -> tuple[dict[str, Any], dict[str, str]]:
-    """Compute ~80/20 component-level chronological split on per-paper registries (M-03)."""
+def _compute_chrono_split(
+    df_direct: pd.DataFrame, pmid_to_doi: dict[str, str | None] | None = None
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Compute ~80/20 canonical component-level chronological split (M-03)."""
     chrono = df_direct[(~df_direct["is_single_compilation_release"]) & df_direct["publication_year_verified"].notna()].copy()  # noqa: E501
-    norm_ids, comp_ids = _assign_paper_clusters(chrono)
+    norm_ids, comp_ids, collisions = build_canonical_paper_clusters(chrono, pmid_to_doi)
     chrono["_norm_doi"] = norm_ids
     chrono["_comp_id"] = comp_ids
+    chrono["_exp_low"] = chrono["experiment_identity_key"].astype(str).str.strip().str.lower()
     yr_nunique = chrono.groupby("_comp_id")["publication_year_verified"].nunique()
     discordant_n = int((yr_nunique > 1).sum())
     comp_yr = chrono.groupby("_comp_id")["publication_year_verified"].max().sort_values()
@@ -200,7 +164,7 @@ def _compute_chrono_split(df_direct: pd.DataFrame) -> tuple[dict[str, Any], dict
         n_tr, n_te = int(tr_m.sum()), int(te_m.sum())
         frac = n_te / max(len(chrono), 1)
         doi_ov = len(set(chrono.loc[tr_m, "_norm_doi"]) & set(chrono.loc[te_m, "_norm_doi"]))
-        exp_ov = len(set(chrono.loc[tr_m, "experiment_identity_key"]) & set(chrono.loc[te_m, "experiment_identity_key"]))  # noqa: E501
+        exp_ov = len(set(chrono.loc[tr_m, "_exp_low"]) & set(chrono.loc[te_m, "_exp_low"]))
         cand = {
             "cutoff_year_train_le": int(y_cut),
             "test_year_min": int(chrono.loc[te_m, "publication_year_verified"].min()),
@@ -208,6 +172,7 @@ def _compute_chrono_split(df_direct: pd.DataFrame) -> tuple[dict[str, Any], dict
             "n_papers_total": n_comps, "n_papers_train": len(tr_c), "n_papers_test": len(te_c),
             "n_rows_total": len(chrono), "n_rows_train": n_tr, "n_rows_test": n_te,
             "test_row_fraction": round(frac, 4),
+            "cross_registry_pmid_doi_collisions": collisions,
             "intra_component_year_discordant_count": discordant_n,
             "paper_cluster_overlap_count": len(tr_c & te_c),
             "doi_overlap_count": doi_ov, "experiment_key_overlap_count": exp_ov,
@@ -235,6 +200,7 @@ def main() -> int:
         if str(x).lower().startswith("pmid:")
     ]
     ncbi_years = _fetch_ncbi_years(pmids)
+    pmid_to_doi = load_or_build_pmid_doi_crosswalk(pmids)
 
     # 2. STOREDB Excel row 4 + Crossref verification
     storedb_excel = _parse_storedb_excel_years()
@@ -295,8 +261,9 @@ def main() -> int:
     df["year_source"] = srcs_out
     df["is_single_compilation_release"] = is_comp
 
-    # Compute component-level chronological split strictly on direct-SF per-paper registries
-    split_info, row_labels = _compute_chrono_split(df.loc[is_direct])
+    # Compute canonical component-level chronological split with PMID<->DOI crosswalk (M-03)
+    split_info, row_labels = _compute_chrono_split(df.loc[is_direct], pmid_to_doi)
+    cw_meta = json.loads(CROSSWALK_PATH.read_text(encoding="utf-8")) if CROSSWALK_PATH.is_file() else {}  # noqa: E501
     df["protocol_a_chrono_split"] = "EXCLUDED_NON_DIRECT_OR_COMPILATION"
     for idx in df.index[is_direct]:
         if bool(df.at[idx, "is_single_compilation_release"]):
@@ -330,6 +297,14 @@ def main() -> int:
         "direct_sf_coverage_pct": round(100.0 * n_source_dated / max(len(d_df), 1), 2),
         "source_paper_dated_coverage_pct": round(100.0 * n_source_dated / max(len(d_df) - n_comp_only, 1), 2),  # noqa: E501
         "clarifi_zenodo_year": clarifi_year,
+        "pmid_doi_crosswalk": {
+            "path": str(CROSSWALK_PATH.relative_to(REPO_ROOT)),
+            "matsui_pmids_queried": cw_meta.get("matsui_pmids_queried", len(set(pmids))),
+            "matsui_pmids_resolved_to_doi": cw_meta.get("matsui_pmids_resolved_to_doi", 0),
+            "matsui_pmids_without_doi": cw_meta.get("matsui_pmids_without_doi", 0),
+            "cross_registry_pmid_doi_collisions": split_info["cross_registry_pmid_doi_collisions"],
+            "n_unique_canonical_paper_clusters": split_info["n_papers_total"],
+        },
         "coverage_by_source": cov_by_src,
         "storedb_excel_vs_crossref_discrepancies": discrepancies,
         "protocol_a_chronological_split": split_info,
