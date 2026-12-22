@@ -10,6 +10,8 @@ config_id,category,label,pattern_wk0,name,block,family,n_fx,total_dose_gy,max_do
 1A_HNSCC_Pure,key_weekday_profile,alternating_3_1_3_1_2,"[3.0, 1.0, 3.0, 1.0, 2.0]",A1_7w_31312,A1,A1_int10_7w,35,70.0,3.0,360.0,46.0,0.638855,0.277114,0.533199,1.0,False,larynx,0,0,SUB_THRESHOLD_LT_6GY
 1A_HNSCC_Pure,key_weekday_profile,spaced_4_0_4_0_2,"[4.0, 0.0, 4.0, 0.0, 2.0]",A1_7w_40402,A1,A1_int10_7w,21,70.0,4.0,360.0,46.0,0.88628,0.65604,0.591327,0.91698,False,larynx,0,0,SUB_THRESHOLD_LT_6GY
 1A_HNSCC_Pure,clinical_standard,RTOG9003_Hyperfx,,RTOG9003_Hyperfx,B,B_Clinical_Std,68,81.6,1.2,360.0,33.5,0.990156,0.253026,0.842018,1.33482,False,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
+1A_HNSCC_Pure,clinical_standard,DAHANCA_6fx,,DAHANCA_6fx,B,B_Clinical_Std,33,66.0,2.0,360.0,37.0,0.651755,0.209141,0.587761,0.93279,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
+1A_HNSCC_Pure,clinical_standard,DAHANCA_5fx,,DAHANCA_5fx,B,B_Clinical_Std,33,66.0,2.0,360.0,44.0,0.238076,0.209139,0.2147,0.93279,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
 1A_HNSCC_Pure,B_Ramps,Ramp_Esc,,Ramp_Esc,B,B_Ramps,35,70.0,2.8,360.0,46.0,0.561754,0.249973,0.484918,1.0,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
 1A_HNSCC_Pure,B_Ramps,Ramp_Taper,,Ramp_Taper,B,B_Ramps,35,70.0,2.8,360.0,46.0,0.522751,0.249973,0.451249,1.0,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
 1A_HNSCC_Pure,B_Ramps,Ramp_U,,Ramp_U,B,B_Ramps,35,70.0,2.6,360.0,46.0,0.513499,0.245832,0.445359,1.0,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
@@ -42,6 +44,8 @@ config_id,category,label,pattern_wk0,name,block,family,n_fx,total_dose_gy,max_do
 1B_HNSCC_Hybrid,key_weekday_profile,alternating_3_1_3_1_2,"[3.0, 1.0, 3.0, 1.0, 2.0]",A1_7w_31312,A1,A1_int10_7w,35,70.0,3.0,360.0,46.0,0.638855,0.277114,0.47943,1.0,False,larynx,0,0,SUB_THRESHOLD_LT_6GY
 1B_HNSCC_Hybrid,key_weekday_profile,spaced_4_0_4_0_2,"[4.0, 0.0, 4.0, 0.0, 2.0]",A1_7w_40402,A1,A1_int10_7w,21,70.0,4.0,360.0,46.0,0.88628,0.65604,0.531695,0.91698,False,larynx,0,0,SUB_THRESHOLD_LT_6GY
 1B_HNSCC_Hybrid,clinical_standard,RTOG9003_Hyperfx,,RTOG9003_Hyperfx,B,B_Clinical_Std,68,81.6,1.2,360.0,33.5,0.990156,0.253026,0.693525,1.33482,False,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
+1B_HNSCC_Hybrid,clinical_standard,DAHANCA_6fx,,DAHANCA_6fx,B,B_Clinical_Std,33,66.0,2.0,360.0,37.0,0.651755,0.209141,0.53936,0.93279,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
+1B_HNSCC_Hybrid,clinical_standard,DAHANCA_5fx,,DAHANCA_5fx,B,B_Clinical_Std,33,66.0,2.0,360.0,44.0,0.238076,0.209139,0.19702,0.93279,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
 1B_HNSCC_Hybrid,B_Ramps,Ramp_Esc,,Ramp_Esc,B,B_Ramps,35,70.0,2.8,360.0,46.0,0.561754,0.249973,0.436017,1.0,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
 1B_HNSCC_Hybrid,B_Ramps,Ramp_Taper,,Ramp_Taper,B,B_Ramps,35,70.0,2.8,360.0,46.0,0.522751,0.249973,0.405744,1.0,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY
 1B_HNSCC_Hybrid,B_Ramps,Ramp_U,,Ramp_U,B,B_Ramps,35,70.0,2.6,360.0,46.0,0.513499,0.245832,0.400448,1.0,True,parotid_contralateral,0,0,SUB_THRESHOLD_LT_6GY

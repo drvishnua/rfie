@@ -1,47 +1,64 @@
 {
-  "generated_utc": "2026-12-21T14:39:58.954980+00:00",
-  "vault_total_rows": 153742,
-  "vault_feasible_rows": 23072,
+  "generated_utc": "2026-12-22T07:31:18.280545+00:00",
+  "vault_total_rows": 153746,
+  "vault_feasible_rows": 23076,
+  "complete_tracked_file_count": 18,
   "files": {
     "results/level2/l2_phase3_search_summary.json": {
-      "bytes": 150351,
-      "sha256": "6a8be8e81f761049a36b096a162544cfb642dc5eca892a0bf9f040587e54263c"
+      "bytes": 150896,
+      "sha256": "cd4ce234fb1c0617d8c105b3e929c546f8960decbddc1801aa62505a22167b6c"
     },
     "results/level2/l2_phase4a_calibration_summary.json": {
-      "bytes": 13415,
-      "sha256": "24331eec41007627683bd23264b27699ef174aa14dcd915ac94d7ab6e04da208"
+      "bytes": 13635,
+      "sha256": "f17628b10fd5912ac0b735cf97524958d3bbba00d631a055a9a6d1f5e496b123"
     },
     "results/level2/l2_phase4b_mpc_summary.json": {
-      "bytes": 28215,
-      "sha256": "4be014b32d2a74a9f0aee0446c666988f809eb674489ae9576f01d55040cf693"
+      "bytes": 35732,
+      "sha256": "2394742ebce34919877d04f3de85290cf25e0b165f0c34201565895a9d4fa9e7"
     },
     "results/level2/l2_phase5_sensitivity_summary.json": {
-      "bytes": 9919,
-      "sha256": "ee6b2878d04dd1b7cc304c459764bf316a3c91e007f1cb704a619524a0fd9b0b"
+      "bytes": 9912,
+      "sha256": "3d25a7747ca9710d99ab13b67b9c67eb2561f86ce53b186787f2d1db2fe1b88c"
     },
     "results/level2/l2_stacked_posterior_draws.npz": {
-      "bytes": 158041,
-      "sha256": "71dc274ac15737636bb941e01e14115f775404b02144f63047b90d206cccf828"
+      "bytes": 157038,
+      "sha256": "f3bd7d065ed4de6e45f4cb0f0eb54c82c6d7ea666a3d684d9936f02b258432dd"
     },
     "results/level2/l2_manuscript_ledger.json": {
-      "bytes": 219998,
-      "sha256": "c275b1d6119e5190504f764c71353234891145e01f7e2453216bb75a055b4cc2"
+      "bytes": 233268,
+      "sha256": "33b01bb7863dfd594d6033c0e3e26da7a7e55482dbe16e382faaddc1784a2fac"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
-      "bytes": 34090,
-      "sha256": "5cafa607bd73644896bcd6c514403f28669cc207815e0a45e211d203ecf3a958"
+      "bytes": 34830,
+      "sha256": "bea9fb1ff1852ef38b06f14b35874d585742996d87ee2d71d3c07fa29d908198"
     },
     "results/level2/l2_winning_schedules_calendars.csv": {
-      "bytes": 41225,
-      "sha256": "b472999df1c8f0886df415076f5ff4e2813c5d95b1b97f1f40d2819162eba76c"
+      "bytes": 41270,
+      "sha256": "633c0852e6e4bec7d4e63c3bc19ec2c84a4bc79bd0a66f93fc3bbb5e36b0e8b0"
+    },
+    "audits/level2/l2_dicom_geometry_validation_audit.json": {
+      "bytes": 217,
+      "sha256": "9f929a08432ebccae0fadb9463ed30f68abf77a290df1540aacee64085d34c78"
+    },
+    "audits/level2/l2_invitro_year_audit.json": {
+      "bytes": 1445,
+      "sha256": "6067cf500d6c349cb681d080a1f7193d7426924f7225200d2191be0985fadb8e"
+    },
+    "audits/level2/l2_phase1_ingestion_audit.json": {
+      "bytes": 1540,
+      "sha256": "df0269503d63d8ce1670dac8cfbdec77f19a950010fb9e5236aa702f2a15d165"
+    },
+    "audits/level2/l2_phase5_audit.json": {
+      "bytes": 80,
+      "sha256": "e4abbe9f8cc31148c51831366b0314b07ccffa1555945235577d8e4501c4c667"
     },
     "data/vault/level2/tier1_exhaustive_1A_HNSCC_Pure.parquet": {
-      "bytes": 1864841,
-      "sha256": "def45201c0158e32ff58c940218f7bcf69eafff0e7f105359d8cde1e6d7c66e7"
+      "bytes": 1865183,
+      "sha256": "95cb3b58d04268cc4d818d69cafdd7a963ac070528b8af11892abf616fd6e9b6"
     },
     "data/vault/level2/tier1_exhaustive_1B_HNSCC_Hybrid.parquet": {
-      "bytes": 1864855,
-      "sha256": "d9279e580392a53effb4f53cdd0c6b3ee7bf66ba0ae7ce88137d5e57224867d9"
+      "bytes": 1865197,
+      "sha256": "967c6d1567df147b5fda0c82eefaab8408d6c06971625e47ab9786e8f21f5b30"
     },
     "data/vault/level2/tier1_exhaustive_2A_NSCLC_Belderbos_RT.parquet": {
       "bytes": 1825510,

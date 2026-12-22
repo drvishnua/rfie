@@ -2,7 +2,7 @@
 
 **Running title:** Non-Uniform & Adaptive Radiotherapy Modelling
 
-**Article type:** Full Length Original Article
+**Article type:** Full Length Original Article (single-anonymized review)
 
 ## Authors
 
@@ -28,8 +28,8 @@
 
 - **Funding:** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 - **Competing interests:** The authors declare no competing financial or personal interests.
-- **Ethics approval:** Not applicable. This modelling study used exclusively open-access or non-commercial research datasets with no identifiable patient data and no prospective human intervention.
-- **Data licensing:** Lung and prostate clinical treatment plans were obtained from the Memorial Sloan Kettering Cancer Center PortPy.AI dataset under CC-BY-NC-4.0 and are not redistributed. Head and neck benchmark plans were obtained from OpenKBP under CC-BY-4.0.
-- **Protocol preregistration:** Preregistered with timestamped methodological amendments at `https://osf.io/b7nwa/`.
-- **Publishing route:** Hybrid subscription (zero article-processing charge).
-- **Word counts:** Main text body 2,831 words (excluding structured abstract, tables, figure legends, and references); Structured abstract 217 words; 5 Highlights (≤ 85 characters each); 6 main figures and 4 main tables (plus 4 supplementary figures and 2 supplementary tables).
+- **Ethics approval:** Not applicable. Only open-access or non-commercial research datasets with no identifiable patient data and no prospective human intervention were used.
+- **Data licensing:** PortPy.AI clinical lung and prostate plans are governed by CC-BY-NC-4.0 (never redistributed; distinct from PortPy code's Apache 2.0 + Commons Clause non-commercial terms). OpenKBP synthetic head and neck plans are governed by the OpenKBP challenge repository terms and upstream collection-specific TCIA data usage policies.
+- **Protocol preregistration:** Timestamped open-science protocol at `https://osf.io/b7nwa/`.
+- **Publishing route:** Hybrid subscription (zero article-processing charge); single-anonymized peer review.
+- **Word counts:** Main text body 2,756 words (excluding structured abstract, tables, figure legends, and references); Structured abstract 218 words; 5 Highlights (≤ 85 characters each); 4 main figures and 2 main tables (6 combined main visual items; plus 5 supplementary figures and 5 supplementary tables).
