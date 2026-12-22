@@ -35,7 +35,8 @@ _BANNED_CLINICAL_TOKENS = (
     "NOT derived from TCIA", "not derived from TCIA",
     "remains largely untested", "cleanly reproduces clinical",
     "cleanly reproducing clinical", "whole-body computed tomography",
-    "synthetic patients",
+    "synthetic patients", "Clinical takeaway", "stayed 2.05%",
+    "predates merging", "immune-cell dose",
 )
 _BANNED_SUPP_IDS = (
     "1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT",
@@ -200,13 +201,13 @@ def main() -> int:
     parity_checks = {
         "153,746": f"{led['vault_grand_total_rows']:,}" in ms_t,
         "2,568": "2,568" in ms_t,
-        "83.5%": "83.5%" in ms_t,
+        "79.8%": "79.8%" in ms_t,
         "DAHANCA": "DAHANCA" in ms_t and "0.652" in ms_t and "0.238" in ms_t,
-        "0.2003": "+0.2003" in ms_t,
-        "0.2514": "+0.2514" in ms_t,
-        "0.1971": "+0.1971" in ms_t,
+        "0.2010": "+0.2010" in ms_t,
+        "0.2467": "+0.2467" in ms_t,
+        "0.1997": "+0.1997" in ms_t,
         "20.65%": "20.65%" in ms_t,
-        "12.96%": "12.96%" in ms_t,
+        "12.83%": "12.83%" in ms_t,
         "12.93%": "12.93%" in ms_t,
     }
     figs_ok, figs_missing = _check_figures()

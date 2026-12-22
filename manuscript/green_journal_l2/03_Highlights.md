@@ -4,4 +4,4 @@
 - Preferred survival models varied across temporal, paper, and cell-line tests.
 - Optimised HNSCC and prostate schedules cut estimated blood-pool dose by 21–38%.
 - Simulated adaptive RT met safety and composite-benefit criteria across anatomies.
-- EDIC guarding cut modelled lung immune-cell dose >4 Gy from 20.6% to 13.0%.
+- Modelled proportion of NSCLC cases with EDIC >4 Gy fell from 20.6% to 12.8%.

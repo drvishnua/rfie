@@ -69,8 +69,9 @@ def _fmt_p(p: float | None) -> str:
 def _build_main_table1(led: dict[str, Any]) -> None:
     hdr = [
         "Cohort (α/β; T_k)", "Regimen / benchmark", "Schedule (fx / Gy / d)",
-        "TCP / Max NTCP", "P+ indep.*", "Immune (EDIC / D_bld / R)",
-        "Post. NW / Dom. (ΔP+)", "cGAS / Trex1",
+        "TCP / Max NTCP", "Composite score (P+_indep)*",
+        "Blood-dose surrogates (EDIC / D_blood / R)",
+        "Posterior non-worsening / dominance (ΔP+)", "cGAS / Trex1",
     ]
     rows: list[list[str]] = []
     p4a = led["phase4a_calibration_summary"]["set_b_role_evaluations"]
@@ -106,7 +107,7 @@ def _build_main_table1(led: dict[str, Any]) -> None:
         for rn, lbl in (
             ("track_a_oar_sparing", "OAR-sparing mod."),
             ("track_a_max_control", "Max-control mod."),
-            ("track_a_immune_sparing", "Immune-sparing mod."),
+            ("track_a_immune_sparing", "EDIC-sparing mod."),
             ("track_b_g2m_champion", "Cell-cycle co-opt."),
         ):
             r = w["roles"].get(rn)
@@ -126,13 +127,13 @@ def _build_main_table1(led: dict[str, Any]) -> None:
 
 def _build_main_table2(led: dict[str, Any]) -> None:
     hdr = [
-        "Cohort (unique N / sim. V)",
-        "Primary anat. med. ΔP+ [95% CI]",
-        "Primary anat. Δcomp [95% CI]",
-        "Primary anat. Holm p_adj (Saf. / Eff.)",
-        "Secondary VP (tox. Std→Adap.; Holm)",
-        "De-esc. / EDIC halts / Breaches",
-        "Immune shift (EDIC >4 Gy / D_bld)",
+        "Cohort (unique N / virtual V)",
+        "Primary anatomy med. ΔP+_indep [95% CI]",
+        "Primary anatomy mean Δcomp [95% CI]",
+        "Primary Holm p_adj (Safety / Benefit); Sign & Perm. p",
+        "Secondary virtual-patient (tox. Std→Adap.; Holm)",
+        "De-escalation / EDIC halts / Breaches",
+        "Dose-surrogate shift (EDIC >4 Gy / D_blood)",
     ]
     anat_h = led["phase4b_mpc_summary"]["anatomy_clustered_holm"]
     vp_h = led["phase4b_mpc_summary"]["simulation_conditional_vp_holm"]
@@ -145,7 +146,9 @@ def _build_main_table2(led: dict[str, Any]) -> None:
             pe_a = _fmt_p(anat_h["efficacy_holm_adj_p_by_site"][cid])
             saf_a = "Pass" if anat_h["safety_confirmed_by_site"][cid] else "Fail"
             eff_a = "Pass" if anat_h["efficacy_confirmed_by_site"][cid] else "Fail"
-            holm_a = f"{ps_a} ({saf_a}) / {pe_a} ({eff_a})"
+            sg_p = _fmt_p(ai.get("delta_p_plus_sign_test_p"))
+            pm_p = _fmt_p(ai.get("delta_p_plus_permutation_p"))
+            holm_a = f"{ps_a} ({saf_a}) / {pe_a} ({eff_a}); Sign ΔP+ {sg_p}, Perm {pm_p}"
         elif not ai.get("anatomy_cluster_testable", True):
             holm_a = f"Not cluster-testable (N = {ai['n_unique_anatomies']})"
         elif cid.startswith("1B"):
@@ -197,7 +200,7 @@ def _build_supp_tables(led: dict[str, Any]) -> None:
     rows_s2: list[list[str]] = []
     for key, lbl in (
         ("protocol_a_chronological", "Protocol A Chrono (n=2,568)"),
-        ("protocol_c_experiment_clustered", "Protocol C Paper-Cluster (513 papers)"),
+        ("protocol_c_experiment_clustered", "Protocol C Paper-Cluster (510 canonical / 513 DOIs)"),
         ("cell_line_5fold", "Cell-Line 5-Fold (341 groups)"),
     ):
         sw, ci = p4a["stacking_weights"][key], p4a["stacking_ci95"][key]
@@ -229,6 +232,24 @@ def _build_supp_tables(led: dict[str, Any]) -> None:
             tr_txt,
             f"Sobol S_Ti: {s_txt}",
         ])
+    for cid in _SITE_ORDER:
+        s4b = led["phase4b_mpc_summary"]["sites"][cid]
+        ai = s4b["anatomy_clustered_inference"]
+        sa = s4b.get("adverse_oar_susceptibility_stress_audit") or {}
+        b25, b10 = sa.get("bottom_25pct_most_susceptible", {}), sa.get("bottom_10pct_most_susceptible", {})  # noqa: E501
+        rows_s2.append([
+            f"Sign/Perm/Skew — {_CLIN_LBL[cid]}",
+            f"ΔP+ Sign {_fmt_p(ai.get('delta_p_plus_sign_test_p'))} ({ai.get('delta_p_plus_sign_n_pos')}/{ai.get('delta_p_plus_sign_n_nonzero')}), Perm {_fmt_p(ai.get('delta_p_plus_permutation_p'))}",  # noqa: E501
+            f"NI Sign {_fmt_p(ai.get('delta_comp_ni_sign_test_p'))} ({ai.get('delta_comp_ni_sign_n_below')}/{ai.get('delta_comp_ni_sign_n_nonzero')}), Perm {_fmt_p(ai.get('delta_comp_ni_permutation_p'))}",  # noqa: E501
+            f"skew(ΔP+)={ai.get('delta_p_plus_skewness')}, z={ai.get('delta_p_plus_n_zeros')}; skew(Δcomp)={ai.get('delta_comp_skewness')}, z={ai.get('delta_comp_n_zeros')}",  # noqa: E501
+        ])
+        if sa:
+            rows_s2.append([
+                f"OAR-RE Stress — {_CLIN_LBL[cid]}",
+                f"b25% tox {b25.get('hat_p_comp_std', 0)*100:.2f}→{b25.get('hat_p_comp_mpc', 0)*100:.2f}%, medΔP+={b25.get('median_delta_p_plus', 0):+.3f}",  # noqa: E501
+                f"b10% tox {b10.get('hat_p_comp_std', 0)*100:.2f}→{b10.get('hat_p_comp_mpc', 0)*100:.2f}%, medΔP+={b10.get('median_delta_p_plus', 0):+.3f}",  # noqa: E501
+                f"cleared={sa.get('nominal_guard_accept_count')}, RE>10%/Δ>2%={sa.get('nominal_guard_accept_re_exceed_rate', 0)*100:.2f}% (Δ>2%={sa.get('realized_comp_ntcp_delta_gt_2pct_given_cleared_rate', 0)*100:.2f}%, bin|cl={sa.get('realized_binary_tox_rate_given_cleared')})",  # noqa: E501
+            ])
     _write_csv_md("supp_table_s2_calibration_sensitivity", hdr_s2, rows_s2)
 
     # S3 & S4: Complete exhaustive taxonomy + winning day-by-day calendars

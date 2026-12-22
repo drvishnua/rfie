@@ -56,7 +56,7 @@ def build_fig3(led: dict[str, Any]) -> None:
     ax_c1, ax_c2 = fig.add_subplot(gs[0, 2]), fig.add_subplot(gs[0, 3])
 
     ak = ("protocol_a_chronological", "protocol_c_experiment_clustered", "cell_line_5fold")
-    al = ["Chrono.\n(n=2,568)", "Paper-clust.\n(513 papers)", "Cell-line\n(341 grp.)"]
+    al = ["Chrono.\n(n=2,568)", "Paper-clust.\n(510 papers)", "Cell-line\n(341 grp.)"]
     xa = np.arange(3)
     bot = np.zeros(3)
     for mn, col in (("LQ", _BLUE), ("LQL", _ORANGE), ("USC", _GREEN), ("IndRep", _SKY)):
@@ -94,7 +94,7 @@ def build_fig3(led: dict[str, Any]) -> None:
     s1 = [sites["2A_NSCLC_Belderbos_RT"]["pct_edic_std_gt_4gy"], sites["2B_NSCLC_Huang_CRT"]["pct_edic_std_gt_4gy"]]  # noqa: E501
     m1 = [sites["2A_NSCLC_Belderbos_RT"]["pct_edic_mpc_gt_4gy"], sites["2B_NSCLC_Huang_CRT"]["pct_edic_mpc_gt_4gy"]]  # noqa: E501
     ax_c1.bar(xc1 - w / 2, s1, w, color=_SLATE, label="Standard")
-    ax_c1.bar(xc1 + w / 2, m1, w, color=_SKY, label="EDIC-gated")
+    ax_c1.bar(xc1 + w / 2, m1, w, color=_SKY, label="EDIC-guarded")
     for xi, a, b in zip(xc1, s1, m1, strict=True):
         ax_c1.text(float(xi), max(a, b) + 0.7, f"{a:.1f}→{b:.1f}%", ha="center", fontsize=5.9, fontweight="bold")  # noqa: E501
     ax_c1.set_xticks(xc1)

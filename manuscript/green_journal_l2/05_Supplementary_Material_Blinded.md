@@ -2,7 +2,17 @@
 
 ## Section S1. Protocol Preregistration and Timestamped Amendment Trail
 
-All core statistical thresholds, non-pooled cohort boundaries, safety rules, and multiplicity adjustments were preregistered prior to execution at an anonymised open-science registry snapshot. Subsequent timestamped methodological amendments recorded: (1) complete-contour cohort-size shortfall handling in head and neck plans (*n* = 31 primary baseline-feasible; *n* = 167 overlapping three-organ sensitivity); (2) source-paper publication-year recovery across 2,568 dated clonogenic survival records (with 285 CLARIFi records held separately as compilation-dated sensitivity) and component-level chronological splitting over lowercase normalised DOIs/IDs, lowercased experiment keys, and a frozen NCBI PubMed PMID–DOI canonical crosswalk (429/471 Matsui PMIDs resolved; 42 without PubMed-indexed DOIs; 3 cross-registry collisions totalling 51 rows, all inside ≤ 2013 training, leaving the 1,960/608 split unchanged); (3) incorporation of 96 aligned real lung CT plans (91 concurrent-CRT feasible subset; 5 CRT-infeasible) and 115 localised prostate CT plans with fail-closed DICOM geometry validation (263/263 valid with non-empty `FrameOfReferenceUID`, valid units/scaling/orientation/GFOV, and real 3D CT-vs-RTDOSE physical bounding-box overlap [min 88.6%, median 94.1%, 0 missing CT metadata, zero failures]; separately, 211/211 ingested complete-OAR plans [96 NSCLC + 115 prostate] verified for ≥ 99% structure-mask voxel containment [≤ 1.0% out-of-grid voxels across all required target and organ masks]; missing CT UID retained as an explicit provenance limitation; missing-tag, NaN, disjoint-bbox, missing-CT, reversed-slice, legacy-GFOV, and non-identity-orientation rejection paths verified on synthetic DICOM fixtures); (4) log-space baseline anchoring of the 24-hour inter-fraction dark-gap-referenced G2/M cell-cycle model with hard minimum dark-gap (≥ 4.0 h) and duration (≥ 4.0 d) feasibility enforcement; and (5) a hard non-bypassable EDIC `EARLY_STOP` halt, pure anatomy-clustered Holm primary inference and serial veto across the three multi-patient clinical-anatomy cohorts (explicitly separating synthetic glioblastoma *N* = 3 as not cluster-testable), bounded numerical supremum and true Holm FWER audits for the conservative multi-stratum MaxSafe variance heuristic, stratified multi-chunk look-ahead action-agreement and regret audits, and exact six-versus-five-fractions-weekly DAHANCA comparators.
+## Section S1. Protocol Preregistration and Timestamped Amendment Trail
+
+All core statistical thresholds, non-pooled cohort boundaries, safety rules, and multiplicity adjustments were preregistered prior to execution at an anonymised open-science registry snapshot. Subsequent timestamped methodological amendments and cohort-selection decisions are summarised below:
+
+| Amendment / Decision | Scope | Key Change / Quantitative Impact |
+| --- | --- | --- |
+| Amendment 1 (OpenKBP *N*_min shortfall) | HNSCC 4-OAR contour completeness | Preregistered target *N* ≥ 100 failed (`78/200` training cases complete for all 4 OARs without imputation); amended to *N* = 78, with overlapping 3-OAR sensitivity (*n* = 167, `128` baseline-feasible; never pooled). |
+| Amendment 2 (Matched feasible primary stratum) | HNSCC primary baseline feasibility | Primary paired evaluation restricted to `31` baseline-feasible 4-OAR cases (`47` baseline-infeasible 4-OAR cases excluded from primary stratum; primary findings do not claim to rescue those `47` anatomies). |
+| Amendment 3 (Source-paper dating & PMID–DOI merge) | *In vitro* calibration (2,853 direct SF) | Recovered verified source-paper years for `2,568` rows (`285` CLARIFi held separately as compilation-dated sensitivity). Frozen NCBI PubMed PMID–DOI crosswalk resolved `429/471` Matsui PMIDs (`42` without indexed DOI; `3` cross-registry collisions totalling `51` rows, all in ≤ 2013 training). Protocol A (`1,960/608`) unchanged; Protocol C (`510` canonical paper clusters / `513` raw DOIs) and all downstream Phase 4A/4B/5 runs freshly regenerated on the merged crosswalk. |
+| Amendment 4 (Real clinical CT & two-tier DICOM QC) | PortPy.AI / TCIA NSCLC & prostate | Incorporated `96` aligned NSCLC plans (`96` RT feasible; `91` CRT feasible subset, `5` CRT infeasible) and `115` localised prostate plans. Tier 1: `263/263` cached RTDOSE grids passed non-empty UID, header, and 3D CT-vs-RTDOSE bbox overlap (min `88.6%`, median `94.1%`, `0` missing CT metadata). Tier 2: `211/211` ingested complete-OAR plans passed ≥ 99% ROI containment (`≤ 1.0%` out-of-grid voxels). Missing HDF5 CT UID retained as provenance limitation. |
+| Amendment 5 (24-h dark-gap ref. & hard EDIC stop) | G2/M ODE, adaptive MPC, & statistics | Log-space anchoring of the 24-hour inter-fraction dark-gap-referenced G2/M ODE (`≥ 4.0 h` gap, `≥ 4.0 d` duration); hard non-bypassable EDIC `EARLY_STOP` halt; blind nominal-OAR-susceptibility correlated-copula guard with post-hoc adverse-RE stress audit; exact Sign & 10,000-rep paired permutation tests supplementing Wilcoxon; pure anatomy-clustered Holm across `3` multi-patient cohorts (`GBM N = 3` separated as not cluster-testable); true six-versus-five-fractions-weekly DAHANCA comparators. |
 
 ## Section S2. Complete Mathematical Formulations and Adaptive Controller Specification
 
@@ -131,15 +141,17 @@ Minimises −(Σ*d*ᵢ + Σ*d*ᵢ² / ρ_T) subject to Σ*d*ᵢ = *n*_std × *d*
 
 ### S2.9 Related-Work Comparison (Supplementary Table S6)
 
-| Feature | Pizarro & Hernández (2017) | Fu et al. (2026) | Present Integrated Framework |
-| --- | --- | --- | --- |
-| Primary reference | *Br J Radiol* 2017;90:20170400 | *Phys Imaging Radiat Oncol* 2026;39:101003 | Present manuscript |
-| Disease sites | Single site (prostate) | Single site (HNSCC) | Four sites, six non-pooled configs (HNSCC, NSCLC RT/CRT, prostate, GBM) |
-| Anatomy / DVH source | Single clinical prostate DVH | Representative HNSCC kinetics/constraints | 211 real MSKCC CT plans (96 NSCLC + 115 prostate) + 31/167 OpenKBP + 3 syn. GBM |
-| Incomplete repair & kinetics | No incomplete repair (static LQ *P*+/gEUD) | Dynamic kinetics; breaks & variable sizes via sequential MICP | Exact per-bin *O*(*n*) Markov finite-pulse repair + 4-state ODE + 24-h G2/M ODE |
-| Survival-model calibration | None (fixed literature parameters) | None (fixed literature parameters) | 2,568 paper-dated + 285 CLARIFi rows; 4-model HMC Bayesian stacking (3 axes) |
-| Immune / EDIC guard | None | None | CT-grounded Jin EDIC surrogate guard with hard non-bypassable `EARLY_STOP` |
-| Adaptive control & inference | Open-loop prescription only | Open-loop optimal scheduling | Blinded 2,000-particle Liu–West Student-*t* weekly adaptive RT + anatomy-clustered Holm |
+| Feature | Pizarro & Hernández (2017) | Gouw et al. (2024) | Yang et al. (2025) | Fu et al. (2026) | Present Integrated Framework |
+| --- | --- | --- | --- | --- | --- |
+| Primary reference | *Br J Radiol* 2017;90:20170400 | *Radiother Oncol* 2024;190:110006 | *Med Phys* 2025;52:e70132 | *Phys Imaging Radiat Oncol* 2026;39:101003 | Present manuscript |
+| Disease sites | Single site (prostate) | Single site (early-stage NSCLC) | Single site (HNSCC IMRT planning) | Single site (HNSCC) | Four sites, six non-pooled configs (HNSCC, NSCLC RT/CRT, prostate, GBM) |
+| Anatomy / DVH source | Single clinical prostate DVH | Representative early NSCLC kinetics | Clinical HNSCC TPS planning | Representative HNSCC kinetics/constraints | 211 real MSKCC CT plans (96 NSCLC + 115 prostate) + 31/167 OpenKBP + 3 syn. GBM |
+| Core scheduling / control focus | Static LQ *P*+/gEUD prescription | Primer-shot + early break (reoxygenation) | Self-supervised MPC for IMRT fluence/TPS | Variable sizes & breaks via sequential MICP | Exact *O*(*n*) Markov repair + 4-state ODE + 24-h G2/M ODE + weekly temporal MPC |
+| Survival-model calibration | None (fixed priors) | None (fixed priors) | None (dosimetric TPS objective) | None (fixed priors) | 2,568 paper-dated + 285 CLARIFi rows; 4-model HMC stacking (3 axes; 510 clusters) |
+| EDIC / blood-dose guard | None | None | None | None | CT-grounded Jin EDIC surrogate guard with hard non-bypassable `EARLY_STOP` |
+| Inference & blindness | Open-loop only | Open-loop only | Automated TPS plan optimisation | Open-loop optimal scheduling | Blinded 2,000-particle adaptive RT; nominal OAR guard + Wilcoxon/Sign/perm. Holm |
+
+*Note:* EDIC and EDRIC definitions and risk thresholds vary across studies and are not universally interchangeable.
 
 ## Section S3. Complete Organ-at-Risk Registry and Provisional Uncertainty Flags
 
@@ -149,7 +161,7 @@ Minimises −(Σ*d*ᵢ + Σ*d*ᵢ² / ρ_T) subject to Σ*d*ᵢ = *n*_std × *d*
 
 ## Section S4. Multi-Axis Calibration, All-10 Sensitivity, and Multi-Week Look-Ahead Audit
 
-**Supplementary Table S2.** Full three-axis Bayesian stacking weights, Hamiltonian Monte Carlo diagnostics (all split-R̂ ≤ 1.0051, zero divergences), all-10 joint Sobol total-order sensitivity indices, LQL high-dose guardrails, modelled active-dose-rate sensitivity shifts (60–1,440 Gy/h; not empirically estimated from clonogenic calibration), and stratified 256-decision multi-chunk top-64 versus all-2,000 particle look-ahead audits (action agreement 79.3%–99.6% across 30/31 HNSCC, 25/31 dysphagia-HNSCC, 85/96 NSCLC, 110/115 prostate, and 3/3 GBM unique anatomies; mean regret ≤ 3.2 × 10⁻⁵ [threshold 0.005], max regret ≤ 0.0083 [threshold 0.025], 5/5 passed; concurrent CRT not evaluated due to zero multi-action feasible decision sets).
+**Supplementary Table S2.** Full three-axis Bayesian stacking weights (`510` canonical paper clusters / `513` raw DOIs; USC `79.82%` [18.9%–100%]), Hamiltonian Monte Carlo diagnostics (all split-R̂ ≤ 1.0051, zero divergences), all-10 joint Sobol total-order sensitivity indices (*S*_Ti), LQL high-dose guardrails, modelled active-dose-rate sensitivity shifts (60–1,440 Gy/h; not empirically estimated from clonogenic calibration), stratified 256-decision multi-chunk top-64 versus all-2,000 particle look-ahead audits (action agreement 76.2%–99.6% across 30/31 HNSCC, 25/31 dysphagia-HNSCC, 85/96 NSCLC, 110/115 prostate, and 3/3 GBM unique anatomies; mean regret ≤ 3.3 × 10⁻⁵ [threshold 0.005], max regret ≤ 0.0085 [threshold 0.025], 5/5 passed; concurrent CRT not evaluated due to zero multi-action feasible decision sets), exact Sign-test, 10,000-replicate paired sign-flip permutation, and skewness diagnostics, and post-hoc adverse OAR-susceptibility stress audits (bottom-25% / bottom-10% `min td50_mult` strata and `nominal_guard_accept_re_exceed_rate`).
 
 {{TABLE:supp_table_s2_calibration_sensitivity}}
 

@@ -68,6 +68,7 @@ _P4B_FIELDS = (
     "residual_guard_breach_count", "residual_guard_breach_rate", "no_sched_feas_halt_count",
     "n_all_fail_oar_cap", "n_all_fail_comp_guard", "n_all_fail_sched_feas", "n_all_fail_edic_guard",
     "lookahead_top64_vs_2000_audit", "temporal_action_distribution",
+    "adverse_oar_susceptibility_stress_audit", "oar_guard_susceptibility_mode",
 )
 
 
