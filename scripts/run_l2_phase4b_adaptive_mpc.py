@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -24,31 +26,63 @@ from rfie.simulation.h4_decision_engine import (
 )
 
 _OUT_DIR = REPO_ROOT / "results" / "level2"
+_ROOT = REPO_ROOT
 _FREEZE_PATH = REPO_ROOT / "audits" / "level2" / "l2_results_freeze_manifest.json"
+_REQUIRED_UPSTREAM = (
+    "results/level2/l2_phase3_search_summary.json",
+    "results/level2/l2_phase4a_calibration_summary.json",
+    "results/level2/l2_stacked_posterior_draws.npz",
+)
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
-def _verify_upstream_inputs(*, smoke: bool) -> dict[str, str]:
+def _verify_upstream_inputs(
+    freeze_path: Path = _FREEZE_PATH,
+    *,
+    repo_root: Path = _ROOT,
+    allow_missing_manifest: bool = False,
+) -> dict[str, str]:
     """Fail-closed SHA-256 check of Phase 3/4A inputs against freeze manifest (F-10)."""
+    if not freeze_path.is_file():
+        if allow_missing_manifest:
+            return {}
+        raise RuntimeError(f"Missing required freeze manifest: {freeze_path}")
+    raw_man = json.loads(freeze_path.read_text(encoding="utf-8"))
+    files_map = raw_man.get("files") if isinstance(raw_man, dict) else None
+    if not isinstance(files_map, dict) or not files_map:
+        raise RuntimeError(f"Malformed freeze manifest 'files' dict: {freeze_path}")
+    root_res = repo_root.resolve()
     verified: dict[str, str] = {}
-    if not _FREEZE_PATH.is_file():
-        return verified
-    files_map: dict[str, Any] = json.loads(_FREEZE_PATH.read_text(encoding="utf-8")).get("files", {})  # noqa: E501
-    rels = (
-        "results/level2/l2_phase3_search_summary.json",
-        "results/level2/l2_phase4a_calibration_summary.json",
-        "results/level2/l2_stacked_posterior_draws.npz",
-    )
-    for rel in rels:
-        meta, p = files_map.get(rel), REPO_ROOT / rel
-        if smoke and not p.is_file():
-            continue
-        if meta is None or not p.is_file():
-            raise RuntimeError(f"Missing frozen upstream input or manifest entry: {rel}")
-        raw = p.read_bytes()
+    for rel in _REQUIRED_UPSTREAM:
+        meta = files_map.get(rel)
+        if not isinstance(meta, dict):
+            raise RuntimeError(f"Missing required freeze manifest entry: {rel}")
+        exp_sha, exp_bytes = meta.get("sha256"), meta.get("bytes")
+        if not isinstance(exp_sha, str) or not _SHA256_RE.fullmatch(exp_sha):
+            raise RuntimeError(f"Malformed sha256 metadata for {rel}: {exp_sha!r}")
+        if not isinstance(exp_bytes, int) or isinstance(exp_bytes, bool) or exp_bytes <= 0:
+            raise RuntimeError(f"Malformed bytes metadata for {rel}: {exp_bytes!r}")
+        target = (root_res / rel).resolve()
+        try:
+            target.relative_to(root_res)
+        except ValueError as exc:
+            raise RuntimeError(f"Upstream path escapes repo root: {rel}") from exc
+        if not target.is_file():
+            raise RuntimeError(f"Missing frozen upstream input file on disk: {rel}")
+        raw = target.read_bytes()
         sha = hashlib.sha256(raw).hexdigest()
-        if sha != meta["sha256"] or len(raw) != int(meta["bytes"]):
-            raise RuntimeError(f"Upstream hash mismatch for {rel}: disk={sha} != man={meta['sha256']}")  # noqa: E501
+        if len(raw) != exp_bytes or sha != exp_sha:
+            raise RuntimeError(f"Upstream mismatch for {rel}: bytes={len(raw)}/{exp_bytes}, sha={sha}/{exp_sha}")  # noqa: E501
         verified[rel] = sha
+    # Reject any path-traversal key anywhere inside the manifest 'files' mapping.
+    for key in files_map:
+        if not isinstance(key, str):
+            raise RuntimeError(f"Non-string manifest key: {key!r}")
+        cand = (root_res / key).resolve()
+        try:
+            cand.relative_to(root_res)
+        except ValueError as exc:
+            raise RuntimeError(f"Manifest entry escapes repo root: {key}") from exc
     return verified
 _PROD_V: dict[str, int] = {
     "1A_HNSCC_Pure": 2619, "2A_NSCLC_Belderbos_RT": 3095, "3_PROSTATE": 2000,
@@ -83,7 +117,7 @@ def main() -> int:
     if args.smoke and not p4a_npz.is_file():
         p4a_npz = _OUT_DIR / "l2_stacked_posterior_draws.npz"
     p3 = json.loads(p3_p.read_text(encoding="utf-8"))
-    verified_inputs = _verify_upstream_inputs(smoke=bool(args.smoke))
+    verified_inputs = _verify_upstream_inputs()
     npz_data = np.load(p4a_npz, allow_pickle=False)
     set_a_draws = np.asarray(npz_data["set_a"], dtype=np.float64)
     w_c = np.asarray(npz_data["stacking_weights_proto_c"], dtype=np.float64)

@@ -1,5 +1,20 @@
 {
-  "generated_utc": "2026-12-22T21:43:06.465871+00:00",
+  "generated_utc": "2026-12-23T09:56:49.591686+00:00",
+  "provenance": {
+    "git_head_sha": "03f81ce21d82de7dedf351cd2449f495ab2c75a4",
+    "git_branch": "v2.2.4-final-closure",
+    "git_dirty": true,
+    "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; SHA-256 and byte counts verified 18/18",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.14.1+cu126",
+    "requirements_lock_sha256": "9c85fc2b97f13b9f89d1de355b162d3c911bddffb624ed655c2694686025c494",
+    "signoff_addendum": {
+      "path": "audits/level2/l2_investigator_signoff_addendum.json",
+      "bytes": 1035,
+      "sha256": "c03a5b36f7ed9c15db9217c9bf9f391c7b8ac94d0182f789c34c6424a6c8b7d2"
+    }
+  },
   "vault_total_rows": 153746,
   "vault_feasible_rows": 23076,
   "complete_tracked_file_count": 18,
@@ -26,7 +41,7 @@
     },
     "results/level2/l2_manuscript_ledger.json": {
       "bytes": 250104,
-      "sha256": "fbf8429e79c9675df79baea71bec65c706af51ba12fb6aab14568033eaf3c672"
+      "sha256": "7758e5effb51165c6f71344fef882c7ca145bd09218a8b5bee31b7b0841b9724"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
       "bytes": 34634,

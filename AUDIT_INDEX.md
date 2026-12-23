@@ -1,4 +1,4 @@
-> **HISTORICAL ARCHIVE — SUPERSEDED BY `v2.2.3` (2026-12-23):** This index documents the frozen historical **v1 pilot** (Protocol v3.4.9a, Phases 0–5). Active canonical Level 2 artifacts, checksums, and submission files live under `results/level2/`, `audits/level2/l2_results_freeze_manifest.json`, and `manuscript/green_journal_l2/`.
+> **HISTORICAL ARCHIVE — SUPERSEDED BY `v2.2.4` (2026-12-23):** This index documents the frozen historical **v1 pilot** (Protocol v3.4.9a, Phases 0–5). Active canonical Level 2 artifacts, checksums, internal Deviation 003 sign-off (`audits/level2/l2_investigator_signoff_addendum.json`), and submission files live under `results/level2/`, `audits/level2/l2_results_freeze_manifest.json`, and `manuscript/green_journal_l2/`.
 
 # RFIE Protocol v3.4.9a — Master Audit & Artifact Index (`as-of 2026-12-14`)
 

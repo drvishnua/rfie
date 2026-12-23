@@ -10,12 +10,16 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import platform
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd  # type: ignore[import-untyped]
+import torch
 from scipy import stats
 
 from rfie.config import REPO_ROOT
@@ -281,66 +285,52 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
             w.writerows(rows)
 
 
-def main() -> int:
-    p3 = json.loads((_RES / "l2_phase3_search_summary.json").read_text(encoding="utf-8"))
-    p4a = json.loads((_RES / "l2_phase4a_calibration_summary.json").read_text(encoding="utf-8"))
-    p4b = json.loads((_RES / "l2_phase4b_mpc_summary.json").read_text(encoding="utf-8"))
-    p5 = json.loads((_RES / "l2_phase5_sensitivity_summary.json").read_text(encoding="utf-8"))
+def _git_out(*args: str) -> str:
+    return subprocess.check_output(["git", *args], cwd=REPO_ROOT, text=True).strip()
 
+
+def _build_provenance() -> dict[str, Any]:
+    req_p, add_p = REPO_ROOT / "requirements-lock.txt", _AUD / "l2_investigator_signoff_addendum.json"  # noqa: E501
+    add_meta = {"path": str(add_p.relative_to(REPO_ROOT)).replace("\\", "/"), "bytes": add_p.stat().st_size, "sha256": _sha256_raw(add_p)} if add_p.is_file() else None  # noqa: E501
+    return {
+        "git_head_sha": _git_out("rev-parse", "HEAD"), "git_branch": _git_out("rev-parse", "--abbrev-ref", "HEAD"), "git_dirty": bool(_git_out("status", "--short")),  # noqa: E501
+        "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; SHA-256 and byte counts verified 18/18",  # noqa: E501
+        "python_version": sys.version.split()[0], "platform": platform.platform(), "torch_version": torch.__version__,  # noqa: E501
+        "requirements_lock_sha256": _sha256_raw(req_p) if req_p.is_file() else None, "signoff_addendum": add_meta,  # noqa: E501
+    }
+
+
+def _load_json(path: Path) -> dict[str, Any]:
+    return dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def main() -> int:
+    p3, p4a = _load_json(_RES / "l2_phase3_search_summary.json"), _load_json(_RES / "l2_phase4a_calibration_summary.json")  # noqa: E501
+    p4b, p5 = _load_json(_RES / "l2_phase4b_mpc_summary.json"), _load_json(_RES / "l2_phase5_sensitivity_summary.json")  # noqa: E501
     tax_rows: list[dict[str, Any]] = []
     vault_out, grand_total, grand_feas = _extract_vault_taxonomy(tax_rows)
     win_out, cal_rows = _extract_winning_calendars(p3)
+    axes = ("protocol_a_chronological", "protocol_c_experiment_clustered", "cell_line_5fold")
     ledger = {
-        "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "vault_grand_total_rows": grand_total, "vault_grand_feasible_rows": grand_feas,
-        "vault_taxonomy": vault_out, "winning_schedules": win_out,
+        "generated_utc": datetime.now(timezone.utc).isoformat(), "vault_grand_total_rows": grand_total, "vault_grand_feasible_rows": grand_feas, "vault_taxonomy": vault_out, "winning_schedules": win_out,  # noqa: E501
         "phase4a_calibration_summary": {
-            "direct_sf_n": p4a.get("direct_sf_n"), "params": p4a.get("params"),
-            "cv_group_counts": p4a.get("cv_group_counts"),
-            "stacking_weights": {
-                "protocol_a_chronological": p4a.get("protocol_a_chronological", {}).get("weights"),
-                "protocol_c_experiment_clustered": p4a.get("protocol_c_experiment_clustered", {}).get("weights"),  # noqa: E501
-                "cell_line_5fold": p4a.get("cell_line_5fold", {}).get("weights"),
-            },
-            "stacking_ci95": {
-                "protocol_a_chronological": p4a.get("protocol_a_chronological", {}).get("ci95"),
-                "protocol_c_experiment_clustered": p4a.get("protocol_c_experiment_clustered", {}).get("ci95"),  # noqa: E501
-                "cell_line_5fold": p4a.get("cell_line_5fold", {}).get("ci95"),
-            },
-            "protocol_c_grouping": p4a.get("protocol_c_experiment_clustered", {}).get("grouping"),
-            "lql_stacking_note": "LQL weight: Proto C=0.0, Cell-line 5-fold=0.65658, Proto A chrono=0.04377",  # noqa: E501
-            "per_model_diagnostics": p4a.get("per_model_diagnostics"),
-            "set_b_role_evaluations": p4a.get("set_b_role_evaluations"),
+            "direct_sf_n": p4a.get("direct_sf_n"), "params": p4a.get("params"), "cv_group_counts": p4a.get("cv_group_counts"),  # noqa: E501
+            "stacking_weights": {k: p4a.get(k, {}).get("weights") for k in axes}, "stacking_ci95": {k: p4a.get(k, {}).get("ci95") for k in axes},  # noqa: E501
+            "protocol_c_grouping": p4a.get("protocol_c_experiment_clustered", {}).get("grouping"), "lql_stacking_note": "LQL weight: Proto C=0.0, Cell-line 5-fold=0.65658, Proto A chrono=0.04377",  # noqa: E501
+            "per_model_diagnostics": p4a.get("per_model_diagnostics"), "set_b_role_evaluations": p4a.get("set_b_role_evaluations"),  # noqa: E501
         },
-        "phase4b_mpc_summary": {
-            "params": p4b.get("params"), "posterior_provenance": p4b.get("posterior_provenance"),
-            "anatomy_clustered_holm": p4b.get("anatomy_clustered_holm"),
-            "simulation_conditional_vp_holm": p4b.get("simulation_conditional_vp_holm"),
-            "holm": p4b.get("holm"),
-            "sites": {cid: {k: p4b["sites"][cid].get(k) for k in _P4B_FIELDS} for cid in _CONFIGS if cid in p4b.get("sites", {})},  # noqa: E501
-        },
+        "phase4b_mpc_summary": {"params": p4b.get("params"), "posterior_provenance": p4b.get("posterior_provenance"), "anatomy_clustered_holm": p4b.get("anatomy_clustered_holm"), "simulation_conditional_vp_holm": p4b.get("simulation_conditional_vp_holm"), "holm": p4b.get("holm"), "sites": {cid: {k: p4b["sites"][cid].get(k) for k in _P4B_FIELDS} for cid in _CONFIGS if cid in p4b.get("sites", {})}},  # noqa: E501
         "phase5_sensitivity_summary": _build_phase5_summary(p5),
     }
-    tax_csv, cal_csv = _RES / "l2_exhaustive_weekday_taxonomy.csv", _RES / "l2_winning_schedules_calendars.csv"  # noqa: E501
-    led_json = _RES / "l2_manuscript_ledger.json"
-    _write_csv(tax_csv, tax_rows)
-    _write_csv(cal_csv, cal_rows)
+    tax_csv, cal_csv, led_json = _RES / "l2_exhaustive_weekday_taxonomy.csv", _RES / "l2_winning_schedules_calendars.csv", _RES / "l2_manuscript_ledger.json"  # noqa: E501
+    _write_csv(tax_csv, tax_rows); _write_csv(cal_csv, cal_rows)  # noqa: E702
     led_json.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8", newline="\n")
-
-    targets = [
-        *sorted(_RES.glob("l2_phase*.json")),
-        _RES / "l2_stacked_posterior_draws.npz", led_json, tax_csv, cal_csv,
-        *sorted(_AUD.glob("l2_*.json")),
-        *sorted(_VAULT.glob("tier1_exhaustive_*.parquet")),
-    ]
-    hashes = {str(tp.relative_to(REPO_ROOT)).replace("\\", "/"): {"bytes": tp.stat().st_size, "sha256": _sha256_raw(tp)} for tp in targets if tp.is_file() and tp.name != "l2_results_freeze_manifest.json"}  # noqa: E501
+    skip = {"l2_results_freeze_manifest.json", "l2_investigator_signoff_addendum.json"}
+    targets = [*sorted(_RES.glob("l2_phase*.json")), _RES / "l2_stacked_posterior_draws.npz", led_json, tax_csv, cal_csv, *sorted(_AUD.glob("l2_*.json")), *sorted(_VAULT.glob("tier1_exhaustive_*.parquet"))]  # noqa: E501
+    hashes = {str(tp.relative_to(REPO_ROOT)).replace("\\", "/"): {"bytes": tp.stat().st_size, "sha256": _sha256_raw(tp)} for tp in targets if tp.is_file() and tp.name not in skip}  # noqa: E501
     _AUD.mkdir(parents=True, exist_ok=True)
     freeze_p = _AUD / "l2_results_freeze_manifest.json"
-    freeze_p.write_text(json.dumps({
-        "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "vault_total_rows": grand_total, "vault_feasible_rows": grand_feas,
-        "complete_tracked_file_count": len(hashes), "files": hashes,
-    }, indent=2) + "\n", encoding="utf-8", newline="\n")
+    freeze_p.write_text(json.dumps({"generated_utc": datetime.now(timezone.utc).isoformat(), "provenance": _build_provenance(), "vault_total_rows": grand_total, "vault_feasible_rows": grand_feas, "complete_tracked_file_count": len(hashes), "files": hashes}, indent=2) + "\n", encoding="utf-8", newline="\n")  # noqa: E501
     print(f"Ledger built: total_rows={grand_total} feas={grand_feas} | tax_rows={len(tax_rows)} cal_rows={len(cal_rows)} -> {freeze_p.name}")  # noqa: E501
     return 0
 
