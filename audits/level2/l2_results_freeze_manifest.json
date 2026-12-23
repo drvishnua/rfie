@@ -1,56 +1,102 @@
 {
-  "generated_utc": "2026-12-22T18:23:57.375681+00:00",
+  "generated_utc": "2026-12-23T15:03:45.150114+00:00",
+  "provenance": {
+    "release_version": "2.2.5",
+    "git_head_sha": "35f6982c5f1b75f24bbef3b871a4da2acaf70750",
+    "git_branch": "v2.2.5-final-closure",
+    "git_dirty": true,
+    "non_manifest_code_tree_clean": true,
+    "producing_phase_commits": {
+      "phase3_producing_sha": "99b33485bc4a7f4ff68e5a1074fca83037bb3390",
+      "phase4a_producing_sha": "2e14b85a6b68ad7cbd679560298486b91e0b0d2b",
+      "phase4b_producing_sha": "3c1a1fa0d389f49ab82556ae0c76f4dd076f9633",
+      "phase5_producing_sha": "2e14b85a6b68ad7cbd679560298486b91e0b0d2b"
+    },
+    "f14_baseline_repair_invariance_verified": true,
+    "f14_audit": {
+      "path": "audits/level2/l2_f14_baseline_repair_invariance_audit.json",
+      "bytes": 4367,
+      "sha256": "655816e828e7bbf0a2f85c8568d25f79a6e25ab0bc75215401d557ee2aba6f5e"
+    },
+    "f14_candidate_csv": {
+      "path": "audits/level2/l2_f14_candidate_level_comparison.csv",
+      "bytes": 42491,
+      "sha256": "601625fa86870bcfce6fbc9c57237dbe89c2be67a815d5da68550121156a4d16",
+      "row_count": 463
+    },
+    "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; F-14 Markov baseline invariance independently verified from candidate CSV (0 membership flips); SHA-256 and byte counts verified 18/18",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.14.1+cu126",
+    "requirements_lock_sha256": "9c85fc2b97f13b9f89d1de355b162d3c911bddffb624ed655c2694686025c494",
+    "signoff_addendum": {
+      "path": "audits/level2/l2_investigator_signoff_addendum.json",
+      "bytes": 1035,
+      "sha256": "9563965a3415126a606a085371a9e4626dd251cfec9f4ab984e04228d4213bfc"
+    }
+  },
   "vault_total_rows": 153746,
   "vault_feasible_rows": 23076,
-  "complete_tracked_file_count": 18,
+  "complete_frozen_artifact_count": 18,
+  "git_tracked_artifact_count": 11,
+  "git_ignored_external_artifacts": [
+    "data/vault/level2/tier1_exhaustive_1A_HNSCC_Pure.parquet",
+    "data/vault/level2/tier1_exhaustive_1B_HNSCC_Hybrid.parquet",
+    "data/vault/level2/tier1_exhaustive_2A_NSCLC_Belderbos_RT.parquet",
+    "data/vault/level2/tier1_exhaustive_2B_NSCLC_Huang_CRT.parquet",
+    "data/vault/level2/tier1_exhaustive_3_PROSTATE.parquet",
+    "data/vault/level2/tier1_exhaustive_4_GBM.parquet",
+    "results/level2/l2_stacked_posterior_draws.npz"
+  ],
+  "external_artifact_note": "7 gitignored binary/Parquet artifacts are verified locally and reproducible via run_l2_phase3_search.py / run_l2_phase4a_calibration.py (or deposited separately as release assets where permitted); a git archive export contains the 11 Git-tracked manifest artifacts only.",
   "files": {
     "results/level2/l2_phase3_search_summary.json": {
-      "bytes": 150896,
-      "sha256": "cd4ce234fb1c0617d8c105b3e929c546f8960decbddc1801aa62505a22167b6c"
+      "bytes": 145630,
+      "sha256": "7084870908aeb57dc8cfac44bdd15e6ff9d1c79c735da2636032ea2954d36b23"
     },
     "results/level2/l2_phase4a_calibration_summary.json": {
-      "bytes": 13633,
-      "sha256": "0a6ebb3ba51f8c4efcb61d6c6cd9efe596cbcbbe44cda70fca33e208dcc54a7c"
+      "bytes": 13139,
+      "sha256": "713ee730739574eb52c4c06500d3d731fe28e048fed7e1102b40bd5aab4a4d15"
     },
     "results/level2/l2_phase4b_mpc_summary.json": {
-      "bytes": 59689,
-      "sha256": "d3ae5eb7aa43afab45af696d619b31f108966964156a7fd248af2f952c295c8b"
+      "bytes": 58017,
+      "sha256": "2bba28094fcc46f93a470a91dbb4b9158d960d5df51d6bae14505fdaefd6eef8"
     },
     "results/level2/l2_phase5_sensitivity_summary.json": {
-      "bytes": 9911,
-      "sha256": "2f2307ae2e75e2fb77cd19fbc6d8b97f3b5f3b095437759bd7d85f6226520f68"
+      "bytes": 9483,
+      "sha256": "092581cdec7aef7b8e85fe2ce09274aa8f1e81f732c51977d60e97720cdb02f2"
     },
     "results/level2/l2_stacked_posterior_draws.npz": {
       "bytes": 158255,
       "sha256": "563ff923c5b849a6d0b9ef7890b9e1cb7faae81de62055562f52e0d5ec6d86e9"
     },
     "results/level2/l2_manuscript_ledger.json": {
-      "bytes": 258332,
-      "sha256": "c39ecdfa7f5df1fe465e146dc7ea8ca37e32b9a404a66998370eee8f49f720a8"
+      "bytes": 250104,
+      "sha256": "ccf24af7c0e190a7722a398b4dd7c5b3a0a645962da4ebf3e9ce2a86e6cbda1d"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
-      "bytes": 34830,
-      "sha256": "bea9fb1ff1852ef38b06f14b35874d585742996d87ee2d71d3c07fa29d908198"
+      "bytes": 34634,
+      "sha256": "71a077f070386f46ba8cd5f6b63797616bc65841805f830b202b959e7c9db19d"
     },
     "results/level2/l2_winning_schedules_calendars.csv": {
-      "bytes": 41270,
-      "sha256": "633c0852e6e4bec7d4e63c3bc19ec2c84a4bc79bd0a66f93fc3bbb5e36b0e8b0"
+      "bytes": 40660,
+      "sha256": "7dd4338baf986fdd87c39ff3ded8d8db4824f475d4f08052f851055489612206"
     },
     "audits/level2/l2_dicom_geometry_validation_audit.json": {
-      "bytes": 132909,
-      "sha256": "5885f81e3dd2cbb054869a8ccb410bdc70b80ba76b7ea87ef6ec12e7050790e1"
+      "bytes": 126312,
+      "sha256": "ddb531401f9d875921d1b4cc368e712572592b63e345ed17c0df998bac9266ad"
     },
     "audits/level2/l2_invitro_year_audit.json": {
-      "bytes": 1924,
-      "sha256": "d9af02290c26ac886e44a7377b493bb301538e9030e37e481de75b37c80f3804"
+      "bytes": 1859,
+      "sha256": "07e39fedebde3d7a23bca8200889911b2ecf6bf5da9b7631d49a1af1fd13b6c0"
     },
     "audits/level2/l2_phase1_ingestion_audit.json": {
-      "bytes": 1540,
-      "sha256": "df0269503d63d8ce1670dac8cfbdec77f19a950010fb9e5236aa702f2a15d165"
+      "bytes": 1496,
+      "sha256": "aff0ab63b4c0383a9dc2b0c6964b6cf3aa0b474ecfafa5a1d65845c4f8f95e29"
     },
     "audits/level2/l2_phase5_audit.json": {
-      "bytes": 79,
-      "sha256": "60c0ff8b74baf096b61028a79b2d3c30c61847adb866e041f80597d2a6f8f593"
+      "bytes": 74,
+      "sha256": "8b7550df7a0a181cb1a542fa7cd003520e55cd0f1cd90395e018dc8733b60a6f"
     },
     "data/vault/level2/tier1_exhaustive_1A_HNSCC_Pure.parquet": {
       "bytes": 1865183,

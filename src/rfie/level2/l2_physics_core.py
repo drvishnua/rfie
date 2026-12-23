@@ -180,7 +180,7 @@ def evaluate_l2_batch(
     """Vectorized single-owner GPU evaluation of B schedules on a non-pooled Level 2 cohort."""
     b_sz = d_gy.shape[0]
     m_f = mask.to(dtype=d_gy.dtype)
-    d_clean = d_gy * m_f
+    d_clean = torch.where(mask, d_gy, torch.zeros_like(d_gy))
     d_tot = torch.sum(d_clean, dim=1)  # [B]
     n_act = torch.sum(m_f, dim=1)      # [B]
 
@@ -253,7 +253,7 @@ def evaluate_l2_batch(
 
     all_max_stack = torch.stack([ntcp_by_org[s.organ_id] for s in cohort.oar_specs], dim=1)
     max_oar = all_max_stack.amax(dim=1)
-    mean_oar = all_max_stack.mean(dim=1)
+    mean_oar = pat_max_oar.mean(dim=1)
     binding_idx = torch.stack(ratio_stack, dim=1).argmax(dim=1)
     p_plus = tcp * surv_prod.mean(dim=1)
     p50_oar = torch.quantile(pat_max_oar, 0.5, dim=1)

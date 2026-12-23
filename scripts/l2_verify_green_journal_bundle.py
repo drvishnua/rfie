@@ -8,6 +8,7 @@ strict <=3,000 body words, zero unexpanded Abstract acronyms, blinding, & 9x 300
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -118,6 +119,54 @@ def _check_sequential_citations(ms_md_path: Path) -> tuple[bool, dict[str, Any]]
     return ok, {"n_refs": len(ref_ids), "first_seen_order_ok": seen == expected, "ref_list_ok": ref_ids == expected}  # noqa: E501
 
 
+def _check_freeze_manifest() -> tuple[bool, dict[str, Any]]:
+    """Verify exact bytes, SHA-256 & Git-tracking counts for all 18 frozen artifacts."""
+    if str(REPO_ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    from l2_freeze_helpers import classify_git_tracking, validate_f14_invariance_csv
+
+    fp = REPO_ROOT / "audits" / "level2" / "l2_results_freeze_manifest.json"
+    if not fp.is_file():
+        return False, {"mismatches": ["missing_l2_results_freeze_manifest.json"]}
+    man: dict[str, Any] = json.loads(fp.read_text(encoding="utf-8"))
+    files_map: dict[str, Any] = man.get("files", {})
+    bad: list[str] = []
+    for rel, meta in files_map.items():
+        p = REPO_ROOT / rel
+        if not p.is_file():
+            bad.append(f"missing:{rel}")
+            continue
+        raw = p.read_bytes()
+        if len(raw) != int(meta["bytes"]) or hashlib.sha256(raw).hexdigest() != meta["sha256"]:
+            bad.append(f"mismatch:{rel}")
+    tracked_live, ignored_live = classify_git_tracking(list(files_map), REPO_ROOT)
+    frozen_cnt = man.get("complete_frozen_artifact_count")
+    tracked_cnt = man.get("git_tracked_artifact_count")
+    ignored_man = sorted(man.get("git_ignored_external_artifacts", []))
+    counts_ok = (
+        frozen_cnt == 18
+        and len(files_map) == 18
+        and tracked_cnt == len(tracked_live)
+        and ignored_man == ignored_live
+        and "complete_tracked_file_count" not in man
+    )
+    f14_ok, f14_detail = validate_f14_invariance_csv(
+        REPO_ROOT / "audits" / "level2" / "l2_f14_baseline_repair_invariance_audit.json",
+        REPO_ROOT,
+    )
+    ok = counts_ok and not bad and f14_ok
+    return ok, {
+        "mismatches": bad,
+        "complete_frozen_artifact_count": frozen_cnt,
+        "git_tracked_artifact_count": tracked_cnt,
+        "git_tracked_live_count": len(tracked_live),
+        "git_ignored_external_count": len(ignored_man),
+        "git_tracking_counts_ok": counts_ok,
+        "f14_candidate_csv_ok": f14_ok,
+        "f14_flipped_rows": f14_detail.get("flipped_rows", []),
+    }
+
+
 def _check_figures() -> tuple[bool, list[str]]:
     stems = (
         "fig1_study_design_and_data_flow",
@@ -211,6 +260,7 @@ def main() -> int:
         "12.93%": "12.93%" in ms_t,
     }
     figs_ok, figs_missing = _check_figures()
+    freeze_ok, freeze_info = _check_freeze_manifest()
     seq_ok, seq_info = _check_sequential_citations(_BUNDLE / "04_Manuscript_Blinded.md")
 
     scorecard: dict[str, Any] = {
@@ -232,6 +282,13 @@ def main() -> int:
         "optional_reproducible_svg_count": sum(1 for _ in _FIGS.glob("*.svg")),
         "optional_reproducible_eps_count": sum(1 for _ in _FIGS.glob("*.eps")),
         "docx_metadata_dates_clean": meta_ok,
+        "freeze_manifest_18_of_18_ok": freeze_ok,
+        "freeze_manifest_mismatches": freeze_info["mismatches"],
+        "complete_frozen_artifact_count": freeze_info.get("complete_frozen_artifact_count"),
+        "git_tracked_artifact_count": freeze_info.get("git_tracked_artifact_count"),
+        "git_ignored_external_count": freeze_info.get("git_ignored_external_count"),
+        "git_tracking_counts_ok": freeze_info.get("git_tracking_counts_ok"),
+        "f14_candidate_csv_ok": freeze_info.get("f14_candidate_csv_ok"),
     }
     all_pass = (
         combined_visuals <= 6 and n_main_tables == 2 and n_main_figs == 4
@@ -241,7 +298,7 @@ def main() -> int:
         and latex_hits == 0 and bold_hits == 0
         and not any(banned_hits.values()) and not any(bad_claims.values())
         and not stale_hits and scorecard["blinding_clean"] and yuva_ok
-        and scorecard["table_ledger_parity"] and seq_ok and figs_ok and meta_ok
+        and scorecard["table_ledger_parity"] and seq_ok and figs_ok and meta_ok and freeze_ok
     )
     scorecard["all_checks_pass"] = all_pass
     print(json.dumps(scorecard, indent=2))

@@ -2,22 +2,30 @@
 
 from __future__ import annotations
 
+import csv
+import hashlib
+import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd  # type: ignore[import-untyped]
 import pydicom
+import pytest
+import torch
 from pydicom.dataset import FileDataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, generate_uid
 
 from rfie.config import REPO_ROOT
+from rfie.level2.l2_cohorts import load_l2_cohort
 from rfie.level2.l2_mpc_guards import (
     compute_anatomy_clustered_inference,
     select_safe_action_l2_with_edic,
 )
 from rfie.level2.l2_mpc_helpers import compute_adverse_oar_susceptibility_stress_audit
+from rfie.level2.l2_physics_core import evaluate_l2_batch
 from rfie.simulation.h4_oc_suite import (
     compute_site_iut_pvalue,
     run_complete_h4_oc_suite,
@@ -246,3 +254,174 @@ def test_f01_fallback_separates_comp_cap_unmet_from_baseline_nonworsening() -> N
     assert tel["fallback_sched_pass_count"] == 1
     assert tel["true_residual_worsening_or_edic_breach_count"] == 0
     assert tel["residual_guard_breach_count"] == 0
+
+
+def test_f10_verify_upstream_inputs_fail_closed(tmp_path: Path) -> None:
+    """F-10: _verify_upstream_inputs rejects missing/corrupt/escaping manifests."""
+    from run_l2_phase4b_adaptive_mpc import _REQUIRED_UPSTREAM, _verify_upstream_inputs
+
+    man_p = tmp_path / "freeze.json"
+    with pytest.raises(RuntimeError, match="Missing required freeze manifest"):
+        _verify_upstream_inputs(man_p, repo_root=tmp_path)
+    assert _verify_upstream_inputs(man_p, repo_root=tmp_path, allow_missing_manifest=True) == {}
+
+    files: dict[str, dict[str, object]] = {}
+    for rel in _REQUIRED_UPSTREAM:
+        fp = tmp_path / rel
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        payload = f"ok:{rel}".encode()
+        fp.write_bytes(payload)
+        files[rel] = {"bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
+    man_p.write_text(json.dumps({"files": files}), encoding="utf-8")
+    got = _verify_upstream_inputs(man_p, repo_root=tmp_path)
+    assert set(got) == set(_REQUIRED_UPSTREAM)
+
+    # (b) missing required entry
+    bad_files = {k: v for k, v in files.items() if k != _REQUIRED_UPSTREAM[0]}
+    man_p.write_text(json.dumps({"files": bad_files}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Missing required freeze manifest entry"):
+        _verify_upstream_inputs(man_p, repo_root=tmp_path)
+    # (c) missing file on disk
+    (tmp_path / _REQUIRED_UPSTREAM[0]).unlink()
+    man_p.write_text(json.dumps({"files": files}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Missing frozen upstream input file"):
+        _verify_upstream_inputs(man_p, repo_root=tmp_path)
+    (tmp_path / _REQUIRED_UPSTREAM[0]).write_bytes(f"ok:{_REQUIRED_UPSTREAM[0]}".encode())
+    # (d) malformed hash / bytes
+    for bad_meta in ({"bytes": 1, "sha256": "abc"}, {"bytes": True, "sha256": files[_REQUIRED_UPSTREAM[0]]["sha256"]}, {"bytes": 0, "sha256": files[_REQUIRED_UPSTREAM[0]]["sha256"]}):  # noqa: E501
+        m2 = {**files, _REQUIRED_UPSTREAM[0]: bad_meta}
+        man_p.write_text(json.dumps({"files": m2}), encoding="utf-8")
+        with pytest.raises(RuntimeError, match="Malformed"):
+            _verify_upstream_inputs(man_p, repo_root=tmp_path)
+    # (e) byte-count / SHA-256 mismatch
+    (tmp_path / _REQUIRED_UPSTREAM[0]).write_bytes(b"tampered")
+    man_p.write_text(json.dumps({"files": files}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Upstream mismatch"):
+        _verify_upstream_inputs(man_p, repo_root=tmp_path)
+    (tmp_path / _REQUIRED_UPSTREAM[0]).write_bytes(f"ok:{_REQUIRED_UPSTREAM[0]}".encode())
+    # (f) path traversal entry
+    man_p.write_text(json.dumps({"files": {**files, "../outside.json": {"bytes": 1, "sha256": "0" * 64}}}), encoding="utf-8")  # noqa: E501
+    with pytest.raises(RuntimeError, match="escapes repo root"):
+        _verify_upstream_inputs(man_p, repo_root=tmp_path)
+
+
+def test_f12_masked_nan_and_inf_padding_does_not_contaminate_l2_eval() -> None:
+    """F-12: NaN/Inf in inactive mask=False slots match zero-padded evaluate_l2_batch."""
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    coh = load_l2_cohort("4_GBM", dev)
+    d_zero = torch.tensor([[2.0, 2.0, 0.0, 0.0]], dtype=torch.float64, device=dev)
+    d_bad = torch.tensor([[2.0, 2.0, float("nan"), float("inf")]], dtype=torch.float64, device=dev)
+    t = torch.tensor([[0.0, 24.0, 48.0, 72.0]], dtype=torch.float64, device=dev)
+    dr = torch.full((1, 4), 300.0, dtype=torch.float64, device=dev)
+    m = torch.tensor([[True, True, False, False]], dtype=torch.bool, device=dev)
+    e0, e1 = evaluate_l2_batch(d_zero, t, dr, m, coh), evaluate_l2_batch(d_bad, t, dr, m, coh)
+    for attr in ("tcp_eot", "log10_n_surv", "max_oar_ntcp", "mean_oar_ntcp", "p_plus_indep", "ott_days"):  # noqa: E501
+        v0, v1 = getattr(e0, attr), getattr(e1, attr)
+        assert bool(torch.isfinite(v1).all()) and bool(torch.allclose(v0, v1, atol=1e-12, rtol=0.0))
+
+
+def test_f13_mean_oar_ntcp_matches_patient_worst_oar_mean() -> None:
+    """F-13: mean_oar_ntcp == mean-over-patients worst-OAR NTCP (not mean-over-organs max)."""
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    base = load_l2_cohort("4_GBM", dev)
+    s0, s1 = base.oar_specs[0], base.oar_specs[1]
+    s_bins = {sp.organ_id: torch.tensor([[1.0] + [0.0] * 19, [0.05] + [0.0] * 19], dtype=torch.float64, device=dev) for sp in (s0, s1)}  # noqa: E501
+    v_bins = {sp.organ_id: torch.tensor([[1.0] + [0.0] * 19, [1.0] + [0.0] * 19], dtype=torch.float64, device=dev) for sp in (s0, s1)}  # noqa: E501
+    coh = replace(base, n_patients=2, patient_ids=("p0", "p1"), oar_specs=(s0, s1), s_bins=s_bins, v_bins=v_bins)  # noqa: E501
+    d = torch.full((1, 30), 2.0, dtype=torch.float64, device=dev)
+    t = torch.arange(30, dtype=torch.float64, device=dev).unsqueeze(0) * 24.0
+    dr = torch.full((1, 30), 300.0, dtype=torch.float64, device=dev)
+    m = torch.ones((1, 30), dtype=torch.bool, device=dev)
+    ev = evaluate_l2_batch(d, t, dr, m, coh)
+    org_max_mean = 0.5 * (ev.oar_ntcp_by_organ[s0.organ_id] + ev.oar_ntcp_by_organ[s1.organ_id])
+    # Patient 0 gets high dose on both organs; patient 1 gets 5% -> pat_max mean << org_max mean.
+    assert float(ev.mean_oar_ntcp.item()) < float(org_max_mean.item()) - 0.1
+    assert torch.isclose(ev.mean_oar_ntcp, 0.5 * ev.max_oar_ntcp, atol=1e-2)
+
+
+def test_f04_all_manifest_csvs_have_consistent_column_width() -> None:
+    """F-04: Every CSV under manifests/ parses cleanly with uniform row column width."""
+    csv_files = sorted((REPO_ROOT / "manifests").rglob("*.csv"))
+    assert csv_files, "Expected manifest CSV files under manifests/"
+    for csv_p in csv_files:
+        with csv_p.open(encoding="utf-8", newline="") as fh:
+            rows = list(csv.reader(fh))
+        assert rows, f"Empty CSV: {csv_p}"
+        hdr_len = len(rows[0])
+        for idx, row in enumerate(rows[1:], start=2):
+            assert len(row) == hdr_len, (
+                f"{csv_p}:{idx} has {len(row)} columns, expected {hdr_len}: {row}"
+            )
+
+
+def test_f14_synthetic_borderline_schedule_markov_vs_nd2() -> None:
+    """F-14 (CI-safe): Markov Q_eff > n*d^2 (+1.3524% at 3.5 h) flips borderline DVH."""
+    from rfie.level2.l2_cohorts import _std_markov_qeff
+    from rfie.physics.ntcp_cuda import eval_lkb_from_qeff_cuda
+
+    dev = torch.device("cpu")
+    n_std, d_std, t_half_h = 35, 2.0, 3.5
+    rho, m_val, td50, n_val = 2.0, 0.175, 66.5, 0.05
+    d_tot_nd2 = torch.tensor([[n_std * d_std]], dtype=torch.float64, device=dev)
+    q_eff_nd2 = torch.tensor([n_std * d_std * d_std], dtype=torch.float64, device=dev)
+    d_tot_mk, q_eff_mk = _std_markov_qeff(n_std, d_std, t_half_h, dev)
+    rel_pct = (float(q_eff_mk.item()) / float(q_eff_nd2.item()) - 1.0) * 100.0
+    assert float(q_eff_mk.item()) > float(q_eff_nd2.item())
+    assert abs(rel_pct - 1.3524) < 1e-3
+
+    # Tune uniform DVH scale so spinal-cord NTCP crosses tau=0.01 between nd2 and Markov.
+    lo, hi = 0.5, 1.0
+    vt = torch.tensor([[1.0] + [0.0] * 19], dtype=torch.float64, device=dev)
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        st = torch.tensor([[mid] + [0.0] * 19], dtype=torch.float64, device=dev)
+        nt_old, _, _ = eval_lkb_from_qeff_cuda(d_tot_nd2, q_eff_nd2, st, vt, td50, m_val, n_val, rho)  # noqa: E501
+        if float(nt_old.item()) < 0.00999:
+            lo = mid
+        else:
+            hi = mid
+    st_b = torch.tensor([[0.5 * (lo + hi)] + [0.0] * 19], dtype=torch.float64, device=dev)
+    nt_old, _, _ = eval_lkb_from_qeff_cuda(d_tot_nd2, q_eff_nd2, st_b, vt, td50, m_val, n_val, rho)
+    nt_new, _, _ = eval_lkb_from_qeff_cuda(d_tot_mk, q_eff_mk, st_b, vt, td50, m_val, n_val, rho)
+    assert float(nt_old.item()) <= 0.01
+    assert float(nt_new.item()) > 0.01
+
+
+@pytest.mark.skipif(
+    not (
+        (REPO_ROOT / "data" / "processed" / "openkbp_hnscc_20bin_dvhs.parquet").is_file()
+        and (REPO_ROOT / "data" / "processed" / "level2" / "portpy_nsclc_20bin_dvhs.parquet").is_file()  # noqa: E501
+        and (REPO_ROOT / "data" / "processed" / "level2" / "portpy_prostate_20bin_dvhs.parquet").is_file()  # noqa: E501
+    ),
+    reason="Requires gitignored local OpenKBP and PortPy processed parquets",
+)
+def test_f14_baseline_filter_matches_markov_standard_evaluator() -> None:
+    """F-14: All 5 clinical configs match weekday Markov baseline filter & IDs (< 1e-12)."""
+    from l2_audit_f14_baseline_invariance import run_audit
+    from rfie.level2.l2_cohorts import _std_markov_qeff
+    from rfie.physics.ntcp_cuda import eval_lkb_from_qeff_cuda
+
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    aud = run_audit(device=dev, write_outputs=False)
+    assert aud["any_membership_flip"] is False
+    for cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT", "2B_NSCLC_Huang_CRT", "3_PROSTATE"):  # noqa: E501
+        csum = aud["cohorts"][cid]
+        assert csum["added_ids"] == [] and csum["removed_ids"] == []
+        assert csum["before_count"] == csum["after_count"]
+        coh = load_l2_cohort(cid, dev)
+        assert coh.n_patients == csum["after_count"]
+        d_t = torch.full((1, coh.n_std), coh.d_std_gy, dtype=torch.float64, device=dev)
+        t_t = torch.tensor([[float(((i // 5) * 7 + (i % 5)) * 24.0) for i in range(coh.n_std)]], dtype=torch.float64, device=dev)  # noqa: E501
+        dr_t = torch.full((1, coh.n_std), 360.0, dtype=torch.float64, device=dev)
+        m_t = torch.ones((1, coh.n_std), dtype=torch.bool, device=dev)
+        ev = evaluate_l2_batch(d_t, t_t, dr_t, m_t, coh)
+        for sp in coh.oar_specs:
+            if sp.model_family != "LKB":
+                continue
+            d_tot_t, q_eff_t = _std_markov_qeff(coh.n_std, coh.d_std_gy, sp.t_half_o_h, dev)
+            nt, _, _ = eval_lkb_from_qeff_cuda(
+                d_tot_t.unsqueeze(-1), q_eff_t,
+                coh.s_bins[sp.organ_id].unsqueeze(0), coh.v_bins[sp.organ_id].unsqueeze(0),
+                float(sp.td50_gy or 1.0), float(sp.m_val or 0.1), float(sp.n_val or 1.0), float(sp.rho_o_gy),  # noqa: E501
+            )
+            assert float((nt.amax(dim=1) - ev.oar_ntcp_by_organ[sp.organ_id]).abs().max().item()) < 1e-12  # noqa: E501

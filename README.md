@@ -1,11 +1,11 @@
-# Radiobiological Fractionation Intelligence Engine (RFIE) — v2.2.2
+# Radiobiological Fractionation Intelligence Engine (RFIE) — v2.2.5
 
-An *in silico* multi-site computational radiobiology framework (software release **v2.2.2**, released 2026-12-22, implementing the Level 2 study descending from historical preregistered protocol **v3.4.9a** at <https://osf.io/b7nwa/>) evaluating non-uniform temporal fractionation (exhaustive within predefined finite schedule families, optimised, and controller-blinded weekly adaptive radiotherapy) across four solid tumours (HNSCC, NSCLC, localised prostate, and a synthetic three-archetype GBM demonstration) and six strictly non-pooled configurations.
+An *in silico* multi-site computational radiobiology framework (software release **v2.2.5**, released 2026-12-23, implementing the Level 2 post-registration redesign documented in `audits/OSF_Deviation_003_Level2_RealCT_AnatomyClustered_Redesign.md` and signed off internally in `audits/level2/l2_investigator_signoff_addendum.json`, descending from historical preregistered protocol **v3.4.9a** at <https://osf.io/b7nwa/>) evaluating non-uniform temporal fractionation (exhaustive within predefined finite schedule families, optimised, and controller-blinded weekly adaptive radiotherapy) across four solid tumours (HNSCC, NSCLC, localised prostate, and a synthetic three-archetype GBM demonstration) and six strictly non-pooled configurations.
 
 > **STRICT NON-CLINICAL RESEARCH-ONLY DISCLAIMER**
 > RFIE is a hypothesis-generating computational modelling study. No prospective patient treatment, clinical trial, or identifiable patient data were used. All candidate schedules reuse fixed patient-specific baseline normalised 20-bin OAR DVH shapes without 3D inverse planning or dose recalculation. **Nothing in this repository is validated, approved, or intended for clinical decision-making, treatment planning, or patient care.**
 
-## Key Features (v2.2.2)
+## Key Features (v2.2.5)
 
 - **Cohorts & Data Governance (non-redistributed):**
   - *In vitro* clonogenic survival: `2,568` source-paper-dated direct surviving-fraction records (`1,960` ≤2013 / `608` 2014–2021 chronological split; `510` canonical paper clusters / `513` raw DOIs; `341` cell-line groups) plus `285` compilation-dated CLARIFi sensitivity records.
@@ -18,16 +18,26 @@ An *in silico* multi-site computational radiobiology framework (software release
 
 ## Clean-Room Setup
 
-Verified on **Windows 11, Python 3.14, PyTorch with CUDA (NVIDIA RTX 4060 Laptop GPU, 8 GB VRAM, peak VRAM < 4.5 GB)**; `pyproject.toml` declares `requires-python = ">=3.10"` and `torch>=2.2`:
+Verified on **Windows 11 (`Windows-11-10.0.26300-SP0`), Python `3.14.3`, PyTorch `2.14.1+cu126`, NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM, peak VRAM < 4.5 GB)**; `pyproject.toml` declares `requires-python = ">=3.10"` and `torch>=2.2`. `requirements-lock.txt` pins exact non-PyTorch package versions (not cross-platform cryptographic wheel hashes), keeping PyTorch wheel selection explicit so CUDA and CPU installs never overwrite each other:
+
+*CI vs. local frozen-run environment:* GitHub Actions (`.github/workflows/ci.yml`) runs an automated **Ubuntu CPU CI matrix** on Python `3.10` and `3.12` using `.[dev]` (plus `pip check`) on `main`, `master`, `v*-final-closure` branches, and `v*` tags, whereas the canonical frozen Level 2 outputs were produced and verified in the **local Windows 11 / Python `3.14.3` / PyTorch `2.14.1+cu126` / RTX 4060 Laptop GPU** environment pinned in `requirements-lock.txt`.
 
 ```bash
 python -m venv .venv
 # Activate .venv, then:
+
+# Step 1 (CUDA 12.6 GPU — verified environment):
+python -m pip install torch==2.14.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+
+# Step 1 (CPU-only fallback):
+# python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+
+# Step 2 (Both GPU & CPU):
 python -m pip install -r requirements-lock.txt
 python -m pip install --no-deps -e .
 ```
 
-## Active v2.2.2 Reproducibility Workflow
+## Active v2.2.5 Reproducibility Workflow
 
 ```bash
 # 1. DICOM geometry & bbox audit (requires local data/raw/portpy_selected/)

@@ -39,7 +39,7 @@ def main() -> int:
 
     specs = (
         ("01_Cover_Letter.md", "01_Cover_Letter.docx", 11.0, 1.15, 0.9, 8.0, False, False, False),
-        ("02_Title_Page.md", "02_Title_Page.docx", 11.0, 1.15, 0.9, 8.5, False, False, True),
+        ("02_Title_Page.md", "02_Title_Page.docx", 9.5, 1.05, 0.55, 7.8, False, False, True),
         ("03_Highlights.md", "03_Highlights.docx", 11.5, 1.35, 1.0, 9.0, True, False, False),
         ("04_Manuscript_Blinded.md", "04_Manuscript_Blinded.docx", 11.0, 1.5, 0.9, 6.8, True, True, True),  # noqa: E501
         ("05_Supplementary_Material_Blinded.md", "05_Supplementary_Material_Blinded.docx", 9.5, 1.15, 0.75, 5.5, True, False, True),  # noqa: E501

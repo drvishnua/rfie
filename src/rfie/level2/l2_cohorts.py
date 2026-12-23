@@ -139,10 +139,11 @@ def _load_portpy_site(
             "mhd": float(r0["mean_heart_dose_ratio"]) if is_nsclc else 0.0,
         }
 
-    # Verify exact S_std feasibility using single-owner ntcp_cuda
+    # Verify exact weekday Markov Lea-Catcheside S_std feasibility (F-14)
     from rfie.physics.ntcp_cuda import eval_huang_logistic_cuda, eval_lkb_from_qeff_cuda
 
     n_std, d_std, _ = _STD_SPEC[config_id]
+    d_std_t = torch.full((1, n_std), d_std, dtype=torch.float64, device=device)
     kept: list[str] = []
     arch_cnt = 0
     for pid in pats_all:
@@ -155,16 +156,15 @@ def _load_portpy_site(
                 st = torch.tensor(np.asarray(r["s_Ok"], dtype=np.float64), device=device).unsqueeze(0)  # noqa: E501
                 vt = torch.tensor(np.asarray(r["v_Ok"], dtype=np.float64), device=device).unsqueeze(0)  # noqa: E501
                 if sp.model_family == "LKB":
+                    d_tot_t, q_eff_t = _std_markov_qeff(n_std, d_std, sp.t_half_o_h, device)
                     nt, _, _ = eval_lkb_from_qeff_cuda(
-                        torch.tensor([[n_std * d_std]], dtype=torch.float64, device=device),
-                        torch.tensor([n_std * d_std * d_std], dtype=torch.float64, device=device),
+                        d_tot_t, q_eff_t,
                         st, vt, float(sp.td50_gy or 1.0), float(sp.m_val or 0.1),
                         float(sp.n_val or 1.0), float(sp.rho_o_gy),
                     )
                 else:
                     nt = eval_huang_logistic_cuda(
-                        torch.full((1, n_std), d_std, dtype=torch.float64, device=device),
-                        st, vt, con_chemo=1.0,
+                        d_std_t, st, vt, con_chemo=1.0,
                         intercept=float(sp.logistic_intercept or -3.13),
                         beta_med=float(sp.logistic_beta1 or 0.0688),
                         beta_chemo=float(sp.logistic_beta2 or 1.50),
@@ -201,6 +201,23 @@ def _load_portpy_site(
     return s_bins, v_bins, bvol, mbd, mld, mhd, tuple(kept), arch_cnt
 
 
+def _std_markov_qeff(
+    n_std: int, d_std: float, t_half_o_h: float, device: torch.device,
+) -> tuple[Tensor, Tensor]:
+    """Exact weekday standard-course (360 Gy/h) Markov Lea-Catcheside D_tot & Q_eff (F-14)."""
+    from rfie.physics.repair_cuda import markov_lea_catcheside_cuda
+
+    d_t = torch.full((1, n_std), d_std, dtype=torch.float64, device=device)
+    t_t = torch.tensor(
+        [[float(((i // 5) * 7 + (i % 5)) * 24.0) for i in range(n_std)]],
+        dtype=torch.float64, device=device,
+    )
+    dr_t = torch.full((1, n_std), 360.0, dtype=torch.float64, device=device)
+    m_t = torch.ones((1, n_std), dtype=torch.bool, device=device)
+    rep = markov_lea_catcheside_cuda(d_t, t_t, dr_t, t_half_o_h, m_t)
+    return d_t.sum(dim=1, keepdim=True), rep.q_eff_total
+
+
 def load_l2_cohort(
     config_id: str,
     device: torch.device | None = None,
@@ -229,9 +246,9 @@ def load_l2_cohort(
             for pi in range(len(okbp.case_ids)):
                 ok_p = True
                 for sp in h_specs:
+                    d_tot_t, q_eff_t = _std_markov_qeff(n_std, d_std, sp.t_half_o_h, dev)
                     nt, _, _ = eval_lkb_from_qeff_cuda(
-                        torch.tensor([[n_std * d_std]], dtype=torch.float64, device=dev),
-                        torch.tensor([n_std * d_std * d_std], dtype=torch.float64, device=dev),
+                        d_tot_t, q_eff_t,
                         okbp.s_by_oar[sp.organ_id][pi : pi + 1].to(dtype=torch.float64, device=dev),
                         okbp.v_by_oar[sp.organ_id][pi : pi + 1].to(dtype=torch.float64, device=dev),
                         float(sp.td50_gy or 1.0), float(sp.m_val or 0.1),

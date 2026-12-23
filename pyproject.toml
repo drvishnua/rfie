@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rfie"
-version = "2.2.2"
-description = "RFIE v2.2.2: Level 2 multi-site non-uniform & adaptive radiotherapy modelling framework (descending from preregistered protocol v3.4.9a)"
+version = "2.2.5"
+description = "RFIE v2.2.5: Level 2 multi-site non-uniform & adaptive radiotherapy modelling framework (post-registration redesign descending from protocol v3.4.9a)"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

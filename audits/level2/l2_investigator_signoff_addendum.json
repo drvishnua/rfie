@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "record_id": "osf_deviation_003_level2_realct_anatomy_clustered_redesign",
+  "document_path": "audits/OSF_Deviation_003_Level2_RealCT_AnatomyClustered_Redesign.md",
+  "document_bytes": 4073,
+  "document_sha256": "e83a41fcab11894c974992f5cf366e937191096ac32cf549b559fd0228ff501c",
+  "software_release": "2.2.5",
+  "parent_preregistration_url": "https://osf.io/b7nwa/",
+  "parent_protocol_version": "v3.4.9a",
+  "registration_status": "INTERNALLY_DOCUMENTED_POST_REGISTRATION_REDESIGN_PENDING_OSF_UPLOAD",
+  "signed": true,
+  "signed_by": "Dr. Vishnu Alagarsamy, MD (ORCID 0009-0006-1420-9042)",
+  "signed_utc": "2026-12-23T09:55:00+00:00",
+  "summary": "Internal investigator sign-off confirming the Level 2 post-registration redesign replacing synthetic Tier-B archetypes (667/668/665) with real MSKCC PortPy CT plans, unique-anatomy Holm inference, reclassified variable-V virtual-patient summaries, and the three distinct serial-OAR safety objects. Not externally timestamped on OSF until uploaded."
+}
