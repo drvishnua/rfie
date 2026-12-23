@@ -10,8 +10,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-import platform
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,7 +17,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd  # type: ignore[import-untyped]
-import torch
 from scipy import stats
 
 from rfie.config import REPO_ROOT
@@ -285,35 +282,19 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
             w.writerows(rows)
 
 
-def _git_out(*args: str) -> str:
-    return subprocess.check_output(["git", *args], cwd=REPO_ROOT, text=True).strip()
-
-
-def _file_meta(p: Path) -> dict[str, Any] | None:
-    return {"path": str(p.relative_to(REPO_ROOT)).replace("\\", "/"), "bytes": p.stat().st_size, "sha256": _sha256_raw(p)} if p.is_file() else None  # noqa: E501
-
-
-def _build_provenance() -> dict[str, Any]:
-    req_p, add_p, f14_p = REPO_ROOT / "requirements-lock.txt", _AUD / "l2_investigator_signoff_addendum.json", _AUD / "l2_f14_baseline_repair_invariance_audit.json"  # noqa: E501
-    f14_ok = bool(_load_json(f14_p).get("membership_invariance_confirmed")) if f14_p.is_file() else False  # noqa: E501
-    dirty_lines = [ln for ln in _git_out("status", "--porcelain").splitlines() if ln.strip() and not any(x in ln for x in ("audits/level2/l2_results_freeze_manifest.json", "results/level2/l2_manuscript_ledger.json"))]  # noqa: E501
-    phase_commits = {k: _git_out("log", "-n", "1", "--format=%H", "--", rel) for k, rel in (
-        ("phase3_producing_sha", "results/level2/l2_phase3_search_summary.json"), ("phase4a_producing_sha", "results/level2/l2_phase4a_calibration_summary.json"),  # noqa: E501
-        ("phase4b_producing_sha", "results/level2/l2_phase4b_mpc_summary.json"), ("phase5_producing_sha", "results/level2/l2_phase5_sensitivity_summary.json"),  # noqa: E501
-    )}
-    return {
-        "release_version": "2.2.5", "git_head_sha": _git_out("rev-parse", "HEAD"), "git_branch": _git_out("rev-parse", "--abbrev-ref", "HEAD"), "git_dirty": bool(_git_out("status", "--short")), "non_manifest_code_tree_clean": not dirty_lines,  # noqa: E501
-        "producing_phase_commits": phase_commits, "f14_baseline_repair_invariance_verified": f14_ok, "f14_audit": _file_meta(f14_p),  # noqa: E501
-        "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; F-14 Markov baseline invariance confirmed (0 membership flips); SHA-256 and byte counts verified 18/18",  # noqa: E501
-        "python_version": sys.version.split()[0], "platform": platform.platform(), "torch_version": torch.__version__, "requirements_lock_sha256": _sha256_raw(req_p) if req_p.is_file() else None, "signoff_addendum": _file_meta(add_p),  # noqa: E501
-    }
-
-
 def _load_json(path: Path) -> dict[str, Any]:
     return dict(json.loads(path.read_text(encoding="utf-8")))
 
 
 def main() -> int:
+    if str(REPO_ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    from l2_freeze_helpers import (
+        EXTERNAL_ARTIFACT_NOTE,
+        build_freeze_provenance,
+        classify_git_tracking,
+    )
+
     p3, p4a = _load_json(_RES / "l2_phase3_search_summary.json"), _load_json(_RES / "l2_phase4a_calibration_summary.json")  # noqa: E501
     p4b, p5 = _load_json(_RES / "l2_phase4b_mpc_summary.json"), _load_json(_RES / "l2_phase5_sensitivity_summary.json")  # noqa: E501
     tax_rows: list[dict[str, Any]] = []
@@ -337,10 +318,11 @@ def main() -> int:
     skip = {"l2_results_freeze_manifest.json", "l2_investigator_signoff_addendum.json", "l2_f14_baseline_repair_invariance_audit.json"}  # noqa: E501
     targets = [*sorted(_RES.glob("l2_phase*.json")), _RES / "l2_stacked_posterior_draws.npz", led_json, tax_csv, cal_csv, *sorted(_AUD.glob("l2_*.json")), *sorted(_VAULT.glob("tier1_exhaustive_*.parquet"))]  # noqa: E501
     hashes = {str(tp.relative_to(REPO_ROOT)).replace("\\", "/"): {"bytes": tp.stat().st_size, "sha256": _sha256_raw(tp)} for tp in targets if tp.is_file() and tp.name not in skip}  # noqa: E501
+    tracked, ignored = classify_git_tracking(list(hashes), REPO_ROOT)
     _AUD.mkdir(parents=True, exist_ok=True)
     freeze_p = _AUD / "l2_results_freeze_manifest.json"
-    freeze_p.write_text(json.dumps({"generated_utc": datetime.now(timezone.utc).isoformat(), "provenance": _build_provenance(), "vault_total_rows": grand_total, "vault_feasible_rows": grand_feas, "complete_tracked_file_count": len(hashes), "files": hashes}, indent=2) + "\n", encoding="utf-8", newline="\n")  # noqa: E501
-    print(f"Ledger built: total_rows={grand_total} feas={grand_feas} | tax_rows={len(tax_rows)} cal_rows={len(cal_rows)} -> {freeze_p.name}")  # noqa: E501
+    freeze_p.write_text(json.dumps({"generated_utc": datetime.now(timezone.utc).isoformat(), "provenance": build_freeze_provenance(REPO_ROOT, _AUD), "vault_total_rows": grand_total, "vault_feasible_rows": grand_feas, "complete_frozen_artifact_count": len(hashes), "git_tracked_artifact_count": len(tracked), "git_ignored_external_artifacts": ignored, "external_artifact_note": EXTERNAL_ARTIFACT_NOTE, "files": hashes}, indent=2) + "\n", encoding="utf-8", newline="\n")  # noqa: E501
+    print(f"Ledger built: total_rows={grand_total} feas={grand_feas} | frozen={len(hashes)} tracked={len(tracked)} ext={len(ignored)} -> {freeze_p.name}")  # noqa: E501
     return 0
 
 

@@ -20,6 +20,8 @@ An *in silico* multi-site computational radiobiology framework (software release
 
 Verified on **Windows 11 (`Windows-11-10.0.26300-SP0`), Python `3.14.3`, PyTorch `2.14.1+cu126`, NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM, peak VRAM < 4.5 GB)**; `pyproject.toml` declares `requires-python = ">=3.10"` and `torch>=2.2`. `requirements-lock.txt` pins exact non-PyTorch package versions (not cross-platform cryptographic wheel hashes), keeping PyTorch wheel selection explicit so CUDA and CPU installs never overwrite each other:
 
+*CI vs. local frozen-run environment:* GitHub Actions (`.github/workflows/ci.yml`) runs an automated **Ubuntu CPU CI matrix** on Python `3.10` and `3.12` using `.[dev]` (plus `pip check`) on `main`, `master`, `v*-final-closure` branches, and `v*` tags, whereas the canonical frozen Level 2 outputs were produced and verified in the **local Windows 11 / Python `3.14.3` / PyTorch `2.14.1+cu126` / RTX 4060 Laptop GPU** environment pinned in `requirements-lock.txt`.
+
 ```bash
 python -m venv .venv
 # Activate .venv, then:

@@ -354,21 +354,62 @@ def test_f04_all_manifest_csvs_have_consistent_column_width() -> None:
             )
 
 
+def test_f14_synthetic_borderline_schedule_markov_vs_nd2() -> None:
+    """F-14 (CI-safe): Markov Q_eff > n*d^2 (+1.3524% at 3.5 h) flips borderline DVH."""
+    from rfie.level2.l2_cohorts import _std_markov_qeff
+    from rfie.physics.ntcp_cuda import eval_lkb_from_qeff_cuda
+
+    dev = torch.device("cpu")
+    n_std, d_std, t_half_h = 35, 2.0, 3.5
+    rho, m_val, td50, n_val = 2.0, 0.175, 66.5, 0.05
+    d_tot_nd2 = torch.tensor([[n_std * d_std]], dtype=torch.float64, device=dev)
+    q_eff_nd2 = torch.tensor([n_std * d_std * d_std], dtype=torch.float64, device=dev)
+    d_tot_mk, q_eff_mk = _std_markov_qeff(n_std, d_std, t_half_h, dev)
+    rel_pct = (float(q_eff_mk.item()) / float(q_eff_nd2.item()) - 1.0) * 100.0
+    assert float(q_eff_mk.item()) > float(q_eff_nd2.item())
+    assert abs(rel_pct - 1.3524) < 1e-3
+
+    # Tune uniform DVH scale so spinal-cord NTCP crosses tau=0.01 between nd2 and Markov.
+    lo, hi = 0.5, 1.0
+    vt = torch.tensor([[1.0] + [0.0] * 19], dtype=torch.float64, device=dev)
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        st = torch.tensor([[mid] + [0.0] * 19], dtype=torch.float64, device=dev)
+        nt_old, _, _ = eval_lkb_from_qeff_cuda(d_tot_nd2, q_eff_nd2, st, vt, td50, m_val, n_val, rho)  # noqa: E501
+        if float(nt_old.item()) < 0.00999:
+            lo = mid
+        else:
+            hi = mid
+    st_b = torch.tensor([[0.5 * (lo + hi)] + [0.0] * 19], dtype=torch.float64, device=dev)
+    nt_old, _, _ = eval_lkb_from_qeff_cuda(d_tot_nd2, q_eff_nd2, st_b, vt, td50, m_val, n_val, rho)
+    nt_new, _, _ = eval_lkb_from_qeff_cuda(d_tot_mk, q_eff_mk, st_b, vt, td50, m_val, n_val, rho)
+    assert float(nt_old.item()) <= 0.01
+    assert float(nt_new.item()) > 0.01
+
+
 @pytest.mark.skipif(
     not (
-        (REPO_ROOT / "data" / "processed" / "level2" / "portpy_nsclc_20bin_dvhs.parquet").is_file()
+        (REPO_ROOT / "data" / "processed" / "openkbp_hnscc_20bin_dvhs.parquet").is_file()
+        and (REPO_ROOT / "data" / "processed" / "level2" / "portpy_nsclc_20bin_dvhs.parquet").is_file()  # noqa: E501
         and (REPO_ROOT / "data" / "processed" / "level2" / "portpy_prostate_20bin_dvhs.parquet").is_file()  # noqa: E501
     ),
-    reason="Requires gitignored local PortPy processed parquets",
+    reason="Requires gitignored local OpenKBP and PortPy processed parquets",
 )
 def test_f14_baseline_filter_matches_markov_standard_evaluator() -> None:
-    """F-14: Baseline LKB filter matches evaluate_l2_batch weekday standard course (< 1e-12)."""
+    """F-14: All 5 clinical configs match weekday Markov baseline filter & IDs (< 1e-12)."""
+    from l2_audit_f14_baseline_invariance import run_audit
     from rfie.level2.l2_cohorts import _std_markov_qeff
     from rfie.physics.ntcp_cuda import eval_lkb_from_qeff_cuda
 
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    for cid in ("2A_NSCLC_Belderbos_RT", "3_PROSTATE"):
+    aud = run_audit(device=dev, write_outputs=False)
+    assert aud["any_membership_flip"] is False
+    for cid in ("1A_HNSCC_Pure", "1B_HNSCC_Hybrid", "2A_NSCLC_Belderbos_RT", "2B_NSCLC_Huang_CRT", "3_PROSTATE"):  # noqa: E501
+        csum = aud["cohorts"][cid]
+        assert csum["added_ids"] == [] and csum["removed_ids"] == []
+        assert csum["before_count"] == csum["after_count"]
         coh = load_l2_cohort(cid, dev)
+        assert coh.n_patients == csum["after_count"]
         d_t = torch.full((1, coh.n_std), coh.d_std_gy, dtype=torch.float64, device=dev)
         t_t = torch.tensor([[float(((i // 5) * 7 + (i % 5)) * 24.0) for i in range(coh.n_std)]], dtype=torch.float64, device=dev)  # noqa: E501
         dr_t = torch.full((1, coh.n_std), 360.0, dtype=torch.float64, device=dev)

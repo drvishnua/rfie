@@ -1,49 +1,123 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "audit_id": "F-14_baseline_repair_invariance_audit",
-  "generated_utc": "2026-12-23T11:30:20+00:00",
+  "generator_script": "scripts/l2_audit_f14_baseline_invariance.py",
+  "generated_utc": "2026-12-23T14:58:37.474957+00:00",
   "software_release": "2.2.5",
-  "comparison": "complete_repair_n_d2_vs_exact_weekday_markov_lea_catcheside_360Gy_h",
-  "weekday_dose_rate_gy_h": 360.0,
-  "weekday_schedule_rule": "t_i = ((i // 5) * 7 + (i % 5)) * 24.0 h",
+  "old_formula": "complete_repair_shortcut: D_tot = n_std * d_std, Q_eff = n_std * d_std^2",
+  "new_formula": "weekday_finite_pulse_markov_lea_catcheside: t_i = ((i // 5) * 7 + (i % 5)) * 24.0 h, dose_rate = 360.0 Gy/h",
+  "filter_note": "1A/1B HNSCC matched filter evaluates the 4 LKB OARs matching load_l2_cohort; 1B swallowing_spcm_sgl uses the fixed Tier-B Moderate_Sparing cohort DVH. CSV abs_ntcp_diff = |new_worst_oar_ntcp - old_worst_oar_ntcp|; JSON max_abs_ntcp_diff is the max across all patient x OAR pairs.",
+  "candidate_comparison_csv": {
+    "path": "audits/level2/l2_f14_candidate_level_comparison.csv",
+    "bytes": 42491,
+    "sha256": "601625fa86870bcfce6fbc9c57237dbe89c2be67a815d5da68550121156a4d16",
+    "row_count": 463
+  },
+  "input_file_hashes": {
+    "data/processed/openkbp_hnscc_20bin_dvhs.parquet": {
+      "path": "data/processed/openkbp_hnscc_20bin_dvhs.parquet",
+      "bytes": 155617,
+      "sha256": "b9aa63c7164f3f568005210255540ccd63e8a35220e35a45186b7f1852f20ae5"
+    },
+    "data/processed/level2/portpy_nsclc_20bin_dvhs.parquet": {
+      "path": "data/processed/level2/portpy_nsclc_20bin_dvhs.parquet",
+      "bytes": 95093,
+      "sha256": "8dd35c54a4e92fd73798d63bb0f6b99149eee027fe4d48a2b480b4d1d66e8e4f"
+    },
+    "data/processed/level2/portpy_prostate_20bin_dvhs.parquet": {
+      "path": "data/processed/level2/portpy_prostate_20bin_dvhs.parquet",
+      "bytes": 98277,
+      "sha256": "600e35a39b7281541e421f184c0c30d7fdbd8483e07676963145a662b4a86c47"
+    },
+    "manifests/clinical_ntcp_registry.csv": {
+      "path": "manifests/clinical_ntcp_registry.csv",
+      "bytes": 25457,
+      "sha256": "02bfdda024d17ebf14f7e9b9867daf86f337b102f44acf4a13a4abdda8c55d96"
+    },
+    "manifests/tier_b_synthetic_dvhs.json": {
+      "path": "manifests/tier_b_synthetic_dvhs.json",
+      "bytes": 33749,
+      "sha256": "818362604edd8f8689e9be1be1aac3eba86cc7bae111ce993d7c2bd4092e85a5"
+    }
+  },
   "any_membership_flip": false,
   "membership_invariance_confirmed": true,
+  "flipped_row_count": 0,
   "reruns_required": false,
   "cohorts": {
     "1A_HNSCC_Pure": {
+      "n_candidates_evaluated": 78,
+      "filtered_oar_ids": [
+        "spinal_cord",
+        "brainstem",
+        "parotid_contralateral",
+        "larynx"
+      ],
       "before_count": 31,
       "after_count": 31,
       "added_ids": [],
       "removed_ids": [],
-      "max_abs_ntcp_diff": 0.0002736454030887181
+      "max_abs_ntcp_diff": 0.0002736454030887181,
+      "max_abs_worst_oar_ntcp_diff": 0.00021147093420914587
     },
     "1B_HNSCC_Hybrid": {
+      "n_candidates_evaluated": 78,
+      "filtered_oar_ids": [
+        "spinal_cord",
+        "brainstem",
+        "parotid_contralateral",
+        "larynx"
+      ],
       "before_count": 31,
       "after_count": 31,
       "added_ids": [],
       "removed_ids": [],
-      "max_abs_ntcp_diff": 0.0002736454030887181
+      "max_abs_ntcp_diff": 0.0002736454030887181,
+      "max_abs_worst_oar_ntcp_diff": 0.00021147093420914587
     },
     "2A_NSCLC_Belderbos_RT": {
+      "n_candidates_evaluated": 96,
+      "filtered_oar_ids": [
+        "normal_lungs",
+        "esophagus_acute_rt_alone_belderbos2005",
+        "spinal_cord",
+        "pericardium"
+      ],
       "before_count": 96,
       "after_count": 96,
       "added_ids": [],
       "removed_ids": [],
-      "max_abs_ntcp_diff": 0.0001392042463204124
+      "max_abs_ntcp_diff": 0.0001392042463204124,
+      "max_abs_worst_oar_ntcp_diff": 9.156179228508865e-05
     },
     "2B_NSCLC_Huang_CRT": {
+      "n_candidates_evaluated": 96,
+      "filtered_oar_ids": [
+        "normal_lungs",
+        "esophagus_acute_crt_huang2012",
+        "spinal_cord",
+        "pericardium"
+      ],
       "before_count": 91,
       "after_count": 91,
       "added_ids": [],
       "removed_ids": [],
-      "max_abs_ntcp_diff": 0.0001392042463204124
+      "max_abs_ntcp_diff": 0.0001392042463204124,
+      "max_abs_worst_oar_ntcp_diff": 0.0
     },
     "3_PROSTATE": {
+      "n_candidates_evaluated": 115,
+      "filtered_oar_ids": [
+        "rectum",
+        "urinary_bladder",
+        "femoral_head_worst"
+      ],
       "before_count": 115,
       "after_count": 115,
       "added_ids": [],
       "removed_ids": [],
-      "max_abs_ntcp_diff": 5.774792424251274e-05
+      "max_abs_ntcp_diff": 5.774792424251274e-05,
+      "max_abs_worst_oar_ntcp_diff": 5.774792424251274e-05
     }
   }
 }

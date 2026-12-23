@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, "v*-final-closure"]
+    tags: ["v*"]
   pull_request:
     branches: [main, master]
 
@@ -23,10 +24,14 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install package and dev dependencies
+        # Note: CI runs CPU wheels + .[dev] on Ubuntu Python 3.10/3.12.
+        # Local frozen production runs used Windows 11 / Python 3.14.3 /
+        # PyTorch 2.14.1+cu126 with exact pins in requirements-lock.txt.
         run: |
           python -m pip install --upgrade pip
           pip install --index-url https://download.pytorch.org/whl/cpu torch
           pip install -e ".[dev]"
+          python -m pip check
 
       - name: Run Ruff lint check
         run: ruff check src tests scripts
