@@ -1,6 +1,6 @@
 {
-  "title": "Radiobiological Fractionation Intelligence Engine (RFIE) v2.2.4",
-  "version": "2.2.4",
+  "title": "Radiobiological Fractionation Intelligence Engine (RFIE) v2.2.5",
+  "version": "2.2.5",
   "upload_type": "software",
   "license": "MIT",
   "publication_date": "2026-12-23",
@@ -30,5 +30,5 @@
     "adaptive MPC",
     "EDIC"
   ],
-  "description": "In silico hypothesis-generating multi-site computational radiobiology framework (software release v2.2.4, implementing the Level 2 post-registration redesign descending from historical preregistered protocol v3.4.9a at osf.io/b7nwa). Strictly non-clinical research software; no prospective patient treatment or raw third-party datasets included."
+  "description": "In silico hypothesis-generating multi-site computational radiobiology framework (software release v2.2.5, implementing the Level 2 post-registration redesign descending from historical preregistered protocol v3.4.9a at osf.io/b7nwa). Strictly non-clinical research software; no prospective patient treatment or raw third-party datasets included."
 }

@@ -352,3 +352,35 @@ def test_f04_all_manifest_csvs_have_consistent_column_width() -> None:
             assert len(row) == hdr_len, (
                 f"{csv_p}:{idx} has {len(row)} columns, expected {hdr_len}: {row}"
             )
+
+
+@pytest.mark.skipif(
+    not (
+        (REPO_ROOT / "data" / "processed" / "level2" / "portpy_nsclc_20bin_dvhs.parquet").is_file()
+        and (REPO_ROOT / "data" / "processed" / "level2" / "portpy_prostate_20bin_dvhs.parquet").is_file()  # noqa: E501
+    ),
+    reason="Requires gitignored local PortPy processed parquets",
+)
+def test_f14_baseline_filter_matches_markov_standard_evaluator() -> None:
+    """F-14: Baseline LKB filter matches evaluate_l2_batch weekday standard course (< 1e-12)."""
+    from rfie.level2.l2_cohorts import _std_markov_qeff
+    from rfie.physics.ntcp_cuda import eval_lkb_from_qeff_cuda
+
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    for cid in ("2A_NSCLC_Belderbos_RT", "3_PROSTATE"):
+        coh = load_l2_cohort(cid, dev)
+        d_t = torch.full((1, coh.n_std), coh.d_std_gy, dtype=torch.float64, device=dev)
+        t_t = torch.tensor([[float(((i // 5) * 7 + (i % 5)) * 24.0) for i in range(coh.n_std)]], dtype=torch.float64, device=dev)  # noqa: E501
+        dr_t = torch.full((1, coh.n_std), 360.0, dtype=torch.float64, device=dev)
+        m_t = torch.ones((1, coh.n_std), dtype=torch.bool, device=dev)
+        ev = evaluate_l2_batch(d_t, t_t, dr_t, m_t, coh)
+        for sp in coh.oar_specs:
+            if sp.model_family != "LKB":
+                continue
+            d_tot_t, q_eff_t = _std_markov_qeff(coh.n_std, coh.d_std_gy, sp.t_half_o_h, dev)
+            nt, _, _ = eval_lkb_from_qeff_cuda(
+                d_tot_t.unsqueeze(-1), q_eff_t,
+                coh.s_bins[sp.organ_id].unsqueeze(0), coh.v_bins[sp.organ_id].unsqueeze(0),
+                float(sp.td50_gy or 1.0), float(sp.m_val or 0.1), float(sp.n_val or 1.0), float(sp.rho_o_gy),  # noqa: E501
+            )
+            assert float((nt.amax(dim=1) - ev.oar_ntcp_by_organ[sp.organ_id]).abs().max().item()) < 1e-12  # noqa: E501

@@ -110,14 +110,10 @@ def main() -> int:
     if dev.type == "cuda":
         torch.cuda.reset_peak_memory_stats(dev)
 
-    p3_p = _OUT_DIR / ("l2_phase3_smoke.json" if args.smoke else "l2_phase3_search_summary.json")
-    if args.smoke and not p3_p.is_file():
-        p3_p = _OUT_DIR / "l2_phase3_search_summary.json"
-    p4a_npz = _OUT_DIR / ("l2_stacked_posterior_draws_smoke.npz" if args.smoke else "l2_stacked_posterior_draws.npz")  # noqa: E501
-    if args.smoke and not p4a_npz.is_file():
-        p4a_npz = _OUT_DIR / "l2_stacked_posterior_draws.npz"
-    p3 = json.loads(p3_p.read_text(encoding="utf-8"))
     verified_inputs = _verify_upstream_inputs()
+    p3_p = _OUT_DIR / "l2_phase3_search_summary.json"
+    p4a_npz = _OUT_DIR / "l2_stacked_posterior_draws.npz"
+    p3 = json.loads(p3_p.read_text(encoding="utf-8"))
     npz_data = np.load(p4a_npz, allow_pickle=False)
     set_a_draws = np.asarray(npz_data["set_a"], dtype=np.float64)
     w_c = np.asarray(npz_data["stacking_weights_proto_c"], dtype=np.float64)

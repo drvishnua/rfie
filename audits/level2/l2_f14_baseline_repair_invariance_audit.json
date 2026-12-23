@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "F-14_baseline_repair_invariance_audit",
+  "generated_utc": "2026-12-23T11:30:20+00:00",
+  "software_release": "2.2.5",
+  "comparison": "complete_repair_n_d2_vs_exact_weekday_markov_lea_catcheside_360Gy_h",
+  "weekday_dose_rate_gy_h": 360.0,
+  "weekday_schedule_rule": "t_i = ((i // 5) * 7 + (i % 5)) * 24.0 h",
+  "any_membership_flip": false,
+  "membership_invariance_confirmed": true,
+  "reruns_required": false,
+  "cohorts": {
+    "1A_HNSCC_Pure": {
+      "before_count": 31,
+      "after_count": 31,
+      "added_ids": [],
+      "removed_ids": [],
+      "max_abs_ntcp_diff": 0.0002736454030887181
+    },
+    "1B_HNSCC_Hybrid": {
+      "before_count": 31,
+      "after_count": 31,
+      "added_ids": [],
+      "removed_ids": [],
+      "max_abs_ntcp_diff": 0.0002736454030887181
+    },
+    "2A_NSCLC_Belderbos_RT": {
+      "before_count": 96,
+      "after_count": 96,
+      "added_ids": [],
+      "removed_ids": [],
+      "max_abs_ntcp_diff": 0.0001392042463204124
+    },
+    "2B_NSCLC_Huang_CRT": {
+      "before_count": 91,
+      "after_count": 91,
+      "added_ids": [],
+      "removed_ids": [],
+      "max_abs_ntcp_diff": 0.0001392042463204124
+    },
+    "3_PROSTATE": {
+      "before_count": 115,
+      "after_count": 115,
+      "added_ids": [],
+      "removed_ids": [],
+      "max_abs_ntcp_diff": 5.774792424251274e-05
+    }
+  }
+}

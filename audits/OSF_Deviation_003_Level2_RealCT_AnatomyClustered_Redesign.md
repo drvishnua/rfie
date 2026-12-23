@@ -1,7 +1,7 @@
 # OSF Deviation Addendum #003 — Level-2 Real-CT & Anatomy-Clustered Redesign
 
 - **Protocol lineage:** Descending from historical preregistered protocol **RFIE v3.4.9a** (`https://osf.io/b7nwa/`; frozen pilot archive at git tag `v1.0-pilot-archive` and `results/phase4/`).
-- **Deviation ID:** `OSF_Deviation_003` (Software Release `v2.2.3`)
+- **Deviation ID:** `OSF_Deviation_003` (Software Release `v2.2.5`)
 - **Date:** 2026-12-23
 - **Lead Investigator:** Dr. Vishnu Alagarsamy (`https://orcid.org/0009-0006-1420-9042`)
 - **Co-Investigator:** Dr. Yuvalakshmi Ilango (`https://orcid.org/0009-0003-1576-1988`)
