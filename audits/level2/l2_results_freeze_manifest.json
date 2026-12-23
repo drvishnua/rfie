@@ -1,10 +1,24 @@
 {
-  "generated_utc": "2026-12-23T09:56:49.591686+00:00",
+  "generated_utc": "2026-12-23T11:37:05.293010+00:00",
   "provenance": {
-    "git_head_sha": "03f81ce21d82de7dedf351cd2449f495ab2c75a4",
-    "git_branch": "v2.2.4-final-closure",
+    "release_version": "2.2.5",
+    "git_head_sha": "2fbc28a66ef1b6e416439b67a0c0482448f8c0c1",
+    "git_branch": "v2.2.5-final-closure",
     "git_dirty": true,
-    "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; SHA-256 and byte counts verified 18/18",
+    "non_manifest_code_tree_clean": true,
+    "producing_phase_commits": {
+      "phase3_producing_sha": "99b33485bc4a7f4ff68e5a1074fca83037bb3390",
+      "phase4a_producing_sha": "2e14b85a6b68ad7cbd679560298486b91e0b0d2b",
+      "phase4b_producing_sha": "3c1a1fa0d389f49ab82556ae0c76f4dd076f9633",
+      "phase5_producing_sha": "2e14b85a6b68ad7cbd679560298486b91e0b0d2b"
+    },
+    "f14_baseline_repair_invariance_verified": true,
+    "f14_audit": {
+      "path": "audits/level2/l2_f14_baseline_repair_invariance_audit.json",
+      "bytes": 1382,
+      "sha256": "e4f3f698593a80377442a3997060d68014810dd1b3f767b0b065750a40fd0f20"
+    },
+    "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; F-14 Markov baseline invariance confirmed (0 membership flips); SHA-256 and byte counts verified 18/18",
     "python_version": "3.14.3",
     "platform": "Windows-11-10.0.26300-SP0",
     "torch_version": "2.14.1+cu126",
@@ -12,7 +26,7 @@
     "signoff_addendum": {
       "path": "audits/level2/l2_investigator_signoff_addendum.json",
       "bytes": 1035,
-      "sha256": "c03a5b36f7ed9c15db9217c9bf9f391c7b8ac94d0182f789c34c6424a6c8b7d2"
+      "sha256": "9563965a3415126a606a085371a9e4626dd251cfec9f4ab984e04228d4213bfc"
     }
   },
   "vault_total_rows": 153746,
@@ -41,7 +55,7 @@
     },
     "results/level2/l2_manuscript_ledger.json": {
       "bytes": 250104,
-      "sha256": "7758e5effb51165c6f71344fef882c7ca145bd09218a8b5bee31b7b0841b9724"
+      "sha256": "aa38605d9c179ef6043198e27f01d3ce98b04423e435da57b9c0af34f4e52acd"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
       "bytes": 34634,
