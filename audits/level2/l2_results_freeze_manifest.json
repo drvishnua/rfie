@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-23T18:00:35.136013+00:00",
+  "generated_utc": "2026-12-23T19:01:06.420897+00:00",
   "provenance": {
     "release_version": "2.2.6",
-    "git_head_sha": "86c53dd71d725611345067485904a071d853de7c",
+    "git_head_sha": "542e7b0d949da740e9c468b39fc996674a732d1f",
     "git_branch": "v2.2.6-final-patch",
     "git_dirty": true,
     "non_manifest_code_tree_clean": true,
@@ -33,8 +33,8 @@
     "requirements_lock_sha256": "9c85fc2b97f13b9f89d1de355b162d3c911bddffb624ed655c2694686025c494",
     "signoff_addendum": {
       "path": "audits/level2/l2_investigator_signoff_addendum.json",
-      "bytes": 1455,
-      "sha256": "ada722b3d75f64eb17a3cec8a2bfe3efe50994a156a590a684bd00d41118b171"
+      "bytes": 1513,
+      "sha256": "227dd122f292cfb6674221dfadf266d6bf9e62a61f57b2dad8a3553879f1cae1"
     }
   },
   "vault_total_rows": 153746,
@@ -74,7 +74,7 @@
     },
     "results/level2/l2_manuscript_ledger.json": {
       "bytes": 250104,
-      "sha256": "40bdc62643bf0591dac207dd00a6ab16fee2de1ae13a637250c6fddbcf2d091a"
+      "sha256": "7b6ac495288225361a5df78be10351e49dc10eb029ec05c288e29c32c191dba5"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
       "bytes": 34634,
