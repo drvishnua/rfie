@@ -2,10 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main, master, "v*-final-closure"]
+    branches: [main, master, "v*-final-closure", "v*-final-patch"]
     tags: ["v*"]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
 
 jobs:
   verify:

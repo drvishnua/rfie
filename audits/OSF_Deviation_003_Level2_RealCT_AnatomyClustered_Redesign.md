@@ -6,7 +6,7 @@
 - **Lead Investigator:** Dr. Vishnu Alagarsamy (`https://orcid.org/0009-0006-1420-9042`)
 - **Co-Investigator:** Dr. Yuvalakshmi Ilango (`https://orcid.org/0009-0003-1576-1988`)
 - **Classification:** Formal **post-registration redesign** (never misrepresented as pre-registered protocol execution).
-- **External registration mechanism:** Because the frozen OSF registration snapshot is read-only for file uploads, Deviation 003 is documented internally here and submitted externally via a plain-text **OSF Registration Update** referencing the archived Zenodo software release and SHA-256 hashes (not prospectively preregistered).
+- **External registration mechanism:** Because the frozen OSF registration snapshot is read-only for file uploads, Deviation 003 is documented internally here and is prepared for external submission via a plain-text **OSF Registration Update** upon v2.2.6 release archival (internally signed; pending external OSF timestamp; not prospectively preregistered).
 
 ## 1. Summary of Post-Registration Design Changes
 

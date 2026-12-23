@@ -124,7 +124,11 @@ def _check_freeze_manifest(*, allow_absent_f14_inputs: bool = False) -> tuple[bo
     """Verify exact bytes, SHA-256, Git-tracking counts & F-14 input hashes."""
     if str(REPO_ROOT / "scripts") not in sys.path:
         sys.path.insert(0, str(REPO_ROOT / "scripts"))
-    from l2_freeze_helpers import classify_git_tracking, validate_f14_invariance_csv
+    from l2_freeze_helpers import (
+        classify_git_tracking,
+        validate_f14_invariance_csv,
+        verify_freeze_provenance_hashes,
+    )
 
     fp = REPO_ROOT / "audits" / "level2" / "l2_results_freeze_manifest.json"
     if not fp.is_file():
@@ -153,7 +157,8 @@ def _check_freeze_manifest(*, allow_absent_f14_inputs: bool = False) -> tuple[bo
         REPO_ROOT / "audits" / "level2" / "l2_f14_baseline_repair_invariance_audit.json",
         REPO_ROOT, require_inputs=not allow_absent_f14_inputs,
     )
-    return (counts_ok and not bad and f14_ok), {
+    prov_ok, prov_bad = verify_freeze_provenance_hashes(man, REPO_ROOT)
+    return (counts_ok and not bad and f14_ok and prov_ok), {
         "mismatches": bad, "complete_frozen_artifact_count": frozen_cnt,
         "git_tracked_artifact_count": tracked_cnt, "git_tracked_live_count": len(tracked_live),
         "git_ignored_external_count": len(ignored_man),
@@ -164,6 +169,7 @@ def _check_freeze_manifest(*, allow_absent_f14_inputs: bool = False) -> tuple[bo
         "f14_missing_inputs": f14_d.get("missing_inputs", []),
         "f14_mismatched_inputs": f14_d.get("mismatched_inputs", []),
         "f14_flipped_rows": f14_d.get("flipped_rows", []),
+        "provenance_hashes_ok": prov_ok, "provenance_hash_mismatches": prov_bad,
     }
 
 
@@ -299,6 +305,8 @@ def main() -> int:
         "f14_input_hashes_verified_count": freeze_info.get("f14_input_hashes_verified_count"),
         "f14_missing_inputs": freeze_info.get("f14_missing_inputs"),
         "f14_mismatched_inputs": freeze_info.get("f14_mismatched_inputs"),
+        "provenance_hashes_ok": freeze_info.get("provenance_hashes_ok"),
+        "provenance_hash_mismatches": freeze_info.get("provenance_hash_mismatches"),
     }
     all_pass = (
         combined_visuals <= 6 and n_main_tables == 2 and n_main_figs == 4
@@ -308,7 +316,8 @@ def main() -> int:
         and latex_hits == 0 and bold_hits == 0
         and not any(banned_hits.values()) and not any(bad_claims.values())
         and not stale_hits and scorecard["blinding_clean"] and yuva_ok
-        and scorecard["table_ledger_parity"] and seq_ok and figs_ok and meta_ok and freeze_ok
+        and scorecard["table_ledger_parity"] and seq_ok and figs_ok and meta_ok
+        and freeze_ok and bool(scorecard["provenance_hashes_ok"])
     )
     scorecard["all_checks_pass"] = all_pass
     print(json.dumps(scorecard, indent=2))

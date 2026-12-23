@@ -24,6 +24,13 @@ REQUIRED_F14_COHORTS: tuple[str, ...] = (
     "2B_NSCLC_Huang_CRT",
     "3_PROSTATE",
 )
+REQUIRED_F14_INPUT_PATHS: frozenset[str] = frozenset({
+    "data/processed/openkbp_hnscc_20bin_dvhs.parquet",
+    "data/processed/level2/portpy_nsclc_20bin_dvhs.parquet",
+    "data/processed/level2/portpy_prostate_20bin_dvhs.parquet",
+    "manifests/clinical_ntcp_registry.csv",
+    "manifests/tier_b_synthetic_dvhs.json",
+})
 EXTERNAL_ARTIFACT_NOTE = (
     "7 gitignored binary/Parquet artifacts are verified locally and reproducible via "
     "run_l2_phase3_search.py / run_l2_phase4a_calibration.py (or deposited separately "
@@ -106,16 +113,24 @@ def classify_git_tracking(
     rel_paths: Sequence[str],
     repo_root: Path,
 ) -> tuple[list[str], list[str], list[str]]:
-    """Split repo-relative paths into (tracked, ignored, untracked_or_missing)."""
+    """Split paths into (tracked_in_HEAD, ignored, untracked_or_missing) (A-03)."""
+    head_ok = subprocess.run(
+        ["git", "rev-parse", "--verify", "HEAD"],
+        cwd=repo_root, capture_output=True, text=True, check=False,
+    ).returncode == 0
+    committed: set[str] = set()
+    if head_ok:
+        tree_proc = subprocess.run(
+            ["git", "-c", "core.quotepath=false", "ls-tree", "-r", "--name-only", "HEAD"],
+            cwd=repo_root, capture_output=True, text=True, check=True,
+        )
+        committed = {ln.strip() for ln in tree_proc.stdout.splitlines() if ln.strip()}
     tracked: list[str] = []
     ignored: list[str] = []
     untracked_or_missing: list[str] = []
     for rel in sorted(rel_paths):
-        ls_proc = subprocess.run(
-            ["git", "ls-files", "--error-unmatch", "--", rel],
-            cwd=repo_root, capture_output=True, text=True, check=False,
-        )
-        if ls_proc.returncode == 0:
+        norm = rel.replace("\\", "/")
+        if norm in committed:
             tracked.append(rel)
             continue
         ig_proc = subprocess.run(
@@ -129,18 +144,71 @@ def classify_git_tracking(
     return tracked, ignored, untracked_or_missing
 
 
+def _check_prov_entry(label: str, meta: Any, root_res: Path, bad: list[str]) -> None:
+    if not isinstance(meta, dict):
+        bad.append(f"bad_meta:{label}")
+        return
+    rel, exp_sha, exp_bytes = meta.get("path"), meta.get("sha256"), meta.get("bytes")
+    if not isinstance(rel, str) or not isinstance(exp_sha, str) or not _SHA256_RE.fullmatch(exp_sha):  # noqa: E501
+        bad.append(f"bad_meta:{label}")
+        return
+    if exp_bytes is not None and (not isinstance(exp_bytes, int) or isinstance(exp_bytes, bool) or exp_bytes <= 0):  # noqa: E501
+        bad.append(f"bad_bytes_meta:{label}")
+        return
+    target = (root_res / rel).resolve()
+    try:
+        target.relative_to(root_res)
+    except ValueError:
+        bad.append(f"escape:{label}:{rel}")
+        return
+    if not target.is_file():
+        bad.append(f"missing:{label}:{rel}")
+        return
+    raw = target.read_bytes()
+    if (exp_bytes is not None and len(raw) != exp_bytes) or hashlib.sha256(raw).hexdigest() != exp_sha:  # noqa: E501
+        bad.append(f"mismatch:{label}:{rel}")
+
+
+def verify_freeze_provenance_hashes(
+    manifest: dict[str, Any],
+    repo_root: Path,
+) -> tuple[bool, list[str]]:
+    """Verify exact bytes & SHA-256 for provenance files and requirements-lock.txt (A-02)."""
+    prov = manifest.get("provenance")
+    if not isinstance(prov, dict):
+        return False, ["missing_provenance_block"]
+    root_res = repo_root.resolve()
+    bad: list[str] = []
+    _check_prov_entry("f14_audit", prov.get("f14_audit"), root_res, bad)
+    if prov.get("f14_candidate_csv") is not None:
+        _check_prov_entry("f14_candidate_csv", prov.get("f14_candidate_csv"), root_res, bad)
+    _check_prov_entry("signoff_addendum", prov.get("signoff_addendum"), root_res, bad)
+    req_sha = prov.get("requirements_lock_sha256")
+    _check_prov_entry(
+        "requirements_lock_sha256",
+        {"path": "requirements-lock.txt", "sha256": req_sha},
+        root_res,
+        bad,
+    )
+    return not bad, bad
+
+
 def _verify_f14_input_hashes(
     input_hashes: Any,
     root_res: Path,
 ) -> tuple[int, list[str], list[str], list[str], list[str]]:
-    """Verify every recorded F-14 source input hash inside repo_root (A-01)."""
+    """Verify the exact 5 required F-14 source input hashes inside repo_root (A-01)."""
     if not isinstance(input_hashes, dict) or not input_hashes:
         return 0, [], [], [], ["missing_or_empty_input_file_hashes"]
+    bad_meta: list[str] = []
+    if set(input_hashes.keys()) != REQUIRED_F14_INPUT_PATHS:
+        extra = sorted(set(input_hashes.keys()) - REQUIRED_F14_INPUT_PATHS)
+        missing_keys = sorted(REQUIRED_F14_INPUT_PATHS - set(input_hashes.keys()))
+        bad_meta.append(f"input_keys_mismatch:missing={missing_keys}:extra={extra}")
     verified = 0
     missing: list[str] = []
     mismatched: list[str] = []
     escapes: list[str] = []
-    bad_meta: list[str] = []
     for key, meta in sorted(input_hashes.items()):
         if not isinstance(key, str) or not isinstance(meta, dict):
             bad_meta.append(repr(key))

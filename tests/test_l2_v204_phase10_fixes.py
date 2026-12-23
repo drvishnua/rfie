@@ -428,8 +428,12 @@ def test_f14_baseline_filter_matches_markov_standard_evaluator() -> None:
 
 
 def test_a01_validate_f14_inputs_modes_and_negative_cases(tmp_path: Path) -> None:
-    """A-01: validate_f14_invariance_csv enforces input hashes, missing-input & path guards."""
-    from l2_freeze_helpers import REQUIRED_F14_COHORTS, validate_f14_invariance_csv
+    """A-01: Enforce exact 5 canonical F-14 input paths, hash parity, missing & path guards."""
+    from l2_freeze_helpers import (
+        REQUIRED_F14_COHORTS,
+        REQUIRED_F14_INPUT_PATHS,
+        validate_f14_invariance_csv,
+    )
 
     csv_p = tmp_path / "f14.csv"
     lines = ["cohort_id,patient_id,old_worst_oar_ntcp,new_worst_oar_ntcp,abs_ntcp_diff,old_eligible,new_eligible,membership_flipped"]  # noqa: E501
@@ -437,10 +441,17 @@ def test_a01_validate_f14_inputs_modes_and_negative_cases(tmp_path: Path) -> Non
         lines.append(f"{cid},p1,0.01,0.01,0.0,True,True,False")
     csv_raw = ("\n".join(lines) + "\n").encode("utf-8")
     csv_p.write_bytes(csv_raw)
-    in_p = tmp_path / "inputs" / "src.bin"
-    in_p.parent.mkdir(parents=True)
-    in_raw = b"abcdef"
-    in_p.write_bytes(in_raw)
+    valid_map: dict[str, dict[str, object]] = {}
+    sorted_req = sorted(REQUIRED_F14_INPUT_PATHS)
+    for rel in sorted_req:
+        ip = tmp_path / rel
+        ip.parent.mkdir(parents=True, exist_ok=True)
+        payload = f"data:{rel}".encode()
+        ip.write_bytes(payload)
+        valid_map[rel] = {
+            "path": rel, "bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        }
 
     def _write_audit(in_map: dict[str, dict[str, object]]) -> Path:
         ap = tmp_path / "audit.json"
@@ -457,57 +468,111 @@ def test_a01_validate_f14_inputs_modes_and_negative_cases(tmp_path: Path) -> Non
         }), encoding="utf-8")
         return ap
 
-    valid_map: dict[str, dict[str, object]] = {
-        "inputs/src.bin": {
-            "path": "inputs/src.bin", "bytes": len(in_raw),
-            "sha256": hashlib.sha256(in_raw).hexdigest(),
-        },
-    }
     ok, info = validate_f14_invariance_csv(_write_audit(valid_map), tmp_path, require_inputs=True)
     assert ok is True and info["status"] == "INPUTS_AND_OUTPUTS_VERIFIED"
-    assert info["input_hashes_verified_count"] == 1
+    assert info["input_hashes_verified_count"] == 5
+
+    # Exact 5-path enforcement: 0, 1, 4, 6 entries and substituted path all fail.
+    sub_map = {k: v for k, v in valid_map.items() if k != sorted_req[0]}
+    sub_map["wrong/path.bin"] = valid_map[sorted_req[0]]
+    extra_map = {**valid_map, "extra/file.bin": {"path": "extra/file.bin", "bytes": 1, "sha256": "0" * 64}}  # noqa: E501
+    for bad_map in ({}, {sorted_req[0]: valid_map[sorted_req[0]]}, {k: valid_map[k] for k in sorted_req[:4]}, extra_map, sub_map):  # noqa: E501
+        ok, info = validate_f14_invariance_csv(_write_audit(bad_map), tmp_path, require_inputs=False)  # noqa: E501
+        assert ok is False and info["status"] == "VERIFICATION_FAILED"
 
     # (a) missing source input with require_inputs=True fails
-    in_p.unlink()
+    tgt = tmp_path / sorted_req[0]
+    orig_bytes = tgt.read_bytes()
+    tgt.unlink()
     ok, info = validate_f14_invariance_csv(_write_audit(valid_map), tmp_path, require_inputs=True)
     assert ok is False and info["status"] == "MISSING_INPUTS"
-    assert info["missing_inputs"] == ["inputs/src.bin"]
+    assert info["missing_inputs"] == [sorted_req[0]]
     # (b) missing source input with require_inputs=False returns FROZEN_OUTPUT_ONLY_INPUTS_ABSENT
     ok, info = validate_f14_invariance_csv(_write_audit(valid_map), tmp_path, require_inputs=False)
     assert ok is True and info["status"] == "FROZEN_OUTPUT_ONLY_INPUTS_ABSENT"
-    assert info["missing_inputs"] == ["inputs/src.bin"]
+    assert info["missing_inputs"] == [sorted_req[0]]
     # (c) modified 1-byte source input fails in BOTH modes
-    in_p.write_bytes(b"abcdeX")
+    tgt.write_bytes(orig_bytes[:-1] + b"X")
     for req in (True, False):
         ap = _write_audit(valid_map)
         ok, info = validate_f14_invariance_csv(ap, tmp_path, require_inputs=req)
         assert ok is False and info["status"] == "VERIFICATION_FAILED"
-        assert info["mismatched_inputs"] == ["inputs/src.bin"]
+        assert info["mismatched_inputs"] == [sorted_req[0]]
     # (d) path-escaping input fails in BOTH modes
-    esc_map: dict[str, dict[str, object]] = {
-        "../outside.bin": {"path": "../outside.bin", "bytes": 6, "sha256": "0" * 64},
-    }
+    esc_map = {**valid_map, sorted_req[0]: {"path": "../outside.bin", "bytes": 6, "sha256": "0" * 64}}  # noqa: E501
     for req in (True, False):
         ok, info = validate_f14_invariance_csv(_write_audit(esc_map), tmp_path, require_inputs=req)
         assert ok is False and info["status"] == "VERIFICATION_FAILED"
         assert info["input_escapes"] == ["../outside.bin"]
 
 
+def test_a02_freeze_provenance_hashes_detect_mutations(tmp_path: Path) -> None:
+    """A-02: Mutating f14_audit, signoff_addendum, or requirements-lock fails check."""
+    from l2_freeze_helpers import verify_freeze_provenance_hashes
+
+    specs = {
+        "f14_audit": ("audits/f14.json", b'{"ok":true}\n'),
+        "f14_candidate_csv": ("audits/f14.csv", b"a,b\n1,2\n"),
+        "signoff_addendum": ("audits/signoff.json", b'{"signed":true}\n'),
+    }
+    prov: dict[str, object] = {}
+    for key, (rel, raw) in specs.items():
+        fp = tmp_path / rel
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_bytes(raw)
+        prov[key] = {"path": rel, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+    req_raw = b"numpy==2.0.0\n"
+    (tmp_path / "requirements-lock.txt").write_bytes(req_raw)
+    prov["requirements_lock_sha256"] = hashlib.sha256(req_raw).hexdigest()
+    man: dict[str, object] = {"provenance": prov}
+
+    ok, bad = verify_freeze_provenance_hashes(man, tmp_path)
+    assert ok is True and bad == []
+
+    for rel, raw in (
+        ("audits/f14.json", b'{"ok":true}\n'),
+        ("audits/signoff.json", b'{"signed":true}\n'),
+        ("requirements-lock.txt", req_raw),
+    ):
+        fp = tmp_path / rel
+        fp.write_bytes(raw + b"X")
+        ok, bad = verify_freeze_provenance_hashes(man, tmp_path)
+        assert ok is False and bad
+        fp.write_bytes(raw)
+
+
 def test_a05_classify_git_tracking_distinguishes_tracked_ignored_untracked(tmp_path: Path) -> None:
-    """A-05: classify_git_tracking separates tracked, ignored, and untracked_or_missing."""
+    """A-05/A-03: classify_git_tracking checks HEAD tree (staged-only is NOT tracked)."""
     import subprocess
 
     from l2_freeze_helpers import classify_git_tracking
 
     subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "t@example.com"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=tmp_path, check=True)
     (tmp_path / ".gitignore").write_text("ignored.bin\n", encoding="utf-8")
     (tmp_path / "tracked.txt").write_text("ok\n", encoding="utf-8")
+    subprocess.run(["git", "add", ".gitignore", "tracked.txt"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=tmp_path, check=True, capture_output=True)
     (tmp_path / "ignored.bin").write_bytes(b"bin")
     (tmp_path / "untracked.txt").write_text("u\n", encoding="utf-8")
-    subprocess.run(["git", "add", ".gitignore", "tracked.txt"], cwd=tmp_path, check=True)
+    (tmp_path / "staged_only.txt").write_text("s\n", encoding="utf-8")
+    subprocess.run(["git", "add", "staged_only.txt"], cwd=tmp_path, check=True)
     tracked, ignored, other = classify_git_tracking(
-        ["tracked.txt", "ignored.bin", "untracked.txt", "missing.txt"], tmp_path,
+        ["tracked.txt", "ignored.bin", "untracked.txt", "staged_only.txt", "missing.txt"],
+        tmp_path,
     )
     assert tracked == ["tracked.txt"]
     assert ignored == ["ignored.bin"]
-    assert other == ["missing.txt", "untracked.txt"]
+    assert other == ["missing.txt", "staged_only.txt", "untracked.txt"]
+
+
+def test_a06_release_archive_rejects_processed_data_prefix() -> None:
+    """A-06: check_archive_members flags data/processed/, raw/, vault/ and nested .git/."""
+    from verify_release_reproducibility import check_archive_members
+
+    assert check_archive_members(["src/rfie/__init__.py", ".gitignore", ".github/workflows/ci.yml"]) == []  # noqa: E501
+    bad = check_archive_members(["src/rfie/__init__.py", "data/processed/x.parquet"])
+    assert bad == ["data/processed/x.parquet"]
+    bad2 = check_archive_members(["data/raw/a.bin", "data/vault/b.pq", "sub/.git/HEAD"])
+    assert bad2 == ["data/raw/a.bin", "data/vault/b.pq", "sub/.git/HEAD"]
