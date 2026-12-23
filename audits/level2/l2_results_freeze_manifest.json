@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-23T11:37:05.293010+00:00",
+  "generated_utc": "2026-12-23T15:03:45.150114+00:00",
   "provenance": {
     "release_version": "2.2.5",
-    "git_head_sha": "2fbc28a66ef1b6e416439b67a0c0482448f8c0c1",
+    "git_head_sha": "35f6982c5f1b75f24bbef3b871a4da2acaf70750",
     "git_branch": "v2.2.5-final-closure",
     "git_dirty": true,
     "non_manifest_code_tree_clean": true,
@@ -15,10 +15,16 @@
     "f14_baseline_repair_invariance_verified": true,
     "f14_audit": {
       "path": "audits/level2/l2_f14_baseline_repair_invariance_audit.json",
-      "bytes": 1382,
-      "sha256": "e4f3f698593a80377442a3997060d68014810dd1b3f767b0b065750a40fd0f20"
+      "bytes": 4367,
+      "sha256": "655816e828e7bbf0a2f85c8568d25f79a6e25ab0bc75215401d557ee2aba6f5e"
     },
-    "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; F-14 Markov baseline invariance confirmed (0 membership flips); SHA-256 and byte counts verified 18/18",
+    "f14_candidate_csv": {
+      "path": "audits/level2/l2_f14_candidate_level_comparison.csv",
+      "bytes": 42491,
+      "sha256": "601625fa86870bcfce6fbc9c57237dbe89c2be67a815d5da68550121156a4d16",
+      "row_count": 463
+    },
+    "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; F-14 Markov baseline invariance independently verified from candidate CSV (0 membership flips); SHA-256 and byte counts verified 18/18",
     "python_version": "3.14.3",
     "platform": "Windows-11-10.0.26300-SP0",
     "torch_version": "2.14.1+cu126",
@@ -31,7 +37,18 @@
   },
   "vault_total_rows": 153746,
   "vault_feasible_rows": 23076,
-  "complete_tracked_file_count": 18,
+  "complete_frozen_artifact_count": 18,
+  "git_tracked_artifact_count": 11,
+  "git_ignored_external_artifacts": [
+    "data/vault/level2/tier1_exhaustive_1A_HNSCC_Pure.parquet",
+    "data/vault/level2/tier1_exhaustive_1B_HNSCC_Hybrid.parquet",
+    "data/vault/level2/tier1_exhaustive_2A_NSCLC_Belderbos_RT.parquet",
+    "data/vault/level2/tier1_exhaustive_2B_NSCLC_Huang_CRT.parquet",
+    "data/vault/level2/tier1_exhaustive_3_PROSTATE.parquet",
+    "data/vault/level2/tier1_exhaustive_4_GBM.parquet",
+    "results/level2/l2_stacked_posterior_draws.npz"
+  ],
+  "external_artifact_note": "7 gitignored binary/Parquet artifacts are verified locally and reproducible via run_l2_phase3_search.py / run_l2_phase4a_calibration.py (or deposited separately as release assets where permitted); a git archive export contains the 11 Git-tracked manifest artifacts only.",
   "files": {
     "results/level2/l2_phase3_search_summary.json": {
       "bytes": 145630,
@@ -55,7 +72,7 @@
     },
     "results/level2/l2_manuscript_ledger.json": {
       "bytes": 250104,
-      "sha256": "aa38605d9c179ef6043198e27f01d3ce98b04423e435da57b9c0af34f4e52acd"
+      "sha256": "ccf24af7c0e190a7722a398b4dd7c5b3a0a645962da4ebf3e9ce2a86e6cbda1d"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
       "bytes": 34634,
