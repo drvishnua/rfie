@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import platform
+import re
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -13,6 +14,8 @@ from pathlib import Path
 from typing import Any
 
 import torch
+
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 REQUIRED_F14_COHORTS: tuple[str, ...] = (
     "1A_HNSCC_Pure",
@@ -59,19 +62,21 @@ def build_freeze_provenance(repo_root: Path, aud_dir: Path) -> dict[str, Any]:
         )
     }
     return {
-        "release_version": "2.2.5",
+        "release_version": "2.2.6",
         "git_head_sha": git_out(repo_root, "rev-parse", "HEAD"),
         "git_branch": git_out(repo_root, "rev-parse", "--abbrev-ref", "HEAD"),
         "git_dirty": bool(git_out(repo_root, "status", "--short")),
         "non_manifest_code_tree_clean": not dirty_lines,
         "producing_phase_commits": phase_commits,
         "f14_baseline_repair_invariance_verified": f14_ok,
+        "f14_validation_status": f14_info.get("status"),
+        "f14_input_hashes_verified_count": f14_info.get("input_hashes_verified_count"),
         "f14_audit": file_meta(f14_p, repo_root),
         "f14_candidate_csv": f14_info.get("csv_meta"),
         "producing_pipeline_note": (
             "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 "
             "commits; F-14 Markov baseline invariance independently verified from candidate "
-            "CSV (0 membership flips); SHA-256 and byte counts verified 18/18"
+            "CSV and input hashes (0 membership flips); SHA-256 and byte counts verified 18/18"
         ),
         "python_version": sys.version.split()[0],
         "platform": platform.platform(),
@@ -100,50 +105,99 @@ def file_meta(path: Path, repo_root: Path) -> dict[str, Any] | None:
 def classify_git_tracking(
     rel_paths: Sequence[str],
     repo_root: Path,
-) -> tuple[list[str], list[str]]:
-    """Split repo-relative paths into (git_tracked, git_ignored_or_untracked)."""
+) -> tuple[list[str], list[str], list[str]]:
+    """Split repo-relative paths into (tracked, ignored, untracked_or_missing)."""
     tracked: list[str] = []
-    other: list[str] = []
+    ignored: list[str] = []
+    untracked_or_missing: list[str] = []
     for rel in sorted(rel_paths):
-        proc = subprocess.run(
+        ls_proc = subprocess.run(
             ["git", "ls-files", "--error-unmatch", "--", rel],
-            cwd=repo_root,
-            capture_output=True,
-            text=True,
-            check=False,
+            cwd=repo_root, capture_output=True, text=True, check=False,
         )
-        if proc.returncode == 0:
+        if ls_proc.returncode == 0:
             tracked.append(rel)
+            continue
+        ig_proc = subprocess.run(
+            ["git", "check-ignore", "-q", "--", rel],
+            cwd=repo_root, capture_output=True, text=True, check=False,
+        )
+        if (repo_root / rel).exists() and ig_proc.returncode == 0:
+            ignored.append(rel)
         else:
-            other.append(rel)
-    return tracked, other
+            untracked_or_missing.append(rel)
+    return tracked, ignored, untracked_or_missing
+
+
+def _verify_f14_input_hashes(
+    input_hashes: Any,
+    root_res: Path,
+) -> tuple[int, list[str], list[str], list[str], list[str]]:
+    """Verify every recorded F-14 source input hash inside repo_root (A-01)."""
+    if not isinstance(input_hashes, dict) or not input_hashes:
+        return 0, [], [], [], ["missing_or_empty_input_file_hashes"]
+    verified = 0
+    missing: list[str] = []
+    mismatched: list[str] = []
+    escapes: list[str] = []
+    bad_meta: list[str] = []
+    for key, meta in sorted(input_hashes.items()):
+        if not isinstance(key, str) or not isinstance(meta, dict):
+            bad_meta.append(repr(key))
+            continue
+        rel = meta.get("path", key)
+        exp_sha, exp_bytes = meta.get("sha256"), meta.get("bytes")
+        if (
+            not isinstance(rel, str)
+            or not isinstance(exp_sha, str) or not _SHA256_RE.fullmatch(exp_sha)
+            or not isinstance(exp_bytes, int) or isinstance(exp_bytes, bool) or exp_bytes <= 0
+        ):
+            bad_meta.append(key)
+            continue
+        target = (root_res / rel).resolve()
+        try:
+            target.relative_to(root_res)
+        except ValueError:
+            escapes.append(rel)
+            continue
+        if not target.is_file():
+            missing.append(rel)
+            continue
+        raw = target.read_bytes()
+        if len(raw) != exp_bytes or hashlib.sha256(raw).hexdigest() != exp_sha:
+            mismatched.append(rel)
+        else:
+            verified += 1
+    return verified, missing, mismatched, escapes, bad_meta
 
 
 def validate_f14_invariance_csv(
     audit_json_path: Path,
     repo_root: Path,
+    *,
+    require_inputs: bool = True,
 ) -> tuple[bool, dict[str, Any]]:
-    """Independently parse and verify l2_f14_candidate_level_comparison.csv against JSON."""
+    """Verify F-14 candidate CSV and all recorded source input hashes against JSON."""
     if not audit_json_path.is_file():
-        return False, {"error": f"missing_audit_json:{audit_json_path.name}"}
+        return False, {"status": "VERIFICATION_FAILED", "error": f"missing_audit_json:{audit_json_path.name}"}  # noqa: E501
     payload: dict[str, Any] = json.loads(audit_json_path.read_text(encoding="utf-8"))
     csv_info = payload.get("candidate_comparison_csv")
     if not isinstance(csv_info, dict) or not isinstance(csv_info.get("path"), str):
-        return False, {"error": "missing_candidate_comparison_csv_metadata"}
+        return False, {"status": "VERIFICATION_FAILED", "error": "missing_candidate_comparison_csv_metadata"}  # noqa: E501
     csv_rel = str(csv_info["path"])
     root_res = repo_root.resolve()
     csv_path = (root_res / csv_rel).resolve()
     try:
         csv_path.relative_to(root_res)
     except ValueError:
-        return False, {"error": f"csv_path_escapes_repo:{csv_rel}"}
+        return False, {"status": "VERIFICATION_FAILED", "error": f"csv_path_escapes_repo:{csv_rel}"}
     if not csv_path.is_file():
-        return False, {"error": f"missing_csv:{csv_rel}"}
+        return False, {"status": "VERIFICATION_FAILED", "error": f"missing_csv:{csv_rel}"}
 
     raw = csv_path.read_bytes()
     actual_sha = hashlib.sha256(raw).hexdigest()
     if actual_sha != csv_info.get("sha256") or len(raw) != int(csv_info.get("bytes", -1)):
-        return False, {"error": "csv_hash_or_bytes_mismatch", "actual_sha256": actual_sha}
+        return False, {"status": "VERIFICATION_FAILED", "error": "csv_hash_or_bytes_mismatch", "actual_sha256": actual_sha}  # noqa: E501
 
     counts: dict[str, int] = {}
     before_c: dict[str, int] = {}
@@ -172,17 +226,33 @@ def validate_f14_invariance_csv(
             or after_c.get(c, 0) != cohorts_json.get(c, {}).get("after_count")
         )
     ]
-    ok = (
+    csv_ok = (
         n_rows > 0
         and n_rows == int(csv_info.get("row_count", -1))
         and not missing_cohorts
         and not flipped_rows
         and not summary_mismatches
     )
+    in_hashes = payload.get("input_file_hashes")
+    in_ok_cnt, in_miss, in_bad, in_esc, in_meta = _verify_f14_input_hashes(in_hashes, root_res)
+    if not csv_ok or in_bad or in_esc or in_meta:
+        ok, status = False, "VERIFICATION_FAILED"
+    elif in_miss:
+        ok = not require_inputs
+        status = "FROZEN_OUTPUT_ONLY_INPUTS_ABSENT" if not require_inputs else "MISSING_INPUTS"
+    else:
+        ok, status = True, "INPUTS_AND_OUTPUTS_VERIFIED"
     return ok, {
+        "status": status,
         "csv_meta": {"path": csv_rel, "bytes": len(raw), "sha256": actual_sha, "row_count": n_rows},
         "missing_cohorts": missing_cohorts,
         "flipped_rows": flipped_rows,
         "summary_mismatches": summary_mismatches,
         "cohort_candidate_counts": counts,
+        "input_hashes_verified_count": in_ok_cnt,
+        "input_hashes_expected_count": len(in_hashes) if isinstance(in_hashes, dict) else 0,
+        "missing_inputs": in_miss,
+        "mismatched_inputs": in_bad,
+        "input_escapes": in_esc,
+        "bad_input_meta": in_meta,
     }

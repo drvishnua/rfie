@@ -1,11 +1,12 @@
 # OSF Deviation Addendum #003 — Level-2 Real-CT & Anatomy-Clustered Redesign
 
 - **Protocol lineage:** Descending from historical preregistered protocol **RFIE v3.4.9a** (`https://osf.io/b7nwa/`; frozen pilot archive at git tag `v1.0-pilot-archive` and `results/phase4/`).
-- **Deviation ID:** `OSF_Deviation_003` (Software Release `v2.2.5`)
+- **Deviation ID:** `OSF_Deviation_003` (Software Release `v2.2.6`)
 - **Date:** 2026-12-23
 - **Lead Investigator:** Dr. Vishnu Alagarsamy (`https://orcid.org/0009-0006-1420-9042`)
 - **Co-Investigator:** Dr. Yuvalakshmi Ilango (`https://orcid.org/0009-0003-1576-1988`)
 - **Classification:** Formal **post-registration redesign** (never misrepresented as pre-registered protocol execution).
+- **External registration mechanism:** Because the frozen OSF registration snapshot is read-only for file uploads, Deviation 003 is documented internally here and submitted externally via a plain-text **OSF Registration Update** referencing the archived Zenodo software release and SHA-256 hashes (not prospectively preregistered).
 
 ## 1. Summary of Post-Registration Design Changes
 

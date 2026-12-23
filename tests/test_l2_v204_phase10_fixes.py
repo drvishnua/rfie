@@ -425,3 +425,89 @@ def test_f14_baseline_filter_matches_markov_standard_evaluator() -> None:
                 float(sp.td50_gy or 1.0), float(sp.m_val or 0.1), float(sp.n_val or 1.0), float(sp.rho_o_gy),  # noqa: E501
             )
             assert float((nt.amax(dim=1) - ev.oar_ntcp_by_organ[sp.organ_id]).abs().max().item()) < 1e-12  # noqa: E501
+
+
+def test_a01_validate_f14_inputs_modes_and_negative_cases(tmp_path: Path) -> None:
+    """A-01: validate_f14_invariance_csv enforces input hashes, missing-input & path guards."""
+    from l2_freeze_helpers import REQUIRED_F14_COHORTS, validate_f14_invariance_csv
+
+    csv_p = tmp_path / "f14.csv"
+    lines = ["cohort_id,patient_id,old_worst_oar_ntcp,new_worst_oar_ntcp,abs_ntcp_diff,old_eligible,new_eligible,membership_flipped"]  # noqa: E501
+    for cid in REQUIRED_F14_COHORTS:
+        lines.append(f"{cid},p1,0.01,0.01,0.0,True,True,False")
+    csv_raw = ("\n".join(lines) + "\n").encode("utf-8")
+    csv_p.write_bytes(csv_raw)
+    in_p = tmp_path / "inputs" / "src.bin"
+    in_p.parent.mkdir(parents=True)
+    in_raw = b"abcdef"
+    in_p.write_bytes(in_raw)
+
+    def _write_audit(in_map: dict[str, dict[str, object]]) -> Path:
+        ap = tmp_path / "audit.json"
+        ap.write_text(json.dumps({
+            "candidate_comparison_csv": {
+                "path": "f14.csv", "bytes": len(csv_raw),
+                "sha256": hashlib.sha256(csv_raw).hexdigest(), "row_count": 5,
+            },
+            "input_file_hashes": in_map,
+            "cohorts": {
+                c: {"n_candidates_evaluated": 1, "before_count": 1, "after_count": 1}
+                for c in REQUIRED_F14_COHORTS
+            },
+        }), encoding="utf-8")
+        return ap
+
+    valid_map: dict[str, dict[str, object]] = {
+        "inputs/src.bin": {
+            "path": "inputs/src.bin", "bytes": len(in_raw),
+            "sha256": hashlib.sha256(in_raw).hexdigest(),
+        },
+    }
+    ok, info = validate_f14_invariance_csv(_write_audit(valid_map), tmp_path, require_inputs=True)
+    assert ok is True and info["status"] == "INPUTS_AND_OUTPUTS_VERIFIED"
+    assert info["input_hashes_verified_count"] == 1
+
+    # (a) missing source input with require_inputs=True fails
+    in_p.unlink()
+    ok, info = validate_f14_invariance_csv(_write_audit(valid_map), tmp_path, require_inputs=True)
+    assert ok is False and info["status"] == "MISSING_INPUTS"
+    assert info["missing_inputs"] == ["inputs/src.bin"]
+    # (b) missing source input with require_inputs=False returns FROZEN_OUTPUT_ONLY_INPUTS_ABSENT
+    ok, info = validate_f14_invariance_csv(_write_audit(valid_map), tmp_path, require_inputs=False)
+    assert ok is True and info["status"] == "FROZEN_OUTPUT_ONLY_INPUTS_ABSENT"
+    assert info["missing_inputs"] == ["inputs/src.bin"]
+    # (c) modified 1-byte source input fails in BOTH modes
+    in_p.write_bytes(b"abcdeX")
+    for req in (True, False):
+        ap = _write_audit(valid_map)
+        ok, info = validate_f14_invariance_csv(ap, tmp_path, require_inputs=req)
+        assert ok is False and info["status"] == "VERIFICATION_FAILED"
+        assert info["mismatched_inputs"] == ["inputs/src.bin"]
+    # (d) path-escaping input fails in BOTH modes
+    esc_map: dict[str, dict[str, object]] = {
+        "../outside.bin": {"path": "../outside.bin", "bytes": 6, "sha256": "0" * 64},
+    }
+    for req in (True, False):
+        ok, info = validate_f14_invariance_csv(_write_audit(esc_map), tmp_path, require_inputs=req)
+        assert ok is False and info["status"] == "VERIFICATION_FAILED"
+        assert info["input_escapes"] == ["../outside.bin"]
+
+
+def test_a05_classify_git_tracking_distinguishes_tracked_ignored_untracked(tmp_path: Path) -> None:
+    """A-05: classify_git_tracking separates tracked, ignored, and untracked_or_missing."""
+    import subprocess
+
+    from l2_freeze_helpers import classify_git_tracking
+
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True)
+    (tmp_path / ".gitignore").write_text("ignored.bin\n", encoding="utf-8")
+    (tmp_path / "tracked.txt").write_text("ok\n", encoding="utf-8")
+    (tmp_path / "ignored.bin").write_bytes(b"bin")
+    (tmp_path / "untracked.txt").write_text("u\n", encoding="utf-8")
+    subprocess.run(["git", "add", ".gitignore", "tracked.txt"], cwd=tmp_path, check=True)
+    tracked, ignored, other = classify_git_tracking(
+        ["tracked.txt", "ignored.bin", "untracked.txt", "missing.txt"], tmp_path,
+    )
+    assert tracked == ["tracked.txt"]
+    assert ignored == ["ignored.bin"]
+    assert other == ["missing.txt", "untracked.txt"]

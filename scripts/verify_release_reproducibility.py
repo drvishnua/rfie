@@ -78,6 +78,13 @@ def run_release_checks() -> dict[str, Any]:
         )
         ex_dir = Path(td) / "repo"
         with zipfile.ZipFile(zpath) as zf:
+            members = zf.namelist()
+            for name in members:
+                norm = name.replace("\\", "/").lstrip("./")
+                if norm.startswith(("data/raw/", "data/vault/")):
+                    raise AssertionError(f"Forbidden raw/vault entry in git archive: {name}")
+                if ".git" in norm.split("/"):
+                    raise AssertionError(f"Forbidden nested .git/ entry in git archive: {name}")
             zf.extractall(ex_dir)
         proc = subprocess.run(
             [sys.executable, "-c", "import rfie; print(rfie.__file__)"],
@@ -93,6 +100,7 @@ def run_release_checks() -> dict[str, Any]:
         "metadata_valid": True,
         "manifests_verified": man_checks,
         "figures_verified": fig_info,
+        "archive_excluded_raw_vault_and_nested_git_ok": True,
         "clean_git_archive_import_ok": True,
     }
 
