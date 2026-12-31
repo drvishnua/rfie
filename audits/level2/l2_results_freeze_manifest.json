@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-23T15:03:45.150114+00:00",
+  "generated_utc": "2026-12-23T19:01:06.420897+00:00",
   "provenance": {
-    "release_version": "2.2.5",
-    "git_head_sha": "35f6982c5f1b75f24bbef3b871a4da2acaf70750",
-    "git_branch": "v2.2.5-final-closure",
+    "release_version": "2.2.6",
+    "git_head_sha": "542e7b0d949da740e9c468b39fc996674a732d1f",
+    "git_branch": "v2.2.6-final-patch",
     "git_dirty": true,
     "non_manifest_code_tree_clean": true,
     "producing_phase_commits": {
@@ -13,6 +13,8 @@
       "phase5_producing_sha": "2e14b85a6b68ad7cbd679560298486b91e0b0d2b"
     },
     "f14_baseline_repair_invariance_verified": true,
+    "f14_validation_status": "INPUTS_AND_OUTPUTS_VERIFIED",
+    "f14_input_hashes_verified_count": 5,
     "f14_audit": {
       "path": "audits/level2/l2_f14_baseline_repair_invariance_audit.json",
       "bytes": 4367,
@@ -24,15 +26,15 @@
       "sha256": "601625fa86870bcfce6fbc9c57237dbe89c2be67a815d5da68550121156a4d16",
       "row_count": 463
     },
-    "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; F-14 Markov baseline invariance independently verified from candidate CSV (0 membership flips); SHA-256 and byte counts verified 18/18",
+    "producing_pipeline_note": "Phase 3/4A/4B/5 frozen outputs verified unchanged from canonical v2.2.0-v2.2.2 commits; F-14 Markov baseline invariance independently verified from candidate CSV and input hashes (0 membership flips); SHA-256 and byte counts verified 18/18",
     "python_version": "3.14.3",
     "platform": "Windows-11-10.0.26300-SP0",
     "torch_version": "2.14.1+cu126",
     "requirements_lock_sha256": "9c85fc2b97f13b9f89d1de355b162d3c911bddffb624ed655c2694686025c494",
     "signoff_addendum": {
       "path": "audits/level2/l2_investigator_signoff_addendum.json",
-      "bytes": 1035,
-      "sha256": "9563965a3415126a606a085371a9e4626dd251cfec9f4ab984e04228d4213bfc"
+      "bytes": 1513,
+      "sha256": "227dd122f292cfb6674221dfadf266d6bf9e62a61f57b2dad8a3553879f1cae1"
     }
   },
   "vault_total_rows": 153746,
@@ -72,7 +74,7 @@
     },
     "results/level2/l2_manuscript_ledger.json": {
       "bytes": 250104,
-      "sha256": "ccf24af7c0e190a7722a398b4dd7c5b3a0a645962da4ebf3e9ce2a86e6cbda1d"
+      "sha256": "7b6ac495288225361a5df78be10351e49dc10eb029ec05c288e29c32c191dba5"
     },
     "results/level2/l2_exhaustive_weekday_taxonomy.csv": {
       "bytes": 34634,

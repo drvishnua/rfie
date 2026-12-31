@@ -318,7 +318,9 @@ def main() -> int:
     skip = {"l2_results_freeze_manifest.json", "l2_investigator_signoff_addendum.json", "l2_f14_baseline_repair_invariance_audit.json"}  # noqa: E501
     targets = [*sorted(_RES.glob("l2_phase*.json")), _RES / "l2_stacked_posterior_draws.npz", led_json, tax_csv, cal_csv, *sorted(_AUD.glob("l2_*.json")), *sorted(_VAULT.glob("tier1_exhaustive_*.parquet"))]  # noqa: E501
     hashes = {str(tp.relative_to(REPO_ROOT)).replace("\\", "/"): {"bytes": tp.stat().st_size, "sha256": _sha256_raw(tp)} for tp in targets if tp.is_file() and tp.name not in skip}  # noqa: E501
-    tracked, ignored = classify_git_tracking(list(hashes), REPO_ROOT)
+    tracked, ignored, untracked_or_missing = classify_git_tracking(list(hashes), REPO_ROOT)
+    if untracked_or_missing:
+        raise RuntimeError(f"Frozen artifacts are untracked or missing: {untracked_or_missing}")
     _AUD.mkdir(parents=True, exist_ok=True)
     freeze_p = _AUD / "l2_results_freeze_manifest.json"
     freeze_p.write_text(json.dumps({"generated_utc": datetime.now(timezone.utc).isoformat(), "provenance": build_freeze_provenance(REPO_ROOT, _AUD), "vault_total_rows": grand_total, "vault_feasible_rows": grand_feas, "complete_frozen_artifact_count": len(hashes), "git_tracked_artifact_count": len(tracked), "git_ignored_external_artifacts": ignored, "external_artifact_note": EXTERNAL_ARTIFACT_NOTE, "files": hashes}, indent=2) + "\n", encoding="utf-8", newline="\n")  # noqa: E501

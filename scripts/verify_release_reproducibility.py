@@ -78,6 +78,8 @@ def run_release_checks() -> dict[str, Any]:
         )
         ex_dir = Path(td) / "repo"
         with zipfile.ZipFile(zpath) as zf:
+            bad_members = check_archive_members(zf.namelist())
+            assert not bad_members, f"Forbidden entries in git archive: {bad_members}"
             zf.extractall(ex_dir)
         proc = subprocess.run(
             [sys.executable, "-c", "import rfie; print(rfie.__file__)"],
@@ -93,8 +95,20 @@ def run_release_checks() -> dict[str, Any]:
         "metadata_valid": True,
         "manifests_verified": man_checks,
         "figures_verified": fig_info,
+        "archive_excluded_raw_vault_and_nested_git_ok": True,
         "clean_git_archive_import_ok": True,
     }
+
+
+def check_archive_members(names: list[str]) -> list[str]:
+    """Return forbidden git-archive member paths (raw/vault/processed or nested .git/)."""
+    forbidden = ("data/raw/", "data/vault/", "data/processed/")
+    bad: list[str] = []
+    for name in names:
+        norm = name.replace("\\", "/").lstrip("./")
+        if norm.startswith(forbidden) or ".git" in norm.split("/"):
+            bad.append(name)
+    return bad
 
 
 def main() -> int:
